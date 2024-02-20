@@ -1,1 +1,7 @@
-//respository.ts
+export default interface Repository<T, K> {
+  read(): T[]
+  readById(id: K): T | undefined
+  create(entity: T): T
+  update(entity: T): T
+  delete(entity: T): T
+}
