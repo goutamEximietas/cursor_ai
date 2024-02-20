@@ -1,16 +1,16 @@
-import express, { Express, Request, Response } from "express";
-import dotenv from "dotenv";
-import { envConfiguration } from "./configs/env.config";
+import express, { Express, Request, Response } from 'express'
+import dotenv from 'dotenv'
+import { envConfiguration } from './configs/env.config'
 
-dotenv.config();
+dotenv.config()
 
-const app: Express = express();
-const port =envConfiguration.PORT
+const app: Express = express()
+const port = envConfiguration.PORT
 
-app.get("/", (req: Request, res: Response) => {
-  res.send("Express and Ts Testing");
-});
+app.get('/', (req: Request, res: Response) => {
+  res.send('Express and Ts Testing')
+})
 
 app.listen(port, () => {
-  console.log(`[server]: Server is running at http://localhost:${port}`);
-});
+  console.log(`[server]: Server is running at http://localhost:${port}`)
+})

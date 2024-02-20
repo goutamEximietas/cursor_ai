@@ -1,6 +1,6 @@
-import dotenv from 'dotenv';
-dotenv.config();
+import dotenv from 'dotenv'
+dotenv.config()
 
-export const envConfiguration={
-    PORT:process.env.PORT||5000,
+export const envConfiguration = {
+  PORT: process.env.PORT || 5000,
 }
