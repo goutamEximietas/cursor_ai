@@ -38,7 +38,8 @@ function candidate() {
       if (!response) {
         throw new Error('Error while creating Candidate profile!');
       }
-      return res.success('Candidate added successfully!', response);
+      
+      return res.success('Candidate added successfully!', response,201);
     } catch (error: any) {
       next(error);
     }
