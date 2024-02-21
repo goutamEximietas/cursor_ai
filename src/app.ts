@@ -14,7 +14,6 @@ function App(params: IApp): Express {
   const { app } = params;
 
   // public  routes
-  app.use('/', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
   // pre-route middlewares
   app.use(customResponseMiddleware);
@@ -23,8 +22,11 @@ function App(params: IApp): Express {
   app.use('/requisition', requisitionRoute());
   app.use('/candidate', candidateRoute());
 
+  app.use('/', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+
   // post-route middlewares
   app.use(ErrorResponseHandler);
+
 
   return app;
 }

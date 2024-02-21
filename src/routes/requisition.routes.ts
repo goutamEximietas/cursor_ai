@@ -3,29 +3,24 @@ import { Requisition } from '../database/models/Requisition.models';
 import RequisitionService from '../services/Requisition.service';
 
 function requisition() {
-  const router = Router();
+  const router = Router();  
   const service = new RequisitionService();
 
-  router.get('/', (req: Request, res: Response, next: NextFunction) => {
+  router.get('/:requisitionID', (req: Request, res: Response, next: NextFunction) => {
     try {
-      if (!req.body.id) {
-        res.error("Invalid id", null, 'VAL_ERR_1');
-        return;
-      }
-      const data: Requisition = {
-        id: '3w243243242342',
-        name: 'Requisition Data',
-      };
-      const response: Requisition = service.createRequisition(data);
+      const requisitionID:string = req?.params?.requisitionID??"";
+      const response: Requisition | undefined = service.getRequisitionById(requisitionID)
       if (!response) {
-        throw new Error('Error while creating user!');
+        // throw new Error("No requisitions found")
+        return res.error("No requisitions found",null,'REQUISITION-GETBYID',404);
+
       }
-      res.success('Requisition created successfully!', response, 200);
+      
+      return res.success("Job requisitions fetched succesfully",response)
     } catch (err: any) {
       next(err);
     }
   });
-
   return router;
 }
 
