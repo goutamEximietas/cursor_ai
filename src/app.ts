@@ -1,28 +1,30 @@
 import { Express, Request, Response } from 'express';
-import customResponse from './routes/middleware/customResponse.middleware';
 import requisitionRoute from './routes/requisition.routes';
+import ErrorHandler from './handlers/ErrorResponseHandler';
+import customResponse from './routes/middleware/customResponse.middleware';
 
 interface IApp {
   app: Express;
-  port: number;
 }
 
-function App(params: IApp) {
-  const { app, port } = params;
+function App(params: IApp): Express {
+  const { app } = params;
 
+  // public  routes
   app.get('/', (req: Request, res: Response) => {
     res.send('Express and Ts Testing');
   });
 
+  // pre-route middlewares
+  app.use(customResponse);
+
   // route-middlewares
   app.use('/requisition', requisitionRoute());
 
-  // ending middlewares
-  app.use(customResponse);
+  // post-route middlewares
+  app.use(ErrorHandler);
 
-  app.listen(port, () => {
-    console.log(`[server]: Server is running at http://localhost:${port}`);
-  });
+  return app;
 }
 
 export default App;

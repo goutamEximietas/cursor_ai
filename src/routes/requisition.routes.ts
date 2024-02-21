@@ -8,6 +8,10 @@ function requisition() {
 
   router.get('/', (req: Request, res: Response, next: NextFunction) => {
     try {
+      if (!req.body.id) {
+        res.error('Requisition created successfully!', null, 'VAL_ERR_1');
+        return;
+      }
       const data: Requisition = {
         id: '3w243243242342',
         name: 'Requisition Data',
@@ -16,16 +20,9 @@ function requisition() {
       if (!response) {
         throw new Error('Error while creating user!');
       }
-      res.locals.status = true;
-      res.locals.message = 'Successfully created requisition';
-      res.locals.data = response;
-      next();
+      res.success('Requisition created successfully!', response, 200);
     } catch (err: any) {
-      res.locals.status = false;
-      res.locals.message = err.message ?? 'Something went wrong!';
-      res.locals.data = {};
-      res.locals.errorCode = 'SMN-321-23';
-      next();
+      next(err);
     }
   });
 

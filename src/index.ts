@@ -2,8 +2,21 @@ import dotenv from 'dotenv';
 import express from 'express';
 import App from './app';
 import { envConfiguration } from './configs/env.config';
+import './configs/global.config';
 
+// dotEnv configuration
 dotenv.config();
 
+// App declaration
+let app = express();
+
+// global express configuration
+app.use(express.json());
+
+app = App({ app });
+
 const port = Number(envConfiguration?.PORT ?? 5000);
-App({ app: express(), port });
+
+app.listen(port, () => {
+  console.log(`[server]: Server is running at http://localhost:${port}`);
+});
