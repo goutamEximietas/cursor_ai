@@ -1,9 +1,10 @@
-import { Response, Request } from 'express';
+import { Response, Request, NextFunction } from 'express';
 
-const ErrorHandler = (err: any, req: Request, res: Response) => {
-  const errStatus = err.statusCode || 500;
+export default function (err: any, req: Request, res: Response, next:NextFunction)  {
+  // const errStatus = err.statusCode || 500;
+  console.log({err})
   const errMsg = err.message || 'Something went wrong';
-  res.status(errStatus).json({
+  res.json({
     success: false,
     data: null,
     message: errMsg,
@@ -11,4 +12,3 @@ const ErrorHandler = (err: any, req: Request, res: Response) => {
   });
 };
 
-export default ErrorHandler;

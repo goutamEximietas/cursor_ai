@@ -1,7 +1,8 @@
 import { Express, Request, Response } from 'express';
 import requisitionRoute from './routes/requisition.routes';
-import ErrorHandler from './handlers/ErrorResponseHandler';
-import customResponse from './routes/middleware/customResponse.middleware';
+import candidateRoute from './routes/candidate.routes';
+import customResponseMiddleware from './routes/middleware/customResponse.middleware';
+import ErrorResponseHandler from './handlers/ErrorResponseHandler';
 
 interface IApp {
   app: Express;
@@ -16,13 +17,14 @@ function App(params: IApp): Express {
   });
 
   // pre-route middlewares
-  app.use(customResponse);
+  app.use(customResponseMiddleware);
 
   // route-middlewares
   app.use('/requisition', requisitionRoute());
+  app.use('/candidate', candidateRoute());
 
   // post-route middlewares
-  app.use(ErrorHandler);
+  app.use(ErrorResponseHandler);
 
   return app;
 }

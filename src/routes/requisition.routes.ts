@@ -9,7 +9,7 @@ function requisition() {
   router.get('/', (req: Request, res: Response, next: NextFunction) => {
     try {
       if (!req.body.id) {
-        res.error('Requisition created successfully!', null, 'VAL_ERR_1');
+        res.error("Invalid id", null, 'VAL_ERR_1');
         return;
       }
       const data: Requisition = {

@@ -2,7 +2,11 @@ import dotenv from 'dotenv';
 import express from 'express';
 import App from './app';
 import { envConfiguration } from './configs/env.config';
+
 import './configs/global.config';
+
+
+
 
 // dotEnv configuration
 dotenv.config();
