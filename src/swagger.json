@@ -1,0 +1,3069 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "XceedHire",
+    "description": "This Recruitment Management System is a comprehensive platform designed to streamline and automate the end-to-end process of hiring talent within an organization. With a user-friendly interface catering to various stakeholders, including Hiring Managers, HR Recruiters, Finance, Business Units (BU), and Interview Panels, the system ensures efficiency, transparency, and compliance throughout the recruitment lifecycle.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "localhost:5000",
+      "description": "local server"
+    }
+  ],
+  "paths": {
+    "/user/signup/google": {
+      "post": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Initiate google signin",
+        "description": "Redirect users to Google for authentication.",
+        "parameters": [
+          {
+            "name": "redirect_uri",
+            "in": "query",
+            "description": "Redirect URI after Google authentication",
+            "required": true,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "State parameter for security (optional)",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to Google Sign-In page",
+            "headers": {
+              "Location": {
+                "style": "simple",
+                "explode": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Internal server error",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/signup/google/callback": {
+      "get": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Callback after Google Sign-In",
+        "description": "Handle the callback after user authentication on Google.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "description": "Authorization code from Google",
+            "required": true,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "State parameter (optional)",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "User successfully authenticated and created",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "User authenticated successfully.",
+                  "user": {
+                    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+                    "name": "John Doe",
+                    "email": "john.doe@example.com"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Internal server error",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/logout": {
+      "post": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Logout from the application",
+        "description": "on logging out, the cookies, if any should be clear and any authorization token should be revoked.",
+        "responses": {
+          "200": {
+            "description": "User logged out succesfully.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "User logged out succesfully"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Internal server error",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/user/{role}": {
+      "get": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Get the users according to their role",
+        "description": "This route is to be accessed by Head HR to get the users according to their role. This route will be used by HEAD-HR to assign HR-Recruiter to a requisition",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "description": "Role of user which is to be fetched (example   HR-RECRUITER)",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Users fetched successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "messgae": "Users fetched succesfully",
+                  "data": {
+                    "email": "john@example..com",
+                    "name": "John Doe"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "messgae": "No data found for this role"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "messgae": "Internal server error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requisition": {
+      "post": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Create Job Requisition",
+        "description": "Hiring manager can create new job requisition with the provided details. These deatils will be stored in the database. Send automated notification to HR,BU,Finance for approvals by email.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/requisition_body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Job Requisition created successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Job Requisition created successfully",
+                  "data": {
+                    "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
+                    "jobDescription": "Senior Software Engineer",
+                    "band": "Band A",
+                    "grade": "Grade 5",
+                    "title": "Software Engineer",
+                    "skills": [
+                      "Java",
+                      "Spring Boot"
+                    ],
+                    "businessUnit": "IT",
+                    "panelists": [
+                      "John Doe",
+                      "Jane Smith",
+                      "Alex Johnson",
+                      "Emily Brown"
+                    ],
+                    "interviewRounds": [
+                      {
+                        "name": "Round 1",
+                        "interviewers": [
+                          "John Doe",
+                          "Jane Smith"
+                        ]
+                      },
+                      {
+                        "name": "Round 2",
+                        "interviewers": [
+                          "Alex Johnson",
+                          "Emily Brown"
+                        ]
+                      }
+                    ],
+                    "location": "Bhubaneswar",
+                    "requisitionStatus": "PENDING",
+                    "createdAt": "2024-01-30T10:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. Invalid or missing information in the request body.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "The request body is invalid or missing required fields."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/requisitions": {
+      "get": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Get all the job requisitions according to the  role of the user.",
+        "description": "Retrieves a list of all job requisitions with paginations of the hiring manager.For the HR-recruiter, get all the requisitions assigned to them.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Requisitions fetched succesfully",
+                  "data": [
+                    {
+                      "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
+                      "jobDescription": "Senior Software Engineer",
+                      "band": "Band A",
+                      "grade": "Grade 5",
+                      "title": "Software Engineer",
+                      "skills": [
+                        "Java",
+                        "Spring Boot"
+                      ],
+                      "businessUnit": "IT",
+                      "panelists": [
+                        "John Doe",
+                        "Jane Smith",
+                        "Alex Johnson",
+                        "Emily Brown"
+                      ],
+                      "interviewRounds": [
+                        {
+                          "name": "Round 1",
+                          "interviewers": [
+                            "John Doe",
+                            "Jane Smith"
+                          ]
+                        },
+                        {
+                          "name": "Round 2",
+                          "interviewers": [
+                            "Alex Johnson",
+                            "Emily Brown"
+                          ]
+                        }
+                      ],
+                      "location": "Bhubaneswar",
+                      "hrRecruiter": "john@example.com",
+                      "requisitionStatus": "PENDING",
+                      "hrApprovalStatus": "PENDING",
+                      "buApprovalStatus": "PENDING",
+                      "financeApprovalStatus": "PENDING",
+                      "createdAt": "2024-01-30T10:00:00Z"
+                    },
+                    {
+                      "requisitionID": "f223e4567-e89b-12d3-a456-426614174000",
+                      "jobDescription": "Senior Devops Engineer",
+                      "band": "Band A",
+                      "grade": "Grade 5",
+                      "title": "Devops Engineer",
+                      "skills": [
+                        "Java",
+                        "Spring Boot"
+                      ],
+                      "businessUnit": "IT",
+                      "panelists": [
+                        "John Doe",
+                        "Jane Smith",
+                        "Alex Johnson",
+                        "Emily Brown"
+                      ],
+                      "interviewRounds": [
+                        {
+                          "name": "Round 1",
+                          "interviewers": [
+                            "John Doe",
+                            "Jane Smith"
+                          ]
+                        },
+                        {
+                          "name": "Round 2",
+                          "interviewers": [
+                            "Alex Johnson",
+                            "Emily Brown"
+                          ]
+                        }
+                      ],
+                      "location": "Bhubaneswar",
+                      "hrRecruiter": "john@example.com",
+                      "requisitionStatus": "APPROVED",
+                      "hrApprovalStatus": "APPROVED",
+                      "buApprovalStatus": "APPROVED",
+                      "financeApprovalStatus": "APPROVED",
+                      "createdAt": "2024-01-30T10:00:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job Requisitions not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Job Requisitions not found."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/requisition/{requisitionID}": {
+      "get": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Get Job Requisition by requisitionId",
+        "description": "Retrieves the details of a single job requisition using its ID. Can be accessed by Hiring manager, HR-recruiter.",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "path",
+            "description": "ID of the job requisition to retrieve",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "job requisition fetched succesfully",
+                  "data": {
+                    "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
+                    "jobDescription": "Senior Software Engineer",
+                    "band": "Band A",
+                    "grade": "Grade 5",
+                    "title": "Software Engineer",
+                    "skills": [
+                      "Java",
+                      "Spring Boot"
+                    ],
+                    "businessUnit": "IT",
+                    "panelists": [
+                      "John Doe",
+                      "Jane Smith",
+                      "Alex Johnson",
+                      "Emily Brown"
+                    ],
+                    "interviewRounds": [
+                      {
+                        "name": "Round 1",
+                        "interviewers": [
+                          "John Doe",
+                          "Jane Smith"
+                        ]
+                      },
+                      {
+                        "name": "Round 2",
+                        "interviewers": [
+                          "Alex Johnson",
+                          "Emily Brown"
+                        ]
+                      }
+                    ],
+                    "location": "Bhubaneswar",
+                    "hrRecruiter": "john@example.com",
+                    "requisitionStatus": "PENDING",
+                    "hrApprovalStatus": "PENDING",
+                    "buApprovalStatus": "PENDING",
+                    "financeApprovalStatus": "PENDING",
+                    "createdAt": "2024-01-30T10:00:00Z"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job Requisition not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Job Requisition not found."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Update the requisition details",
+        "description": "Hiring manager can update the requisition details. Hiring manager can only update these details until anyone has accepted the requisition. If someone has accepted, then hiring manager cannot update the details in it.",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/requisition_requisitionID_body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Requisition updated succesfully"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Requisition ID not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal server error",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Delete the requisition",
+        "description": "Only Hiring manager can delete a requsition of his/her own. This operation will be a soft delete one",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Requisition status deleted succesfully"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Requisition ID not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal server error",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Update the status of a single requisition",
+        "description": "This update can be done by HR, BU, Finance. They can approve or reject a requisition. Here we will check the role who is verifying, and then update the status of the role_user in requisition table.  When all have verified then update the requisitionStatus to APPROVED, else update the requisitionStatus to FAILED.",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The status here can be APPROVED/ REJECTED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/requisition_requisitionID_body_1"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Requisition status updated succesfully"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Requisition ID not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal server error",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/requisitions/{requisitionStatus}": {
+      "get": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Get all the job requisitions according to the status of the requisition.",
+        "description": "Retrieves a list of all job requisitions with paginations. This route can be accessed by head HR to assign a HR-recruiter to any requisition which is accepted by all the parties.",
+        "parameters": [
+          {
+            "name": "requisitionStatus",
+            "in": "path",
+            "description": "status of requisition",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Requisitions fetched succesfully",
+                  "data": [
+                    {
+                      "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
+                      "jobDescription": "Senior Software Engineer",
+                      "band": "Band A",
+                      "grade": "Grade 5",
+                      "title": "Software Engineer",
+                      "skills": [
+                        "Java",
+                        "Spring Boot"
+                      ],
+                      "businessUnit": "IT",
+                      "panelists": [
+                        "John Doe",
+                        "Jane Smith",
+                        "Alex Johnson",
+                        "Emily Brown"
+                      ],
+                      "interviewRounds": [
+                        {
+                          "name": "Round 1",
+                          "interviewers": [
+                            "John Doe",
+                            "Jane Smith"
+                          ]
+                        },
+                        {
+                          "name": "Round 2",
+                          "interviewers": [
+                            "Alex Johnson",
+                            "Emily Brown"
+                          ]
+                        }
+                      ],
+                      "location": "Bhubaneswar",
+                      "hrRecruiter": "john@example.com",
+                      "requisitionStatus": "PENDING",
+                      "hrApprovalStatus": "PENDING",
+                      "buApprovalStatus": "PENDING",
+                      "financeApprovalStatus": "PENDING",
+                      "createdAt": "2024-01-30T10:00:00Z"
+                    },
+                    {
+                      "requisitionID": "f223e4567-e89b-12d3-a456-426614174000",
+                      "jobDescription": "Senior Devops Engineer",
+                      "band": "Band A",
+                      "grade": "Grade 5",
+                      "title": "Devops Engineer",
+                      "skills": [
+                        "Java",
+                        "Spring Boot"
+                      ],
+                      "businessUnit": "IT",
+                      "panelists": [
+                        "John Doe",
+                        "Jane Smith",
+                        "Alex Johnson",
+                        "Emily Brown"
+                      ],
+                      "interviewRounds": [
+                        {
+                          "name": "Round 1",
+                          "interviewers": [
+                            "John Doe",
+                            "Jane Smith"
+                          ]
+                        },
+                        {
+                          "name": "Round 2",
+                          "interviewers": [
+                            "Alex Johnson",
+                            "Emily Brown"
+                          ]
+                        }
+                      ],
+                      "location": "Bhubaneswar",
+                      "hrRecruiter": "john@example.com",
+                      "requisitionStatus": "APPROVED",
+                      "hrApprovalStatus": "APPROVED",
+                      "buApprovalStatus": "APPROVED",
+                      "financeApprovalStatus": "APPROVED",
+                      "createdAt": "2024-01-30T10:00:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job Requisitions not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Job Requisitions not found."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/requisition/{requisitionID}/hr-assignments": {
+      "patch": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Assign HR-RECRUITER to a requisition",
+        "description": "Only HR-HEAD will have access to this route to add hr-recruiter to a requisition after the requisitionStatus changes to Accepted.After assigning the HR-recruiter, the requisition Status changes to HR_RECRUITER_ASSIGNED",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "path",
+            "description": "ID of the requisition",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/requisitionID_hrassignments_body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "HR-RECRUITER assigned succesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "HR-RECRUITER assigned succesfully"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job Requisitions not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Job Requisitions not found."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/requisition/{requisitionID}/applications": {
+      "get": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Get all the applications for a single requisition with pagination",
+        "description": "Only Hiring manager, HR-Recruiter can access this route for his/her own requisition that he/she has posted with pagiantion",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "path",
+            "description": "ID of the requisition to retrieve applications",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Applications fetched succesfully",
+                  "data": [
+                    {
+                      "applicationID": "123e4567-e89b-12d3-a456-426614174002",
+                      "requisitionID": "123e4567-e89b-12d3-a456-426614174001",
+                      "interviewRounds": {
+                        "round1": "Scheduled",
+                        "round2": "Pending"
+                      },
+                      "candidateID": "456e7890-ab12-cd34-ef56-789012345678",
+                      "name": "John Doe",
+                      "email": "john.doe@example.com",
+                      "phone": "+1 555-123-4567",
+                      "currentCTC": 100000,
+                      "expectedCTC": 120000,
+                      "noticePeriod": 2,
+                      "resumeFileKey": "resume_123456.pdf",
+                      "applicationStatus": "PENDING",
+                      "createdAt": "2024-02-18T12:34:56Z",
+                      "updatedAt": "2024-02-18T12:34:56Z",
+                      "createdBy": "admin@example.com"
+                    },
+                    {
+                      "applicationID": "223e4567-e89b-12d3-a456-426614174002",
+                      "requisitionID": "123e4567-e89b-12d3-a456-426614174001",
+                      "interviewRounds": {
+                        "round1": "Scheduled",
+                        "round2": "Pending"
+                      },
+                      "candidateID": "456e7890-ab12-cd34-ef56-789012345678",
+                      "name": "John Doe",
+                      "email": "john.doe@example.com",
+                      "phone": "+1 555-123-4567",
+                      "currentCTC": 100000,
+                      "expectedCTC": 120000,
+                      "noticePeriod": 2,
+                      "resumeFileKey": "resume_123456.pdf",
+                      "applicationStatus": "PENDING",
+                      "createdAt": "2024-02-18T12:34:56Z",
+                      "updatedAt": "2024-02-18T12:34:56Z",
+                      "createdBy": "admin@example.com"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Applications not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/requisition/{requisitionID}/{applicationStatus}": {
+      "get": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Get all the applications of a requisition where status is {status}",
+        "description": "get all the applications of a requisition where status is {status}. applicatIon status can be PENDING ,ACTVE , ACCEPTED, REJECTED",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "path",
+            "description": "ID of the requistion",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "applicationStatus",
+            "in": "path",
+            "description": "status of the application",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Applications fetched succesfully",
+                  "data": [
+                    {
+                      "applicationID": "123e4567-e89b-12d3-a456-426614174002",
+                      "requisitionID": "123e4567-e89b-12d3-a456-426614174001",
+                      "interviewRounds": {
+                        "round1": "Scheduled",
+                        "round2": "Pending"
+                      },
+                      "candidateID": "456e7890-ab12-cd34-ef56-789012345678",
+                      "name": "John Doe",
+                      "email": "john.doe@example.com",
+                      "phone": 1234567890,
+                      "currentCTC": 100000,
+                      "expectedCTC": 120000,
+                      "noticePeriod": 2,
+                      "resumeFileKey": "resume_123456.pdf",
+                      "applicationStatus": "ACTIVE"
+                    },
+                    {
+                      "applicationID": "223e4567-e89b-12d3-a456-426614174002",
+                      "requisitionID": "123e4567-e89b-12d3-a456-426614174001",
+                      "interviewRounds": {
+                        "round1": "SCHEDULED",
+                        "round2": "FAILED"
+                      },
+                      "candidateID": "456e7890-ab12-cd34-ef56-789012345678",
+                      "name": "John Doe",
+                      "email": "john.doe@example.com",
+                      "phone": 1234567890,
+                      "currentCTC": 100000,
+                      "expectedCTC": 120000,
+                      "noticePeriod": 2,
+                      "resumeFileKey": "resume_123456.pdf",
+                      "applicationStatus": "ACTIVE"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "No data found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/requistions/{requisitionID}/{applicationID}": {
+      "delete": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Delete an application from a requisition",
+        "description": "this route can be accessed by HR recruiter and hiring manager.",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "path",
+            "description": "ID of the requistion",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "applicationID",
+            "in": "path",
+            "description": "status of the application",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Soft delete an application from a requisition",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Applications deleted succesfully"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "requisitonID or applicaitonID not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "requisitonID or applicaitonID not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/candidate": {
+      "post": {
+        "tags": [
+          "candidate"
+        ],
+        "summary": "Create a candidate with the details",
+        "description": "Add a candidate to the candidate database with all the details",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/candidate_body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful creation of a new candidate",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "candidate created succesfully",
+                  "data": {
+                    "candidateID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - Invalid input or missing required fields",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Invalid Input or missing required fields"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate with the provided email or phone already exists",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Candidate with the same email or phone exixts"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/candidates": {
+      "get": {
+        "tags": [
+          "candidate"
+        ],
+        "summary": "Get all the details of all candidates with paginations",
+        "description": "Retrieves a list of all candidates with paginations",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful retrieval of candidate details",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Candidates fetched succesfully",
+                  "data": [
+                    {
+                      "candidateID": "456e7890-ab12-cd34-ef56-789012345678",
+                      "name": "John Doe",
+                      "email": "john.doe@example.com",
+                      "phone": 5551234567,
+                      "currentCTC": 100000,
+                      "expectedCTC": {
+                        "type": 120000
+                      },
+                      "noticePeriod": 2,
+                      "resumeFileKey": "resume_123456.pdf"
+                    },
+                    {
+                      "candidateID": "126e7890-ab12-cd34-ef56-789012345678",
+                      "name": "Jane Smith",
+                      "email": "jane@example.com",
+                      "phone": 1234567890,
+                      "currentCTC": 110000,
+                      "expectedCTC": {
+                        "type": 140000
+                      },
+                      "noticePeriod": 4,
+                      "resumeFileKey": "resume_6789.pdf"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidates not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "No candidates found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/candidate/{candidateID}": {
+      "get": {
+        "tags": [
+          "candidate"
+        ],
+        "summary": "Get a candidate's details",
+        "description": "Retrieves the data of a single candidate",
+        "parameters": [
+          {
+            "name": "candidateID",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful retrieval of a candidate details",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Candidate details fetched succesfully",
+                  "data": {
+                    "candidateID": "126e7890-ab12-cd34-ef56-789012345678",
+                    "name": "Jane Smith",
+                    "email": "jane@example.com",
+                    "phone": 1234567890,
+                    "currentCTC": 110000,
+                    "expectedCTC": {
+                      "type": 140000
+                    },
+                    "noticePeriod": 4,
+                    "resumeFileKey": "resume_6789.pdf"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Candidate with this candidate id not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "candidate"
+        ],
+        "summary": "Update all the details of the candidate",
+        "description": "Update all the details of all the candidate if any",
+        "parameters": [
+          {
+            "name": "candidateID",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/candidate_candidateID_body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully updated details",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "candidature updated succesfully",
+                  "data": {
+                    "candidateID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - Invalid input or missing required fields",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Invalid Input or missing required fields"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate with the provided email or phone already exists",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Candidate with the same email or phone exixts"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "candidate"
+        ],
+        "summary": "Delete the candidate details",
+        "description": "Soft delete the details of the candidate",
+        "parameters": [
+          {
+            "name": "candidateID",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully deleted the candidate data",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "candidature deleted succesfully",
+                  "data": {
+                    "candidateID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate with this candidate ID doesnot exist",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Candidate with this candidate ID does not exist"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/candidate/{candidateID}/requisitions": {
+      "get": {
+        "tags": [
+          "candidate"
+        ],
+        "summary": "Get all the requisitions and applicationID in which a candidate has applied",
+        "description": "to get all the requisitions in which a candidate has applied.",
+        "parameters": [
+          {
+            "name": "candidateID",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "All the requisitions of a candidate fetched succesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "All the requisitions of a candidate fetched succesfully",
+                  "data": [
+                    {
+                      "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
+                      "applicationID": "e89b-12d3-a456-426614174000-123e4567",
+                      "jobDescription": "Senior Software Engineer",
+                      "band": "Band A",
+                      "grade": "Grade 5",
+                      "title": "Software Engineer",
+                      "skills": [
+                        "Java",
+                        "Spring Boot"
+                      ],
+                      "businessUnit": "IT",
+                      "panelists": [
+                        "John Doe",
+                        "Jane Smith",
+                        "Alex Johnson",
+                        "Emily Brown"
+                      ],
+                      "interviewRounds": [
+                        {
+                          "name": "Round 1",
+                          "interviewers": [
+                            "John Doe",
+                            "Jane Smith"
+                          ]
+                        },
+                        {
+                          "name": "Round 2",
+                          "interviewers": [
+                            "Alex Johnson",
+                            "Emily Brown"
+                          ]
+                        }
+                      ],
+                      "location": "Bhubaneswar",
+                      "requisitionStatus": "PENDING",
+                      "createdAt": "2024-01-30T10:00:00Z"
+                    },
+                    {
+                      "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
+                      "applicationID": "e89b-12d3-a456-426614174000-123e4567",
+                      "jobDescription": "Senior Software Engineer",
+                      "band": "Band A",
+                      "grade": "Grade 5",
+                      "title": "Software Engineer",
+                      "skills": [
+                        "Java",
+                        "Spring Boot"
+                      ],
+                      "businessUnit": "IT",
+                      "panelists": [
+                        "John Doe",
+                        "Jane Smith",
+                        "Alex Johnson",
+                        "Emily Brown"
+                      ],
+                      "interviewRounds": [
+                        {
+                          "name": "Round 1",
+                          "interviewers": [
+                            "John Doe",
+                            "Jane Smith"
+                          ]
+                        },
+                        {
+                          "name": "Round 2",
+                          "interviewers": [
+                            "Alex Johnson",
+                            "Emily Brown"
+                          ]
+                        }
+                      ],
+                      "location": "Bhubaneswar",
+                      "requisitionStatus": "PENDING",
+                      "createdAt": "2024-01-30T10:00:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate with this candidate ID doesnot exist",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Candidate with this candidate ID does not exist"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/candidate/{candidateId}/resume": {
+      "get": {
+        "tags": [
+          "candidate"
+        ],
+        "summary": "To see the resume of an applicant",
+        "description": "this resume can be viewed by hiring manager, interview-pannelists, HR-recruiter only",
+        "parameters": [
+          {
+            "name": "candidateId",
+            "in": "path",
+            "description": "ID of the candidate to get the resume of it",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "URL fetched succcesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "URL": "url_to_get_the_resume"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "File not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "File not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/candidate/presigned-url": {
+      "get": {
+        "tags": [
+          "candidate"
+        ],
+        "summary": "To get the presigned url",
+        "description": "To get the presigned url and key and store the key into the database",
+        "responses": {
+          "200": {
+            "description": "send the presigned URL",
+            "content": {
+              "application/form-data": {
+                "schema": {
+                  "example": {
+                    "status": true,
+                    "message": "presigned URl fetched succesfully",
+                    "data": {
+                      "presignedURL": "presignedURL",
+                      "key": "key_to_the file"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/candidate/upload-resume": {
+      "post": {
+        "tags": [
+          "candidate"
+        ],
+        "summary": "Upload a resume",
+        "description": "Only HR-Recruiter can uplaod the resume",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "fileKey": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "File uploaded succesfully"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/application": {
+      "post": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Create an application from the candidate details and requisition Id",
+        "description": "Only HR-Recruiter can create an application from existing candidate details and requisition id",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/application_body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Applications created succesfully",
+                  "data": {
+                    "applicationID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - Invalid input or missing required fields",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Invalid Input or missing required fields"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "requisitionID/candidateID not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/applications": {
+      "patch": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "update selected applications to a specific status",
+        "description": "this route can only be accessed by the hiring manager. Here he/she can reject/accept a bulk of applications. Here the request body will be an array of applicationIds and status, to which it will be changed to.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/applications_body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Batch update successful"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "some/all applicationIDs not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/application/{applicationID}": {
+      "get": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Get all the details of a single application",
+        "description": "this route can be accessed by HR recruiter and hiring manager.",
+        "parameters": [
+          {
+            "name": "applicationID",
+            "in": "path",
+            "description": "ID of the application to get all the details of it",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Applications fetched succesfully",
+                  "data": {
+                    "applicationID": "123e4567-e89b-12d3-a456-426614174002",
+                    "requisitionID": "123e4567-e89b-12d3-a456-426614174001",
+                    "interviewRounds": {
+                      "round1": "Scheduled",
+                      "round2": "Pending"
+                    },
+                    "candidateID": "456e7890-ab12-cd34-ef56-789012345678",
+                    "name": "John Doe",
+                    "email": "john.doe@example.com",
+                    "phone": 1234567890,
+                    "currentCTC": 100000,
+                    "expectedCTC": 120000,
+                    "noticePeriod": 2,
+                    "resumeFileKey": "resume_123456.pdf",
+                    "applicationStatus": "PENDING"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "some/all applicationIDs not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/application/{applicationID}/interviews": {
+      "get": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Get all the interviews of a single application",
+        "description": "this route can be accessed by HR recruiter and hiring manager to get the data of all the interview rounds of an application.",
+        "parameters": [
+          {
+            "name": "applicationID",
+            "in": "path",
+            "description": "ID of the application to get all the interviews of it",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Interviews fetched succesfully",
+                  "data": {
+                    "interviewID": "789e0123-ab45-cd67-ef89-0123456789ab",
+                    "requisitionID": "123e4567-e89b-12d3-a456-426614174001",
+                    "applicationID": "456e7890-ab12-cd34-ef56-789012345678",
+                    "feedbackStatus": "ACCEPTED",
+                    "roundName": "Technical Interview",
+                    "interviewTime": "15:00:00",
+                    "interviewLink": "https://example.com/interview-room",
+                    "interviewer": "interviewer1@example.com",
+                    "feedback": {
+                      "strengths": "Good problem-solving skills",
+                      "areasToImprove": "Needs more experience in X"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "applicationID not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/interview": {
+      "get": {
+        "tags": [
+          "interview"
+        ],
+        "summary": "Get all the interviews for a pannelist",
+        "description": "To get all the interviews (past and scheduled) in sorted order for a pannelist",
+        "responses": {
+          "200": {
+            "description": "All interviews fetched succesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "All interviews fetched succesfully",
+                  "data": [
+                    {
+                      "applicationID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                      "interviewID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+                      "roundNumber": 3,
+                      "roundName": "Round 1",
+                      "interviewTimeStamp": 1708322906,
+                      "interviewLink": "link_to_interview",
+                      "pannelist": "email_of_the_pannelist"
+                    },
+                    {
+                      "applicationID": "6b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb5t",
+                      "interviewID": "bbfd-4b2d-9b5d-1b9d6bcd-ab8dfbbd4bed",
+                      "roundNumber": 3,
+                      "roundName": "Round 1",
+                      "interviewTimeStamp": 1708321577,
+                      "interviewLink": "link_to_interview",
+                      "pannelist": "email_of_the_pannelist"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No interviews found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "No interviews found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "interview"
+        ],
+        "summary": "Send a link to the pannelist through mail",
+        "description": "Only HR-Recruiter can access this route",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "applicationID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                "roundNumber": 3,
+                "roundName": "Round 1",
+                "interviewTimeStamp": "time",
+                "interviewLink": "link_to_interview",
+                "pannelist": "email_of_the_pannelist"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Feedback link created. Mail with feedback link sent succesfully to the pannelist"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/interview/{interviewID}": {
+      "get": {
+        "tags": [
+          "interview"
+        ],
+        "summary": "Get the details of an interview.",
+        "description": "Only HR-Recruiter,interviewer can access this route. The details will be such as interview date, time, meeting link etc. The timestamp is in epoch format",
+        "parameters": [
+          {
+            "name": "interviewID",
+            "in": "path",
+            "description": "ID of the interview to get all the details of it",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Interview details fetched succesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "applicationID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                  "interviewID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+                  "roundNumber": 3,
+                  "roundName": "Round 1",
+                  "interviewTimeStamp": 1708322906,
+                  "interviewLink": "link_to_interview",
+                  "pannelist": "email_of_the_pannelist"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "interviewID not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "interview"
+        ],
+        "summary": "Update the interview details.",
+        "description": "Only HR-Recruiter can access this route. If there is any change in the interview schedule. then send the updates to the concerned pannelist through mail.",
+        "parameters": [
+          {
+            "name": "interviewID",
+            "in": "path",
+            "description": "ID of the interview to get all the details of it",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "applicationID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                "roundNumber": 3,
+                "roundName": "Round 1",
+                "interviewTimeStamp": "date-time",
+                "interviewLink": "link_to_interview",
+                "pannelist": "email_of_the_pannelist"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Interview details updated succesfully"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "interviewID not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/interview/feedback": {
+      "post": {
+        "tags": [
+          "interview"
+        ],
+        "summary": "Capture feedback of an interview round",
+        "description": "this route will capture feedback from the link recieved in email",
+        "requestBody": {
+          "description": "SkillScore should be out of 10",
+          "content": {
+            "application/json": {
+              "example": {
+                "requisitionID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                "applicationID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+                "interviewID": "4b2d-9b5d-ab8dfbbd4bed-1b9d6bcd-bbfd",
+                "roundNumber": 2,
+                "roundName": "L2 interview",
+                "questions": "string",
+                "answers": "string",
+                "overallRemarks": "string",
+                "skillScore": {
+                  "NodeJS": 8,
+                  "ReactJS": 6
+                },
+                "status": "ACCEPTED"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Feedback created succesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Feedback created succesfully",
+                  "data": {
+                    "interviewID": "1b9d6bcd-bbfd-ab8dfbbd4bed-1b9d6bcd-bbfd"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/interview/{applicationID}/feedback": {
+      "get": {
+        "tags": [
+          "interview"
+        ],
+        "summary": "get all the feedback for an application",
+        "description": "this route can be accessed by hiring manager,HR-recruiter",
+        "parameters": [
+          {
+            "name": "applicationID",
+            "in": "path",
+            "description": "ID of the application to get all the details of it",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Feedback fetched succesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Feedback fetched succesfully",
+                  "data": [
+                    {
+                      "interviewID": "1b9d6bcd-bbfd-ab8dfbbd4bed-1b9d6bcd-bbfd",
+                      "requisitionId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                      "applicationID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+                      "roundNumber": 1,
+                      "roundName": "L1 interview",
+                      "questions": "string",
+                      "answers": "string",
+                      "overallRemarks": "string",
+                      "skillScore": {
+                        "NodeJS": 8,
+                        "ReactJS": 6
+                      }
+                    },
+                    {
+                      "interviewID": "1b9d6bcd-bbfd-ab8dfbbd4bed-1b9d6bcd-bbfd",
+                      "requisitionId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                      "applicationID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+                      "roundNumber": 2,
+                      "roundName": "L2 interview",
+                      "questions": "string",
+                      "answers": "string",
+                      "overallRemarks": "string",
+                      "skillScore": {
+                        "Listening": 7,
+                        "Speaking": 8
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Interview ID not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/interview/feedback/{interviewId}": {
+      "get": {
+        "tags": [
+          "interview"
+        ],
+        "summary": "get the feedback for a specific round of an interview",
+        "description": "this route can be accessed by hiring manager,HR-recruiter",
+        "parameters": [
+          {
+            "name": "interviewId",
+            "in": "path",
+            "description": "ID of the application to get all the details of it",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Feedback fetched succesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Feedback fetched succesfully",
+                  "data": {
+                    "requisitionId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                    "applicationId": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+                    "interviewId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                    "roundNumber": 1,
+                    "roundName": "L1 interview",
+                    "questions": "string",
+                    "answers": "string",
+                    "overallRemarks": "string",
+                    "skillScore": {
+                      "NodeJS": 8,
+                      "ReactJS": 6
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "requisition_body": {
+        "type": "object",
+        "properties": {
+          "jobDescription": {
+            "type": "string"
+          },
+          "band": {
+            "type": "string"
+          },
+          "grade": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "businessUnit": {
+            "type": "string"
+          },
+          "panelists": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "interviewRounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/requisition_interviewRounds"
+            }
+          },
+          "location": {
+            "type": "string"
+          }
+        }
+      },
+      "application_body": {
+        "type": "object",
+        "properties": {
+          "requisitionID": {
+            "type": "string",
+            "example": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+          },
+          "candidateID": {
+            "type": "string",
+            "example": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+          }
+        }
+      },
+      "candidate_candidateID_body": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Candidate's name",
+            "example": "John Doe"
+          },
+          "email": {
+            "type": "string",
+            "description": "Candidate's email address (must be unique)",
+            "format": "email",
+            "example": "john.doe@example.com"
+          },
+          "phone": {
+            "type": "integer",
+            "description": "Candidate's phone number (must be unique)",
+            "example": 5551234567
+          },
+          "currentCTC": {
+            "type": "integer",
+            "description": "Candidate's current CTC (Cost to Company)",
+            "example": 100000
+          },
+          "expectedCTC": {
+            "type": "integer",
+            "description": "Candidate's expected CTC",
+            "example": 120000
+          },
+          "noticePeriod": {
+            "type": "integer",
+            "description": "Candidate's notice period",
+            "example": 2
+          }
+        }
+      },
+      "requisition_requisitionID_body": {
+        "type": "object",
+        "properties": {
+          "jobDescription": {
+            "type": "string"
+          },
+          "band": {
+            "type": "string"
+          },
+          "grade": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "businessUnit": {
+            "type": "string"
+          },
+          "panelists": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "interviewRounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/requisition_interviewRounds"
+            }
+          },
+          "location": {
+            "type": "string"
+          }
+        }
+      },
+      "candidate_body": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Candidate's name",
+            "example": "John Doe"
+          },
+          "email": {
+            "type": "string",
+            "description": "Candidate's email address (must be unique)",
+            "format": "email",
+            "example": "john.doe@example.com"
+          },
+          "phone": {
+            "type": "integer",
+            "description": "Candidate's phone number (must be unique)",
+            "example": 5551234567
+          },
+          "currentCTC": {
+            "type": "integer",
+            "description": "Candidate's current CTC (Cost to Company)",
+            "example": 100000
+          },
+          "expectedCTC": {
+            "type": "integer",
+            "description": "Candidate's expected CTC",
+            "example": 120000
+          },
+          "noticePeriod": {
+            "type": "integer",
+            "description": "Candidate's notice period",
+            "example": 2
+          }
+        }
+      },
+      "requisition_requisitionID_body_1": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "requisitionID_hrassignments_body": {
+        "type": "object",
+        "properties": {
+          "hrRecruiter": {
+            "type": "string",
+            "example": "john@example.com"
+          }
+        }
+      },
+      "applications_body": {
+        "type": "object",
+        "properties": {
+          "applicationIDs": {
+            "type": "array",
+            "description": "Array of application IDs for which to retrieve interviews",
+            "example": [
+              "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+              "2b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "status": {
+            "type": "string",
+            "example": "ACCEPTED"
+          }
+        }
+      },
+      "requisition_interviewRounds": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "interviewers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "authorization": {
+        "type": "apiKey",
+        "description": "authentication token is accepted here",
+        "name": "authorization",
+        "in": "header"
+      }
+    }
+  }
+}

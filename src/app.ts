@@ -1,8 +1,10 @@
-import { Express, Request, Response } from 'express';
-import requisitionRoute from './routes/requisition.routes';
+import { Express } from 'express';
+import swaggerUi from 'swagger-ui-express';
+import ErrorResponseHandler from './handlers/ErrorResponseHandler';
 import candidateRoute from './routes/candidate.routes';
 import customResponseMiddleware from './routes/middleware/customResponse.middleware';
-import ErrorResponseHandler from './handlers/ErrorResponseHandler';
+import requisitionRoute from './routes/requisition.routes';
+const swaggerDocument = require('./swagger.json');
 
 interface IApp {
   app: Express;
@@ -12,9 +14,7 @@ function App(params: IApp): Express {
   const { app } = params;
 
   // public  routes
-  app.get('/', (req: Request, res: Response) => {
-    res.send('Express and Ts Testing');
-  });
+  app.use('/', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
   // pre-route middlewares
   app.use(customResponseMiddleware);
