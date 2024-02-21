@@ -4,7 +4,7 @@ import ErrorResponseHandler from './handlers/ErrorResponseHandler';
 import candidateRoute from './routes/candidate.routes';
 import customResponseMiddleware from './routes/middleware/customResponse.middleware';
 import requisitionRoute from './routes/requisition.routes';
-const swaggerDocument = require('./swagger.json');
+import * as swaggerDocument from './swagger.json';
 
 interface IApp {
   app: Express;
