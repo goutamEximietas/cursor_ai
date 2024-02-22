@@ -1,7 +1,7 @@
 import { User } from '../models/User.models';
 import Repository from '../repository';
 
-let arr: any[]=[{ email: 'ganesh.behera@eximietas.design', role: 'CEO',token:["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImdhbmVzaC5iZWhlcmFAZXhpbWlldGFzLmRlc2lnbiIsInJvbGUiOiJDRU8iLCJpYXQiOjE3MDg1ODI0NzgsImV4cCI6MTcwODU4OTY3OH0.jJO3XG1_Xr9vdcEA_Iho-mReQCazKTWOIsLvlpZlcnc"] }];
+let arr: any[]=[{ email: 'ayusman.parida@eximietas.design', role: 'intern',token:[""] }];
 
 class UserRepository implements Repository<User, string> {
   read(): User[] {

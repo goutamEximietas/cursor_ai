@@ -4,9 +4,9 @@ export interface Candidates{
     candidateID?: UUID;
     name?: string;
     email?: string;
-    phone?: string;
-    currentCTC?: string;
-    expectedCTC?: string;
+    phone?: object;
+    currentCTC?: number;
+    expectedCTC?: number;
     noticePeriod?: number;
     resumeFileKey?: string;
     isValid?: boolean;

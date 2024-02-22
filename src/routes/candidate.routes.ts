@@ -2,17 +2,18 @@ import { Router, Request, Response, NextFunction } from 'express';
 import CandidateService from '../services/Candidate.service';
 import { Candidates } from '../database/models/Candidates.models';
 import { candidateSchema } from '../validations/candidate.validations';
+import auth from './middleware/auth.middleware';
 
 function candidate() {
   const router = Router();
   const candidateService = new CandidateService();
 
-  router.post('/', (req: Request, res: Response, next: NextFunction) => {
+  router.post('/',auth, (req: Request, res: Response, next: NextFunction) => {
     try {
       const { name, email, phone, currentCTC, expectedCTC, noticePeriod } =
         req.body;
-      const errorValidation = candidateSchema.validate(req.body);
-      if (errorValidation.error) {
+      const errorValidation = candidateSchema?.validate(req.body);
+      if (errorValidation?.error) {
         // throw new Error('Error while validating!')
         return res.error(
           'Invalid Input or missing required fields',
@@ -44,9 +45,19 @@ function candidate() {
       next(error);
     }
   });
+  //get api for individual candidates
+  router.get('/:candidateID',auth, (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const candidateID:string= req?.params?.candidateID??"";
+      const getCandidateDetails=candidateService.getCandidateDetails(candidateID);
+      return res.success('Candidate details fetched succesfully', getCandidateDetails,200);
+    } catch (error: any) {
+      next(error);
+    }
+  });
 
   return router;
 }
 
-//get api for candidates
+
 export default candidate;

@@ -7,8 +7,9 @@ class CandidateRepository implements Repository<Candidates, string> {
   read(): Candidates[] {
     return this.candidates;
   }
-  readById(id: string): Candidates | undefined {
-    throw new Error('Method not implemented.');
+  readById(candidateID: string): Candidates | undefined {
+    return this.candidates.find((req) => req.candidateID === candidateID);
+    // throw new Error('Method not implemented.');
   }
   create(entity: Candidates): Candidates {
     // database entry

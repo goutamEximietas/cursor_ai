@@ -1480,24 +1480,26 @@
                       "candidateID": "456e7890-ab12-cd34-ef56-789012345678",
                       "name": "John Doe",
                       "email": "john.doe@example.com",
-                      "phone": 5551234567,
+                      "phone": {
+                        "countryCode": "+91",
+                        "number": 8312312390},
                       "currentCTC": 100000,
-                      "expectedCTC": {
-                        "type": 120000
-                      },
+                      "expectedCTC":  120000,
                       "noticePeriod": 2,
+                      "isValid": true,
                       "resumeFileKey": "resume_123456.pdf"
                     },
                     {
                       "candidateID": "126e7890-ab12-cd34-ef56-789012345678",
                       "name": "Jane Smith",
                       "email": "jane@example.com",
-                      "phone": 1234567890,
+                      "phone": {
+                        "countryCode": "+91",
+                        "number": 8312312370},
                       "currentCTC": 110000,
-                      "expectedCTC": {
-                        "type": 140000
-                      },
+                      "expectedCTC":  120000,
                       "noticePeriod": 4,
+                      "isValid": true,
                       "resumeFileKey": "resume_6789.pdf"
                     }
                   ]
@@ -1567,12 +1569,13 @@
                     "candidateID": "126e7890-ab12-cd34-ef56-789012345678",
                     "name": "Jane Smith",
                     "email": "jane@example.com",
-                    "phone": 1234567890,
+                    "phone": {
+                      "countryCode": "+91",
+                      "number": 8312312370},
                     "currentCTC": 110000,
-                    "expectedCTC": {
-                      "type": 140000
-                    },
+                    "expectedCTC":  120000,
                     "noticePeriod": 4,
+                    "isValid": true,
                     "resumeFileKey": "resume_6789.pdf"
                   }
                 }
@@ -2983,9 +2986,16 @@
             "example": "john.doe@example.com"
           },
           "phone": {
-            "type": "integer",
+            "type": "object",
+            "properties":{
+              "countryCode": "string",
+              "number": "number"
+            },
             "description": "Candidate's phone number (must be unique)",
-            "example": 5551234567
+            "example": {
+              "countryCode": "+91",
+              "number": 8312312390
+            }
           },
           "currentCTC": {
             "type": "integer",
@@ -3001,6 +3011,11 @@
             "type": "integer",
             "description": "Candidate's notice period",
             "example": 2
+          },
+          "isValid": {
+            "type": "boolean",
+            "description": "Candidate is valid or not",
+            "example": true
           }
         }
       },
