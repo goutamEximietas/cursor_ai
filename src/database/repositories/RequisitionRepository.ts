@@ -1,6 +1,6 @@
 import { Requisition } from '../models/Requisition.models';
 import Repository from '../repository';
-
+import {roles} from "../../utils/constants.utils"
 let data: Requisition[] = [{
   requisitionID: "1234567890",
   jobDescription: "Develop and maintain web applications",
@@ -21,12 +21,55 @@ let data: Requisition[] = [{
     }
   ],
   location: "Remote",
-  hrRecruiter: "hr@example.com",
+  hrRecruiter: "john@example.com",
   requisitionStatus: "PENDING",
   hrApprovalStatus: "APPROVED",
   buApprovalStatus: "APPROVED",
   financeApprovalStatus: "PENDING",
-  createdAt: "2024-01-01T00:00:00Z"
+  createdAt: "2024-01-01T00:00:00Z",
+  createdBy: "abc@example.com"
+},{
+  requisitionID: "12345",
+  jobDescription: "Senior Software Engineer",
+  band: "Band A",
+  grade: "Grade 5",
+  title: "Software Engineer",
+  skills: ["Java", "Spring Boot"],
+  businessUnit: "IT",
+  panelists: ["John Doe", "Jane Smith", "Alex Johnson", "Emily Brown"],
+  interviewRounds: [
+      { name: "Round 1", interviewers: ["John Doe", "Jane Smith"] },
+      { name: "Round 2", interviewers: ["Alex Johnson", "Emily Brown"] }
+  ],
+  location: "Bhubaneswar",
+  hrRecruiter: "john@example.com",
+  requisitionStatus: "PENDING",
+  hrApprovalStatus: "PENDING",
+  buApprovalStatus: "PENDING",
+  financeApprovalStatus: "PENDING",
+  createdAt: "2024-01-30T10:00:00Z",
+  createdBy: "abcd@example.com"
+},{
+  requisitionID: "67890",
+  jobDescription: "Senior Software Engineer2",
+  band: "Band A",
+  grade: "Grade 5",
+  title: "Software Engineer",
+  skills: ["Java", "Spring Boot"],
+  businessUnit: "IT",
+  panelists: ["John Doe", "Jane Smith", "Alex Johnson", "Emily Brown"],
+  interviewRounds: [
+      { name: "Round 1", interviewers: ["John Doe", "Jane Smith"] },
+      { name: "Round 2", interviewers: ["Alex Johnson", "Emily Brown"] }
+  ],
+  location: "Bhubaneswar",
+  hrRecruiter: "john@example.com",
+  requisitionStatus: "PENDING",
+  hrApprovalStatus: "PENDING",
+  buApprovalStatus: "PENDING",
+  financeApprovalStatus: "PENDING",
+  createdAt: "2023-01-31T10:00:00Z",
+  createdBy:"abc@example.com"
 }];
 class RequisitionRepository implements Repository<Requisition, string> {
   
@@ -49,6 +92,22 @@ class RequisitionRepository implements Repository<Requisition, string> {
   }
   delete(entity: Requisition): Requisition {
     throw new Error('Method not implemented.');
+  }
+  readByRole(role:string,email:string,page: number, pageSize: number):Requisition[] | undefined {
+    
+    let filteredData: Requisition[];
+    if (role===roles.HR_RECRUITER)
+      filteredData = data.filter((req) => req.hrRecruiter === email); //filtering data for hr-recruiter
+    else if (role===roles.HIRING_MANAGER)
+      filteredData = data.filter((req) => req.createdBy === email); //filtering data for hiring manager
+    else 
+      return undefined;
+
+    const startIndex = (page - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    const paginatedData = filteredData.slice(startIndex, endIndex); //creating data with paginations
+
+  return paginatedData;
   }
 }
 

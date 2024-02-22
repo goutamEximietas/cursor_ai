@@ -7,6 +7,7 @@ import ErrorResponseHandler from './handlers/ErrorResponseHandler';
 import candidateRoute from './routes/candidate.routes';
 import customResponseMiddleware from './routes/middleware/customResponse.middleware';
 import requisitionRoute from './routes/requisition.routes';
+import requisitionsRoute from './routes/requisitions.routes';
 import userRoute from './routes/users.routes'
 import * as swaggerDocument from './swagger.json';
 import { envConfiguration } from './configs/env.config';
@@ -26,7 +27,7 @@ function App(params: IApp): Express {
   
   app.use(cors({
     origin:"http://localhost:3000",
-    methods:"GET,POST,PUT,DELETE",
+    methods:"GET,POST,PUT,DELETE,PATCH",
     credentials:true
   }))
   app.use(session({
@@ -40,6 +41,7 @@ function App(params: IApp): Express {
   // route-middlewares
   app.use(userRoute())
   app.use('/requisition', requisitionRoute());
+  app.use('/requisitions',requisitionsRoute())
   app.use('/candidate', candidateRoute());
 
   app.use('/', swaggerUi.serve, swaggerUi.setup(swaggerDocument));

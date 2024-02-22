@@ -24,4 +24,5 @@ export interface Requisition {
   buApprovalStatus?: "PENDING"|"APPROVED"|"REJECTED";
   financeApprovalStatus?: "PENDING"|"APPROVED"|"REJECTED";
   createdAt?: string;
+  createdBy?: string;
 }
