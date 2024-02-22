@@ -1,0 +1,65 @@
+//jwt functions
+import * as Jwt from 'jsonwebtoken';
+import { envConfiguration } from '../configs/env.config';
+const accessTokenExpiryTime =
+  envConfiguration.ENVIRONMENT === envConfiguration.DEV_ENVIROMENT_NAME
+    ? '1h'
+    : '30m';
+const refreshTokenExpiryTime =
+  envConfiguration.ENVIRONMENT === envConfiguration.DEV_ENVIROMENT_NAME
+    ? '2h'
+    : '7d';
+interface IGenerateJWTToken {
+  payload: string | object | Buffer;
+  secret: string;
+  type: 'access' | 'refresh';
+  algorithm?: 'HS256';
+}
+export const generateJWTToken = ({
+  payload,
+  secret,
+  type,
+  algorithm = 'HS256',
+}: IGenerateJWTToken) => {
+  try {
+    let JWTToken = Jwt.sign(payload, secret, {
+      expiresIn:
+        type === 'access' ? accessTokenExpiryTime : refreshTokenExpiryTime,
+      algorithm,
+    });
+    return {
+      success: true,
+      message: 'Successfully generated JWT Token',
+      data: { token: JWTToken },
+    };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error?.message ?? 'Failed to generate JWT Token',
+      data: error,
+    };
+  }
+};
+export const verifyJWTToken = (token: string, secret: string) => {
+  try {
+
+    const decodedToken = Jwt.verify(token, secret);
+    return {
+      success: true,
+      message: 'JWT Token verified successfully',
+      data: decodedToken,
+    };
+  } catch (error: any) {    
+    if (error.name === 'TokenExpiredError') {
+      return null;
+    } else if (error.name === 'JsonWebTokenError') {
+      return {
+        success: false,
+        message: 'Invalid Token',
+        data: null,
+      };
+    } else {
+      throw error;
+    }
+  }
+};

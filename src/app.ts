@@ -1,10 +1,16 @@
 import { Express } from 'express';
+import cors from 'cors'
+import session from "express-session"
+import passport from "passport"
 import swaggerUi from 'swagger-ui-express';
 import ErrorResponseHandler from './handlers/ErrorResponseHandler';
 import candidateRoute from './routes/candidate.routes';
 import customResponseMiddleware from './routes/middleware/customResponse.middleware';
 import requisitionRoute from './routes/requisition.routes';
+import userRoute from './routes/users.routes'
 import * as swaggerDocument from './swagger.json';
+import { envConfiguration } from './configs/env.config';
+require('dotenv').config();
 
 interface IApp {
   app: Express;
@@ -17,8 +23,22 @@ function App(params: IApp): Express {
 
   // pre-route middlewares
   app.use(customResponseMiddleware);
+  
+  app.use(cors({
+    origin:"http://localhost:3000",
+    methods:"GET,POST,PUT,DELETE",
+    credentials:true
+  }))
+  app.use(session({
+      secret: envConfiguration.SESSION_SECRET,
+      resave: false,
+      saveUninitialized: true,
+  }))
+  app.use(passport.initialize())
+  app.use(passport.session())
 
   // route-middlewares
+  app.use(userRoute())
   app.use('/requisition', requisitionRoute());
   app.use('/candidate', candidateRoute());
 

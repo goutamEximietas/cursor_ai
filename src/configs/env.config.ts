@@ -3,4 +3,14 @@ dotenv.config()
 
 export const envConfiguration = {
   PORT: process.env.PORT || 5000,
+  ENVIRONMENT: process.env.NODE_ENV,
+  JWT_SECRET: process?.env?.JWT_SECRET ?? '',
+  REFRESH_TOKEN_SECRET: process?.env?.REFRESH_TOKEN_SECRET ?? '',
+  AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
+  AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+  AWS_SIGNATURE_VERSION: process.env.AWS_SIGNATURE_VERSION,
+  AWS_REGION: process.env.AWS_REGION,
+  AWS_BUCKET_NAME: process.env.AWS_BUCKET_NAME,
+  DEV_ENVIROMENT_NAME: 'development',
+  SESSION_SECRET:process.env?.SESSION_SECRET??'Testing',
 }
