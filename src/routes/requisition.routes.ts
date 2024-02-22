@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import { Requisition } from '../database/models/Requisition.models';
 import RequisitionService from '../services/Requisition.service';
+import { statusSchema } from '../validations/requisition.validations';
 import {requisitionSchema} from "../validations/requisitions.validations";
 // import { string } from 'joi';
 
@@ -27,6 +28,34 @@ function requisition() {
     }
   });
 
+  
+
+  router.patch('/:requisitionID',(req: Request, res: Response, next: NextFunction) => {//to update the verification status of the requisition
+    try {
+      const requisitionID:string = req?.params?.requisitionID??"";
+      const role:string = "FINANCE"; //we can get the role from token
+      const {error,value} = statusSchema.validate(req?.body);
+
+      // console.log(result);
+      if (error){
+        const  errorData=error.details.map((detail) => detail.message)
+        return res.error("Please enter a correct verification status",errorData,"REQUISITION-PATCHJOI",400)
+      }
+      const status = value?.status??"";
+      const response: Requisition | undefined | string = service.updateStatus(requisitionID,status,role)
+      if (response === undefined) {
+        // throw new Error("No requisitions found")
+        return res.error("No requisitions found",null,'REQUISITION-PATCHSTATUS',404);
+      }
+      if (typeof response=== 'string'){
+        return res.error(response,undefined,undefined,409)
+      }
+      
+      return res.success("Requisition status updated succesfully",response)
+    } catch (err: any) {
+      next(err);
+    }
+  })
   router.post("/",(req:Request,res:Response,next: NextFunction)=>{//to create a requisition and store it in the database
     try{
       const { error, value } = requisitionSchema.validate(req?.body); //joi validations for userInput

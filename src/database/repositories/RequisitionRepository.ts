@@ -1,6 +1,6 @@
 import { Requisition } from '../models/Requisition.models';
 import Repository from '../repository';
-import {roles} from "../../utils/constants.utils"
+import {approvalStatus, roles} from "../../utils/constants.utils"
 let data: Requisition[] = [{
   requisitionID: "1234567890",
   jobDescription: "Develop and maintain web applications",
@@ -92,6 +92,39 @@ class RequisitionRepository implements Repository<Requisition, string> {
   }
   delete(entity: Requisition): Requisition {
     throw new Error('Method not implemented.');
+  }
+  updateStatus(requisitionID:string,status:"APPROVED" | "REJECTED",role:string): Requisition | undefined | string{
+    const requisitionToUpdate:Requisition | undefined = data.find((req) => req.requisitionID === requisitionID);
+
+    if (requisitionToUpdate===undefined){
+      return undefined
+    }
+    if (role===roles.HR)
+      if (requisitionToUpdate.hrApprovalStatus===approvalStatus.PENDING)
+        requisitionToUpdate.hrApprovalStatus=status;
+      else
+        return "HR has already updated the status"
+    else if (role === roles.BU)
+      if (requisitionToUpdate.buApprovalStatus===approvalStatus.PENDING)
+        requisitionToUpdate.buApprovalStatus=status;
+      else
+        return "BU has already updated the status"
+    else if (role === roles.FINANCE)
+      if (requisitionToUpdate.financeApprovalStatus===approvalStatus.PENDING)
+        requisitionToUpdate.financeApprovalStatus=status;
+      else
+        return "FINANCE has already updated the status"
+    else
+      return undefined
+
+    if(requisitionToUpdate.hrApprovalStatus===approvalStatus.APPROVED &&  requisitionToUpdate.buApprovalStatus===approvalStatus.APPROVED && requisitionToUpdate.financeApprovalStatus===approvalStatus.APPROVED){
+      requisitionToUpdate.requisitionStatus=approvalStatus.APPROVED;
+    }
+    if(requisitionToUpdate.hrApprovalStatus===approvalStatus.REJECTED ||  requisitionToUpdate.buApprovalStatus===approvalStatus.REJECTED || requisitionToUpdate.financeApprovalStatus===approvalStatus.REJECTED){
+      requisitionToUpdate.requisitionStatus=approvalStatus.REJECTED;
+    }
+
+    return requisitionToUpdate;
   }
   readByRole(role:string,email:string,page: number, pageSize: number):Requisition[] | undefined {
     
