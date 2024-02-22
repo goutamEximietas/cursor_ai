@@ -21,6 +21,7 @@ app = App({ app });
 
 const port = Number(envConfiguration?.PORT ?? 5000);
 
+
 app.listen(port, () => {
   console.log(`[server]: Server is running at http://localhost:${port}`);
 });

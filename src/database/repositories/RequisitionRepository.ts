@@ -37,10 +37,11 @@ class RequisitionRepository implements Repository<Requisition, string> {
     // throw new Error('Method not implemented.');
     return data.find((req) => req.requisitionID === requisitionID);
 
-    return data[0]; //change it to get responses from database
+    // return data[0]; //change it to get responses from database
   }
   create(entity: Requisition): Requisition {
     // database entry
+    data.push(entity);
     return entity;
   }
   update(entity: Requisition): Requisition {

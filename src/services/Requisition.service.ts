@@ -7,6 +7,10 @@ class RequisitionService {
   public getRequisitionById(requisitionID:string):Requisition | undefined{
     return this.repository.readById(requisitionID);
   }
+
+  public create(requisitionObject:Requisition):Requisition | undefined{
+    return this.repository.create(requisitionObject);
+  }
 }
 
 export default RequisitionService;
