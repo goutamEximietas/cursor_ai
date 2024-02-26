@@ -1,4 +1,6 @@
+
 import { User, UserAttributes } from '../models/User.models';
+
 import Repository from '../repository';
 
 let arr: any[]=[{ email: 'debasis.das@eximietas.design', role: 'HIRING_MANAGER',token:[""] }];

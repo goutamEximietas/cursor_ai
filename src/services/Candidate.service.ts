@@ -1,51 +1,103 @@
-import { v4 as uuidv4 } from 'uuid';
+// import { v4 as uuidv4 } from 'uuid';
 import { Candidates } from '../database/models/Candidates.models';
-import CandidateRepository from '../database/repositories/Candidate.repository';
+import { CandidateRepository } from '../database/repositories/Candidate.repository';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
-  // public candidateID = uuidv4();
-  public createCandidate({ candidateID, name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,
-    isValid,
-    createdAt,
-    updatedAt,
-    createdBy, }: Candidates): Candidates {
 
-    // Business logic for candidate creation and validation   
-    const newCandidate: Candidates = {
-      candidateID: uuidv4() as `${string}-${string}-${string}-${string}-${string}`,
-      name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,
-      isValid,
-      createdAt,
-      updatedAt,
-      createdBy,
-    };
-
-    const candidateArray = this.repository.read();
-    console.log(candidateArray);
-    const existingCandidate = candidateArray?.some(candidate => candidate?.email === newCandidate?.email || candidate?.phone === newCandidate?.phone);
-    if (existingCandidate) {
-      throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
+  //Create candidate
+  async createCandidate({ name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey }: Candidates) {
+    try {
+      // const existingCandidate = await this.repository.readByEmailPhone(email, phone);
+      // console.log("adsasd"+existingCandidate)
+      // if (existingCandidate) {
+      //   throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
+      // }
+      const newCandidate: Candidates = {
+        name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey
+      };
+      return await this.repository.create(newCandidate);
+    } catch (error: any) {
+      // console.log(error)
+      if(error?.name==='SequelizeUniqueConstraintError'){
+        throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
+      }
+      throw error;
     }
-    return this.repository.create(newCandidate);
+
   }
-
-
   //logic for getting the details of the individual candidate
 
-  getCandidateDetails(candidateID: string): Candidates | undefined  {
-    try {      
-      const candidateArray = this.repository.read();
-      const isValid=candidateArray?.some(candidate=>candidate?.isValid);
-      const matchId=candidateArray?.find(candidate=>candidate?.candidateID==candidateID);
-      if(!isValid||!candidateID||!matchId){
-        throw {statusCode: 404, message: 'Candidate with this candidate id not found'};
+  async getCandidateDetails(candidateID: string) {
+    try {
+      const candidateDetails = await this.repository.readById(candidateID);
+      if (!candidateDetails) {
+        throw { statusCode: 404, message: 'Candidate with this candidate id not found' };
       }
-      return this.repository.readById(candidateID);
+      return candidateDetails;
     } catch (error: any) {
       throw error; // Rethrow the custom error
     }
-}
+  }
 
-}
+  //getting all the candidates
+  async getCandidates(page: number = 1, pageSize: number = 10) {
+    try {
+      const startIndex = (page - 1) * pageSize;
+      const endIndex = startIndex + pageSize;
+
+      if (startIndex < 0 || endIndex <= 0 || isNaN(page) || isNaN(pageSize)) {
+        throw { statusCode: 400, message: 'Invalid pagination parameters' };
+      }
+      const candidateArray = await this.repository.read();
+      if (!candidateArray) {
+        throw { statusCode: 404, message: 'No candidates found' };
+      }
+      const paginatedCandidates = candidateArray?.slice(startIndex, endIndex);
+      if (paginatedCandidates.length > 0 || undefined) {
+        return paginatedCandidates;
+      } else {
+        throw { statusCode: 400, message: 'No candidates found for the specified page' };
+      }
+    } catch (error: any) {
+      throw error; // Rethrow the custom error
+    }
+  }
+
+  //update candidate details
+  async updateCandidate(candidateID: string, updatedFields: Partial<Candidates>) {
+    try {
+      // const existingCandidate=await this.repository.readByEmailPhone(updatedFields.email,updatedFields.phone);
+      // if (existingCandidate) {
+      //   throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
+      // }
+      const updatedCandidate = await this.repository.update(candidateID, updatedFields);
+      return updatedCandidate;
+
+    } catch (error: any) {
+      if(error?.name==='SequelizeUniqueConstraintError'){
+        throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
+      }
+      throw error;
+    }
+  }
+//delete
+async deleteCandidate(candidateID: string) {
+      try {
+        const existingCandidate = await this.repository.readById(candidateID);
+          
+        if (!existingCandidate) {
+          throw { statusCode: 404, message: 'Candidate with this candidate id not found' };
+        }
+
+        await this.repository.delete(candidateID);
+
+        return { message: 'Candidate deleted successfully' };
+      } catch (error: any) {
+        throw error;
+      }
+    }
+  }
+
+
 export default CandidateService;

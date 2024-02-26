@@ -5,6 +5,7 @@ import passport from "passport"
 import swaggerUi from 'swagger-ui-express';
 import ErrorResponseHandler from './handlers/ErrorResponseHandler';
 import candidateRoute from './routes/candidate.routes';
+import candidatesRoute from './routes/candidates.routes';
 import customResponseMiddleware from './routes/middleware/customResponse.middleware';
 import requisitionRoute from './routes/requisition.routes';
 import requisitionsRoute from './routes/requisitions.routes';
@@ -45,6 +46,7 @@ function App(params: IApp): Express {
   app.use('/requisition',auth, requisitionRoute());
   app.use('/requisitions',auth,requisitionsRoute())
   app.use('/candidate', candidateRoute());
+  app.use('/candidates',candidatesRoute());
 
   app.use('/', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 

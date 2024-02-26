@@ -9,12 +9,10 @@ export interface UserAttributes {
   isValid: boolean;
   token?: string[];
 }
-
 export interface UserToken {
   accessToken: string;
   refreshToken: string;
 }
-
 // Define the User model
 export const User = sequelize.define('User', {
   email: {

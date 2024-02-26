@@ -1,29 +1,74 @@
-
+import {  Sequelize } from 'sequelize';
 import { Candidates } from '../models/Candidates.models';
-// import Repository from '../repository';
 
-// class CandidateRepository implements Repository<Candidates, string> {
-class CandidateRepository{
-  public candidates: Candidates[] = [];
-  read(): Candidates[] {
-    return this.candidates;
+const sequelize = new Sequelize({
+  dialect: 'postgres',
+  host: 'localhost',
+  username: 'postgres',
+  password: 'postgres',
+  database: 'xceedhire',
+});
+
+const CandidateModel = Candidates(sequelize);
+
+export class CandidateRepository {
+
+  async read() {
+    return CandidateModel.findAll({
+      where: {
+        isCandidateValid: true
+      }
+    });
   }
-  readById(candidateID: string): Candidates | undefined {
-    return this.candidates.find((req) => req.candidateID === candidateID);
-    // throw new Error('Method not implemented.');
+
+  async readById(candidateID: any) {
+    return CandidateModel.findOne({
+      where: {
+        isCandidateValid: true,
+        candidateID: candidateID
+      }
+    });
   }
-  create(entity: Candidates): Candidates {
-    // database entry
-    this.candidates.push(entity);
-    return entity;
+  async readByEmailPhone(email: any, phone: any) {
+    console.log({phone,email})
+    return CandidateModel.findOne({
+      where: {
+        email: email,
+       phone:phone
+      },
+  
+    });
   }
-  update(entity: Candidates): Candidates {
-    throw new Error('Method not implemented.');
+
+
+  async create(data: any) {
+    return CandidateModel.create(data);
   }
-  delete(entity: Candidates): Candidates {
-    throw new Error('Method not implemented.');
+
+  async update(candidateID: any, data: any) {
+    const candidate = await CandidateModel.findOne({
+      where: {
+        candidateID: candidateID,
+        isCandidateValid: true
+      }
+    });
+    if (!candidate) {
+      throw new Error('Candidate not found');
+    }
+
+    Object.assign(candidate, data);
+    return candidate.save();
   }
+
+  async delete(candidateID: any) {
+    return CandidateModel.destroy({
+      where: { candidateID }
+    });
+  }
+
 }
 
-export default CandidateRepository;
+// export default  CandidateRepository();
+
+
 
