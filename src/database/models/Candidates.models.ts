@@ -4,7 +4,7 @@ import { DataTypes,Sequelize } from 'sequelize';
 
 interface PhoneAttributes {
     countryCode: string;
-    number: number;
+    number: string;
   }
 export interface Candidates{
     candidateID?: UUID;
@@ -75,11 +75,11 @@ export const Candidates = (sequelize: Sequelize) => {
     createdBy: {
       type: DataTypes.STRING,
       allowNull: false,
-      defaultValue: 'zombie'
-    //   references: {
-    //     model: 'User', // Assuming your user model is named 'User'
-    //     key: 'email',
-    //   },
+      // defaultValue: 'zombie'
+      references: {
+        model: 'User', // Assuming your user model is named 'User'
+        key: 'email',
+      },
     },
   });
 };

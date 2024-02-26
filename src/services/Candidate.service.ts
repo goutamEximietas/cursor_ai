@@ -1,24 +1,35 @@
 // import { v4 as uuidv4 } from 'uuid';
+import UserRepository from '../database/repositories/UserRepository';
 import { Candidates } from '../database/models/Candidates.models';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
+  private userRepository: UserRepository=new UserRepository();
 
   //Create candidate
-  async createCandidate({ name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey }: Candidates) {
+  async createCandidate({ name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,createdBy }: Candidates) {
     try {
       // const existingCandidate = await this.repository.readByEmailPhone(email, phone);
       // console.log("adsasd"+existingCandidate)
       // if (existingCandidate) {
       //   throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
       // }
+
+     
       const newCandidate: Candidates = {
-        name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey
+        name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,createdBy
       };
+      const userDetails=this.userRepository.readById((newCandidate as any).createdBy);
+      if ('role' in userDetails) {
+        if(userDetails.role!="HR_RECRUITER"){
+          throw {statusCode:401,message:"You are not authorized to create applicant profile"}
+        }
+      }
+      
+
       return await this.repository.create(newCandidate);
     } catch (error: any) {
-      // console.log(error)
       if(error?.name==='SequelizeUniqueConstraintError'){
         throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
       }

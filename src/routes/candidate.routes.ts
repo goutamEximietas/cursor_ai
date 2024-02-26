@@ -3,6 +3,7 @@ import CandidateService from '../services/Candidate.service';
 import { Candidates } from '../database/models/Candidates.models';
 import { candidateSchema } from '../validations/candidate.validations';
 import auth from './middleware/auth.middleware';
+import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
 
 function candidate() {
   const router = Router();
@@ -10,6 +11,7 @@ function candidate() {
 
   router.post('/', auth, async(req: Request, res: Response, next: NextFunction) => {
   try {
+    const createdBy=(req as any)?.user?.email??"";
     const { name, email, phone, currentCTC, expectedCTC, noticePeriod } = req.body;
     const errorValidation = candidateSchema?.validate(req.body);
     if (errorValidation?.error) {
@@ -23,6 +25,7 @@ function candidate() {
       expectedCTC: expectedCTC,
       noticePeriod: noticePeriod,
       resumeFileKey: 'string',
+      createdBy: createdBy
     };
     const response = await candidateService.createCandidate(data);
     if (!response) {
@@ -34,6 +37,23 @@ function candidate() {
     next(error);
   }
 });
+
+//Creating presigned url
+router.get(
+  '/createPresignedURL',auth,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const getPresignedResponse = await createPresignedURL();
+      res.success(
+        'Succcessfuuly crated presigned url',
+        getPresignedResponse.data,
+        200,
+      );
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
   //get api for individual candidates
   router.get('/:candidateID', auth, async(req: Request, res: Response, next: NextFunction) => {
@@ -65,8 +85,30 @@ function candidate() {
   });
 
   //Delete api for
- 
 
+   //This is for getting the downloadable link
+   router.get(
+    '/:candidateID/resume',auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        // console.log({ key: req?.body?.key ?? '' });
+        const candidateID: string = req?.params?.candidateID ?? "";
+        const getCandidateDetails = await candidateService.getCandidateDetails(candidateID);
+        let key = req.body.key;
+        if ('resumeFileKey' in getCandidateDetails) {
+          key=getCandidateDetails.resumeFileKey;
+        }
+        const getPresignedResponse = await getS3DocumentURL({ Key: key });
+        res.success(
+          'Succcessfuuly crated presigned url',
+          getPresignedResponse.data,
+          200,
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   return router;
 }
 

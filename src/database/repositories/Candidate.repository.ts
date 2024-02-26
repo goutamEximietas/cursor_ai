@@ -1,12 +1,13 @@
 import {  Sequelize } from 'sequelize';
+require('dotenv').config();
 import { Candidates } from '../models/Candidates.models';
 
 const sequelize = new Sequelize({
-  dialect: 'postgres',
-  host: 'localhost',
-  username: 'postgres',
-  password: 'postgres',
-  database: 'xceedhire',
+  dialect: 'postgres', // or 'mysql', 'sqlite', etc.
+  host: 'localhost',    // your database host
+  username: process.env.DATABASE_USERNAME,
+  password: process.env.DATABASE_PASSWORD,
+  database: process.env.DATABASE_NAME,
 });
 
 const CandidateModel = Candidates(sequelize);
@@ -30,7 +31,6 @@ export class CandidateRepository {
     });
   }
   async readByEmailPhone(email: any, phone: any) {
-    console.log({phone,email})
     return CandidateModel.findOne({
       where: {
         email: email,

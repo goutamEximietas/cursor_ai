@@ -7,10 +7,6 @@
   },
   "servers": [
     {
-      "url": "https://virtserver.swaggerhub.com/GANESHBEHERA_1/career/1.0.0",
-      "description": "SwaggerHub API Auto Mocking"
-    },
-    {
       "url": "localhost:5000",
       "description": "local server"
     }
@@ -2989,9 +2985,17 @@
             "example": "john.doe@example.com"
           },
           "phone": {
-            "type": "integer",
-            "description": "Candidate's phone number (must be unique)",
-            "example": 5551234567
+            "type": "object",
+            "properties": {
+              "countryCode": {
+                "type": "string",
+                "example": "+91"
+              },
+              "number": {
+                "type": "string",
+                "example": "9080999937"
+              }
+            }
           },
           "currentCTC": {
             "type": "integer",
