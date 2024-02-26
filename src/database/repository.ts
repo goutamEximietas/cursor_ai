@@ -8,7 +8,7 @@
 export default interface Repository<T, K> {
   read(): T[]
   readById(id: K): Promise<T | undefined>
-  create(entity: T): T
+  create(entity: T): Promise<T>
   update(entity: T): Promise<T | undefined>
   delete(entity: T): T
   

@@ -1,4 +1,4 @@
-import sequelize from "./connection.database";
+import {sequelize} from "./connection.database";
 
 const dbConnection = () => {
     sequelize.sync().then(() => {

@@ -4,14 +4,8 @@ class UserService {
   private repository: UserRepository = new UserRepository();
 
  // methods
-  public createUser({ email, role, isValid,name }: UserAttributes): UserAttributes {
-    const newUser: UserAttributes = {
-      email,
-      name,
-      role,
-      isValid
-    };
-    return this.repository.create(newUser);
+  public createUser(entity: UserAttributes): Promise<UserAttributes> {
+    return this.repository.create(entity);
   }
   public readUser(email:string) {
     return this.repository.readById(email);

@@ -13,6 +13,7 @@ class RequisitionService {
 
 
   public async getRequisitionsByRole(role:string,email:string,page:number,pageSize:number):Promise<IRequisition[] | undefined>{ //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
+console.log(page,pageSize)
     return this.repository.readByRole(role,email,page,pageSize);
   }
 

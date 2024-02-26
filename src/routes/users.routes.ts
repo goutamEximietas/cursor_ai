@@ -166,6 +166,7 @@ function user() {
         accessToken: accessTokenResponse.data.token,
         refreshToken: refreshTokenResponse.data.token,
       };
+      blackListedToken.push(refreshToken);
       return res.success("Successfully token get generated and logged in",tokenData,200);
     } catch (error: any) {
         next(error);

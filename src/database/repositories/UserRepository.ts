@@ -17,10 +17,8 @@ class UserRepository implements Repository<UserAttributes, string> {
       return undefined;
     }
   }
-  create(entity: UserAttributes): UserAttributes {
-    // database entry
-    arr.push(entity);
-    return entity;
+  create(entity: UserAttributes): Promise<UserAttributes> {
+    throw Error('Not Implemented')
   }
   async update(entity: UserAttributes): Promise<UserAttributes | undefined> {
     const user = await User.findOne({ where: { email:entity.email } });

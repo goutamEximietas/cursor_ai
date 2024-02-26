@@ -1,5 +1,5 @@
 import { DataTypes } from 'sequelize';
-import sequelize from '../../database/connection.database';
+import {sequelize} from '../../database/connection.database';
 import { approvalStatus, requisitionStatus } from '../../utils/constants.utils';
 interface IInterviewRound {
   name?: string;

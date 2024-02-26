@@ -1,80 +1,10 @@
-import { Requisition } from '../models/Requisition.models';
-// import Repository from '../repository';
+import { IRequisition,Requisition } from '../models/Requisition.models';
+import Repository from '../repository';
 import {approvalStatus, roles} from "../../utils/constants.utils"
-let data: Requisition[] = [{
-  requisitionID: "1234567890",
-  jobDescription: "Develop and maintain web applications",
-  band: "B1",
-  grade: "G4",
-  title: "Software Engineer",
-  skills: ["TypeScript", "React", "Node.js"],
-  businessUnit: "Software Development",
-  panelists: ["John Doe", "Jane Smith"],
-  interviewRounds: [
-    {
-      name: "Technical Interview",
-      interviewers: ["John Doe"]
-    },
-    {
-      name: "HR Interview",
-      interviewers: ["Jane Smith"]
-    }
-  ],
-  location: "Remote",
-  hrRecruiter: "john@example.com",
-  requisitionStatus: "PENDING",
-  hrApprovalStatus: "APPROVED",
-  buApprovalStatus: "APPROVED",
-  financeApprovalStatus: "PENDING",
-  createdAt: "2024-01-01T00:00:00Z",
-  createdBy: "abc@example.com"
-},{
-  requisitionID: "12345",
-  jobDescription: "Senior Software Engineer",
-  band: "Band A",
-  grade: "Grade 5",
-  title: "Software Engineer",
-  skills: ["Java", "Spring Boot"],
-  businessUnit: "IT",
-  panelists: ["John Doe", "Jane Smith", "Alex Johnson", "Emily Brown"],
-  interviewRounds: [
-      { name: "Round 1", interviewers: ["John Doe", "Jane Smith"] },
-      { name: "Round 2", interviewers: ["Alex Johnson", "Emily Brown"] }
-  ],
-  location: "Bhubaneswar",
-  hrRecruiter: "john@example.com",
-  requisitionStatus: "PENDING",
-  hrApprovalStatus: "PENDING",
-  buApprovalStatus: "PENDING",
-  financeApprovalStatus: "PENDING",
-  createdAt: "2024-01-30T10:00:00Z",
-  createdBy: "abcd@example.com"
-},{
-  requisitionID: "67890",
-  jobDescription: "Senior Software Engineer2",
-  band: "Band A",
-  grade: "Grade 5",
-  title: "Software Engineer",
-  skills: ["Java", "Spring Boot"],
-  businessUnit: "IT",
-  panelists: ["John Doe", "Jane Smith", "Alex Johnson", "Emily Brown"],
-  interviewRounds: [
-      { name: "Round 1", interviewers: ["John Doe", "Jane Smith"] },
-      { name: "Round 2", interviewers: ["Alex Johnson", "Emily Brown"] }
-  ],
-  location: "Bhubaneswar",
-  hrRecruiter: "john@example.com",
-  requisitionStatus: "PENDING",
-  hrApprovalStatus: "PENDING",
-  buApprovalStatus: "PENDING",
-  financeApprovalStatus: "PENDING",
-  createdAt: "2023-01-31T10:00:00Z",
-  createdBy:"abc@example.com"
-}];
-// class RequisitionRepository implements Repository<Requisition, string> {
-class RequisitionRepository{
+
+class RequisitionRepository implements Repository<IRequisition, string> {
   
-  read(): Requisition[] {
+  read(): IRequisition[] {
     throw new Error('Method not implemented.');
   }
   async readById(requisitionID: string): Promise<IRequisition | undefined> {
@@ -88,7 +18,7 @@ class RequisitionRepository{
     const responseData = await Requisition.create(entity as Omit<any, string>);
     return responseData as IRequisition;
   }
-  update(entity: IRequisition): IRequisition {
+  update(entity: IRequisition): Promise<IRequisition> {
     throw new Error('Method not implemented.');
   }
   delete(entity: IRequisition): IRequisition {

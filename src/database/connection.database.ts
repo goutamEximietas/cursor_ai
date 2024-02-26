@@ -10,8 +10,8 @@ export const sequelize = new Sequelize({
     database: process.env.DATABASE_NAME,
   });
 
-export const dbConnection = ()=>{
-  sequelize.sync().then(() => {
-    console.log("Database is ready");
-  });
-}
+// export const dbConnection = ()=>{
+//   sequelize.sync().then(() => {
+//     console.log("Database is ready");
+//   });
+// }

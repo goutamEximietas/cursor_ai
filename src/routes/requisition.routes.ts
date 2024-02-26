@@ -3,7 +3,6 @@ import { IRequisition } from '../database/models/Requisition.models';
 import RequisitionService from '../services/Requisition.service';
 import { statusSchema } from '../validations/requisition.validations';
 import {requisitionSchema} from "../validations/requisitions.validations";
-import { User } from '../database/models/User.models';
 import { v4 as uuidv4 } from 'uuid';
 import { roles } from '../utils/constants.utils';
 
@@ -32,7 +31,7 @@ function requisition() {
 
   router.patch('/:requisitionID',async (req: Request, res: Response, next: NextFunction) => {//to update the verification status of the requisition
     try {
-      const user:User|undefined=req?.user??"";
+      const user:any=req?.user??"";
       const role:string=user?.role??"";
       const requisitionID:string = req?.params?.requisitionID??"";
       const {error,value} = statusSchema.validate(req?.body);
@@ -58,7 +57,7 @@ function requisition() {
   })
   router.post("/",async(req:Request,res:Response,next: NextFunction)=>{//to create a requisition and store it in the database
     try{
-      const user:User|undefined=req?.user??"";
+      const user:any=req?.user??"";
       const email:string=user?.email??"";
       const role = user?.role??"";
       if (role !== roles.HIRING_MANAGER){
