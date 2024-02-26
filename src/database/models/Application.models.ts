@@ -2,7 +2,6 @@ import { DataTypes } from 'sequelize';
 import sequelize from '../../database/connection.database';
 import { applicationStatus } from 'utils/constants.utils';
 
-
 export interface PhoneAttributes {
   countryCode: string;
   number: number;
@@ -28,11 +27,15 @@ export interface ApplicationAttributes {
   createdBy: string;
 }
 
-const applicationStatusEnumValues = Object.values(applicationStatus) as string[]
-
 export const ApplicationModel = sequelize.define(
   'Application',
   {
+    uniqueApplicationID: {
+      type: DataTypes.UUIDV4,
+      primaryKey: true,
+      defaultValue: DataTypes.UUIDV4,
+      allowNull: false,
+    },
     applicationID: {
       type: DataTypes.UUID,
       unique: true,
@@ -83,11 +86,13 @@ export const ApplicationModel = sequelize.define(
       allowNull: false
     },
     applicationStatus: {
-      type: DataTypes.ENUM(...applicationStatusEnumValues),
+      type: DataTypes.ENUM('PENDING', 'ACTIVE', 'ACCEPTED', 'REJECTED'),
       allowNull: false,
     },
     createdBy: {
       type: DataTypes.STRING,
       allowNull: false,
     },
-  });
+  },
+  {},
+);

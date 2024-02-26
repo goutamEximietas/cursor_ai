@@ -7,125 +7,58 @@
   },
   "servers": [
     {
+      "url": "https://virtserver.swaggerhub.com/GANESHBEHERA_1/career/1.0.0",
+      "description": "SwaggerHub API Auto Mocking"
+    },
+    {
       "url": "localhost:5000",
       "description": "local server"
     }
   ],
   "paths": {
-    "/user/signup/google": {
-      "post": {
-        "tags": [
-          "user"
-        ],
-        "summary": "Initiate google signin",
-        "description": "Redirect users to Google for authentication.",
-        "parameters": [
-          {
-            "name": "redirect_uri",
-            "in": "query",
-            "description": "Redirect URI after Google authentication",
-            "required": true,
-            "style": "form",
-            "explode": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "state",
-            "in": "query",
-            "description": "State parameter for security (optional)",
-            "required": false,
-            "style": "form",
-            "explode": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "302": {
-            "description": "Redirect to Google Sign-In page",
-            "headers": {
-              "Location": {
-                "style": "simple",
-                "explode": false,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": true,
-                  "message": "Internal server error",
-                  "code": "fileName-functionName"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/signup/google/callback": {
+    "/user/authentication": {
       "get": {
         "tags": [
           "user"
         ],
-        "summary": "Callback after Google Sign-In",
-        "description": "Handle the callback after user authentication on Google.",
-        "parameters": [
-          {
-            "name": "code",
-            "in": "query",
-            "description": "Authorization code from Google",
-            "required": true,
-            "style": "form",
-            "explode": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "state",
-            "in": "query",
-            "description": "State parameter (optional)",
-            "required": false,
-            "style": "form",
-            "explode": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "summary": "On success, redirect Url by the google",
+        "description": "Redirect users to this route after successful authentication.",
         "responses": {
-          "201": {
-            "description": "User successfully authenticated and created",
+          "200": {
+            "description": "Login Successfully",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "User authenticated successfully.",
-                  "user": {
-                    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-                    "name": "John Doe",
-                    "email": "john.doe@example.com"
+                  "success": true,
+                  "message": "Login Successfully",
+                  "data": {
+                    "accessToken": "gdafgisafuoiuimsfmsfjsfkfsasdlfjmvf",
+                    "refreshToken": "hkjhakfahsfiuhsiufhtjrkghjrejgiregre"
                   }
                 }
               }
             }
           },
+          "401": {
+            "description": "Login failed due to not a authenticated user",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Login Failed",
+                  "code": "UR-AUTH-1"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error",
             "content": {
               "application/json": {
                 "example": {
-                  "success": true,
-                  "message": "Internal server error",
-                  "code": "fileName-functionName"
+                  "success": false,
+                  "message": "Error while Reading user!||Unable to generate access token||Unable to generate refresh token||Error while updating user!",
+                  "stack": "some error stack where the error got generated"
                 }
               }
             }
@@ -133,7 +66,79 @@
         }
       }
     },
-    "/user/logout": {
+    "/token/refresh": {
+      "post": {
+        "tags": [
+          "user"
+        ],
+        "summary": "called to generate new access token and refresh token",
+        "description": "when a access token got invalid to regenerate it we use the refresh token",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "refreshToken": "kjjjkkauwtinmkfrygdetujkaojcmakacsad"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "User successfully logged in",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Successfully token get generated and logged in",
+                  "data": {
+                    "accessToken": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+                    "refreshToken": "hyi677had7ujjjyysuyfy77gtr345679njgfdert"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No refresh token found in body",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "No refresh token found in body",
+                  "code": "UR-RT-1"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refresh token Expired",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Refresh token Expired || Invalid refresh token",
+                  "code": "UR-RT-2 || UR-RT-3"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal server error || Error while updating user!||Unable to generate refresh token||Unable to generate access token||Error while Reading user!",
+                  "stack": "error message and where the error get generated"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logout": {
       "post": {
         "tags": [
           "user"
@@ -142,12 +147,12 @@
         "description": "on logging out, the cookies, if any should be clear and any authorization token should be revoked.",
         "responses": {
           "200": {
-            "description": "User logged out succesfully.",
+            "description": "Token has been blacklisted and Yoy Logged out successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "User logged out succesfully"
+                  "message": "Token has been blacklisted and Yoy Logged out successfully || Already in black list"
                 }
               }
             }
@@ -157,75 +162,9 @@
             "content": {
               "application/json": {
                 "example": {
-                  "success": true,
-                  "message": "Internal server error",
-                  "code": "fileName-functionName"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "authorization": []
-          }
-        ]
-      }
-    },
-    "/user/{role}": {
-      "get": {
-        "tags": [
-          "user"
-        ],
-        "summary": "Get the users according to their role",
-        "description": "This route is to be accessed by Head HR to get the users according to their role. This route will be used by HEAD-HR to assign HR-Recruiter to a requisition",
-        "parameters": [
-          {
-            "name": "role",
-            "in": "path",
-            "description": "Role of user which is to be fetched (example   HR-RECRUITER)",
-            "required": true,
-            "style": "simple",
-            "explode": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Users fetched successfully",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": true,
-                  "messgae": "Users fetched succesfully",
-                  "data": {
-                    "email": "john@example..com",
-                    "name": "John Doe"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "example": {
                   "success": false,
-                  "messgae": "No data found for this role"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "messgae": "Internal server error"
+                  "message": "Missing Token",
+                  "stack": "error message and where the error get generated"
                 }
               }
             }
@@ -1561,9 +1500,10 @@
                       "email": "john.doe@example.com",
                       "phone": {
                         "countryCode": "+91",
-                        "number": 8312312390},
+                        "number": 8312312390
+                      },
                       "currentCTC": 100000,
-                      "expectedCTC":  120000,
+                      "expectedCTC": 120000,
                       "noticePeriod": 2,
                       "isValid": true,
                       "resumeFileKey": "resume_123456.pdf"
@@ -1574,9 +1514,10 @@
                       "email": "jane@example.com",
                       "phone": {
                         "countryCode": "+91",
-                        "number": 8312312370},
+                        "number": 8312312370
+                      },
                       "currentCTC": 110000,
-                      "expectedCTC":  120000,
+                      "expectedCTC": 120000,
                       "noticePeriod": 4,
                       "isValid": true,
                       "resumeFileKey": "resume_6789.pdf"
@@ -1650,9 +1591,10 @@
                     "email": "jane@example.com",
                     "phone": {
                       "countryCode": "+91",
-                      "number": 8312312370},
+                      "number": 8312312370
+                    },
                     "currentCTC": 110000,
-                    "expectedCTC":  120000,
+                    "expectedCTC": 120000,
                     "noticePeriod": 4,
                     "isValid": true,
                     "resumeFileKey": "resume_6789.pdf"
@@ -2919,6 +2861,36 @@
   },
   "components": {
     "schemas": {
+      "user": {
+        "required": [
+          "email",
+          "isValid",
+          "name",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "isValid": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "requisition_body": {
         "type": "object",
         "properties": {
@@ -3065,16 +3037,7 @@
             "example": "john.doe@example.com"
           },
           "phone": {
-            "type": "object",
-            "properties":{
-              "countryCode": "string",
-              "number": "number"
-            },
-            "description": "Candidate's phone number (must be unique)",
-            "example": {
-              "countryCode": "+91",
-              "number": 8312312390
-            }
+            "$ref": "#/components/schemas/candidate_body_phone"
           },
           "currentCTC": {
             "type": "integer",
@@ -3149,6 +3112,19 @@
             }
           }
         }
+      },
+      "candidate_body_phone": {
+        "type": "object",
+        "properties": {
+          "countryCode": {
+            "type": "string"
+          },
+          "number": {
+            "type": "number"
+          }
+        },
+        "description": "Candidate's phone number (must be unique)",
+        "example": "{\"countryCode\":\"+91\",\"number\":8312312390}"
       }
     },
     "securitySchemes": {

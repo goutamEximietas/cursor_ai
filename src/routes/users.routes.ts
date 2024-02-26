@@ -1,12 +1,13 @@
 //user routes
 import { NextFunction, Request, Response, Router } from 'express';
-import { User } from '../database/models/User.models';
+import { UserAttributes, UserToken } from '../database/models/User.models';
 import UserService from '../services/User.service';
 const OAuth2Strategy = require("passport-google-oauth2").Strategy
 import {generateJWTToken,verifyJWTToken} from '../utils/jwt.utils'
 import { envConfiguration } from '../configs/env.config';
-import passport from "passport"
+import passport from "passport";
 import { JwtPayload } from 'jsonwebtoken';
+const blackListedToken = require('../utils/revokedTokens.utils')
 require('dotenv').config()
 
 const clientId = process.env.CLIENT_ID;
@@ -50,16 +51,19 @@ function user() {
     try {
       if ((req as any).isAuthenticated()) {
         const userProfile = (req as any).user;
-        let userDetails = service.readUser(userProfile.email);
+        let userDetails = await service.readUser(userProfile.email);
         if (!userDetails) {
           throw new Error('Error while Reading user!');
         }
         const email = (userDetails as any).email;
         const role = (userDetails as any).role;
-
-        const payload:User = {
+        const isUserValid = (userDetails as any).isUserValid;
+        const name = (userDetails as any).name;
+        const payload:UserAttributes = {
           email: email,
+          name: name,
           role: role,
+          isValid: isUserValid,
         };
         const accessTokenResponse = generateJWTToken({
           payload,
@@ -77,28 +81,25 @@ function user() {
         if (!refreshTokenResponse.success) {
           throw Error('Unable to generate refresh token');
         }
-        const token:Record<string,string> = {
+        const token:UserToken = {
           accessToken: accessTokenResponse.data.token,
           refreshToken: refreshTokenResponse.data.token,
         };
-
-        const tokensArray=userDetails?.token??[];
-
-        userDetails={...userDetails,token:[...tokensArray, refreshTokenResponse.data.token]}
-        const response: User = service.updateUser(userDetails);
+        userDetails.token?.push(refreshTokenResponse.data.token);
+        const response: Promise<UserAttributes|undefined> = service.updateUser(userDetails);
         if (!response) {
-          throw new Error('Error while creating user!');
+          throw new Error('Error while updating user!');
         }        
         res.success("Login Successfully",token,200);
       } else {
-        res.error("Login Failed", null, 'UR-AUTH-1')
+        res.error("Login Failed", null, 'UR-AUTH-1',401)
       }
     } catch (err: any) {
       next(err);
     }
   });
 
-  router.get('/token/refresh',(req:Request,res:Response,next:NextFunction)=>{
+  router.post('/token/refresh',async(req:Request,res:Response,next:NextFunction)=>{
     try {
       const { refreshToken } = req.body;
       if (!refreshToken) {
@@ -107,7 +108,7 @@ function user() {
       const decodedToken: {
         success: boolean;
         message: string;
-        data: string | JwtPayload | null; //see this part for the JwtPayload interface
+        data: string | JwtPayload | null;
       } | null = verifyJWTToken(
         refreshToken,
         envConfiguration.REFRESH_TOKEN_SECRET,
@@ -115,18 +116,18 @@ function user() {
       if (!decodedToken || !decodedToken.success) {
         return res.error('Refresh token Expired',null,'UR-RT-2',401)
       }
-      const payload = decodedToken?.data as JwtPayload; // see this part for the JwtPayload interface
-      const { email, role } = payload;
-      let userDetails = service.readUser(email);
+      const payload = decodedToken?.data as JwtPayload;
+      const { email, role,isUserValid,name } = payload;
+      
+      let userDetails = await service.readUser(email);
 
       if(!userDetails){
         throw new Error('Error while Reading user!');
       }
-      console.log(userDetails)
       //here user id check to be done
       if (
-        !userDetails?.email ||
-        !userDetails?.token?.includes(
+        !(userDetails as any)?.email ||
+        !(userDetails as any)?.token?.includes(
           refreshToken,
         )
       ) {
@@ -135,7 +136,9 @@ function user() {
       //create access token and refresh token and new payload has to be created from the user table of db
       const newPayload = {
         email,
+        name,
         role,
+        isUserValid
       };
       const accessTokenResponse = generateJWTToken({
         payload: newPayload,
@@ -153,24 +156,39 @@ function user() {
       if (!refreshTokenResponse.success) {
         throw Error('Unable to generate refresh token');
       }
-      //call db and store the session detials
-      //for now just storing it in constant section
-      const tokensArray=userDetails?.token??[];
-
-      userDetails={...userDetails,token:[...tokensArray, refreshTokenResponse.data.token]}
-      const response: User = service.updateUser(userDetails);
+      userDetails.token = userDetails.token?.filter((token)=>token!=refreshToken)
+      userDetails.token?.push(refreshTokenResponse.data.token);
+      const response: UserAttributes|undefined = await service.updateUser(userDetails);
       if (!response) {
         throw new Error('Error while updating user!');
       }        
-      const token:Record<string,string> = {
+      const tokenData = {
         accessToken: accessTokenResponse.data.token,
         refreshToken: refreshTokenResponse.data.token,
       };
-      return res.success("Successfully logged in",token,200);
+      return res.success("Successfully token get generated and logged in",tokenData,200);
     } catch (error: any) {
         next(error);
       }
     });
+    router.post('/logout',async(req:Request,res:Response,next:NextFunction)=>{
+      try {
+        const {accessToken,refreshToken} = req.body;
+        if(accessToken && refreshToken){
+          if(!blackListedToken.includes(refreshToken)){
+            blackListedToken.push(accessToken);
+            blackListedToken.push(refreshToken);
+            res.success("Token has been blacklisted and Yoy Logged out successfully",null,200);
+          }else{
+            res.success("Already in black list",null,200);
+          }
+        }else{
+          throw Error("Missing Token");
+        }
+      } catch (error) {
+        next(error);
+      }
+    })
   return router;
 }
 

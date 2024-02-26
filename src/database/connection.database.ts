@@ -1,12 +1,17 @@
-// import { envConfiguration } from "configs/env.config";
-import { Sequelize } from "sequelize";
+import { Sequelize } from 'sequelize';
+require('dotenv').config();
 
 // Create a Sequelize instance representing your database connection
-const sequelize = new Sequelize({
+export const sequelize = new Sequelize({
     dialect: 'postgres', // or 'mysql', 'sqlite', etc.
     host: 'localhost',    // your database host
-    username: 'postgres',
-    password: 'postgres',
-    database: 'xceedHire',
+    username: process.env.DATABASE_USERNAME,
+    password: process.env.DATABASE_PASSWORD,
+    database: process.env.DATABASE_NAME,
   });
-export default sequelize;
+
+export const dbConnection = ()=>{
+  sequelize.sync().then(() => {
+    console.log("Database is ready");
+  });
+}

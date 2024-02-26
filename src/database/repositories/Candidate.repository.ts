@@ -1,8 +1,9 @@
 
 import { Candidates } from '../models/Candidates.models';
-import Repository from '../repository';
+// import Repository from '../repository';
 
-class CandidateRepository implements Repository<Candidates, string> {
+// class CandidateRepository implements Repository<Candidates, string> {
+class CandidateRepository{
   public candidates: Candidates[] = [];
   read(): Candidates[] {
     return this.candidates;

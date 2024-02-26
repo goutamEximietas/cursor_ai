@@ -1,10 +1,45 @@
-export interface User {
-    email?: string;
-    role?: string;
-    token?: string[];
-  }
+// Import necessary modules and types from Sequelize and Sequelize DataTypes
+import { DataTypes } from 'sequelize';
+import {sequelize} from '../connection.database';
+// Define the interface for the User model attributes
+export interface UserAttributes {
+  email: string;
+  name: string;
+  role: string;
+  isValid: boolean;
+  token?: string[];
+}
 
 export interface UserToken {
-    userDetails: object;
-    token: string[];
+  accessToken: string;
+  refreshToken: string;
+}
+
+// Define the User model
+export const User = sequelize.define('User', {
+  email: {
+    type: DataTypes.STRING,
+    allowNull:false,
+    unique: true,
+    primaryKey: true,
+  },
+  name:{
+    type:DataTypes.STRING,
+    allowNull:false,
+  },
+  role: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  isUserValid: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+  },
+  token:{
+    type: DataTypes.ARRAY(DataTypes.STRING),
+    allowNull: true,
   }
+},{
+  timestamps: false
+});
+

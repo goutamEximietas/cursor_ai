@@ -4,9 +4,7 @@ import App from './app';
 import { envConfiguration } from './configs/env.config';
 
 import './configs/global.config';
-
-
-
+import { dbConnection } from './database/connection.database';
 
 // dotEnv configuration
 dotenv.config();
@@ -24,6 +22,7 @@ const port = Number(envConfiguration?.PORT ?? 5000);
 app.use(express.json())
 // app.use('/requisitions',requisitionRoutes); //routes for requisitions
 
+dbConnection();
 
 app.listen(port, () => {
   console.log(`[server]: Server is running at http://localhost:${port}`);
