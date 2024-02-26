@@ -81,16 +81,17 @@ function user() {
         if (!refreshTokenResponse.success) {
           throw Error('Unable to generate refresh token');
         }
-        const token:UserToken = {
+        const data:UserToken = {
           accessToken: accessTokenResponse.data.token,
           refreshToken: refreshTokenResponse.data.token,
+          imageURL: userProfile?.picture??""
         };
         userDetails.token?.push(refreshTokenResponse.data.token);
         const response: Promise<UserAttributes|undefined> = service.updateUser(userDetails);
         if (!response) {
           throw new Error('Error while updating user!');
         }        
-        res.success("Login Successfully",token,200);
+        res.success("Login Successfully",data,200);
       } else {
         res.error("Login Failed", null, 'UR-AUTH-1',401)
       }

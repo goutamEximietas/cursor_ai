@@ -12,6 +12,7 @@ export interface UserAttributes {
 export interface UserToken {
   accessToken: string;
   refreshToken: string;
+  imageURL: string;
 }
 // Define the User model
 export const User = sequelize.define('User', {

@@ -16,6 +16,34 @@
     }
   ],
   "paths": {
+    "/auth/google/callback": {
+      "get": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Opens up the Google sign in page",
+        "description": "this route redirects to the google sign in page",
+        "responses": {
+          "200": {
+            "description": "Rediect Successfull"
+          }
+        }
+      }
+    },
+    "/auth/google": {
+      "get": {
+        "tags": [
+          "user"
+        ],
+        "summary": "Opens up the consent page if first time login",
+        "description": "it will be redirected by /auth/google/callback to consent page for the first time when login",
+        "responses": {
+          "200": {
+            "description": "Rediect Successfull"
+          }
+        }
+      }
+    },
     "/user/authentication": {
       "get": {
         "tags": [
@@ -33,7 +61,8 @@
                   "message": "Login Successfully",
                   "data": {
                     "accessToken": "gdafgisafuoiuimsfmsfjsfkfsasdlfjmvf",
-                    "refreshToken": "hkjhakfahsfiuhsiufhtjrkghjrejgiregre"
+                    "refreshToken": "hkjhakfahsfiuhsiufhtjrkghjrejgiregre",
+                    "imageURL": "dkhdkadhksjdlkasdkannscancskjnsa"
                   }
                 }
               }
