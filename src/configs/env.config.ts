@@ -1,6 +1,8 @@
 import dotenv from 'dotenv'
 dotenv.config()
 
+
+
 export const envConfiguration = {
   PORT: process.env.PORT || 5000,
   ENVIRONMENT: process.env.NODE_ENV,
@@ -13,4 +15,9 @@ export const envConfiguration = {
   AWS_BUCKET_NAME: process.env.AWS_BUCKET_NAME,
   DEV_ENVIROMENT_NAME: 'development',
   SESSION_SECRET:process.env?.SESSION_SECRET??'Testing',
-}
+  DIALECT:process.env?.DB_DIALECT??'postgres',
+  DB_HOST:process.env?.DB_HOST??'',
+  POSTGRES_USER:process.env?.POSTGRES_USER??'',
+  POSTGRES_PASSWORD:process.env?.POSTGRES_PASSWORD??'',
+  POSTGRES_DB:process.env?.POSTGRES_DB??'',
+} 

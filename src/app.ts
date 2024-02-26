@@ -11,6 +11,8 @@ import requisitionsRoute from './routes/requisitions.routes';
 import userRoute from './routes/users.routes'
 import * as swaggerDocument from './swagger.json';
 import { envConfiguration } from './configs/env.config';
+import dbConnection from './database/index.database';
+import auth from './routes/middleware/auth.middleware'
 require('dotenv').config();
 
 interface IApp {
@@ -19,7 +21,7 @@ interface IApp {
 
 function App(params: IApp): Express {
   const { app } = params;
-
+  dbConnection();
   // public  routes
 
   // pre-route middlewares
@@ -40,8 +42,8 @@ function App(params: IApp): Express {
 
   // route-middlewares
   app.use(userRoute())
-  app.use('/requisition', requisitionRoute());
-  app.use('/requisitions',requisitionsRoute())
+  app.use('/requisition',auth, requisitionRoute());
+  app.use('/requisitions',auth,requisitionsRoute())
   app.use('/candidate', candidateRoute());
 
   app.use('/', swaggerUi.serve, swaggerUi.setup(swaggerDocument));

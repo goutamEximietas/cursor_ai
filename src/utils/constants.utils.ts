@@ -2,7 +2,6 @@
 export const roles = {
     HR_RECRUITER: "HR_RECRUITER",
     HIRING_MANAGER: "HIRING_MANAGER",
-    HR:"HR",
     BU:"BU",
     FINANCE:"FINANCE",
     HEAD_HR:"HEAD_HR"
@@ -15,3 +14,18 @@ export const approvalStatus = {
   REJECTED:"REJECTED"
 }
 
+export const requisitionStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  HR_RECRUITER_ASSIGNED: 'HR_RECRUITER_ASSIGNED',
+  CLOSED: 'CLOSED',
+  REJECTED: 'REJECTED',
+};
+
+
+export const applicationStatus = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
+};

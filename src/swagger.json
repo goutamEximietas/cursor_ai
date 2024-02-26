@@ -241,14 +241,34 @@
         "summary": "Create Job Requisition",
         "description": "Hiring manager can create new job requisition with the provided details. These deatils will be stored in the database. Send automated notification to HR,BU,Finance for approvals by email.",
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/requisition_body"
+                "type": "object",
+                "properties": {
+                  "jobDescription": {"type": "string"},
+                  "band": {"type": "string"},
+                  "grade": {"type": "string"},
+                  "title": {"type": "string"},
+                  "skills": {"type": "array", "items": {"type": "string"}},
+                  "businessUnit": {"type": "string"},
+                  "panelists": {"type": "array", "items": {"type": "string"}},
+                  "interviewRounds": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {"type": "string"},
+                        "interviewers": {"type": "array", "items": {"type": "string"}}
+                      }
+                    }
+                  },
+                  "location": {"type": "string"}
+                }
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -264,36 +284,24 @@
                     "band": "Band A",
                     "grade": "Grade 5",
                     "title": "Software Engineer",
-                    "skills": [
-                      "Java",
-                      "Spring Boot"
-                    ],
+                    "skills": ["Java", "Spring Boot"],
                     "businessUnit": "IT",
-                    "panelists": [
-                      "John Doe",
-                      "Jane Smith",
-                      "Alex Johnson",
-                      "Emily Brown"
-                    ],
+                    "panelists": ["John Doe", "Jane Smith", "Alex Johnson", "Emily Brown"],
                     "interviewRounds": [
-                      {
-                        "name": "Round 1",
-                        "interviewers": [
-                          "John Doe",
-                          "Jane Smith"
-                        ]
-                      },
-                      {
-                        "name": "Round 2",
-                        "interviewers": [
-                          "Alex Johnson",
-                          "Emily Brown"
-                        ]
-                      }
+                      {"name": "Round 1", "interviewers": ["John Doe", "Jane Smith"]},
+                      {"name": "Round 2", "interviewers": ["Alex Johnson", "Emily Brown"]}
                     ],
                     "location": "Bhubaneswar",
                     "requisitionStatus": "PENDING",
-                    "createdAt": "2024-01-30T10:00:00Z"
+                    "hrApprovalStatus": "PENDING",
+                    "buApprovalStatus": "PENDING",
+                    "financeApprovalStatus": "PENDING",
+                    "hrRecruiter":"null",
+                    "isRequisitionDeleted": false,
+                    "createdAt": "2024-01-30T10:00:00Z",
+                    "updatedAt": "2024-01-30T10:00:00Z",
+                    "createdBy": "admin@abc.com",
+                    "updatedBy": "admin@abc.com"
                   }
                 }
               }
@@ -305,7 +313,43 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "The request body is invalid or missing required fields."
+                  "message": "The request body is invalid or missing required fields",
+                  "data": ["\"jobDescription\" is required"],
+                  "code": "REQUISITION-POST"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "success": false,
+                      "message": "Unauthorized - Token not provided",
+                      "code": "AM-A-1"
+                    }
+                  },
+                  "tokenExpired": {
+                    "value": {
+                      "success": false,
+                      "message": "Invalid Token",
+                      "code": "AM-A-2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "You donot have access to create requisition"
                 }
               }
             }
@@ -316,10 +360,10 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Internal Server Error. Please try again later.",
-                  "code": "fileName-functionName"
-                }
-              }
+                  "data": null,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }       }
             }
           }
         },
@@ -343,26 +387,14 @@
             "in": "query",
             "description": "Page number for pagination",
             "required": false,
-            "style": "form",
-            "explode": true,
-            "schema": {
-              "minimum": 1,
-              "type": "integer",
-              "default": 1
-            }
+            "schema": {"type": "integer", "minimum": 1, "default": 1}
           },
           {
             "name": "pageSize",
             "in": "query",
             "description": "Number of items per page",
             "required": false,
-            "style": "form",
-            "explode": true,
-            "schema": {
-              "minimum": 1,
-              "type": "integer",
-              "default": 10
-            }
+            "schema": {"type": "integer", "minimum": 1, "default": 10}
           }
         ],
         "responses": {
@@ -375,88 +407,79 @@
                   "message": "Requisitions fetched succesfully",
                   "data": [
                     {
-                      "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
-                      "jobDescription": "Senior Software Engineer",
-                      "band": "Band A",
-                      "grade": "Grade 5",
-                      "title": "Software Engineer",
-                      "skills": [
-                        "Java",
-                        "Spring Boot"
-                      ],
-                      "businessUnit": "IT",
-                      "panelists": [
-                        "John Doe",
-                        "Jane Smith",
-                        "Alex Johnson",
-                        "Emily Brown"
-                      ],
-                      "interviewRounds": [
-                        {
-                          "name": "Round 1",
-                          "interviewers": [
-                            "John Doe",
-                            "Jane Smith"
-                          ]
-                        },
-                        {
-                          "name": "Round 2",
-                          "interviewers": [
-                            "Alex Johnson",
-                            "Emily Brown"
-                          ]
-                        }
-                      ],
-                      "location": "Bhubaneswar",
-                      "hrRecruiter": "john@example.com",
-                      "requisitionStatus": "PENDING",
-                      "hrApprovalStatus": "PENDING",
-                      "buApprovalStatus": "PENDING",
-                      "financeApprovalStatus": "PENDING",
-                      "createdAt": "2024-01-30T10:00:00Z"
+                    "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
+                    "jobDescription": "Senior Software Engineer",
+                    "band": "Band A",
+                    "grade": "Grade 5",
+                    "title": "Software Engineer",
+                    "skills": ["Java", "Spring Boot"],
+                    "businessUnit": "IT",
+                    "panelists": ["John Doe", "Jane Smith", "Alex Johnson", "Emily Brown"],
+                    "interviewRounds": [
+                      {"name": "Round 1", "interviewers": ["John Doe", "Jane Smith"]},
+                      {"name": "Round 2", "interviewers": ["Alex Johnson", "Emily Brown"]}
+                    ],
+                    "location": "Bhubaneswar",
+                    "requisitionStatus": "PENDING",
+                    "hrApprovalStatus": "PENDING",
+                    "buApprovalStatus": "PENDING",
+                    "financeApprovalStatus": "PENDING",
+                    "hrRecruiter":"null",
+                    "isRequisitionDeleted": false,
+                    "createdAt": "2024-01-30T10:00:00Z",
+                    "updatedAt": "2024-01-30T10:00:00Z",
+                    "createdBy": "admin@abc.com",
+                    "updatedBy": "admin@abc.com"
                     },
                     {
-                      "requisitionID": "f223e4567-e89b-12d3-a456-426614174000",
-                      "jobDescription": "Senior Devops Engineer",
-                      "band": "Band A",
-                      "grade": "Grade 5",
-                      "title": "Devops Engineer",
-                      "skills": [
-                        "Java",
-                        "Spring Boot"
-                      ],
-                      "businessUnit": "IT",
-                      "panelists": [
-                        "John Doe",
-                        "Jane Smith",
-                        "Alex Johnson",
-                        "Emily Brown"
-                      ],
-                      "interviewRounds": [
-                        {
-                          "name": "Round 1",
-                          "interviewers": [
-                            "John Doe",
-                            "Jane Smith"
-                          ]
-                        },
-                        {
-                          "name": "Round 2",
-                          "interviewers": [
-                            "Alex Johnson",
-                            "Emily Brown"
-                          ]
-                        }
-                      ],
-                      "location": "Bhubaneswar",
-                      "hrRecruiter": "john@example.com",
-                      "requisitionStatus": "APPROVED",
-                      "hrApprovalStatus": "APPROVED",
-                      "buApprovalStatus": "APPROVED",
-                      "financeApprovalStatus": "APPROVED",
-                      "createdAt": "2024-01-30T10:00:00Z"
+                      "requisitionID": "223e4567-e89b-12d3-a456-426614174000",
+                    "jobDescription": "Software Engineer 2",
+                    "band": "Band A",
+                    "grade": "Grade 5",
+                    "title": "Software Engineer",
+                    "skills": ["Java", "Spring Boot"],
+                    "businessUnit": "IT",
+                    "panelists": ["John Doe", "Jane Smith", "Alex Johnson", "Emily Brown"],
+                    "interviewRounds": [
+                      {"name": "Round 1", "interviewers": ["John Doe", "Jane Smith"]},
+                      {"name": "Round 2", "interviewers": ["Alex Johnson", "Emily Brown"]}
+                    ],
+                    "location": "Bhubaneswar",
+                    "requisitionStatus": "PENDING",
+                    "hrApprovalStatus": "PENDING",
+                    "buApprovalStatus": "APPROVED",
+                    "financeApprovalStatus": "PENDING",
+                    "hrRecruiter":"null",
+                    "isRequisitionDeleted": false,
+                    "createdAt": "2024-01-30T10:00:00Z",
+                    "updatedAt": "2024-01-30T10:00:00Z",
+                    "createdBy": "john@abc.com",
+                    "updatedBy": "john@abc.com"
                     }
                   ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "success": false,
+                      "message": "Unauthorized - Token not provided",
+                      "code": "AM-A-1"
+                    }
+                  },
+                  "tokenExpired": {
+                    "value": {
+                      "success": false,
+                      "message": "Invalid Token",
+                      "code": "AM-A-2"
+                    }
+                  }
                 }
               }
             }
@@ -467,7 +490,8 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Job Requisitions not found."
+                  "message": "No requisitions found",
+                  "code": "REQUISITION-GETBYROLE"
                 }
               }
             }
@@ -478,8 +502,9 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Internal Server Error. Please try again later.",
-                  "code": "fileName-functionName"
+                  "data": null,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
                 }
               }
             }
@@ -501,65 +526,68 @@
         "description": "Retrieves the details of a single job requisition using its ID. Can be accessed by Hiring manager, HR-recruiter.",
         "parameters": [
           {
-            "name": "requisitionID",
             "in": "path",
+            "name": "requisitionID",
             "description": "ID of the job requisition to retrieve",
             "required": true,
-            "style": "simple",
-            "explode": false,
-            "schema": {
-              "type": "string"
-            }
+            "schema": {"type": "string"}
           }
         ],
         "responses": {
           "200": {
-            "description": "Successful operation",
+            "description": "Requisition fetched successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "job requisition fetched succesfully",
+                  "message": "job requisition fetched successfully",
                   "data": {
                     "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
                     "jobDescription": "Senior Software Engineer",
                     "band": "Band A",
                     "grade": "Grade 5",
                     "title": "Software Engineer",
-                    "skills": [
-                      "Java",
-                      "Spring Boot"
-                    ],
+                    "skills": ["Java", "Spring Boot"],
                     "businessUnit": "IT",
-                    "panelists": [
-                      "John Doe",
-                      "Jane Smith",
-                      "Alex Johnson",
-                      "Emily Brown"
-                    ],
+                    "panelists": ["John Doe", "Jane Smith", "Alex Johnson", "Emily Brown"],
                     "interviewRounds": [
-                      {
-                        "name": "Round 1",
-                        "interviewers": [
-                          "John Doe",
-                          "Jane Smith"
-                        ]
-                      },
-                      {
-                        "name": "Round 2",
-                        "interviewers": [
-                          "Alex Johnson",
-                          "Emily Brown"
-                        ]
-                      }
+                      {"name": "Round 1", "interviewers": ["John Doe", "Jane Smith"]},
+                      {"name": "Round 2", "interviewers": ["Alex Johnson", "Emily Brown"]}
                     ],
                     "location": "Bhubaneswar",
-                    "hrRecruiter": "john@example.com",
                     "requisitionStatus": "PENDING",
                     "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "PENDING",
                     "financeApprovalStatus": "PENDING",
-                    "createdAt": "2024-01-30T10:00:00Z"
+                    "hrRecruiter":"null",
+                    "isRequisitionDeleted": false,
+                    "createdAt": "2024-01-30T10:00:00Z",
+                    "updatedAt": "2024-01-30T10:00:00Z",
+                    "createdBy": "admin@abc.com",
+                    "updatedBy": "admin@abc.com"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "success": false,
+                      "message": "Unauthorized - Token not provided",
+                      "code": "AM-A-1"
+                    }
+                  },
+                  "tokenExpired": {
+                    "value": {
+                      "success": false,
+                      "message": "Invalid Token",
+                      "code": "AM-A-2"
+                    }
                   }
                 }
               }
@@ -571,7 +599,8 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Job Requisition not found."
+                  "message": "Requisition not found",
+                  "code": "REQUISITION-GETBYID"
                 }
               }
             }
@@ -582,8 +611,9 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Internal Server Error. Please try again later.",
-                  "code": "fileName-functionName"
+                  "data": null,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
                 }
               }
             }
@@ -738,30 +768,65 @@
             "required": true,
             "style": "simple",
             "explode": false,
-            "schema": {
-              "type": "string"
-            }
+            "schema": {"type": "string"}
           }
         ],
         "requestBody": {
+          "required": true,
           "description": "The status here can be APPROVED/ REJECTED",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/requisition_requisitionID_body_1"
+                "type": "object",
+                "properties": {"status": {"type": "string"}}
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Successful operation",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Requisition status updated succesfully"
+                  "message": "Requisition status updated successfully"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. Invalid or missing information in the request body.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Please enter a correct verification status",
+                  "data": ["\"status\" must be one of [APPROVED, REJECTED]"],
+                  "code": "REQUISITION-PATCHJOI"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "success": false,
+                      "message": "Unauthorized - Token not provided",
+                      "code": "AM-A-1"
+                    }
+                  },
+                  "tokenExpired": {
+                    "value": {
+                      "success": false,
+                      "message": "Invalid Token",
+                      "code": "AM-A-2"
+                    }
+                  }
                 }
               }
             }
@@ -772,19 +837,33 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Requisition ID not found"
+                  "message": "No requisitions found",
+                  "code": "REQUISITION-PATCHSTATUS"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "FINANCE has already updated the requisition",
+                  "code": "REQUISITION-ALREADYVERIFIED"
                 }
               }
             }
           },
           "500": {
-            "description": "Internal server error",
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Internal server error",
-                  "code": "fileName-functionName"
+                  "data": null,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
                 }
               }
             }
