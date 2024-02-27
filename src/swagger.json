@@ -1412,7 +1412,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/candidate_body"
+                "$ref": "#/components/schemas/candidate_candidateID_body"
               }
             }
           },
@@ -1427,7 +1427,17 @@
                   "success": true,
                   "message": "candidate created succesfully",
                   "data": {
-                    "candidateID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+                    "candidateID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",                    
+                      "name": "usman",
+                      "email": "yusmn@example.com",
+                      "phone": {
+                        "countryCode": "+91",
+                        "number": "9302311390"
+                      },
+                      "currentCTC": 100000,
+                      "expectedCTC": 120000,
+                      "noticePeriod": 2,
+                      "resumeFileKey": "resumefilekey" 
                   }
                 }
               }
@@ -1530,7 +1540,7 @@
                       "currentCTC": 100000,
                       "expectedCTC": 120000,
                       "noticePeriod": 2,
-                      "isValid": true,
+                      "isCandidateValid": true,
                       "resumeFileKey": "resume_123456.pdf"
                     },
                     {
@@ -1544,7 +1554,7 @@
                       "currentCTC": 110000,
                       "expectedCTC": 120000,
                       "noticePeriod": 4,
-                      "isValid": true,
+                      "isCandidateValid": true,
                       "resumeFileKey": "resume_6789.pdf"
                     }
                   ]
@@ -1621,7 +1631,7 @@
                     "currentCTC": 110000,
                     "expectedCTC": 120000,
                     "noticePeriod": 4,
-                    "isValid": true,
+                    "isCandidateValid": true,
                     "resumeFileKey": "resume_6789.pdf"
                   }
                 }
@@ -1695,7 +1705,17 @@
                   "success": true,
                   "message": "candidature updated succesfully",
                   "data": {
-                    "candidateID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+                    "candidateID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",                    
+                      "name": "usman",
+                      "email": "yusmn@example.com",
+                      "phone": {
+                        "countryCode": "+91",
+                        "number": "9302311390"
+                      },
+                      "currentCTC": 100000,
+                      "expectedCTC": 120000,
+                      "noticePeriod": 2,
+                      "resumeFileKey": "resumefilekey" 
                   }
                 }
               }
@@ -3011,6 +3031,11 @@
             "type": "integer",
             "description": "Candidate's notice period",
             "example": 2
+          },
+          "resumeFileKey": {
+            "type": "string",
+            "description": "resume file key",
+            "example": "resumefileKey"
           }
         }
       },
@@ -3087,7 +3112,7 @@
             "description": "Candidate's notice period",
             "example": 2
           },
-          "isValid": {
+          "isCandidateValid": {
             "type": "boolean",
             "description": "Candidate is valid or not",
             "example": true
@@ -3153,7 +3178,7 @@
             "type": "string"
           },
           "number": {
-            "type": "number"
+            "type": "string"
           }
         },
         "description": "Candidate's phone number (must be unique)",

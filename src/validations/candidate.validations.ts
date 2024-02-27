@@ -11,5 +11,6 @@ export const candidateSchema = Joi.object({
   currentCTC: Joi.number().required(),
   expectedCTC: Joi.number().required(),
   noticePeriod: Joi.number().required(),
+  resumeFileKey: Joi.string().required()
 });
 
