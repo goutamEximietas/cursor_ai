@@ -1,6 +1,6 @@
 // import { v4 as uuidv4 } from 'uuid';
 import UserRepository from '../database/repositories/UserRepository';
-import { Candidates } from '../database/models/Candidates.models';
+import { ICandidates } from '../database/models/Candidates.models';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
 
 class CandidateService {
@@ -8,7 +8,7 @@ class CandidateService {
   private userRepository: UserRepository=new UserRepository();
 
   //Create candidate
-  async createCandidate({ name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,createdBy }: Candidates) {
+  async createCandidate({ name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,createdBy }: ICandidates) {
     try {
       // const existingCandidate = await this.repository.readByEmailPhone(email, phone);
       // console.log("adsasd"+existingCandidate)
@@ -17,7 +17,7 @@ class CandidateService {
       // }
 
      
-      const newCandidate: Candidates = {
+      const newCandidate: ICandidates = {
         name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,createdBy
       };
       const userDetails=this.userRepository.readById((newCandidate as any).createdBy);
@@ -76,7 +76,7 @@ class CandidateService {
   }
 
   //update candidate details
-  async updateCandidate(candidateID: string, updatedFields: Partial<Candidates>) {
+  async updateCandidate(candidateID: string, updatedFields: Partial<ICandidates>) {
     try {
       // const existingCandidate=await this.repository.readByEmailPhone(updatedFields.email,updatedFields.phone);
       // if (existingCandidate) {

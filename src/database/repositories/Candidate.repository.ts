@@ -1,21 +1,10 @@
-import {  Sequelize } from 'sequelize';
-require('dotenv').config();
 import { Candidates } from '../models/Candidates.models';
 
-const sequelize = new Sequelize({
-  dialect: 'postgres', // or 'mysql', 'sqlite', etc.
-  host: 'localhost',    // your database host
-  username: process.env.DATABASE_USERNAME,
-  password: process.env.DATABASE_PASSWORD,
-  database: process.env.DATABASE_NAME,
-});
-
-const CandidateModel = Candidates(sequelize);
-
 export class CandidateRepository {
+  
 
   async read() {
-    return CandidateModel.findAll({
+    return Candidates.findAll({
       where: {
         isCandidateValid: true
       }
@@ -23,7 +12,7 @@ export class CandidateRepository {
   }
 
   async readById(candidateID: any) {
-    return CandidateModel.findOne({
+    return Candidates.findOne({
       where: {
         isCandidateValid: true,
         candidateID: candidateID
@@ -31,7 +20,7 @@ export class CandidateRepository {
     });
   }
   async readByEmailPhone(email: any, phone: any) {
-    return CandidateModel.findOne({
+    return Candidates.findOne({
       where: {
         email: email,
        phone:phone
@@ -42,11 +31,11 @@ export class CandidateRepository {
 
 
   async create(data: any) {
-    return CandidateModel.create(data);
+    return Candidates.create(data);
   }
 
   async update(candidateID: any, data: any) {
-    const candidate = await CandidateModel.findOne({
+    const candidate = await Candidates.findOne({
       where: {
         candidateID: candidateID,
         isCandidateValid: true
@@ -61,7 +50,7 @@ export class CandidateRepository {
   }
 
   async delete(candidateID: any) {
-    return CandidateModel.destroy({
+    return Candidates.destroy({
       where: { candidateID }
     });
   }

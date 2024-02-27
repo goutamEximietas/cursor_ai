@@ -1,12 +1,13 @@
 import { UUID } from 'crypto';
-import { DataTypes,Sequelize } from 'sequelize';
-// import {sequelize} from '../connection.database';
+import { DataTypes } from 'sequelize';
+import {sequelize} from '../connection.database';
+import {User} from '../models/User.models'
 
 interface PhoneAttributes {
     countryCode: string;
     number: string;
   }
-export interface Candidates{
+export interface ICandidates{
     candidateID?: UUID;
     name?: string;
     email?: string;
@@ -22,8 +23,7 @@ export interface Candidates{
 }
 
 
-export const Candidates = (sequelize: Sequelize) => {
-  return sequelize.define('Candidate', {
+export const Candidates = sequelize.define('Candidates', {
     candidateID: {
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4,
@@ -41,7 +41,7 @@ export const Candidates = (sequelize: Sequelize) => {
       unique: true, 
     },
     phone: {
-      type: DataTypes.JSONB, // Use JSONB for better JSON support in PostgreSQL
+      type: DataTypes.JSONB,
       allowNull: false,
       unique: true,
       get: function () {
@@ -52,7 +52,7 @@ export const Candidates = (sequelize: Sequelize) => {
       },
     },
     currentCTC: {
-      type: DataTypes.INTEGER, // Use INTEGER instead of NUMBER for whole numbers
+      type: DataTypes.INTEGER,
       allowNull: false,
     },
     expectedCTC: {
@@ -75,13 +75,13 @@ export const Candidates = (sequelize: Sequelize) => {
     createdBy: {
       type: DataTypes.STRING,
       allowNull: false,
-      // defaultValue: 'zombie'
       references: {
-        model: 'User', // Assuming your user model is named 'User'
+        model: User, 
         key: 'email',
       },
     },
+  },
+  {
+    timestamps: true
   });
-};
 
-export default Candidates;

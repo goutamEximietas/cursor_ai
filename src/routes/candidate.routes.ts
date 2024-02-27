@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import CandidateService from '../services/Candidate.service';
-import { Candidates } from '../database/models/Candidates.models';
+import { ICandidates } from '../database/models/Candidates.models';
 import { candidateSchema } from '../validations/candidate.validations';
 import auth from './middleware/auth.middleware';
 import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
@@ -17,7 +17,7 @@ function candidate() {
     if (errorValidation?.error) {
       return res.error('Invalid Input or missing required fields', null, 'INPUT_ERROR', 400);
     }
-    const data: Candidates = {
+    const data: ICandidates = {
       name: name,
       email: email,
       phone: phone,
