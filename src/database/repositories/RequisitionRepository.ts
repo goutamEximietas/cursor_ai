@@ -4,7 +4,7 @@ import {approvalStatus, roles} from "../../utils/constants.utils"
 
 class RequisitionRepository implements Repository<IRequisition, string> {
   
-  read(): IRequisition[] {
+  read(): Promise<IRequisition[] | undefined> {
     throw new Error('Method not implemented.');
   }
   async readById(requisitionID: string): Promise<IRequisition | undefined> {

@@ -1443,6 +1443,17 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "You are not authorized to create applicant details"
+                }
+              }
+            }
+          },
           "400": {
             "description": "Bad request - Invalid input or missing required fields",
             "content": {

@@ -1,23 +1,26 @@
-import { Candidates } from '../models/Candidates.models';
+import Repository from '../repository';
+import { Candidates, ICandidates } from '../models/Candidates.models';
 
-export class CandidateRepository {
+export class CandidateRepository implements Repository<ICandidates,string>{
   
 
-  async read() {
-    return Candidates.findAll({
+  async read(): Promise<ICandidates[]> {
+    const allCandidates = await Candidates.findAll({
       where: {
         isCandidateValid: true
       }
     });
+    return allCandidates as any;
   }
 
-  async readById(candidateID: any) {
-    return Candidates.findOne({
+  async readById(candidateID: any):Promise<ICandidates|undefined> {
+    const candidateDetails = await Candidates.findOne({
       where: {
         isCandidateValid: true,
         candidateID: candidateID
       }
     });
+    return candidateDetails as any;
   }
   async readByEmailPhone(email: any, phone: any) {
     return Candidates.findOne({
@@ -30,11 +33,17 @@ export class CandidateRepository {
   }
 
 
-  async create(data: any) {
-    return Candidates.create(data);
+  async create(entity: any):Promise<ICandidates> {
+    const newCandidate =await Candidates.create(entity);
+    return newCandidate as ICandidates;
   }
-
-  async update(candidateID: any, data: any) {
+  update(entity: ICandidates): Promise<ICandidates> {
+    throw new Error('Method not implemented.');
+  }
+  delete(entity: ICandidates): ICandidates {
+    throw new Error('Method not implemented.');
+  }
+  async updateById(candidateID: any, entity: any):Promise<ICandidates|undefined> {
     const candidate = await Candidates.findOne({
       where: {
         candidateID: candidateID,
@@ -42,14 +51,16 @@ export class CandidateRepository {
       }
     });
     if (!candidate) {
-      throw new Error('Candidate not found');
+      throw { statusCode: 404, message: 'Candidate not found' };
+      // throw new Error('Candidate not found');
     }
 
-    Object.assign(candidate, data);
-    return candidate.save();
+    Object.assign(candidate, entity);
+    const updatedCandidate=await candidate.save();
+    return updatedCandidate as ICandidates;
   }
 
-  async delete(candidateID: any) {
+  async deleteById(candidateID: any) {
     return Candidates.destroy({
       where: { candidateID }
     });

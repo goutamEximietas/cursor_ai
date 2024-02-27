@@ -3,12 +3,9 @@ import { User, UserAttributes } from '../models/User.models';
 
 import Repository from '../repository';
 
-let arr: any[]=[{ email: 'debasis.das@eximietas.design', role: 'HIRING_MANAGER',token:[""] }];
-// let arr: any[]=[{ email: 'debasis.das@eximietas.design', role: 'FINANCE',token:[""] }];
-
 class UserRepository implements Repository<UserAttributes, string> {
-  read(): UserAttributes[] {
-    return arr[0]
+  read(): Promise<UserAttributes[]|undefined> {
+    throw new Error('Method not implemented.');
   }
   async readById(email: string): Promise<UserAttributes | undefined> {
     const user = await User.findOne({ where: { email } });

@@ -2,6 +2,7 @@
 import UserRepository from '../database/repositories/UserRepository';
 import { ICandidates } from '../database/models/Candidates.models';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
+import { roles } from '../utils/constants.utils';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
@@ -9,22 +10,14 @@ class CandidateService {
 
   //Create candidate
   async createCandidate({ name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,createdBy }: ICandidates) {
-    try {
-      // const existingCandidate = await this.repository.readByEmailPhone(email, phone);
-      // console.log("adsasd"+existingCandidate)
-      // if (existingCandidate) {
-      //   throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
-      // }
-
-     
+    try {    
       const newCandidate: ICandidates = {
         name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,createdBy
       };
-      const userDetails=this.userRepository.readById((newCandidate as any).createdBy);
-      if ('role' in userDetails) {
-        if(userDetails.role!="HR_RECRUITER"){
-          throw {statusCode:401,message:"You are not authorized to create applicant profile"}
-        }
+      const userDetails=await this.userRepository.readById((newCandidate as any).createdBy);
+      // console.log(userDetails?.role)
+      if (userDetails?.role !== roles.HR_RECRUITER) {
+        throw { statusCode: 401, message: "You are not authorized to create an applicant profile" };
       }
       
 
@@ -52,20 +45,19 @@ class CandidateService {
   }
 
   //getting all the candidates
-  async getCandidates(page: number = 1, pageSize: number = 10) {
+  async getCandidates(page: number = 1, pageSize: number = 10): Promise<any> {
     try {
       const startIndex = (page - 1) * pageSize;
-      const endIndex = startIndex + pageSize;
-
+      const endIndex = startIndex + pageSize;  
       if (startIndex < 0 || endIndex <= 0 || isNaN(page) || isNaN(pageSize)) {
         throw { statusCode: 400, message: 'Invalid pagination parameters' };
-      }
-      const candidateArray = await this.repository.read();
-      if (!candidateArray) {
+      }  
+      const candidateArray = await this.repository.read();  
+      if (!candidateArray || candidateArray.length === 0) {
         throw { statusCode: 404, message: 'No candidates found' };
-      }
-      const paginatedCandidates = candidateArray?.slice(startIndex, endIndex);
-      if (paginatedCandidates.length > 0 || undefined) {
+      }  
+      const paginatedCandidates = candidateArray.slice(startIndex, endIndex);  
+      if (paginatedCandidates.length > 0) {
         return paginatedCandidates;
       } else {
         throw { statusCode: 400, message: 'No candidates found for the specified page' };
@@ -74,15 +66,12 @@ class CandidateService {
       throw error; // Rethrow the custom error
     }
   }
+  
 
   //update candidate details
   async updateCandidate(candidateID: string, updatedFields: Partial<ICandidates>) {
     try {
-      // const existingCandidate=await this.repository.readByEmailPhone(updatedFields.email,updatedFields.phone);
-      // if (existingCandidate) {
-      //   throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
-      // }
-      const updatedCandidate = await this.repository.update(candidateID, updatedFields);
+      const updatedCandidate = await this.repository.updateById(candidateID, updatedFields);
       return updatedCandidate;
 
     } catch (error: any) {
@@ -101,7 +90,7 @@ async deleteCandidate(candidateID: string) {
           throw { statusCode: 404, message: 'Candidate with this candidate id not found' };
         }
 
-        await this.repository.delete(candidateID);
+        await this.repository.deleteById(candidateID);
 
         return { message: 'Candidate deleted successfully' };
       } catch (error: any) {
