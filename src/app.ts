@@ -10,6 +10,8 @@ import customResponseMiddleware from './routes/middleware/customResponse.middlew
 import requisitionRoute from './routes/requisition.routes';
 import requisitionsRoute from './routes/requisitions.routes';
 import userRoute from './routes/users.routes'
+import interviewRoute from './routes/interview.routes';
+import feedbackRoute from './routes/feedback.routes';
 import * as swaggerDocument from './swagger.json';
 import { envConfiguration } from './configs/env.config';
 import dbConnection from './database/index.database';
@@ -46,7 +48,11 @@ function App(params: IApp): Express {
   app.use('/requisition',auth, requisitionRoute());
   app.use('/requisitions',auth,requisitionsRoute())
   app.use('/candidate', candidateRoute());
+  app.use('/interview', interviewRoute());
+  app.use('/interview/feedback',feedbackRoute());
+
   app.use('/candidates',candidatesRoute());
+
 
   app.use('/', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 

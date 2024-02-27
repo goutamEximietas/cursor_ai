@@ -29,3 +29,9 @@ export const applicationStatus = {
   ACCEPTED: 'ACCEPTED',
   REJECTED: 'REJECTED',
 };
+
+export const feedbackStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+}

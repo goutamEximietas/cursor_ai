@@ -2424,7 +2424,7 @@
         ]
       }
     },
-    "/interview": {
+    "/interview/{panalistEmail}": {
       "get": {
         "tags": [
           "interview"
@@ -2434,6 +2434,19 @@
         "responses": {
           "200": {
             "description": "All interviews fetched succesfully",
+            "parameters": [
+              {
+                "name": "panalistEmail",
+                "in": "path",
+                "description": "email of the panalist to get all the interview",
+                "required": true,
+                "style": "simple",
+                "explode": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
             "content": {
               "application/json": {
                 "example": {
@@ -2755,7 +2768,7 @@
         ]
       }
     },
-    "/interview/{applicationID}/feedback": {
+    "/interview/feedback/{applicationID}": {
       "get": {
         "tags": [
           "interview"
