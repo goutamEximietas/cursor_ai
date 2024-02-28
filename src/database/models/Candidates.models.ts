@@ -1,4 +1,3 @@
-import { UUID } from 'crypto';
 import { DataTypes } from 'sequelize';
 import {sequelize} from '../connection.database';
 import {User} from '../models/User.models'
@@ -7,29 +6,33 @@ interface PhoneAttributes {
     countryCode: string;
     number: string;
   }
+interface resumeAttributes{
+  key: string;
+  type: string;
+}
 export interface ICandidates{
-    candidateID?: UUID;
+    candidateID?: number;
     name?: string;
     email?: string;
     phone?: PhoneAttributes;
     currentCTC?: number;
     expectedCTC?: number;
     noticePeriod?: number;
-    resumeFileKey?: string;
+    resumeFileKey?: resumeAttributes;
     isCandidateValid?: boolean;
     createdAt?: string
     updatedAt?: string;
     createdBy?: string;
+    updatedBy?: string;
 }
 
 
 export const Candidates = sequelize.define('Candidates', {
     candidateID: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.INTEGER,
       allowNull: false,
       primaryKey: true,
-      unique: true,
+      autoIncrement: true,
     },
     name: {
       type: DataTypes.STRING,
@@ -64,8 +67,14 @@ export const Candidates = sequelize.define('Candidates', {
       allowNull: false,
     },
     resumeFileKey: {
-      type: DataTypes.STRING,
+      type: DataTypes.JSONB,
       allowNull: false,
+      get: function () {
+        return JSON.parse(this.getDataValue('resumeFileKey') as string);
+      },
+      set: function (value: any) {
+        this.setDataValue('resumeFileKey', JSON.stringify(value));
+      },
     },
     isCandidateValid: {
       type: DataTypes.BOOLEAN,
@@ -73,6 +82,14 @@ export const Candidates = sequelize.define('Candidates', {
       allowNull: false,
     },
     createdBy: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      references: {
+        model: User, 
+        key: 'email',
+      },
+    },
+    updatedBy: {
       type: DataTypes.STRING,
       allowNull: false,
       references: {

@@ -12,6 +12,7 @@ function candidate() {
   router.post('/', auth, async(req: Request, res: Response, next: NextFunction) => {
   try {
     const createdBy=(req as any)?.user?.email??"";
+    const updatedBy=createdBy;
     const { name, email, phone, currentCTC, expectedCTC, noticePeriod,resumeFileKey } = req.body;
     const errorValidation = candidateSchema?.validate(req.body);
     if (errorValidation?.error) {
@@ -25,7 +26,8 @@ function candidate() {
       expectedCTC: expectedCTC,
       noticePeriod: noticePeriod,
       resumeFileKey: resumeFileKey,
-      createdBy: createdBy
+      createdBy: createdBy,
+      updatedBy: updatedBy
     };
     const response = await candidateService.createCandidate(data);
     if (!response) {
@@ -69,6 +71,7 @@ router.get(
   //put api for individual candidates
   router.put('/:candidateID', auth, async(req: Request, res: Response, next: NextFunction) => {
     try {
+      const updatedBy=(req as any)?.user?.email??""
       const candidateID: string = req?.params?.candidateID ?? "";
       const { name, email, phone, currentCTC, expectedCTC, noticePeriod,resumeFileKey } =
         req.body;
@@ -76,15 +79,13 @@ router.get(
       if (errorValidation?.error) {
         return res.error('Invalid Input or missing required fields', null, 'INPUT_ERROR', 400);
       }
-      const data = { name, email, phone, currentCTC, expectedCTC, noticePeriod,resumeFileKey };
+      const data = { name, email, phone, currentCTC, expectedCTC, noticePeriod,resumeFileKey,updatedBy };
       const updatedCandidateDetails = await candidateService.updateCandidate(candidateID, data);
       return res.success('Candidate details updated succesfully', updatedCandidateDetails, 200);
     } catch (error: any) {
       next(error);
     }
   });
-
-  //Delete api for
 
    //This is for getting the downloadable link
    router.get(
@@ -109,6 +110,19 @@ router.get(
       }
     },
   );
+
+  //Delete api for candidate
+  router.delete('/:candidateID', auth,async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const candidateID: string = req?.params?.candidateID ?? "";
+      const updatedBy=(req as any)?.user?.email??""
+      const result = await candidateService.deleteCandidate(candidateID,updatedBy);
+  
+      return res.success(result as any,{"candidateID":candidateID},200);
+    } catch (error: any) {
+      next(error);
+    }
+  });
   return router;
 }
 

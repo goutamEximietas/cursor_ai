@@ -9,10 +9,10 @@ class CandidateService {
   private userRepository: UserRepository=new UserRepository();
 
   //Create candidate
-  async createCandidate({ name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,createdBy }: ICandidates) {
+  async createCandidate({ name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,createdBy,updatedBy }: ICandidates) {
     try {    
       const newCandidate: ICandidates = {
-        name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,createdBy
+        name, email, phone, currentCTC, expectedCTC, noticePeriod, resumeFileKey,createdBy,updatedBy
       };
       const userDetails=await this.userRepository.readById((newCandidate as any).createdBy);
       // console.log(userDetails?.role)
@@ -71,6 +71,11 @@ class CandidateService {
   //update candidate details
   async updateCandidate(candidateID: string, updatedFields: Partial<ICandidates>) {
     try {
+      const userDetails=await this.userRepository.readById((updatedFields as any).updatedBy);
+      // console.log(userDetails?.role)
+      if (userDetails?.role !== roles.HR_RECRUITER) {
+        throw { statusCode: 401, message: "You are not authorized to update an applicant profile" };
+      }
       const updatedCandidate = await this.repository.updateById(candidateID, updatedFields);
       return updatedCandidate;
 
@@ -82,17 +87,16 @@ class CandidateService {
     }
   }
 //delete
-async deleteCandidate(candidateID: string) {
+async deleteCandidate(candidateID: string,updatedBy: string) {
       try {
-        const existingCandidate = await this.repository.readById(candidateID);
-          
-        if (!existingCandidate) {
-          throw { statusCode: 404, message: 'Candidate with this candidate id not found' };
-        }
-
+        const userDetails=await this.userRepository.readById(updatedBy);
+      // console.log(userDetails?.role)
+      if (userDetails?.role !== roles.HR_RECRUITER) {
+        throw { statusCode: 401, message: "You are not authorized to delete an applicant profile" };
+      }
         await this.repository.deleteById(candidateID);
 
-        return { message: 'Candidate deleted successfully' };
+        return  'Candidate deleted successfully' ;
       } catch (error: any) {
         throw error;
       }

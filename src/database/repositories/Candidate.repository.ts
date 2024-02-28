@@ -51,7 +51,7 @@ export class CandidateRepository implements Repository<ICandidates,string>{
       }
     });
     if (!candidate) {
-      throw { statusCode: 404, message: 'Candidate not found' };
+      throw { statusCode: 404, message: 'Candidate with this candidate ID does not exist' };
       // throw new Error('Candidate not found');
     }
 
@@ -60,13 +60,27 @@ export class CandidateRepository implements Repository<ICandidates,string>{
     return updatedCandidate as ICandidates;
   }
 
-  async deleteById(candidateID: any) {
-    return Candidates.destroy({
-      where: { candidateID }
-    });
+  async deleteById(candidateID: any)  {
+      const candidate = await Candidates.findOne({
+        where: {
+          candidateID,
+          isCandidateValid: true
+        }
+      });
+
+      if (!candidate) {
+        throw { statusCode: 404, message: 'Candidate with this candidate ID does not exist' };
+      }
+
+      (candidate as any).isCandidateValid = false;
+      await candidate.save();
+      // return isDeleted as ICandidates;
+     
+    } 
+
   }
 
-}
+
 
 // export default  CandidateRepository();
 

@@ -1,5 +1,6 @@
 import Joi from 'joi';
 
+const allowedMimeTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
 
 export const candidateSchema = Joi.object({
   name: Joi.string().required(),
@@ -11,6 +12,9 @@ export const candidateSchema = Joi.object({
   currentCTC: Joi.number().required(),
   expectedCTC: Joi.number().required(),
   noticePeriod: Joi.number().required(),
-  resumeFileKey: Joi.string().required()
+  resumeFileKey:  Joi.object({
+    key: Joi.string().required(),
+    type: Joi.string().valid(...allowedMimeTypes).required()
+  }).required(),
 });
 

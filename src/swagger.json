@@ -1437,7 +1437,14 @@
                       "currentCTC": 100000,
                       "expectedCTC": 120000,
                       "noticePeriod": 2,
-                      "resumeFileKey": "resumefilekey" 
+                      "resumeFileKey":{
+                        "key":"adsasd",
+                        "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      } ,
+                      "createdBy": "example.parida@eximietas.design",
+                      "updatedBy": "example.parida@eximietas.design",
+                      "updatedAt": "2024-02-28T06:08:25.976Z",
+                      "createdAt": "2024-02-28T06:08:25.976Z"
                   }
                 }
               }
@@ -1541,33 +1548,47 @@
                   "message": "Candidates fetched succesfully",
                   "data": [
                     {
-                      "candidateID": "456e7890-ab12-cd34-ef56-789012345678",
-                      "name": "John Doe",
-                      "email": "john.doe@example.com",
                       "phone": {
-                        "countryCode": "+91",
-                        "number": 8312312390
+                          "countryCode": "+95",
+                          "number": "8421025578"
                       },
-                      "currentCTC": 100000,
-                      "expectedCTC": 120000,
+                      "resumeFileKey": {
+                          "key": "adsasd",
+                          "type": "application/pdf"
+                      },
+                      "candidateID": "38f9f177-02f9-476e-b0a7-ac64ec78f9d7",
+                      "name": "Ayeduman",
+                      "email": "ae@gmail.com",
+                      "currentCTC": 900000,
+                      "expectedCTC": 1200000,
                       "noticePeriod": 2,
                       "isCandidateValid": true,
-                      "resumeFileKey": "resume_123456.pdf"
-                    },
-                    {
-                      "candidateID": "126e7890-ab12-cd34-ef56-789012345678",
-                      "name": "Jane Smith",
-                      "email": "jane@example.com",
+                      "createdBy": "ayusman.parida@eximietas.design",
+                      "updatedBy": "ayusman.parida@eximietas.design",
+                      "createdAt": "2024-02-28T06:53:50.029Z",
+                      "updatedAt": "2024-02-28T06:53:50.029Z"
+                  },
+                  {
                       "phone": {
-                        "countryCode": "+91",
-                        "number": 8312312370
+                          "countryCode": "+95",
+                          "number": "9421025578"
                       },
-                      "currentCTC": 110000,
-                      "expectedCTC": 120000,
-                      "noticePeriod": 4,
+                      "resumeFileKey": {
+                          "key": "adsasd",
+                          "type": "application/pdf"
+                      },
+                      "candidateID": "4aae0d59-2a7e-439a-b92d-fd1c5a5d51bb",
+                      "name": "Ayeduman",
+                      "email": "e@gmail.com",
+                      "currentCTC": 900000,
+                      "expectedCTC": 1200000,
+                      "noticePeriod": 2,
                       "isCandidateValid": true,
-                      "resumeFileKey": "resume_6789.pdf"
-                    }
+                      "createdBy": "ayusman.parida@eximietas.design",
+                      "updatedBy": "ayusman.parida@eximietas.design",
+                      "createdAt": "2024-02-28T06:54:01.578Z",
+                      "updatedAt": "2024-02-28T06:54:01.578Z"
+                  }
                   ]
                 }
               }
@@ -1632,19 +1653,26 @@
                   "success": true,
                   "message": "Candidate details fetched succesfully",
                   "data": {
-                    "candidateID": "126e7890-ab12-cd34-ef56-789012345678",
-                    "name": "Jane Smith",
-                    "email": "jane@example.com",
                     "phone": {
-                      "countryCode": "+91",
-                      "number": 8312312370
+                        "countryCode": "+95",
+                        "number": "8421025578"
                     },
-                    "currentCTC": 110000,
-                    "expectedCTC": 120000,
-                    "noticePeriod": 4,
+                    "resumeFileKey": {
+                        "key": "adsasd",
+                        "type": "application/pdf"
+                    },
+                    "candidateID": "38f9f177-02f9-476e-b0a7-ac64ec78f9d7",
+                    "name": "Ayeduman",
+                    "email": "ae@gmail.com",
+                    "currentCTC": 900000,
+                    "expectedCTC": 1200000,
+                    "noticePeriod": 2,
                     "isCandidateValid": true,
-                    "resumeFileKey": "resume_6789.pdf"
-                  }
+                    "createdBy": "ayusman.parida@eximietas.design",
+                    "updatedBy": "ayusman.parida@eximietas.design",
+                    "createdAt": "2024-02-28T06:53:50.029Z",
+                    "updatedAt": "2024-02-28T06:53:50.029Z"
+                }
                 }
               }
             }
@@ -1716,18 +1744,26 @@
                   "success": true,
                   "message": "candidature updated succesfully",
                   "data": {
-                    "candidateID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",                    
-                      "name": "usman",
-                      "email": "yusmn@example.com",
-                      "phone": {
+                    "phone": {
                         "countryCode": "+91",
-                        "number": "9302311390"
-                      },
-                      "currentCTC": 100000,
-                      "expectedCTC": 120000,
-                      "noticePeriod": 2,
-                      "resumeFileKey": "resumefilekey" 
-                  }
+                        "number": "9080999937"
+                    },
+                    "resumeFileKey": {
+                        "key": "asdajsd-saduki",
+                        "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    },
+                    "candidateID": "e6fdca97-1d0a-4046-b7ab-b59aad4f228c",
+                    "name": "John Doe",
+                    "email": "john.doe@example.com",
+                    "currentCTC": 100000,
+                    "expectedCTC": 120000,
+                    "noticePeriod": 2,
+                    "isCandidateValid": true,
+                    "createdBy": "ayusman.parida@eximietas.design",
+                    "updatedBy": "ayusman.parida@eximietas.design",
+                    "createdAt": "2024-02-28T08:45:58.944Z",
+                    "updatedAt": "2024-02-28T08:45:58.944Z"
+                }
                 }
               }
             }
@@ -1739,6 +1775,28 @@
                 "example": {
                   "success": false,
                   "message": "Invalid Input or missing required fields"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Candidate with this candidate ID does not exist"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "You are not authorized to update applicant details"
                 }
               }
             }
@@ -1802,6 +1860,17 @@
                   "data": {
                     "candidateID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "You are not authorized to delete applicant details"
                 }
               }
             }
@@ -2060,55 +2129,6 @@
                       "key": "key_to_the file"
                     }
                   }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Internal Server Error. Please try again later.",
-                  "code": "fileName-functionName"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "authorization": []
-          }
-        ]
-      }
-    },
-    "/candidate/upload-resume": {
-      "post": {
-        "tags": [
-          "candidate"
-        ],
-        "summary": "Upload a resume",
-        "description": "Only HR-Recruiter can uplaod the resume",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "example": {
-                "fileKey": "string"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful operation",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": true,
-                  "message": "File uploaded succesfully"
                 }
               }
             }
@@ -3057,9 +3077,17 @@
             "example": 2
           },
           "resumeFileKey": {
-            "type": "string",
-            "description": "resume file key",
-            "example": "resumefileKey"
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "example": "asdajsd-saduki"
+              },
+              "type": {
+                "type": "string",
+                "example": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              }
+            }
           }
         }
       },
