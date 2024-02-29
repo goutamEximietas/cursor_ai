@@ -2,8 +2,8 @@
 import { DataTypes } from 'sequelize';
 import {sequelize} from '../../database/connection.database';
 import { feedbackStatus } from "../../utils/constants.utils";
-import { User } from "./User.models";
-import { Interview } from "./Interview.models";
+// import { User } from "./User.models";
+// import { Interview } from "./Interview.models";
 
 interface skillAttributes {
   skillName: string;
@@ -35,10 +35,10 @@ export const Feedback = sequelize.define('Feedback', {
     interviewID: {
       type: DataTypes.UUID,
       allowNull: false,
-      references: {
-        model: Interview, 
-        key : 'uuid'
-      },
+      // references: {
+      //   model: Interview, 
+      //   key : 'uuid'
+      // },
     },
     roundName: {
       type: DataTypes.STRING,
@@ -78,10 +78,10 @@ export const Feedback = sequelize.define('Feedback', {
     createdBy: {
       type: DataTypes.STRING,
       allowNull: true,
-      references: {
-        model: User, 
-        key: 'email',
-      },
+      // references: {
+      //   model: User, 
+      //   key: 'email',
+      // },
     },
   },
   {

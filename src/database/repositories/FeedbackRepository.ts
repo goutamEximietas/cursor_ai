@@ -1,40 +1,50 @@
+import Repository from '../repository';
+import { Feedback, FeedbackAttributes} from '../models/Feedback.models';
 
-import { Feedback } from '../models/Feedback.models';
+export class FeedbackRepository implements Repository<FeedbackAttributes,string>{
+    update(entity: FeedbackAttributes): Promise<FeedbackAttributes | undefined> {
+      throw new Error('Method not implemented.');
+    }
+    delete(entity: FeedbackAttributes): FeedbackAttributes {
+      throw new Error('Method not implemented.');
+    }
 
-export class FeedbackRepository {
-
-    async read() {
-      return Feedback.findAll();
+    async read(): Promise<FeedbackAttributes[]> {
+      const allFeedback=await Feedback.findAll();
+      return allFeedback as any;
     }
   
-    async readById(feedbackID: any) {
-      return Feedback.findOne({
+    async readById(feedbackID: any):Promise<FeedbackAttributes|undefined> {
+      const feedbackDetails = await Feedback.findOne({
         where: {
           feedbackID: feedbackID
         }
       });
+      return feedbackDetails as any;
     }
   
   
-    async create(data: any) {
-      return Feedback.create(data);
+    async create(data: any):Promise<FeedbackAttributes> {
+      const newFeedback =await Feedback.create(data);
+      return newFeedback as any;
     }
   
-    async update(FeedbackID: any, data: any) {
+    async updateById(FeedbackID: any, data: any):Promise<FeedbackAttributes|undefined> {
       const feedback = await Feedback.findOne({
         where: {
           feedbackID: FeedbackID
         }
       });
       if (!feedback) {
-        throw new Error('Feedback not found');
+        throw {statusCode: 404, message:'Feedback not found'};
       }
   
       Object.assign(feedback, data);
-      return feedback.save();
+      const updatedFeedback=await feedback.save();
+      return updatedFeedback as FeedbackAttributes;
     }
   
-    async delete(FeedbackID: any) {
+    async deleteById(FeedbackID: any) {
       return Feedback.destroy({
         where: { FeedbackID }
       });

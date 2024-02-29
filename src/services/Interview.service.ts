@@ -25,27 +25,35 @@ class InterviewService {
     }
     async getInterviewsForPanelist(panelistEmail: string): Promise<any>  {
          try {
-            return await this.repository.readByPannelistEmail(panelistEmail);
+            const panalistInterview = await this.repository.readByPannelistEmail(panelistEmail);
+            if (!panalistInterview) {
+              throw { statusCode: 404, message: 'no interview found' };
+            }
+            return panalistInterview;
         } catch (error) {
             throw new Error('Failed to fetch interview details: ');
         }
       }
     async getFeedbackForApplication(applicationID: string): Promise<any> {
-
-        const interview = await this.repository.findByApplicationID(applicationID);
-
-        if (!interview) {
+      try{
+        const interviews = await this.repository.findByApplicationID(applicationID);
+        if (!interviews || interviews.length === 0) {
             return undefined;
         }
-        const feedbackID = interview.getDataValue('feedbackID');
-        if (!feedbackID) {
-            return undefined;
-        }
-        const feedback = await this.feedbackRepository.readById(feedbackID);
-        return feedback;
-
+        const feedbackPromises = interviews.map(async (interview) => {
+            const feedbackID = interview.getDataValue('interviewID');
+            if (!feedbackID) {
+                return undefined;
+            }
+            return await this.feedbackRepository.readById(feedbackID);
+        });
+        const feedbackList = await Promise.all(feedbackPromises);
+        return feedbackList.filter((feedback) => feedback !== undefined);
+      }catch(error){
+        throw new Error('Failed to fetch feedback details ');
+      }
     }
-    public createFeedback({ interviewID,roundName,questionAsked,answers,overallRemarks,skillScores,feedbackStatus,createdAt,createdBy }: FeedbackAttributes){
+    async createFeedback({ interviewID,roundName,questionAsked,answers,overallRemarks,skillScores,feedbackStatus,createdAt,createdBy }: FeedbackAttributes){
       const newFeedback: FeedbackAttributes = {
         interviewID,
         roundName,
@@ -58,7 +66,18 @@ class InterviewService {
         createdBy,
       };
 
-      return this.feedbackRepository.create(newFeedback);
+      return await this.feedbackRepository.create(newFeedback);
+    }
+    async getInterviewDetails(interviewID: string): Promise<any>{
+      try {
+        const interviewDetails = await this.repository.readById(interviewID);
+        if (!interviewDetails) {
+          throw { statusCode: 404, message: 'interviewID not found' };
+        }
+        return interviewDetails;
+      } catch (error: any) {
+        throw error;
+      }
     }
 }
 

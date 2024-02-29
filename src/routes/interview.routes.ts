@@ -14,7 +14,7 @@ function interview() {
         const createdBy=(req as any)?.user?.email??"";
         const updatedBy=(req as any)?.user?.email??"";
         console.log(role);
-        if (role !== 'HR-Recruiter'){
+        if (role !== 'HR-RECRUITER'){
           throw { statusCode: 401, message: 'Unautherized Access' };
         } 
         const {requisitionID,applicationID,roundNumber,roundName,interviewTimeStamp,interviewLink,pannelist } = req.body;
@@ -33,37 +33,42 @@ function interview() {
               createdBy: createdBy, 
               updatedBy: updatedBy,
             };
-
             const response = await service.createInterview(newInterview);
             if (!response) {
-                throw new Error('Error while creating interview!');
+              return res.error('Error while creating Interview', null, 'INTERNAL_SERVER_ERROR', 500);
             }
-
-           res.success('Interview created successfully and email has been send to panalist', response, 201);
-      
+           return res.success('Interview created successfully and email has been send to panalist', response, 201);
           } catch (error) {
             next(error);
         }  
     })
-    .get('/:panalistEmail',auth,async (req: Request, res: Response, next: NextFunction)=>{
+    .get('/pannelist/:pannelistEmail',auth,async (req: Request, res: Response, next: NextFunction)=>{
        try {
         const role = (req as any)?.user?.role;
         console.log(role);
-        if (role !== 'HR-Recruiter'){
+        if (role !== 'HR-RECRUITER'){
           throw { statusCode: 401, message: 'Unautherized Access' };
         }
-
-            const panelistEmail:string = req?.params?.panalistEmail??"";
-            const panelistInterviews = service.getInterviewsForPanelist(panelistEmail);
-            const panelistInterviewsResponse=await panelistInterviews;
-            if (panelistInterviewsResponse?.length === 0) {
-              throw { statusCode: 404, message: 'No interviews found for the panelist' };
-            }
-
-            res.success('All interviews fetched successfully for the panelist', panelistInterviews, 201);
-          } catch (error) {
-            next();
-          }
+        const pannelistEmail:string = req?.params?.pannelistEmail??"";
+        const panelistInterviews =await service.getInterviewsForPanelist(pannelistEmail);
+        return res.success('All interviews fetched successfully for the panelist', panelistInterviews, 201);
+      } catch (error) {
+            next(error);
+      }
+    })
+    .get('/:interviewID',auth,async (req: Request, res: Response, next: NextFunction)=>{
+      try{
+        const role = (req as any)?.user?.role;
+        console.log(role);
+        if (role !== 'HR-RECRUITER'){
+          throw { statusCode: 401, message: 'Unautherized Access' };
+        }
+        const interviewId:string = req?.params?.interviewID??"";
+        const interviewDetails = await service.getInterviewDetails(interviewId);
+        return res.success('Interview details fetched succesfully', interviewDetails, 200);
+      }catch(error){
+        next(error)
+      }
     })
     return router;
 }

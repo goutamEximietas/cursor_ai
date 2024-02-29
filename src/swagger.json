@@ -2525,7 +2525,9 @@
             "authorization": []
           }
         ]
-      },
+      }
+    },
+    "interview": {
       "post": {
         "tags": [
           "interview"
@@ -2735,10 +2737,7 @@
           "content": {
             "application/json": {
               "example": {
-                "requisitionID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-                "applicationID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
                 "interviewID": "4b2d-9b5d-ab8dfbbd4bed-1b9d6bcd-bbfd",
-                "roundNumber": 2,
                 "roundName": "L2 interview",
                 "questions": "string",
                 "answers": "string",
@@ -2819,9 +2818,6 @@
                   "data": [
                     {
                       "interviewID": "1b9d6bcd-bbfd-ab8dfbbd4bed-1b9d6bcd-bbfd",
-                      "requisitionId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-                      "applicationID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-                      "roundNumber": 1,
                       "roundName": "L1 interview",
                       "questions": "string",
                       "answers": "string",
@@ -2833,9 +2829,6 @@
                     },
                     {
                       "interviewID": "1b9d6bcd-bbfd-ab8dfbbd4bed-1b9d6bcd-bbfd",
-                      "requisitionId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-                      "applicationID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-                      "roundNumber": 2,
                       "roundName": "L2 interview",
                       "questions": "string",
                       "answers": "string",
