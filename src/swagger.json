@@ -1427,7 +1427,7 @@
                   "success": true,
                   "message": "candidate created succesfully",
                   "data": {
-                    "candidateID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",                    
+                    "candidateID": 3,                    
                       "name": "usman",
                       "email": "yusmn@example.com",
                       "phone": {
@@ -1437,6 +1437,7 @@
                       "currentCTC": 100000,
                       "expectedCTC": 120000,
                       "noticePeriod": 2,
+                      "experience": 2.2,
                       "resumeFileKey":{
                         "key":"adsasd",
                         "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -1556,12 +1557,13 @@
                           "key": "adsasd",
                           "type": "application/pdf"
                       },
-                      "candidateID": "38f9f177-02f9-476e-b0a7-ac64ec78f9d7",
+                      "candidateID": 1,
                       "name": "Ayeduman",
                       "email": "ae@gmail.com",
                       "currentCTC": 900000,
                       "expectedCTC": 1200000,
                       "noticePeriod": 2,
+                      "experience": 2.2,
                       "isCandidateValid": true,
                       "createdBy": "ayusman.parida@eximietas.design",
                       "updatedBy": "ayusman.parida@eximietas.design",
@@ -1577,12 +1579,13 @@
                           "key": "adsasd",
                           "type": "application/pdf"
                       },
-                      "candidateID": "4aae0d59-2a7e-439a-b92d-fd1c5a5d51bb",
+                      "candidateID": 2,
                       "name": "Ayeduman",
                       "email": "e@gmail.com",
                       "currentCTC": 900000,
                       "expectedCTC": 1200000,
                       "noticePeriod": 2,
+                      "experience": 4.5,
                       "isCandidateValid": true,
                       "createdBy": "ayusman.parida@eximietas.design",
                       "updatedBy": "ayusman.parida@eximietas.design",
@@ -1661,12 +1664,13 @@
                         "key": "adsasd",
                         "type": "application/pdf"
                     },
-                    "candidateID": "38f9f177-02f9-476e-b0a7-ac64ec78f9d7",
+                    "candidateID": 4,
                     "name": "Ayeduman",
                     "email": "ae@gmail.com",
                     "currentCTC": 900000,
                     "expectedCTC": 1200000,
                     "noticePeriod": 2,
+                    "experience": 4.5,
                     "isCandidateValid": true,
                     "createdBy": "ayusman.parida@eximietas.design",
                     "updatedBy": "ayusman.parida@eximietas.design",
@@ -1752,12 +1756,13 @@
                         "key": "asdajsd-saduki",
                         "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     },
-                    "candidateID": "e6fdca97-1d0a-4046-b7ab-b59aad4f228c",
+                    "candidateID": 3,
                     "name": "John Doe",
                     "email": "john.doe@example.com",
                     "currentCTC": 100000,
                     "expectedCTC": 120000,
                     "noticePeriod": 2,
+                    "experience": 2.2,
                     "isCandidateValid": true,
                     "createdBy": "ayusman.parida@eximietas.design",
                     "updatedBy": "ayusman.parida@eximietas.design",
@@ -1858,7 +1863,7 @@
                   "success": true,
                   "message": "candidature deleted succesfully",
                   "data": {
-                    "candidateID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+                    "candidateID": 2
                   }
                 }
               }
@@ -3068,6 +3073,11 @@
             "type": "integer",
             "description": "Candidate's notice period",
             "example": 2
+          },
+          "experience": {
+            "type": "number",
+            "description": "Candidate's experience",
+            "example": 2.2
           },
           "resumeFileKey": {
             "type": "object",

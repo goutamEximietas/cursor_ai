@@ -6,23 +6,26 @@ export interface PhoneAttributes {
   countryCode: string;
   number: number;
 }
+interface resumeAttributes{
+  key: string;
+  type: string;
+}
 export interface interviewRoundInterface {
   name?: string;
   interviewers?: string[];
 }
 export interface ApplicationAttributes {
-  uniqueApplicationID: string;
-  applicationID: string;
-  requisitionID: string;
+  applicationID: number;
+  requisitionID: number;
   interviewRounds: interviewRoundInterface;
-  candidateID: string;
+  candidateID: number;
   name: string;
   email: string;
   phone: PhoneAttributes;
   currentCTC: Number;
   expectedCTC: Number;
   noticePeriod: Number;
-  resumeFileKey: string;
+  resumeFileKey: resumeAttributes;
   applicationStatus: 'PENDING' | 'ACTIVE' | 'ACCEPTED' | 'REJECTED';
   createdBy: string;
 }
@@ -32,19 +35,14 @@ const applicationStatusEnumValues = Object.values(applicationStatus) as string[]
 export const ApplicationModel = sequelize.define(
   'Application',
   {
-    uniqueApplicationID: {
-      type: DataTypes.UUIDV4,
-      primaryKey: true,
-      defaultValue: DataTypes.UUIDV4,
-      allowNull: false,
-    },
     applicationID: {
-      type: DataTypes.UUID,
-      unique: true,
+      type: DataTypes.INTEGER,
+      primaryKey: true,
       allowNull: false,
+      autoIncrement:true
     },
     requisitionID: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
     },
     interviewRounds: {
@@ -52,9 +50,8 @@ export const ApplicationModel = sequelize.define(
       allowNull: true,
     },
     candidateID: {
-        type: DataTypes.UUIDV4,
+        type: DataTypes.INTEGER,
         allowNull: false,
-        unique: true,
     },
     name: {
       type: DataTypes.STRING,
@@ -68,24 +65,30 @@ export const ApplicationModel = sequelize.define(
     phone: {
         type: DataTypes.JSONB,
         allowNull: false,
-        primaryKey: true,
+        // primaryKey: true,
         unique: true,
     },
     currentCTC: {
-      type: DataTypes.NUMBER,
+      type: DataTypes.INTEGER,
       allowNull: false,
     },
     expectedCTC: {
-      type: DataTypes.NUMBER,
+      type: DataTypes.INTEGER,
       allowNull: false
     },
     noticePeriod: {
-      type: DataTypes.NUMBER,
+      type: DataTypes.INTEGER,
       allowNull: false
     },
     resumeFileKey: {
-      type: DataTypes.STRING,
-      allowNull: false
+      type: DataTypes.JSONB,
+      allowNull: false,
+      get: function () {
+        return JSON.parse(this.getDataValue('resumeFileKey') as string);
+      },
+      set: function (value: any) {
+        this.setDataValue('resumeFileKey', JSON.stringify(value));
+      },
     },
     applicationStatus: {
       type: DataTypes.ENUM(...applicationStatusEnumValues),

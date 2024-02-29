@@ -1,6 +1,6 @@
 import { DataTypes } from 'sequelize';
 import {sequelize} from '../connection.database';
-import {User} from '../models/User.models'
+// import {User} from '../models/User.models'
 
 interface PhoneAttributes {
     countryCode: string;
@@ -18,6 +18,7 @@ export interface ICandidates{
     currentCTC?: number;
     expectedCTC?: number;
     noticePeriod?: number;
+    experience?: number;
     resumeFileKey?: resumeAttributes;
     isCandidateValid?: boolean;
     createdAt?: string
@@ -66,6 +67,10 @@ export const Candidates = sequelize.define('Candidates', {
       type: DataTypes.INTEGER,
       allowNull: false,
     },
+    experience: {
+      type: DataTypes.FLOAT,
+      allowNull: false
+    },
     resumeFileKey: {
       type: DataTypes.JSONB,
       allowNull: false,
@@ -84,18 +89,10 @@ export const Candidates = sequelize.define('Candidates', {
     createdBy: {
       type: DataTypes.STRING,
       allowNull: false,
-      references: {
-        model: User, 
-        key: 'email',
-      },
     },
     updatedBy: {
       type: DataTypes.STRING,
       allowNull: false,
-      references: {
-        model: User, 
-        key: 'email',
-      },
     },
   },
   {

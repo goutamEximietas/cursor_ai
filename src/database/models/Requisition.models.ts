@@ -44,7 +44,7 @@ export const Requisition = sequelize.define(
   'Requisition',
   {
     requisitionID: {
-      type: DataTypes.STRING,
+      type: DataTypes.INTEGER,
       allowNull: false,
       primaryKey: true
     },
