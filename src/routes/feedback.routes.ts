@@ -3,6 +3,7 @@ import InterviewService from '../services/Interview.service';
 import auth from './middleware/auth.middleware';
 import { feedbackSchema } from '../validations/feedback.validation';
 import { FeedbackAttributes } from 'database/models/Feedback.models';
+import { roles } from '../utils/constants.utils';
 
 function feedback() {
   const router = Router();
@@ -39,7 +40,7 @@ function feedback() {
 
       try {
         const role = (req as any)?.user?.role;
-        if (role !== 'HR-RECRUITER') {
+        if (role !== roles.HR_RECRUITER) {
           throw { statusCode: 401, message: 'Unautherized Access' };
         }
         const applicationID: string = req?.params?.applicationID ?? "";

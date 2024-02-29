@@ -1,17 +1,16 @@
- import { UUID } from "crypto";
+
 import { DataTypes } from 'sequelize';
 import {sequelize} from '../../database/connection.database';
 import { feedbackStatus } from "../../utils/constants.utils";
-// import { User } from "./User.models";
-// import { Interview } from "./Interview.models";
+
 
 interface skillAttributes {
   skillName: string;
   score: number;
 }
 export interface FeedbackAttributes {
-  feedbackID?: UUID;
-  interviewID?: UUID;
+  feedbackID?: number;
+  interviewID?: number;
   roundName?: string;
   questionAsked?: string;
   answers?: string;
@@ -26,19 +25,14 @@ const feedbackStatusEnumValues = Object.values(feedbackStatus) as string[]
 
 export const Feedback = sequelize.define('Feedback', {
     feedbackID: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.INTEGER,
       allowNull: false,
       primaryKey: true,
-      unique: true,
+      autoIncrement: true
     },
     interviewID: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
-      // references: {
-      //   model: Interview, 
-      //   key : 'uuid'
-      // },
     },
     roundName: {
       type: DataTypes.STRING,
@@ -71,17 +65,9 @@ export const Feedback = sequelize.define('Feedback', {
       allowNull: false,
       defaultValue:feedbackStatus.PENDING
     },
-    createdAt: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
     createdBy: {
       type: DataTypes.STRING,
       allowNull: true,
-      // references: {
-      //   model: User, 
-      //   key: 'email',
-      // },
     },
   },
   {

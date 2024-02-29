@@ -20,7 +20,6 @@ class InterviewService {
         createdBy, 
         updatedBy
       };
-
       return await this.repository.create(newInterview);
     }
     async getInterviewsForPanelist(panelistEmail: string): Promise<any>  {

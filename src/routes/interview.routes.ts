@@ -3,6 +3,7 @@ import { InterviewAttributes } from '../database/models/Interview.models'
 import InterviewService from '../services/Interview.service';
 import { interviewSchema } from '../validations/interview.validation';
 import auth from './middleware/auth.middleware';
+import { roles } from '../utils/constants.utils';
 
 function interview() {
     const router = Router();
@@ -13,8 +14,7 @@ function interview() {
         const role = (req as any)?.user?.role;
         const createdBy=(req as any)?.user?.email??"";
         const updatedBy=(req as any)?.user?.email??"";
-        console.log(role);
-        if (role !== 'HR-RECRUITER'){
+        if (role !== roles.HR_RECRUITER){
           throw { statusCode: 401, message: 'Unautherized Access' };
         } 
         const {requisitionID,applicationID,roundNumber,roundName,interviewTimeStamp,interviewLink,pannelist } = req.body;
@@ -45,8 +45,7 @@ function interview() {
     .get('/pannelist/:pannelistEmail',auth,async (req: Request, res: Response, next: NextFunction)=>{
        try {
         const role = (req as any)?.user?.role;
-        console.log(role);
-        if (role !== 'HR-RECRUITER'){
+        if (role !== roles.HR_RECRUITER){
           throw { statusCode: 401, message: 'Unautherized Access' };
         }
         const pannelistEmail:string = req?.params?.pannelistEmail??"";
@@ -59,8 +58,7 @@ function interview() {
     .get('/:interviewID',auth,async (req: Request, res: Response, next: NextFunction)=>{
       try{
         const role = (req as any)?.user?.role;
-        console.log(role);
-        if (role !== 'HR-RECRUITER'){
+        if (role !== roles.HR_RECRUITER){
           throw { statusCode: 401, message: 'Unautherized Access' };
         }
         const interviewId:string = req?.params?.interviewID??"";

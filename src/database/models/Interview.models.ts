@@ -1,14 +1,11 @@
 
-import { UUID } from "crypto";
 import { DataTypes } from 'sequelize';
 import { sequelize } from "../connection.database";
-import {User} from '../models/User.models';
-// import { ApplicationModel } from "./Application.models";
-import { Requisition } from "./Requisition.models";
+
 export interface InterviewAttributes{
-  interviewID?: UUID;
-  requisitionID?: UUID;
-  applicationID?: UUID;
+  interviewID?: number;
+  requisitionID?: number;
+  applicationID?: number;
   roundName?: string;
   roundNumber?: number;
   interviewTime?: number;
@@ -21,27 +18,18 @@ export interface InterviewAttributes{
 
 export const Interview =sequelize.define('Interview', {
     interviewID: {
-      type: DataTypes.UUID,
-      defaultValue: DataTypes.UUIDV4,
+      type: DataTypes.INTEGER,
       allowNull: false,
       primaryKey: true,
-      unique: true,
+      autoIncrement: true
     },
     requisitionID: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
-      references: {
-        model: Requisition, 
-        key : 'uuid'
-      },
     },
     applicationID: {
-      type: DataTypes.UUID,
+      type: DataTypes.INTEGER,
       allowNull: false,
-      // references: {
-      //   model: ApplicationModel, 
-      //   key: 'uuid',
-      // },
     },
     roundName: {
       type: DataTypes.STRING,
@@ -63,29 +51,13 @@ export const Interview =sequelize.define('Interview', {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    createdAt: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    updatedAt: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
     createdBy: {
       type: DataTypes.STRING,
       allowNull: false,
-      references: {
-        model: User, 
-        key: 'email',
-      },
     },
     updatedBy: {
       type: DataTypes.STRING,
       allowNull: true,
-      // references: {
-      //   model: User, 
-      //   key: 'email',
-      // },
     },
   },{
     timestamps: true
