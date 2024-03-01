@@ -9,14 +9,11 @@ export interface IJobDetails {
 export const JobDetails = sequelize.define(
   'JobDetail',
   {
-    jobDetailsID: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
-      primaryKey: true,
-    },
     title: {
       type: DataTypes.STRING,
       allowNull: false,
+      primaryKey: true,
+
     },
     band: {
       type: DataTypes.STRING,

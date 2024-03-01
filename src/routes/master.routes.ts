@@ -2,6 +2,8 @@ import { JobDetails } from '../database/models/JobDetails.models';
 import { Skills } from '../database/models/Skills.models';
 import { Router, Request, Response } from 'express';
 import { BusinessUnit,IBusinessUnit } from '../database/models/BusinessUnit.models';
+import { ILocation, Location } from '../database/models/Location.models';
+// import { roles } from '../utils/constants.utils';
 
 function masterRoutes(){
     const router = Router();
@@ -52,6 +54,21 @@ function masterRoutes(){
         }
     });
 
+    router.get('/locations',async (req: Request, res: Response)=>{
+        try{
+            const locations= await Location.findAll() as unknown as ILocation[];
+            const locationData = locations.map((locationIndex)=> locationIndex.location);
+            return res.status(200).json({
+                success: true,
+                message: "Locations fetched successfully",
+                data: locationData
+            });
+        }catch(error){
+            console.error('Error fetching business units:', error);
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+    })
+    
     return router;
 
 

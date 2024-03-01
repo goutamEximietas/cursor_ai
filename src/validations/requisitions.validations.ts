@@ -8,6 +8,8 @@ export const requisitionSchema = Joi.object({ //validating the request fields of
     title: Joi.string().required(),
     skills: Joi.array().items(Joi.string()),
     businessUnit: Joi.string().required(),
+    minExperience:Joi.number().required(),
+    maxExperience:Joi.number().required(),
     panelists: Joi.array().items(Joi.string()),
     interviewRounds: Joi.array().items(Joi.string()),
     location: Joi.string().required(),

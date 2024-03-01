@@ -20,6 +20,8 @@ export interface IRequisition {
   title?: string;
   skills?: string[];
   businessUnit?: string;
+  minExperience?:Number;
+  maxExperience?:Number;
   panelists?: string[];
   interviewRounds?: string[];
   location?: string;
@@ -79,6 +81,14 @@ export const Requisition = sequelize.define(
     businessUnit: {
       type: DataTypes.STRING,
       allowNull: true,
+    },
+    minExperience:{
+      type:DataTypes.INTEGER,
+      allowNull:false
+    },
+    maxExperience:{
+      type:DataTypes.INTEGER,
+      allowNull:false
     },
     panelists: {
       type: DataTypes.ARRAY(DataTypes.STRING),

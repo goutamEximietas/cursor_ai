@@ -4,8 +4,8 @@ export const roles = {
     HIRING_MANAGER: "HIRING_MANAGER",
     BU_OWNER:"BU_OWNER",
     FINANCE:"FINANCE",
-    HEAD_HR:"HEAD_HR"
-
+    HEAD_HR:"HEAD_HR",
+    PANELIST:"PANELIST"
   };
 
 export const approvalStatus = {

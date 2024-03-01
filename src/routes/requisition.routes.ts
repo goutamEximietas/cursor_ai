@@ -67,9 +67,9 @@ function requisition() {
         const errorData=error.details.map((detail) => detail.message)
         return res.error("The request body is invalid or missing required fields",errorData,'REQUISITION-POST',400);
       }
-      const {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location} = value??{jobDescription:"", band:"", grade:"", title:"", skills:[], businessUnit:"",panelists:[],interviewRounds:[],location:""}; 
+      const {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,minExperience,maxExperience} = value??{jobDescription:"", band:"", grade:"", title:"", skills:[], businessUnit:"",panelists:[],interviewRounds:[],location:"",minExperience:0,maxExperience:0}; 
 
-      const requisitionObject = {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,createdBy:email,updatedBy:email}
+      const requisitionObject = {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,minExperience,maxExperience,createdBy:email,updatedBy:email}
       const response: IRequisition = await service.create(requisitionObject) 
 
       // send Mail to the HR,BU,Finance
