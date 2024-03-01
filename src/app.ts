@@ -16,6 +16,7 @@ import * as swaggerDocument from './swagger.json';
 import { envConfiguration } from './configs/env.config';
 import dbConnection from './database/index.database';
 import auth from './routes/middleware/auth.middleware'
+import masterRoutes from './routes/master.routes';
 require('dotenv').config();
 
 interface IApp {
@@ -52,6 +53,7 @@ function App(params: IApp): Express {
   app.use('/interview/feedback',feedbackRoute());
 
   app.use('/candidates',candidatesRoute());
+  app.use('/master',masterRoutes());
 
 
   app.use('/', swaggerUi.serve, swaggerUi.setup(swaggerDocument));

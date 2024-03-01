@@ -1,0 +1,44 @@
+import { JobDetails } from '../database/models/JobDetails.models';
+import { Skills } from '../database/models/Skills.models';
+import { Router, Request, Response } from 'express';
+
+
+function masterRoutes(){
+    const router = Router();
+
+    router.get('/skills', async (req: Request, res: Response) => {
+        try {
+            const skills  = await Skills.findAll() as any[];
+            const skillData = skills.map((x)=>x.skill)
+            res.status(200).json({
+                success:true,
+                message:"Skills fetched succesfuly",
+                skills:skillData
+            });
+
+        } catch (error) {
+            console.error('Error fetching skills:', error);
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+    });
+
+
+    router.get('/jobDetails', async (req: Request, res: Response) => {
+        try {
+            const jobDetails = await JobDetails.findAll();
+            res.status(200).json({
+                success:true,
+                message:"Job Details fetched succesfuly",
+                jobDetails
+            });
+        } catch (error) {
+            console.error('Error fetching job details:', error);
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+    });
+    return router;
+
+
+}
+
+export default masterRoutes;
