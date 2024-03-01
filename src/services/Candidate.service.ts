@@ -9,10 +9,10 @@ class CandidateService {
   private userRepository: UserRepository=new UserRepository();
 
   //Create candidate
-  async createCandidate({ name, email, phone, currentCTC, expectedCTC, noticePeriod,experience, resumeFileKey,createdBy,updatedBy }: ICandidates) {
+  async createCandidate({ name, email, phone,location,skills, currentCTC, expectedCTC, noticePeriod,experience, resumeFileKey,createdBy,updatedBy }: ICandidates) {
     try {    
       const newCandidate: ICandidates = {
-        name, email, phone, currentCTC, expectedCTC, noticePeriod,experience, resumeFileKey,createdBy,updatedBy
+        name, email, phone,location,skills, currentCTC, expectedCTC, noticePeriod,experience, resumeFileKey,createdBy,updatedBy
       };
       const userDetails=await this.userRepository.readById((newCandidate as any).createdBy);
       // console.log(userDetails?.role)

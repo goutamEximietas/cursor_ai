@@ -15,6 +15,8 @@ export interface ICandidates{
     name?: string;
     email?: string;
     phone?: PhoneAttributes;
+    location?: string;
+    skills?: string[];
     currentCTC?: number;
     expectedCTC?: number;
     noticePeriod?: number;
@@ -54,6 +56,14 @@ export const Candidates = sequelize.define('Candidates', {
       set: function (value: any) {
         this.setDataValue('phone', JSON.stringify(value));
       },
+    },
+    location: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    skills: {
+      type: DataTypes.ARRAY(DataTypes.STRING),
+      allowNull: false,
     },
     currentCTC: {
       type: DataTypes.INTEGER,

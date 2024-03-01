@@ -71,6 +71,7 @@ const dbConnection = () => {
   // Requisition.belongsToMany(Skills, { foreignKey: 'skills', targetKey: 'skills' });
   // Skills.hasMany(Requisition, { foreignKey: 'skills', sourceKey: 'skills' });
   
+  //skill and candidate need to be done
   
     sequelize.sync().then(() => {
     console.log("Database is ready");

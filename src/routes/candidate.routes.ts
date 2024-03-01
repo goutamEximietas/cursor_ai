@@ -13,7 +13,7 @@ function candidate() {
   try {
     const createdBy=(req as any)?.user?.email??"";
     const updatedBy=createdBy;
-    const { name, email, phone, currentCTC, expectedCTC, noticePeriod,experience,resumeFileKey } = req.body;
+    const { name, email, phone,location,skills, currentCTC, expectedCTC, noticePeriod,experience,resumeFileKey } = req.body;
     const errorValidation = candidateSchema?.validate(req.body);
     if (errorValidation?.error) {
       return res.error('Invalid Input or missing required fields', null, 'INPUT_ERROR', 400);
@@ -22,6 +22,8 @@ function candidate() {
       name: name,
       email: email,
       phone: phone,
+      location: location,
+      skills: skills,
       currentCTC: currentCTC,
       expectedCTC: expectedCTC,
       noticePeriod: noticePeriod,
@@ -74,13 +76,13 @@ router.get(
     try {
       const updatedBy=(req as any)?.user?.email??""
       const candidateID: string = req?.params?.candidateID ?? "";
-      const { name, email, phone, currentCTC, expectedCTC, noticePeriod,experience,resumeFileKey } =
+      const { name, email, phone,location,skills, currentCTC, expectedCTC, noticePeriod,experience,resumeFileKey } =
         req.body;
       const errorValidation = candidateSchema?.validate(req.body);
       if (errorValidation?.error) {
         return res.error('Invalid Input or missing required fields', null, 'INPUT_ERROR', 400);
       }
-      const data = { name, email, phone, currentCTC, expectedCTC, noticePeriod,experience,resumeFileKey,updatedBy };
+      const data = { name, email, phone,location,skills, currentCTC, expectedCTC, noticePeriod,experience,resumeFileKey,updatedBy };
       const updatedCandidateDetails = await candidateService.updateCandidate(candidateID, data);
       return res.success('Candidate details updated succesfully', updatedCandidateDetails, 200);
     } catch (error: any) {

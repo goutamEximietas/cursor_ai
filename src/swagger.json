@@ -1291,6 +1291,11 @@
                     "candidateID": 3,                    
                       "name": "usman",
                       "email": "yusmn@example.com",
+                      "location": "Bhubaneswar",
+                      "skills": [
+                        "java",
+                        "c++"
+                      ],
                       "phone": {
                         "countryCode": "+91",
                         "number": "9302311390"
@@ -1421,6 +1426,11 @@
                       "candidateID": 1,
                       "name": "Ayeduman",
                       "email": "ae@gmail.com",
+                      "location": "bbsr",
+                      "skills": [
+                          "asd",
+                          "2123"
+                      ],
                       "currentCTC": 900000,
                       "expectedCTC": 1200000,
                       "noticePeriod": 2,
@@ -1443,6 +1453,11 @@
                       "candidateID": 2,
                       "name": "Ayeduman",
                       "email": "e@gmail.com",
+                      "location": "ctc",
+                      "skills": [
+                          "c#",
+                          "node"
+                      ],
                       "currentCTC": 900000,
                       "expectedCTC": 1200000,
                       "noticePeriod": 2,
@@ -1528,6 +1543,11 @@
                     "candidateID": 4,
                     "name": "Ayeduman",
                     "email": "ae@gmail.com",
+                    "location": "bbsr",
+                    "skills": [
+                        "asd",
+                        "2123"
+                    ],
                     "currentCTC": 900000,
                     "expectedCTC": 1200000,
                     "noticePeriod": 2,
@@ -1620,6 +1640,11 @@
                     "candidateID": 3,
                     "name": "John Doe",
                     "email": "john.doe@example.com",
+                    "location": "Bhubaneswar",
+                    "skills": [
+                        "java",
+                        "c++"
+                    ],
                     "currentCTC": 100000,
                     "expectedCTC": 120000,
                     "noticePeriod": 2,
@@ -2922,6 +2947,16 @@
           },
           "phone": {
             "$ref": "#/components/schemas/candidate_candidateID_body_phone"
+          },
+          "location": {
+            "type": "string",
+            "description": "location of candidate",
+            "example": "Bhubaneswar"
+          },
+          "skills": {
+            "type":"array",
+            "description": "skill set of a candidate",
+            "example": ["java", "c++"]
           },
           "currentCTC": {
             "type": "integer",

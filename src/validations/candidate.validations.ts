@@ -9,6 +9,8 @@ export const candidateSchema = Joi.object({
     countryCode: Joi.string().required(),
     number: Joi.string().pattern(/^[0-9]{10}$/).required(),
   }).required(),
+  location: Joi.string().allow(null).optional(),
+  skills: Joi.array().items(Joi.string()).required(),
   currentCTC: Joi.number().required(),
   expectedCTC: Joi.number().required(),
   noticePeriod: Joi.number().required(),
