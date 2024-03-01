@@ -2,10 +2,10 @@ import { NextFunction, Request, Response, Router } from 'express';
 import { IRequisition } from '../database/models/Requisition.models';
 import RequisitionService from '../services/Requisition.service';
 import { statusSchema } from '../validations/requisition.validations';
-import {requisitionSchema} from "../validations/requisitions.validations";
-import { v4 as uuidv4 } from 'uuid';
+import {requisitionSchema, updateRequisitionSchema,emailSchema} from "../validations/requisitions.validations";
 import { roles } from '../utils/constants.utils';
-
+import { sendEmails } from '../utils/sendMail.utils';
+import { UserAttributes } from '../database/models/User.models';
 
 function requisition() {
   const router = Router();  
@@ -27,12 +27,11 @@ function requisition() {
     }
   });
 
-  
-
   router.patch('/:requisitionID',async (req: Request, res: Response, next: NextFunction) => {//to update the verification status of the requisition
     try {
       const user:any=req?.user??"";
       const role:string=user?.role??"";
+      const email:string=user?.email??"";
       const requisitionID:string = req?.params?.requisitionID??"";
       const {error,value} = statusSchema.validate(req?.body);
 
@@ -40,8 +39,8 @@ function requisition() {
         const  errorData=error.details.map((detail) => detail.message)
         return res.error("Please enter a correct verification status",errorData,"REQUISITION-PATCHJOI",400)
       }
-      const status = value?.status??"";
-      const response: IRequisition | undefined | string = await service.updateStatus(requisitionID,status,role);
+      const {status,message} = value??{status:"",message:""};
+      const response: IRequisition | undefined | string = await service.updateStatus(requisitionID,status,role,email,message);
       if (response === undefined) {
         // throw new Error("No requisitions found")
         return res.error("No requisitions found",undefined,'REQUISITION-PATCHSTATUS',404);
@@ -70,19 +69,110 @@ function requisition() {
       }
       const {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location} = value??{jobDescription:"", band:"", grade:"", title:"", skills:[], businessUnit:"",panelists:[],interviewRounds:[],location:""}; 
 
-      const requisitionID =uuidv4();
-      const requisitionObject = {requisitionID,jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,createdBy:email,updatedBy:email}
-      const response: IRequisition | undefined = await service.create(requisitionObject) //currently adding the requisition to array
+      const requisitionObject = {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,createdBy:email,updatedBy:email}
+      const response: IRequisition = await service.create(requisitionObject) 
 
-      // send Mail to the HR,BU,Finance using AWS SES
+      // send Mail to the HR,BU,Finance
+      // const emailObject = {businessUnit}; //to store the businessUnit
+      const buDetails = await service.getEmailAndNameOfBU(businessUnit);
+      const HEAD_HRDetails = await service.getDetails(roles.HEAD_HR);
+      const FINANCEDetails = await service.getDetails(roles.FINANCE);
+      
+      // console.log(buDetails,HEAD_HRDetails,FINANCEDetails);
 
-
+      const emailDetails = [buDetails,HEAD_HRDetails,FINANCEDetails] as UserAttributes[]
+      const mailResponse = sendEmails(emailDetails) //and this too
+      console.log(mailResponse)
       return res.success("Job requisitions created succesfully",response,201)
 
     }catch(err:any){
       next(err);
     }
+
   }) 
+
+  router.delete("/:requisitionID",async (req: Request, res: Response, next: NextFunction) => { //to delete a requisition. This can be done by HIRING_MANAGER only
+    try {
+      const user:any=req?.user??"";
+      const email:string=user?.email??"";
+      const role = user?.role??"";
+      const requisitionID:string = req?.params?.requisitionID??"";
+      if (role !== roles.HIRING_MANAGER){
+        return res.error("Unauthorized access, You cannot delete it",undefined,"REQUISITION-DELETE_ID",401)
+      }
+      const response: IRequisition| string = await service.deleteByID(requisitionID,email); 
+
+      if (typeof response ==='string'){
+        return res.error(response,undefined,'REQUISITION-DELETEBYID',404)
+      }
+      
+      return res.success("Job requisition deleted succesfully",response)
+    } catch (err: any) {
+      next(err);
+    }
+  });
+
+  router.put("/:requisitionID", async (req: Request, res: Response, next: NextFunction) =>{//to update te details of a requisition
+    try{
+      const user:any=req?.user??"";
+      const email:string=user?.email??"";
+      const role = user?.role??"";
+      const requisitionID:string = req?.params?.requisitionID??"";
+      if (role !== roles.HIRING_MANAGER){
+        return res.error("You donot have access to update requisition",undefined,undefined,401)
+      }
+      const { error, value } = updateRequisitionSchema.validate(req?.body); //joi validations for userInput
+      if (error) {
+        const errorData=error.details.map((detail) => detail.message)
+        return res.error("The request body is invalid or missing required fields",errorData,'REQUISITION-PUT',400);
+      }
+      const {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location} = value??{jobDescription:"", band:"", grade:"", title:"", skills:[], businessUnit:"",panelists:[],interviewRounds:[],location:""}; 
+
+      const requisitionObject = {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location}
+      const response: IRequisition | string = await service.updateByID(requisitionID,requisitionObject,email)
+
+      if (typeof response ==='string'){
+        return res.error(response,undefined,undefined,404)
+      }
+      return res.success("Job requisition updated succesfully",response,200)
+
+    }catch(err:any){
+      next(err);
+    }
+
+  }) 
+
+  router.patch("/:requisitionID/hr-assignments",async (req:Request,res:Response,next:NextFunction)=>{
+    try{
+        const requisitionID = req?.params?.requisitionID??"";
+        const user:any = req?.user??"";
+        const role:string = user?.role??"";
+        // const hrRecruiter = req?.body?.hrRecruiter??"";
+        const { error, value } = emailSchema.validate(req?.body); //joi validations for userInput
+        if (error) {
+            const errorData=error.details.map((detail) => detail.message)
+            return res.error("The request body is invalid or missing required fields",errorData,'REQUISITIONS-HRASSIGN',400);
+        }
+
+        const { hrRecruiter } = value??{hrRecruiter:""}; 
+        
+        if (role !==roles.HEAD_HR){
+            return res.error("You donot have access to update requisition",undefined,undefined,403)
+        }
+        const response:IRequisition | string |undefined = await service.assignHrRecruiter(requisitionID,hrRecruiter);
+         
+        if (typeof response ==='string'){
+            return res.error(response,undefined,'REQUISITIONS-PATCHHR',500)
+        }
+        if (typeof response==='undefined'){
+            return res.error("Requisition with this ID not found",undefined,undefined,404)
+        }
+        return res.success("HR-Recruiter assigned succesfully",response)
+    }catch(err){
+        next(err)
+    }
+})
+  
 
   return router;
 }

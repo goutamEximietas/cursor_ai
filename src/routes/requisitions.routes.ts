@@ -2,6 +2,7 @@ import { Router,Request, Response, NextFunction } from 'express';
 import { IRequisition } from '../database/models/Requisition.models';
 import RequisitionService from '../services/Requisition.service';
 
+
 function requisitions() {
     const router = Router();  
     const service = new RequisitionService();
@@ -21,6 +22,9 @@ function requisitions() {
             next(err)
         }
     });
+
+    
+
     return router;
   }
   

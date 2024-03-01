@@ -1,9 +1,15 @@
 import { DataTypes } from 'sequelize';
 import {sequelize} from '../../database/connection.database';
 import { approvalStatus, requisitionStatus } from '../../utils/constants.utils';
-interface IInterviewRound {
-  name?: string;
-  interviewers?: string[];
+// interface IInterviewRound {
+//   name?: string;
+//   interviewers?: string[];
+// }
+
+interface IRejectionMessage {
+  hr?:string;
+  bu?:string;
+  finance?:string;
 }
 
 export interface IRequisition {
@@ -15,18 +21,19 @@ export interface IRequisition {
   skills?: string[];
   businessUnit?: string;
   panelists?: string[];
-  interviewRounds?: IInterviewRound[];
+  interviewRounds?: string[];
   location?: string;
   hrRecruiter?: string;
   requisitionStatus?:'PENDING'
     | 'APPROVED'
-    | 'HR_RECRUITER_ASSIGNED'
+    | 'ACTIVE'
     | 'CLOSED'
     | 'REJECTED';
   hrApprovalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   buApprovalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   financeApprovalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   isRequisitionDeleted?: boolean;
+  rejectionMessage?:IRejectionMessage;
   createdAt?: Date;
   updatedAt?: Date
   createdBy?: string;
@@ -46,7 +53,8 @@ export const Requisition = sequelize.define(
     requisitionID: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      primaryKey: true
+      primaryKey: true,
+      autoIncrement: true,
     },
     jobDescription: {
       type: DataTypes.STRING,
@@ -77,7 +85,7 @@ export const Requisition = sequelize.define(
       allowNull: true,
     },
     interviewRounds: {
-      type: DataTypes.ARRAY(DataTypes.JSON),
+      type: DataTypes.ARRAY(DataTypes.STRING),
       allowNull: true,
     },
     location: {
@@ -114,6 +122,11 @@ export const Requisition = sequelize.define(
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: false
+    },
+    rejectionMessage: {
+      type: DataTypes.JSON,
+      allowNull:true,
+      defaultValue:null,
     },
     createdBy: {
       type: DataTypes.STRING,

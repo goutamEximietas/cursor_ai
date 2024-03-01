@@ -1,11 +1,9 @@
 import { DataTypes } from 'sequelize';
 import {sequelize} from '../connection.database';
-
 export interface IBusinessUnit{
     businessUnit?: string;
-    role?: string;
+    email?: string;
 }
-
 export const BusinessUnit = sequelize.define('BusinessUnit', {
     businessUnit: {
       type: DataTypes.STRING,
@@ -16,4 +14,9 @@ export const BusinessUnit = sequelize.define('BusinessUnit', {
       type: DataTypes.STRING,
       allowNull: false,
     },
+  },{
+    timestamps: false
   });
+
+
+

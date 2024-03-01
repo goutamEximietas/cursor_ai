@@ -17,6 +17,7 @@
   "license": "ISC",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.521.0",
+    "@aws-sdk/client-ses": "^3.523.0",
     "@aws-sdk/s3-request-presigner": "^3.521.0",
     "@types/express-session": "^1.17.10",
     "@types/passport": "^1.0.16",
@@ -53,9 +54,3 @@
     "typescript": "^5.3.3"
   }
 }
-
-
-
-
-
-

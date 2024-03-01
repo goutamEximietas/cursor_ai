@@ -3,7 +3,6 @@ import { DataTypes } from 'sequelize';
 import {sequelize} from '../../database/connection.database';
 import { feedbackStatus } from "../../utils/constants.utils";
 
-
 interface skillAttributes {
   skillName: string;
   score: number;
