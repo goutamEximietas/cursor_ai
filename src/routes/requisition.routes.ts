@@ -118,36 +118,23 @@ function requisition() {
       const email:string=user?.email??"";
       const role = user?.role??"";
       const requisitionID:string = req?.params?.requisitionID??"";
-      if (role !== roles.HIRING_MANAGER){
-        return res.error("You donot have access to update requisition",undefined,undefined,401)
+      if (role === roles.HIRING_MANAGER){
+        const { error, value } = updateRequisitionSchema.validate(req?.body); //joi validations for userInput
+        if (error) {
+          const errorData=error.details.map((detail) => detail.message)
+          return res.error("The request body is invalid or missing required fields",errorData,'REQUISITION-PUT',400);
+        }
+        const {skills,panelists,interviewRounds} = value??{ skills:[],panelists:[],interviewRounds:[]}; 
+
+        const requisitionObject = {skills,panelists,interviewRounds}
+        const response: IRequisition | string = await service.updateByID(requisitionID,requisitionObject,email)
+
+        if (typeof response ==='string'){
+          return res.error(response,undefined,undefined,404)
+        }
+        return res.success("Job requisition updated succesfully",response,200)
       }
-      const { error, value } = updateRequisitionSchema.validate(req?.body); //joi validations for userInput
-      if (error) {
-        const errorData=error.details.map((detail) => detail.message)
-        return res.error("The request body is invalid or missing required fields",errorData,'REQUISITION-PUT',400);
-      }
-      const {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location} = value??{jobDescription:"", band:"", grade:"", title:"", skills:[], businessUnit:"",panelists:[],interviewRounds:[],location:""}; 
-
-      const requisitionObject = {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location}
-      const response: IRequisition | string = await service.updateByID(requisitionID,requisitionObject,email)
-
-      if (typeof response ==='string'){
-        return res.error(response,undefined,undefined,404)
-      }
-      return res.success("Job requisition updated succesfully",response,200)
-
-    }catch(err:any){
-      next(err);
-    }
-
-  }) 
-
-  router.patch("/:requisitionID/hr-assignments",async (req:Request,res:Response,next:NextFunction)=>{
-    try{
-        const requisitionID = req?.params?.requisitionID??"";
-        const user:any = req?.user??"";
-        const role:string = user?.role??"";
-        // const hrRecruiter = req?.body?.hrRecruiter??"";
+      else if(role === roles.HEAD_HR){
         const { error, value } = emailSchema.validate(req?.body); //joi validations for userInput
         if (error) {
             const errorData=error.details.map((detail) => detail.message)
@@ -155,10 +142,7 @@ function requisition() {
         }
 
         const { hrRecruiter } = value??{hrRecruiter:""}; 
-        
-        if (role !==roles.HEAD_HR){
-            return res.error("You donot have access to update requisition",undefined,undefined,403)
-        }
+
         const response:IRequisition | string |undefined = await service.assignHrRecruiter(requisitionID,hrRecruiter);
          
         if (typeof response ==='string'){
@@ -168,10 +152,46 @@ function requisition() {
             return res.error("Requisition with this ID not found",undefined,undefined,404)
         }
         return res.success("HR-Recruiter assigned succesfully",response)
-    }catch(err){
-        next(err)
+
+      }
+      else{
+        return res.error("You donot have access to update requisition",undefined,undefined,401)
+      }
+    }catch(err:any){
+      next(err);
     }
-})
+  }) 
+
+  // router.patch("/:requisitionID/hr-assignments",async (req:Request,res:Response,next:NextFunction)=>{
+  //   try{
+  //       const requisitionID = req?.params?.requisitionID??"";
+  //       const user:any = req?.user??"";
+  //       const role:string = user?.role??"";
+        // const hrRecruiter = req?.body?.hrRecruiter??"";
+        // const { error, value } = emailSchema.validate(req?.body); //joi validations for userInput
+        // if (error) {
+        //     const errorData=error.details.map((detail) => detail.message)
+        //     return res.error("The request body is invalid or missing required fields",errorData,'REQUISITIONS-HRASSIGN',400);
+        // }
+
+        // const { hrRecruiter } = value??{hrRecruiter:""}; 
+        
+        // if (role !==roles.HEAD_HR){
+        //     return res.error("You donot have access to update requisition",undefined,undefined,403)
+        // }
+        // const response:IRequisition | string |undefined = await service.assignHrRecruiter(requisitionID,hrRecruiter);
+         
+        // if (typeof response ==='string'){
+        //     return res.error(response,undefined,'REQUISITIONS-PATCHHR',500)
+        // }
+        // if (typeof response==='undefined'){
+        //     return res.error("Requisition with this ID not found",undefined,undefined,404)
+        // }
+        // return res.success("HR-Recruiter assigned succesfully",response)
+    // }catch(err){
+    //     next(err)
+    // }
+// })
   
 
   return router;

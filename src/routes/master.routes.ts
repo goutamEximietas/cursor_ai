@@ -1,7 +1,7 @@
 import { JobDetails } from '../database/models/JobDetails.models';
 import { Skills } from '../database/models/Skills.models';
 import { Router, Request, Response } from 'express';
-
+import { BusinessUnit,IBusinessUnit } from '../database/models/BusinessUnit.models';
 
 function masterRoutes(){
     const router = Router();
@@ -9,7 +9,7 @@ function masterRoutes(){
     router.get('/skills', async (req: Request, res: Response) => {
         try {
             const skills  = await Skills.findAll() as any[];
-            const skillData = skills.map((x)=>x.skill)
+            const skillData = skills.map((skillIndex)=>skillIndex.skill)
             res.status(200).json({
                 success:true,
                 message:"Skills fetched succesfuly",
@@ -36,6 +36,22 @@ function masterRoutes(){
             res.status(500).json({ error: 'Internal Server Error' });
         }
     });
+
+    router.get('/businessUnits', async (req: Request, res: Response) => {
+        try {
+            const businessUnits = await BusinessUnit.findAll() as IBusinessUnit[];
+            const businessUnitData = businessUnits.map((businessUnitIndex) => businessUnitIndex.businessUnit);
+            res.status(200).json({
+                success: true,
+                message: "Business Units fetched successfully",
+                data: businessUnitData
+            });
+        } catch (error) {
+            console.error('Error fetching business units:', error);
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+    });
+
     return router;
 
 
