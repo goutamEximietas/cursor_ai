@@ -41,13 +41,16 @@ function user() {
 
   router.get("/auth/google",passport.authenticate("google",{scope:["profile","email"]}))
 
-  router.get("/auth/google/callback",passport.authenticate("google",{
-    // successRedirect:"http://localhost:3000/dashboard",
-    // successRedirect:"https://xceedhire.stovl.co.in/user/authentication",
-    successRedirect:"http://localhost:5000/user/authentication",
-    // successRedirect:"http://localhost:3000",
-    failureRedirect:"http://localhost:3000/login"
-  }))
+  router.get(
+    '/auth/google/callback',
+    passport.authenticate('google', {
+      // successRedirect:"http://localhost:3000/dashboard",
+      successRedirect: 'https://xceedhire.stovl.co.in/user/authentication',
+      // successRedirect:"http://localhost:5000/user/authentication",
+      // successRedirect:"http://localhost:3000",
+      failureRedirect: 'http://localhost:3000/login',
+    }),
+  );
 
   router.get("/user/authentication", async (req: Request, res: Response,next:NextFunction) => {
     try {
