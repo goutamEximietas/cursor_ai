@@ -170,7 +170,7 @@ function application() {
                 const requisitionDetails = await requisitionService.getRequisitionById((application as any).requisitionID)
                 const data = {
                     resumeFileKey:application.resumeFileKey,
-                    jobDescription:requisitionDetails?.jobDescription,
+                    jobDescriptionFileKey:requisitionDetails?.jobDescriptionFileKey,
                 }
                 res.success("Application fetched successfully",data,200);
             }

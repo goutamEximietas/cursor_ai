@@ -11,10 +11,14 @@ interface IRejectionMessage {
   bu?:string;
   finance?:string;
 }
+interface IJobDescription{
+  key: string;
+  type: string;
+}
 
 export interface IRequisition {
   requisitionID?: string;
-  jobDescription?: string;
+  jobDescriptionFileKey?: IJobDescription;
   band?: string;
   grade?: string;
   title?: string;
@@ -58,9 +62,15 @@ export const Requisition = sequelize.define(
       primaryKey: true,
       autoIncrement: true,
     },
-    jobDescription: {
-      type: DataTypes.STRING,
-      allowNull: true,
+    jobDescriptionFileKey: {
+      type: DataTypes.JSON,
+      allowNull: false,
+      get: function () {
+        return JSON.parse(this.getDataValue('jobDescriptionFileKey') as string);
+      },
+      set: function (value: any) {
+        this.setDataValue('jobDescriptionFileKey', JSON.stringify(value));
+      },
     },
     band: {
       type: DataTypes.STRING,

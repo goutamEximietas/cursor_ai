@@ -6,10 +6,25 @@ import {requisitionSchema, updateRequisitionSchema,emailSchema} from "../validat
 import { roles } from '../utils/constants.utils';
 import { sendEmails } from '../utils/sendMail.utils';
 import { UserAttributes } from '../database/models/User.models';
+import { createPresignedURLForRequisition, getS3DocumentURL } from '../utils/aws.utils';
+
 
 function requisition() {
   const router = Router();  
   const service = new RequisitionService();
+
+  router.get('/createPresignedURL',async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const getPresignedResponse = await createPresignedURLForRequisition();
+      res.success(
+        'Succcessfuly created presigned url',
+        getPresignedResponse.data,
+        200,
+      );
+    } catch (error) {
+      next(error);
+    }
+  });
 
   router.get('/:requisitionID',async (req: Request, res: Response, next: NextFunction) => { //to get the details of each requisition by id.
     try {
@@ -59,6 +74,7 @@ function requisition() {
       const user:any=req?.user??"";
       const email:string=user?.email??"";
       const role = user?.role??"";
+      // console.info(req.body);
       if (role !== roles.HIRING_MANAGER){
         return res.error("You donot have access to create requisition",undefined,undefined,403)
       }
@@ -67,9 +83,10 @@ function requisition() {
         const errorData=error.details.map((detail) => detail.message)
         return res.error("The request body is invalid or missing required fields",errorData,'REQUISITION-POST',400);
       }
-      const {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,minExperience,maxExperience} = value??{jobDescription:"", band:"", grade:"", title:"", skills:[], businessUnit:"",panelists:[],interviewRounds:[],location:"",minExperience:0,maxExperience:0}; 
+      const {jobDescriptionFileKey,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,minExperience,maxExperience} = value??{jobDescriptionFileKey:{key:"",type:""}, band:"", grade:"", title:"", skills:[], businessUnit:"",panelists:[],interviewRounds:[],location:"",minExperience:0,maxExperience:0}; 
 
-      const requisitionObject = {jobDescription,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,minExperience,maxExperience,createdBy:email,updatedBy:email}
+      const requisitionObject = {jobDescriptionFileKey,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,minExperience,maxExperience,createdBy:email,updatedBy:email}
+      // console.log(requisitionObject)
       const response: IRequisition = await service.create(requisitionObject) 
 
       // send Mail to the HR,BU,Finance
@@ -161,6 +178,29 @@ function requisition() {
       next(err);
     }
   }) 
+
+  
+  router.get('/:requisitionID/jobDescription',async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        // console.log({ key: req?.body?.key ?? '' });
+        const requisitionID: string = req?.params?.requisitionID ?? "";
+        const getRequisitionDetails = await service.getRequisitionDetails(requisitionID);
+        let key = req?.body?.key??"";
+        console.log(getRequisitionDetails)
+        if ('jobDescriptionFileKey' in getRequisitionDetails) {
+          key=getRequisitionDetails.jobDescriptionFileKey?.key;
+        }
+        const getPresignedResponse = await getS3DocumentURL({ Key: key });
+        res.success(
+          'Succcessfuly created presigned url',
+          getPresignedResponse.data,
+          200,
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
 
   // router.patch("/:requisitionID/hr-assignments",async (req:Request,res:Response,next:NextFunction)=>{
   //   try{
