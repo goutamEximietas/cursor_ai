@@ -1,6 +1,5 @@
 import { DataTypes } from 'sequelize';
-import {sequelize} from '../../database/connection.database';
-import { applicationStatus } from './../../utils/constants.utils';
+import {sequelize} from '../connection.database';
 
 export interface PhoneAttributes {
   countryCode: string;
@@ -25,12 +24,14 @@ export interface ApplicationAttributes {
   currentCTC: Number;
   expectedCTC: Number;
   noticePeriod: Number;
+  location?:string;
+  skills?: string[];
+  experience?: number;
   resumeFileKey: resumeAttributes;
-  applicationStatus: 'PENDING' | 'ACTIVE' | 'ACCEPTED' | 'REJECTED';
+  applicationStatus: string;
   createdBy: string;
+  updatedBy: string;
 }
-
-const applicationStatusEnumValues = Object.values(applicationStatus) as string[]
 
 export const ApplicationModel = sequelize.define(
   'Application',
@@ -65,19 +66,30 @@ export const ApplicationModel = sequelize.define(
     phone: {
         type: DataTypes.JSONB,
         allowNull: false,
-        // primaryKey: true,
         unique: true,
     },
+    location: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    skills: {
+      type: DataTypes.ARRAY(DataTypes.STRING),
+      allowNull: false,
+    },
     currentCTC: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.DECIMAL,
       allowNull: false,
     },
     expectedCTC: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.DECIMAL,
       allowNull: false
     },
     noticePeriod: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.DECIMAL,
+      allowNull: false
+    },
+    experience: {
+      type: DataTypes.FLOAT,
       allowNull: false
     },
     resumeFileKey: {
@@ -91,13 +103,17 @@ export const ApplicationModel = sequelize.define(
       },
     },
     applicationStatus: {
-      type: DataTypes.ENUM(...applicationStatusEnumValues),
+      type: DataTypes.STRING,
       allowNull: false,
     },
     createdBy: {
       type: DataTypes.STRING,
       allowNull: false,
     },
+    updatedBy:{
+      type: DataTypes.STRING,
+      allowNull: false,
+    }
   },
   {},
 );

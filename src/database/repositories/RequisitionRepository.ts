@@ -112,6 +112,12 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       } else {
         return Promise.resolve('HR has already updated the status');
       }
+    } else if (role === roles.BU_OWNER) {
+      if (requisitionToUpdate.buApprovalStatus === approvalStatus.PENDING) {
+        requisitionToUpdate.buApprovalStatus = status;
+      } else {
+        return Promise.resolve('BU has already updated the status');
+      }
     } else if (role === roles.FINANCE) {
       if (
         requisitionToUpdate.financeApprovalStatus === approvalStatus.PENDING
@@ -159,6 +165,14 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return requisitionToUpdate as IRequisition;
   }
 
+  async closedStatus(requisitionID:string,status:string):Promise<IRequisition | undefined | string>{
+    const updateRequisition = await Requisition.update({status},{where:{requisitionID}});
+    if(updateRequisition){
+      return updateRequisition as any;
+    }else{
+      return undefined;
+    }
+  }
   async readByRole(
     role: string,
     email: string,

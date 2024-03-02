@@ -36,11 +36,11 @@ class InterviewService {
     async getFeedbackForApplication(applicationID: string): Promise<any> {
       try{
         const interviews = await this.repository.findByApplicationID(applicationID);
-        if (!interviews || interviews.length === 0) {
+        if (!interviews || (interviews as any).length === 0) {
             return undefined;
         }
-        const feedbackPromises = interviews.map(async (interview) => {
-            const feedbackID = interview.getDataValue('interviewID');
+        const feedbackPromises = (interviews as any).map(async (interview:InterviewAttributes) => {
+            const feedbackID = (interview as any).getDataValue('interviewID');
             if (!feedbackID) {
                 return undefined;
             }
@@ -52,9 +52,10 @@ class InterviewService {
         throw new Error('Failed to fetch feedback details ');
       }
     }
-    async createFeedback({ interviewID,roundName,questionAsked,answers,overallRemarks,skillScores,feedbackStatus,createdAt,createdBy }: FeedbackAttributes){
+    async createFeedback({ interviewID,applicationID,roundName,questionAsked,answers,overallRemarks,skillScores,feedbackStatus,createdAt,createdBy }: FeedbackAttributes){
       const newFeedback: FeedbackAttributes = {
         interviewID,
+        applicationID,
         roundName,
         questionAsked,
         answers,
@@ -77,6 +78,21 @@ class InterviewService {
       } catch (error: any) {
         throw error;
       }
+    }
+    public readApplicationById(id:string):Promise<InterviewAttributes|undefined>{
+      return this.repository.findByApplicationID(id);;
+    }
+    public readFeedbackByInterviewId(interviewID:string):Promise<InterviewAttributes|undefined>{
+      return this.repository.readFeedbackByInterviewId(interviewID);
+    }
+    public readInterviewByEmail(email:string,applicationID:string):Promise<InterviewAttributes|undefined>{
+      return this.repository.findInterviewByEmail(email,applicationID);
+    }
+    public getFeedbackPending(id:string):Promise<InterviewAttributes|undefined>{
+      return this.repository.getFeedbackPending(id);
+    }
+    public getInterviewById(id:string):Promise<InterviewAttributes|undefined>{
+      return this.repository.getInterviewById(id);
     }
 }
 

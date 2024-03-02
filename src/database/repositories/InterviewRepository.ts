@@ -1,5 +1,7 @@
 import Repository from '../repository';
 import { Interview,InterviewAttributes } from '../models/Interview.models';
+import { Feedback } from '../models/Feedback.models';
+import { feedbackStatus } from '../../utils/constants.utils';
 
 export class InteviewRepository implements Repository<InterviewAttributes,string>{
     update(entity: InterviewAttributes): Promise<InterviewAttributes | undefined> {
@@ -56,11 +58,69 @@ export class InteviewRepository implements Repository<InterviewAttributes,string
       });
     }
 
-    async findByApplicationID(applicationID: string) {
-        return Interview.findAll({
+    async findByApplicationID(applicationID: string):Promise<InterviewAttributes|undefined> {
+        const response = await Interview.findAll({
           where: {
             applicationID: applicationID,
           },
         });
+        if(response){
+          return (response as any);
+        }else{
+          return undefined;
+        }
+      }
+    async findByApplicationIDAndStatus(applicationID:string,status:string){
+      return Interview.findAll
+    }
+    async findInterviewByEmail(email:string,applicationID:string):Promise<InterviewAttributes|undefined>{
+      const response = Interview.findAll({
+        where:{
+          applicationID:applicationID,
+          interviewer:email
+        }
+      })
+      if(response){
+        return (response as any);
+      }else{
+        return undefined;
+      }
+    }
+    async readFeedbackByInterviewId(interviewID:string):Promise<InterviewAttributes|undefined>{
+      const response = Feedback.findOne({
+        where:{
+          interviewID:interviewID
+        }
+      })
+      if(response){
+        return (response as any);
+      }else{
+        return undefined;
+      }
+    }
+    async getFeedbackPending(id:string):Promise<InterviewAttributes|undefined>{
+      const feedbackDetails = Feedback.findOne({
+        where:{
+          applicationID:id,
+          feedbackStatus:feedbackStatus.PENDING
+        }
+      })
+      if(feedbackDetails){
+        return feedbackDetails as any;
+      }else{
+        return undefined;
+      }
+    }
+    async getInterviewById(id:string):Promise<InterviewAttributes|undefined>{
+      const interviewDetails = Interview.findOne({
+        where:{
+          interviewID:id
+        }
+      })
+      if(interviewDetails){
+        return interviewDetails as any;
+      }else{
+        return undefined;
+      }
     }
 }  

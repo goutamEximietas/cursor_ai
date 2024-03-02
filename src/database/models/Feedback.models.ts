@@ -10,6 +10,7 @@ interface skillAttributes {
 export interface FeedbackAttributes {
   feedbackID?: number;
   interviewID?: number;
+  applicationID?: number;
   roundName?: string;
   questionAsked?: string;
   answers?: string;
@@ -30,6 +31,10 @@ export const Feedback = sequelize.define('Feedback', {
       autoIncrement: true
     },
     interviewID: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    applicationID: {
       type: DataTypes.INTEGER,
       allowNull: false,
     },

@@ -9,7 +9,8 @@ import candidatesRoute from './routes/candidates.routes';
 import customResponseMiddleware from './routes/middleware/customResponse.middleware';
 import requisitionRoute from './routes/requisition.routes';
 import requisitionsRoute from './routes/requisitions.routes';
-import userRoute from './routes/users.routes'
+import userRoute from './routes/users.routes';
+import applicationRoute from './routes/application.routes';
 import interviewRoute from './routes/interview.routes';
 import feedbackRoute from './routes/feedback.routes';
 import * as swaggerDocument from './swagger.json';
@@ -18,6 +19,8 @@ import dbConnection from './database/index.database';
 import auth from './routes/middleware/auth.middleware'
 import masterRoutes from './routes/master.routes';
 require('dotenv').config();
+import cookieParser from 'cookie-parser';
+
 
 interface IApp {
   app: Express;
@@ -36,6 +39,7 @@ function App(params: IApp): Express {
     methods:"GET,POST,PUT,DELETE,PATCH",
     credentials:true
   }))
+  app.use(cookieParser())
   app.use(session({
       secret: envConfiguration.SESSION_SECRET,
       resave: false,
@@ -46,6 +50,7 @@ function App(params: IApp): Express {
 
   // route-middlewares
   app.use(userRoute())
+  app.use('/application',auth,applicationRoute())
   app.use('/requisition',auth, requisitionRoute());
   app.use('/requisitions',auth,requisitionsRoute())
   app.use('/candidate', candidateRoute());

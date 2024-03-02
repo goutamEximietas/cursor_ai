@@ -10,7 +10,9 @@ class RequisitionService {
   public async updateStatus(requisitionID:string,status:"APPROVED" | "REJECTED",role:string,email:string,message:string):Promise<string | IRequisition | undefined>{
     return this.repository.updateStatus(requisitionID,status,role,email,message);
   }
-
+  public async closedStatus(requisitionID:string,status:string):Promise<string | IRequisition | undefined>{
+    return this.repository.closedStatus(requisitionID,status);
+  }
 
   public async getRequisitionsByRole(role:string,email:string,page:number,pageSize:number):Promise<IRequisition[] | undefined>{ //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
     return this.repository.readByRole(role,email,page,pageSize);

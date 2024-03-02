@@ -2,7 +2,7 @@ import { NextFunction, Request, Response, Router } from 'express';
 import InterviewService from '../services/Interview.service';
 import auth from './middleware/auth.middleware';
 import { feedbackSchema } from '../validations/feedback.validation';
-import { FeedbackAttributes } from 'database/models/Feedback.models';
+import { FeedbackAttributes } from '../database/models/Feedback.models';
 import { roles } from '../utils/constants.utils';
 
 function feedback() {
@@ -12,13 +12,14 @@ function feedback() {
   router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const createdBy = (req as any)?.user?.email ?? "";
-      const { interviewID, roundName, questions, answers, overallRemarks, skillScore, status } = req.body;
+      const { interviewID,applicationID, roundName, questions, answers, overallRemarks, skillScore, status } = req.body;
       const errorValidation = feedbackSchema?.validate(req.body);
       if (errorValidation?.error) {
         return res.error('Invalid Input or missing required fields', null, 'INPUT_ERROR', 400);
       }
       const feedbackData: FeedbackAttributes = {
         interviewID,
+        applicationID,
         roundName,
         questionAsked: questions,
         answers,

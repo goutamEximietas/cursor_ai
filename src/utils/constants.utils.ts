@@ -25,10 +25,13 @@ export const requisitionStatus = {
 
 
 export const applicationStatus = {
-  PENDING: 'PENDING',
-  ACTIVE: 'ACTIVE',
-  ACCEPTED: 'ACCEPTED',
-  REJECTED: 'REJECTED',
+  SCREENING: 'SCREENING',
+  SCREENSELECT: 'SCREENSELECT',
+  SCREENREJECT: 'SCREENREJECT',
+  OFFERED: 'OFFERED',
+  DIDNOTJOIN: 'DIDNOTJOIN',
+  JOINED: 'JOINED',
+  CANCELLED: 'CANCELLED',
 };
 
 export const feedbackStatus = {

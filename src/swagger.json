@@ -2877,6 +2877,87 @@
           }
         }
       },
+      "PhoneAttributes": {
+        "type": "object",
+        "properties": {
+          "countryCode": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer"
+          }
+        }
+      },
+      "interviewRoundInterface": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "interviewers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Application": {
+        "type": "object",
+        "properties": {
+          "uniqueApplicationID": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requisitionID": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "interviewRounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/interviewRoundInterface"
+            }
+          },
+          "candidateID": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "$ref": "#/components/schemas/PhoneAttributes"
+          },
+          "currentCTC": {
+            "type": "number"
+          },
+          "expectedCTC": {
+            "type": "number"
+          },
+          "noticePeriod": {
+            "type": "number"
+          },
+          "resumeFileKey": {
+            "type": "string"
+          },
+          "applicationStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACTIVE",
+              "ACCEPTED",
+              "REJECTED"
+            ]
+          },
+          "createdBy": {
+            "type": "string"
+          }
+        }
+      },
       "requisition_body": {
         "type": "object",
         "properties": {

@@ -36,7 +36,6 @@ function candidate() {
     if (!response) {
       return res.error('Error while creating Candidate profile', null, 'INTERNAL_SERVER_ERROR', 500);
     }
-
     return res.success('Candidate added successfully!', response, 201);
   } catch (error: any) {
     next(error);

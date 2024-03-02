@@ -1,6 +1,6 @@
 //user routes
 import { NextFunction, Request, Response, Router } from 'express';
-import { UserAttributes, UserToken } from '../database/models/User.models';
+import { UserAttributes } from '../database/models/User.models';
 import UserService from '../services/User.service';
 const OAuth2Strategy = require("passport-google-oauth2").Strategy
 import {generateJWTToken,verifyJWTToken} from '../utils/jwt.utils'
@@ -43,7 +43,9 @@ function user() {
 
   router.get("/auth/google/callback",passport.authenticate("google",{
     // successRedirect:"http://localhost:3000/dashboard",
-    successRedirect:"/user/authentication",
+    // successRedirect:"https://xceedhire.stovl.co.in/user/authentication",
+    successRedirect:"http://localhost:5000/user/authentication",
+    // successRedirect:"http://localhost:3000",
     failureRedirect:"http://localhost:3000/login"
   }))
 
@@ -81,17 +83,20 @@ function user() {
         if (!refreshTokenResponse.success) {
           throw Error('Unable to generate refresh token');
         }
-        const data:UserToken = {
-          accessToken: accessTokenResponse.data.token,
-          refreshToken: refreshTokenResponse.data.token,
-          imageURL: userProfile?.picture??""
-        };
+        // const data:UserToken = {
+        //   accessToken: accessTokenResponse.data.token,
+        //   refreshToken: refreshTokenResponse.data.token,
+        //   imageURL: userProfile?.picture??""
+        // };
         userDetails.token?.push(refreshTokenResponse.data.token);
         const response: Promise<UserAttributes|undefined> = service.updateUser(userDetails);
         if (!response) {
           throw new Error('Error while updating user!');
-        }        
-        res.success("Login Successfully",data,200);
+        }    
+        res.header('Authorization', accessTokenResponse.data.token);
+        res.cookie('accessToken', accessTokenResponse.data.token, {httpOnly:false, maxAge: 3600*60});
+        res.redirect(`http://localhost:3000/`);
+        // res.success("Login Successfully",null,200);
       } else {
         res.error("Login Failed", null, 'UR-AUTH-1',401)
       }
