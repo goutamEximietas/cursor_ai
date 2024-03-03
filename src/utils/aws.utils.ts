@@ -37,6 +37,7 @@ export async function createPresignedURL(expiresIn = 3600) {
     };
   }
 }
+
 export async function getS3DocumentURL({
     Key,
     bucketName = awsBucketName,
@@ -68,3 +69,36 @@ export async function getS3DocumentURL({
       };
     }
   }
+  export async function createPresignedURLForRequisition(expiresIn = 3600) {
+    try {
+      const params = {
+        Bucket: awsBucketName,
+        Key: `jobDescription/${uuidV4()}-${Date.now()}-requisition`,
+      };
+      try {
+        const command = new PutObjectCommand(params);
+        const url = await getSignedUrl(s3Client, command, {
+          expiresIn,
+        });
+        return {
+          success: true,
+          message:
+            'Successfully created pre-signed upload url, use this link to upload your file to our server within 15 minutes.',
+          data: { preSignedUrl: url, Key: params.Key },
+        };
+      } catch (error: any) {
+        return {
+          success: false,
+          message: error?.message ?? 'Failed to create pre-signed upload url.',
+          data: error,
+        };
+      }
+    } catch (error: any) {
+      return {
+        success: false,
+        message: 'Uncaught error at server',
+        data: error,
+      };
+    }
+  }
+  

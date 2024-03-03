@@ -40,6 +40,19 @@ class RequisitionService {
     return this.repository.getEmailAndName(bu);
   }
 
+  public async getRequisitionDetails(requisitionID: string) {
+    try {
+      const requisitionDetails = await this.repository.readById(requisitionID);
+      if (!requisitionDetails) {
+        throw { statusCode: 404, message: 'Requisition with this requisition id not found' };
+      }
+      return requisitionDetails;
+    } catch (error: any) {
+      throw error; // Rethrow the custom error
+    }
+  }
+
+
 }
 
 export default RequisitionService;

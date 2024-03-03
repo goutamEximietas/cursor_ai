@@ -1,18 +1,21 @@
 import * as Joi from 'joi';
-
+const allowedMimeTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
 
 export const requisitionSchema = Joi.object({ //validating the request fields of the requisition schema
-    jobDescription: Joi.string().required(),
-    band: Joi.string().required(),
-    grade: Joi.string().required(),
-    title: Joi.string().required(),
-    skills: Joi.array().items(Joi.string()),
-    businessUnit: Joi.string().required(),
-    minExperience:Joi.number().required(),
-    maxExperience:Joi.number().required(),
-    panelists: Joi.array().items(Joi.string()),
-    interviewRounds: Joi.array().items(Joi.string()),
-    location: Joi.string().required(),
+  jobDescriptionFileKey: Joi.object({
+    key: Joi.string().required(),
+    type: Joi.string().valid(...allowedMimeTypes).required()
+  }).required(),
+  band: Joi.string().required(),
+  grade: Joi.string().required(),
+  title: Joi.string().required(),
+  skills: Joi.array().items(Joi.string()),
+  businessUnit: Joi.string().required(),
+  minExperience:Joi.number().required(),
+  maxExperience:Joi.number().required(),
+  panelists: Joi.array().items(Joi.string()),
+  interviewRounds: Joi.array().items(Joi.string()),
+  location: Joi.string().required(),
   });
 
   export const updateRequisitionSchema = Joi.object({ //validating the request fields of the requisition schema
