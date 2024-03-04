@@ -6,7 +6,7 @@ class ApplicationRepository implements Repository<ApplicationAttributes, string>
     throw new Error('Method not implemented.');
   }
   async readById(id: string): Promise<ApplicationAttributes | undefined> {
-    const obj = await ApplicationModel.findOne({where:{uniqueApplicationID:id}});
+    const obj = await ApplicationModel.findOne({where:{applicationID:id}});
     if(obj){
       return obj.toJSON() as ApplicationAttributes;
     }else{
@@ -33,7 +33,7 @@ class ApplicationRepository implements Repository<ApplicationAttributes, string>
     throw Error("Not Implemented");
   }
   async updateStatus(id: string,status:string,prevStatus:string,email:string): Promise<ApplicationAttributes | undefined> {
-    const updateApplication = await ApplicationModel.update({applicationStatus:status,updatedBy:email},{where:{uniqueApplicationID:id}});
+    const updateApplication = await ApplicationModel.update({applicationStatus:status,updatedBy:email},{where:{applicationID:id}});
     if(updateApplication){
       return updateApplication as any;
     }else{

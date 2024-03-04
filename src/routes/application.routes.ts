@@ -4,17 +4,17 @@ import { applicationStatus, roles, requisitionStatus } from '../utils/constants.
 import CandidateService from '../services/Candidate.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
-// import requisition from './requisition.routes';
-
+import UserService from '../services/User.service';
 
 function application() {
     const router = Router();  
     const applicationService = new ApplicationService();
     const candidateService = new CandidateService();
+    const userService = new UserService();
     const interviewService = new InterviewService();
     const requisitionService = new RequisitionService();
-    // const businessService = new 
-  
+    
+    // test done
     router.post('/', async(req:Request,res:Response,next:NextFunction)=>{
         try {
             const {email,role} = (req as any).user;
@@ -26,18 +26,20 @@ function application() {
                 if(!requisitionID||!candidateID){
                     throw Error("Missing fields");
                 }
-                let candidateDetails = await candidateService.getCandidateDetails(candidateID);
+                let candidateDetails = await candidateService.getCandidateDetails(candidateID);                
                 if(!candidateDetails){
                     throw Error("Error in reading candidate details");
                 }
-                const {name,phone,currentCTC,expectedCTC,noticePeriod,resumeFileKey,interviewRounds,location,skills,experience} = (candidateDetails as any).dataValues;
-                if(!name||!currentCTC||!expectedCTC||!noticePeriod||!resumeFileKey||!interviewRounds||!location||!skills||!experience){
+                const {name,phone,currentCTC,expectedCTC,noticePeriod,resumeFileKey,location,skills,experience} = (candidateDetails as any);
+                console.log(name,phone,currentCTC,expectedCTC,noticePeriod,resumeFileKey,location,skills,experience);
+                
+                if(!name||!phone||!currentCTC||!expectedCTC||!noticePeriod||!resumeFileKey||!location||!skills||!experience){
                     throw Error("Something is not able to be fetched from user details");
                 }
-                const candidateEmail = (candidateDetails as any).dataValues.email;
+                const candidateEmail = (candidateDetails as any).email;
                 const application = {
                     requisitionID:requisitionID,
-                    interviewRounds:interviewRounds,
+                    interviewRounds:[],
                     candidateID:candidateID,
                     name:name,
                     email:candidateEmail,
@@ -65,13 +67,18 @@ function application() {
             next(error)
         }
     });
+    // test
     router.patch('/',async(req:Request,res:Response,next:NextFunction)=>{
         try {
-            const {applicationID,status,requisitionID} = req.body;
-            if(!applicationID || !status || !requisitionID){
+            const {applicationID,status} = req.body;
+            if(!applicationID || !status){
                 throw Error("Missing Fields");
             }
-            const requisitionDetails = await requisitionService.getRequisitionById(requisitionID);
+            const application = await applicationService.readApplication(applicationID);
+            if(!application){
+                throw Error("Unable to fetch the application details");
+            }
+            const requisitionDetails = await requisitionService.getRequisitionById((application as any).requisitionID);
             if(!requisitionDetails){
                 throw Error("error in reading requisition Details");
             }
@@ -88,7 +95,7 @@ function application() {
                 throw Error("Unable to read email and role");
             }
             if(role===roles.HIRING_MANAGER && email===hiringManagerEmail){
-                const application = await applicationService.readApplication(applicationID);
+                // const application = await applicationService.readApplication(applicationID);
                 if((status===applicationStatus.SCREENSELECT || status===applicationStatus.SCREENREJECT )&& application?.applicationStatus===applicationStatus.SCREENING){
                     const updatedApplication = await applicationService.updateApplication(applicationID,status,application.applicationStatus,email);
                     res.success("Updated successfully",updatedApplication,200);
@@ -96,53 +103,65 @@ function application() {
                     throw Error("Invalid Status");
                 }
             }else if(role===roles.HR_RECRUITER && email==hrRecruiterEmail){
-                const application = await applicationService.readApplication(applicationID);
+                // const application = await applicationService.readApplication(applicationID);
                 if(status===applicationStatus.DIDNOTJOIN && application?.applicationStatus===applicationStatus.OFFERED){
                     const updatedApplication = await applicationService.updateApplication(applicationID,status,application.applicationStatus,email);
                     res.success("Updated successfully",updatedApplication,200);
                 }else if(status===applicationStatus.JOINED && application?.applicationStatus===applicationStatus.OFFERED){
                     const updatedApplication = await applicationService.updateApplication(applicationID,status,application.applicationStatus,email);
-                    const updateRequisition = await requisitionService.closedStatus(requisitionID,requisitionStatus.CLOSED);
-                    if(!updateRequisition || !updatedApplication){
-                        throw Error("Error in updating Requisition");
-                    }
                     if(!updatedApplication){
                         throw Error("Error in updating Application");
+                    }
+                    const updateRequisition = await requisitionService.closedStatus((application as any).requisitionID,requisitionStatus.CLOSED);
+                    if(!updateRequisition){
+                        throw Error("Error in updating Requisition");
                     }
                     res.success("Updated successfully",updatedApplication,200);
                 }else{
                     throw Error("Error in Status you Provided");
                 }
             }else{
-                throw Error("Unauthorised to this route");
+                throw Error("Unauthorized to this route");
             }
         } catch (error) {
             next(error);
         }
     })
 
-    //done
+    //test done
     router.get('/:applicationID',async(req:Request,res:Response,next:NextFunction)=>{
         const {role,email} = (req as any)?.user;
         const id = req.params.applicationID;
         const application = await applicationService.readApplication(id);
-        // const businessUnit = await  
         if(!application){
             throw Error("Unable to read application");
         }
+        const requisition = await requisitionService.getRequisitionById((application as any).requisitionID);
+        if(!requisition){
+            throw Error("Unable to read requisition");
+        }
         if(role===roles.BU_OWNER){
-            
-        }else if(role===roles.FINANCE){
-
-        }else if(role===roles.HEAD_HR){
-
-        }else if(role===roles.HR_RECRUITER){
-            // if(email===)// put the email check here
+            const businessUnitEmail = await requisitionService.getBusinessUnitEmail((requisition as any).businessUnit);
+            if(!businessUnitEmail){
+                throw Error("Unable to find the business Unit Email");
+            }
+            if(email===businessUnitEmail){
+                return res.success("Application fetched Successfully",application,200);
+            }
+        }else if(role===roles.FINANCE || role===roles.HEAD_HR){
+            const userDetails = await userService.readUser(email);
+            if(!userDetails){
+                throw Error("Unable to fetch the User Details");
+            }
+            if(userDetails.email===email){
+                return res.success("Application fetched Successfully",application,200);
+            }
+        }else if(role===roles.HR_RECRUITER && requisition.hrRecruiter===email){
             res.success("Application fetched successfully",application,200);
-        }else if(role===roles.HIRING_MANAGER){
+        }else if(role===roles.HIRING_MANAGER && email===requisition.createdBy){
             const requisitionDetails = await requisitionService.getRequisitionById((application as any).requisitionID);
             if(!requisitionDetails){
-                throw Error("Unable to read requistion details");
+                throw Error("Unable to read requisition details");
             } 
             if(email===requisitionDetails?.createdBy){
                 const applicationDetails = {
@@ -174,60 +193,74 @@ function application() {
                 }
                 res.success("Application fetched successfully",data,200);
             }
+        }else{
+            throw Error("You are a unauthorized Person to access this route");
         }
     })
-    //done
+    // test done
     router.get('/:applicationID/interviews',async(req:Request,res:Response,next:NextFunction)=>{
-        //logic not show the current ctc and expected ctc to hiring department and BU finanace and hr head recruiter but not hiring managers and pannels list do as a whitelisting
+        const {email,role} = (req as any).user;
         try {
             const id = req.params.applicationID;
-            const interviews = await interviewService.readApplicationById(id);
-            if(!interviews){
-                throw Error("Unable to read interview");
+            const requisitionDetails = await requisitionService.getRequisitionById(id);
+            if(!requisitionDetails){
+                throw Error("Unable to fetch the requisition details");
             }
-            res.success("Interviews fetched successfully",interviews,200);
+            if((role === roles.HIRING_MANAGER && email===requisitionDetails.createdBy) || (role === roles.HR_RECRUITER && email === requisitionDetails.hrRecruiter)){
+                const interviews = await interviewService.readApplicationById(id);
+                if(!interviews){
+                    throw Error("Unable to read interview");
+                }
+                res.success("Interviews fetched successfully",interviews,200);
+            }else{
+                throw Error("Unauthorized to access this route");
+            }
         } catch (error) {
             next(error);
         }
-        
     })
-    //done
+    //test done
     router.get('/',async(req:Request,res:Response,next:NextFunction)=>{
         try {
-            const { status=applicationStatus.SCREENING,requisitionID="" }: { status?: string;requisitionID?:string } = req?.query??{status:applicationStatus.SCREENING,requisitionID:""};
-            if(!requisitionID || !status){
-                throw Error("Missing fields");
+            const {role,email} = (req as any).user;
+            const { status="",requisitionID }: { status?: string;requisitionID?:string } = req?.query??{status:"",requisitionID:""};
+            if(!requisitionID){
+                throw Error("Missing requisition id");
+            }else if(!status && requisitionID && role === roles.HR_RECRUITER){
+                const requisitionDetails = await requisitionService.getRequisitionById(requisitionID);
+                if(!requisitionDetails){
+                    throw Error("Unable to fetch the requisition details");
+                }
+                if(!requisitionDetails.hrRecruiter){
+                    throw Error("Hr recruiter is not assigned yet");
+                }
+                if(email === requisitionDetails.hrRecruiter){
+                    const applications = await applicationService.readApplicationByRequisitionId(requisitionID);
+                    if(!applications){
+                        throw Error("Unable to find applications");
+                    }
+                    return res.success("Applications fetched successfully",applications,200);
+                }
+            }else if(requisitionID && status){
+                const requisitionDetails = await requisitionService.getRequisitionById(requisitionID);
+                if(!requisitionDetails){
+                    throw Error("Unable to fetch the requisition");
+                }
+                if((status === applicationStatus.SCREENING && role === roles.HIRING_MANAGER && email===requisitionDetails.createdBy)||(role === roles.HR_RECRUITER && email === requisitionDetails.hrRecruiter)){
+                    const applications = await applicationService.readApplicationByStatus(status,requisitionID);
+                    if(!applications){
+                        throw Error("Unable to read applications");
+                    }
+                    res.success("Applications fetched successfully",applications,200);
+                }else{
+                    throw Error("status is invalid or unauthorized to access this route");
+                }
+            }else{
+                throw Error("Unauthorized to access this route");
             }
-            const application = await applicationService.readApplicationByStatus(status,requisitionID);
-            if(!application){
-                throw Error("Unable to read application");
-            }
-            res.success("Application fetched successfully",application,200);
         } catch (error) {
             next(error);
         }
-    })
-    // done
-    router.get('/by/:requisitionId',async(req:Request,res:Response,next:NextFunction)=>{
-        try {
-            // const {email,role} = req.user;
-            // if(role===email){
-
-            // }
-            const requisitionID = req.params.requisitionId;
-            const requisitionDetails = await requisitionService.getRequisitionById(requisitionID);
-            console.log(requisitionDetails);
-            console.log(requisitionDetails?.panelists);
-            console.log(requisitionDetails?.hrRecruiter);
-            const applications = await applicationService.readApplicationByRequisitionId(requisitionID);
-            if(!applications){
-                throw Error("Unable to find applications");
-            }
-            return res.success("Applications fetched successfully",applications,200);
-        } catch (error) {
-            next(error);
-        }
-        
     })
     return router;
   }

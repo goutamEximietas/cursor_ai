@@ -45,8 +45,8 @@ function user() {
     '/auth/google/callback',
     passport.authenticate('google', {
       // successRedirect:"http://localhost:3000/dashboard",
-      successRedirect: 'https://xceedhire.stovl.co.in/user/authentication',
-      // successRedirect:"http://localhost:5000/user/authentication",
+      // successRedirect: 'https://xceedhire.stovl.co.in/user/authentication',
+      successRedirect:"http://localhost:5000/user/authentication",
       // successRedirect:"http://localhost:3000",
       failureRedirect: 'http://localhost:3000/login',
     }),

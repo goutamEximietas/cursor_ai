@@ -51,7 +51,9 @@ class RequisitionService {
       throw error; // Rethrow the custom error
     }
   }
-
+  public async getBusinessUnitEmail(businessUnit:string){
+    return this.repository.getBusinessUnitEmail(businessUnit);
+  }
 
 }
 

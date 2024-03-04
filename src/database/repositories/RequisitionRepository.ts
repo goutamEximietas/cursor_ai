@@ -8,6 +8,7 @@ import {
 import { User, UserAttributes } from '../../database/models/User.models';
 import { BusinessUnit, IBusinessUnit } from '../models/BusinessUnit.models';
 import { Op } from 'sequelize';
+// import { string } from 'joi';
 
 class RequisitionRepository implements Repository<IRequisition, string> {
   read(): Promise<IRequisition[] | undefined> {
@@ -347,6 +348,14 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return userDetails as UserAttributes;
 
   }
+  async getBusinessUnitEmail(businessUnit:string):Promise<UserAttributes | string>{
+    const businessUnitDetails = await BusinessUnit.findOne({where:{businessUnit:businessUnit}});
+    if(businessUnitDetails){
+      return (businessUnitDetails as any).email as string;
+    }else{
+      return "";
+    }
+  }
 }
-
+  
 export default RequisitionRepository;
