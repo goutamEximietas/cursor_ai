@@ -233,33 +233,49 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
   async updateByID(
     requisitionID: string,
-    requisitionObject: IRequisition,
+    requisitionObject: {
+      skills?: string[];
+      panelists?: string[];
+      interviewRounds?: string[];
+    },
     email: string,
   ): Promise<IRequisition | string> {
-    // const responseData = await Requisition.update(requisitionObject, {
-    //   where: {
-    //     requisitionID: requisitionID,
-    //     isRequisitionDeleted: false,
-    //   }
-    // });
-    // return requisitionObject
-
-    const [affectedRowCount, affectedRows] = await Requisition.update(
-      requisitionObject,
-      {
+    try {
+      const existingRequisition:IRequisition|null = await Requisition.findOne({
         where: {
           requisitionID: requisitionID,
           isRequisitionDeleted: false,
           createdBy: email,
         },
-        returning: true, // include this option to return the updated rows
-      },
-    );
-    if (affectedRowCount == 0) {
-      return Promise.resolve('Requisition with this ID not found');
+      });
+  
+      if (!existingRequisition) {
+        return Promise.resolve('Requisition with this ID not found');
+      }
+  
+      // Update the fields based on requisitionObject
+      if (requisitionObject.skills) {
+        existingRequisition.skills = requisitionObject.skills;
+      }
+  
+      if (requisitionObject.panelists) {
+        existingRequisition.panelists = requisitionObject.panelists;
+      }
+  
+      if (requisitionObject.interviewRounds) {
+        existingRequisition.interviewRounds = requisitionObject.interviewRounds;
+      }
+  
+      // Save the changes
+      await existingRequisition.save();
+  
+      return existingRequisition as IRequisition;
+    } catch (error) {
+      console.error('Error updating requisition:', error);
+      return Promise.resolve('Error updating requisition');
     }
-    return affectedRows as IRequisition;
   }
+  
 
   //to assign an HR recruiter to a requisition
   async assignHrRecruiter(

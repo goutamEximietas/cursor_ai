@@ -7,11 +7,13 @@ import { roles } from '../utils/constants.utils';
 import { sendEmails } from '../utils/sendMail.utils';
 import { UserAttributes } from '../database/models/User.models';
 import { createPresignedURLForRequisition, getS3DocumentURL } from '../utils/aws.utils';
+import ApplicationService from '../services/Application.service';
 
 
 function requisition() {
   const router = Router();  
   const service = new RequisitionService();
+  const applicationService = new ApplicationService();
 
   router.get('/createPresignedURL',async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -35,7 +37,13 @@ function requisition() {
         return res.error("Requisition not found",undefined,'REQUISITION-GETBYID',404);
 
       }
-      
+      // console.log(response.requisitionID)
+      const numberOfApplications = await applicationService.readNumberOfApplicationsByRequisitionID(response.requisitionID as string)
+      // console.log(numberOfApplications)
+      // console.log(response);
+      response.dataValues.numberOfApplications = numberOfApplications;
+
+
       return res.success("Job requisitions fetched succesfully",response)
     } catch (err: any) {
       next(err);
@@ -115,7 +123,7 @@ function requisition() {
       const role = user?.role??"";
       const requisitionID:string = req?.params?.requisitionID??"";
       if (role !== roles.HIRING_MANAGER){
-        return res.error("Unauthorized access, You cannot delete it",undefined,"REQUISITION-DELETE_ID",401)
+        return res.error("You donot have access to delete requisition",undefined,"REQUISITION-DELETE_ID",403)
       }
       const response: IRequisition| string = await service.deleteByID(requisitionID,email); 
 
@@ -172,7 +180,7 @@ function requisition() {
 
       }
       else{
-        return res.error("You donot have access to update requisition",undefined,undefined,401)
+        return res.error("You donot have access to update requisition",undefined,undefined,403)
       }
     }catch(err:any){
       next(err);
@@ -186,14 +194,17 @@ function requisition() {
         const requisitionID: string = req?.params?.requisitionID ?? "";
         const getRequisitionDetails = await service.getRequisitionDetails(requisitionID);
         let key = req?.body?.key??"";
-        console.log(getRequisitionDetails)
+        // console.log(getRequisitionDetails)
         if ('jobDescriptionFileKey' in getRequisitionDetails) {
           key=getRequisitionDetails.jobDescriptionFileKey?.key;
         }
         const getPresignedResponse = await getS3DocumentURL({ Key: key });
+        const data={
+          presignedURL: getPresignedResponse.data
+        }
         res.success(
           'Succcessfuly created presigned url',
-          getPresignedResponse.data,
+          data,
           200,
         );
       } catch (error) {

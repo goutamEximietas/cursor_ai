@@ -17,6 +17,7 @@ interface IJobDescription{
 }
 
 export interface IRequisition {
+  [x: string]: any;
   requisitionID?: string;
   jobDescriptionFileKey?: IJobDescription;
   band?: string;
@@ -40,6 +41,7 @@ export interface IRequisition {
   financeApprovalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   isRequisitionDeleted?: boolean;
   rejectionMessage?:IRejectionMessage;
+  numberOfApplications?:Number;
   createdAt?: Date;
   updatedAt?: Date
   createdBy?: string;
