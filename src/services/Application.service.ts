@@ -19,6 +19,9 @@ class ApplicationService {
   public readApplicationByRequisitionId(requisitionID:string){
     return this.repository.readByRequisitionId(requisitionID);
   }
+  public readNumberOfApplicationsByRequisitionID(requisitionID:string){
+    return this.repository.readNumberOfApplicationsByRequisitionID(requisitionID);
+  }
 }
 
 export default ApplicationService;

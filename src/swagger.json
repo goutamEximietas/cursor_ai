@@ -205,7 +205,6 @@
         "summary": "Create Job Requisition",
         "description": "Hiring manager can create new job requisition with the provided details. These deatils will be stored in the database. Send automated notification to HR,BU,Finance for approvals by email.",
         "requestBody": {
-          "description": "jobDescription and title are the only required fields",
           "content": {
             "application/json": {
               "schema": {
@@ -224,11 +223,14 @@
                   "success": true,
                   "message": "Job Requisition created successfully",
                   "data": {
-                    "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
-                    "jobDescription": "Senior Software Engineer",
-                    "band": "Band A",
-                    "grade": "Grade 5",
-                    "title": "Software Engineer",
+                    "requisitionID": 1,
+                    "jobDescription": {
+                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                      "type": "application/pdf"
+                    },
+                    "band": "Band 5",
+                    "grade": "G10",
+                    "title": "Chief Architect",
                     "skills": [
                       "Java",
                       "Spring Boot"
@@ -240,21 +242,11 @@
                       "Alex Johnson",
                       "Emily Brown"
                     ],
+                    "minExperience": 5,
+                    "maxExperience": 8,
                     "interviewRounds": [
-                      {
-                        "name": "Round 1",
-                        "interviewers": [
-                          "John Doe",
-                          "Jane Smith"
-                        ]
-                      },
-                      {
-                        "name": "Round 2",
-                        "interviewers": [
-                          "Alex Johnson",
-                          "Emily Brown"
-                        ]
-                      }
+                      "Round 1",
+                      "Round 2"
                     ],
                     "location": "Bhubaneswar",
                     "requisitionStatus": "PENDING",
@@ -348,7 +340,7 @@
           "requisitions"
         ],
         "summary": "Get all the job requisitions according to the  role of the user.",
-        "description": "Retrieves a list of all job requisitions with paginations of the hiring manager.For the HR-recruiter, get all the requisitions assigned to them.",
+        "description": "Retrieves a list of all job requisitions with paginations of the hiring manager.For the HR-recruiter, get all the requisitions assigned to them. Same as for BU,Finance,HEAD HR",
         "parameters": [
           {
             "name": "page",
@@ -387,11 +379,14 @@
                   "message": "Requisitions fetched succesfully",
                   "data": [
                     {
-                      "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
-                      "jobDescription": "Senior Software Engineer",
-                      "band": "Band A",
-                      "grade": "Grade 5",
-                      "title": "Software Engineer",
+                      "requisitionID": 1,
+                      "jobDescription": {
+                        "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                        "type": "application/pdf"
+                      },
+                      "band": "Band 5",
+                      "grade": "G10",
+                      "title": "Chief Architect",
                       "skills": [
                         "Java",
                         "Spring Boot"
@@ -403,21 +398,11 @@
                         "Alex Johnson",
                         "Emily Brown"
                       ],
+                      "minExperience": 5,
+                      "maxExperience": 8,
                       "interviewRounds": [
-                        {
-                          "name": "Round 1",
-                          "interviewers": [
-                            "John Doe",
-                            "Jane Smith"
-                          ]
-                        },
-                        {
-                          "name": "Round 2",
-                          "interviewers": [
-                            "Alex Johnson",
-                            "Emily Brown"
-                          ]
-                        }
+                        "Round 1",
+                        "Round 2"
                       ],
                       "location": "Bhubaneswar",
                       "requisitionStatus": "PENDING",
@@ -433,11 +418,14 @@
                       "updatedBy": "admin@abc.com"
                     },
                     {
-                      "requisitionID": "223e4567-e89b-12d3-a456-426614174000",
-                      "jobDescription": "Software Engineer 2",
-                      "band": "Band A",
-                      "grade": "Grade 5",
-                      "title": "Software Engineer",
+                      "requisitionID": 2,
+                      "jobDescription": {
+                        "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                        "type": "application/pdf"
+                      },
+                      "band": "Band 5",
+                      "grade": "G10",
+                      "title": "Chief Architect",
                       "skills": [
                         "Java",
                         "Spring Boot"
@@ -449,34 +437,24 @@
                         "Alex Johnson",
                         "Emily Brown"
                       ],
+                      "minExperience": 5,
+                      "maxExperience": 8,
                       "interviewRounds": [
-                        {
-                          "name": "Round 1",
-                          "interviewers": [
-                            "John Doe",
-                            "Jane Smith"
-                          ]
-                        },
-                        {
-                          "name": "Round 2",
-                          "interviewers": [
-                            "Alex Johnson",
-                            "Emily Brown"
-                          ]
-                        }
+                        "Round 1",
+                        "Round 2"
                       ],
                       "location": "Bhubaneswar",
                       "requisitionStatus": "PENDING",
                       "hrApprovalStatus": "PENDING",
-                      "buApprovalStatus": "APPROVED",
+                      "buApprovalStatus": "PENDING",
                       "financeApprovalStatus": "PENDING",
                       "hrRecruiter": "null",
                       "rejectionMessage": "null",
                       "isRequisitionDeleted": false,
                       "createdAt": "2024-01-30T10:00:00Z",
                       "updatedAt": "2024-01-30T10:00:00Z",
-                      "createdBy": "john@abc.com",
-                      "updatedBy": "john@abc.com"
+                      "createdBy": "admin@abc.com",
+                      "updatedBy": "admin@abc.com"
                     }
                   ]
                 }
@@ -567,11 +545,14 @@
                   "success": true,
                   "message": "job requisition fetched successfully",
                   "data": {
-                    "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
-                    "jobDescription": "Senior Software Engineer",
-                    "band": "Band A",
-                    "grade": "Grade 5",
-                    "title": "Software Engineer",
+                    "requisitionID": 1,
+                    "jobDescription": {
+                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                      "type": "application/pdf"
+                    },
+                    "band": "Band 5",
+                    "grade": "G10",
+                    "title": "Chief Architect",
                     "skills": [
                       "Java",
                       "Spring Boot"
@@ -583,21 +564,11 @@
                       "Alex Johnson",
                       "Emily Brown"
                     ],
+                    "minExperience": 5,
+                    "maxExperience": 8,
                     "interviewRounds": [
-                      {
-                        "name": "Round 1",
-                        "interviewers": [
-                          "John Doe",
-                          "Jane Smith"
-                        ]
-                      },
-                      {
-                        "name": "Round 2",
-                        "interviewers": [
-                          "Alex Johnson",
-                          "Emily Brown"
-                        ]
-                      }
+                      "Round 1",
+                      "Round 2"
                     ],
                     "location": "Bhubaneswar",
                     "requisitionStatus": "PENDING",
@@ -610,7 +581,8 @@
                     "createdAt": "2024-01-30T10:00:00Z",
                     "updatedAt": "2024-01-30T10:00:00Z",
                     "createdBy": "admin@abc.com",
-                    "updatedBy": "admin@abc.com"
+                    "updatedBy": "admin@abc.com",
+                    "numberOfApplications": 0
                   }
                 }
               }
@@ -675,7 +647,7 @@
           "requisitions"
         ],
         "summary": "Update the requisition details",
-        "description": "Hiring manager can update the requisition details.",
+        "description": "Hiring manager can update the requisition details. Head HR can add the HR recruiter to a requisition after the requisition status is active.",
         "parameters": [
           {
             "name": "requisitionID",
@@ -689,15 +661,14 @@
           }
         ],
         "requestBody": {
-          "description": "Here all the fileds are mandatory",
+          "description": "For HR recruiter skills ,panelists, interviewRounds is required. For HEAD HR hrRecruiter is only required.",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/requisition_requisitionID_body"
+                "$ref": "#/components/schemas/requisition_requisitionID_body_3"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -708,11 +679,14 @@
                   "success": true,
                   "message": "Job requisition updated succesfully",
                   "data": {
-                    "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
-                    "jobDescription": "Senior Software Engineer",
-                    "band": "Band A",
-                    "grade": "Grade 5",
-                    "title": "Software Engineer",
+                    "requisitionID": 1,
+                    "jobDescription": {
+                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                      "type": "application/pdf"
+                    },
+                    "band": "Band 5",
+                    "grade": "G10",
+                    "title": "Chief Architect",
                     "skills": [
                       "Java",
                       "Spring Boot"
@@ -724,21 +698,11 @@
                       "Alex Johnson",
                       "Emily Brown"
                     ],
+                    "minExperience": 5,
+                    "maxExperience": 8,
                     "interviewRounds": [
-                      {
-                        "name": "Round 1",
-                        "interviewers": [
-                          "John Doe",
-                          "Jane Smith"
-                        ]
-                      },
-                      {
-                        "name": "Round 2",
-                        "interviewers": [
-                          "Alex Johnson",
-                          "Emily Brown"
-                        ]
-                      }
+                      "Round 1",
+                      "Round 2"
                     ],
                     "location": "Bhubaneswar",
                     "requisitionStatus": "PENDING",
@@ -787,6 +751,17 @@
                       "code": "AM-A-2"
                     }
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "You donot have access to update requisition"
                 }
               }
             }
@@ -848,11 +823,14 @@
                   "success": true,
                   "message": "Requisition status deleted succesfully",
                   "data": {
-                    "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
-                    "jobDescription": "Senior Software Engineer",
-                    "band": "Band A",
-                    "grade": "Grade 5",
-                    "title": "Software Engineer",
+                    "requisitionID": 1,
+                    "jobDescription": {
+                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                      "type": "application/pdf"
+                    },
+                    "band": "Band 5",
+                    "grade": "G10",
+                    "title": "Chief Architect",
                     "skills": [
                       "Java",
                       "Spring Boot"
@@ -864,21 +842,11 @@
                       "Alex Johnson",
                       "Emily Brown"
                     ],
+                    "minExperience": 5,
+                    "maxExperience": 8,
                     "interviewRounds": [
-                      {
-                        "name": "Round 1",
-                        "interviewers": [
-                          "John Doe",
-                          "Jane Smith"
-                        ]
-                      },
-                      {
-                        "name": "Round 2",
-                        "interviewers": [
-                          "Alex Johnson",
-                          "Emily Brown"
-                        ]
-                      }
+                      "Round 1",
+                      "Round 2"
                     ],
                     "location": "Bhubaneswar",
                     "requisitionStatus": "PENDING",
@@ -915,14 +883,19 @@
                       "message": "Invalid Token",
                       "code": "AM-A-2"
                     }
-                  },
-                  "accessError": {
-                    "value": {
-                      "success": false,
-                      "message": "Unauthorized access, You cannot delete it",
-                      "code": "REQUISITION-DELETE_ID"
-                    }
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Unauthorized access, You cannot delete it",
+                  "code": "REQUISITION-DELETE_ID"
                 }
               }
             }
@@ -996,11 +969,14 @@
                   "success": true,
                   "message": "Requisition status updated successfully",
                   "data": {
-                    "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
-                    "jobDescription": "Senior Software Engineer",
-                    "band": "Band A",
-                    "grade": "Grade 5",
-                    "title": "Software Engineer",
+                    "requisitionID": 1,
+                    "jobDescription": {
+                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                      "type": "application/pdf"
+                    },
+                    "band": "Band 5",
+                    "grade": "G10",
+                    "title": "Chief Architect",
                     "skills": [
                       "Java",
                       "Spring Boot"
@@ -1012,31 +988,19 @@
                       "Alex Johnson",
                       "Emily Brown"
                     ],
+                    "minExperience": 5,
+                    "maxExperience": 8,
                     "interviewRounds": [
-                      {
-                        "name": "Round 1",
-                        "interviewers": [
-                          "John Doe",
-                          "Jane Smith"
-                        ]
-                      },
-                      {
-                        "name": "Round 2",
-                        "interviewers": [
-                          "Alex Johnson",
-                          "Emily Brown"
-                        ]
-                      }
+                      "Round 1",
+                      "Round 2"
                     ],
                     "location": "Bhubaneswar",
-                    "requisitionStatus": "REJECTED",
-                    "hrApprovalStatus": "REJECTED",
+                    "requisitionStatus": "PENDING",
+                    "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "PENDING",
                     "financeApprovalStatus": "PENDING",
                     "hrRecruiter": "null",
-                    "rejectionMessage": {
-                      "hr": "Some rejection message"
-                    },
+                    "rejectionMessage": "null",
                     "isRequisitionDeleted": false,
                     "createdAt": "2024-01-30T10:00:00Z",
                     "updatedAt": "2024-01-30T10:00:00Z",
@@ -1129,104 +1093,25 @@
         ]
       }
     },
-    "/requisitions/{requisitionID}/hr-assignments": {
-      "patch": {
+    "/createPresignedURL": {
+      "get": {
         "tags": [
           "requisitions"
         ],
-        "summary": "Assign HR-RECRUITER to a requisition",
-        "description": "Only HR-HEAD will have access to this route to add hr-recruiter to a requisition after the requisitionStatus changes to Accepted.After assigning the HR-recruiter, the requisition Status changes to ACTIVE",
-        "parameters": [
-          {
-            "name": "requisitionID",
-            "in": "path",
-            "description": "ID of the requisition",
-            "required": true,
-            "style": "simple",
-            "explode": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/requisitionID_hrassignments_body"
-              }
-            }
-          },
-          "required": true
-        },
+        "summary": "Create a presigned URL to upload jobDescription file",
+        "description": "This endpoint generates a presigned URL for a requisition. The URL can be used for uploading jobDescription\n",
         "responses": {
           "200": {
-            "description": "HR-Recruiter assigned succesfully",
+            "description": "Successful operation",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "HR-Recruiter assigned succesfully"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad request. Invalid or missing information in the request body.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "The request body is invalid or missing required fields",
-                  "data": [
-                    "\"status\" must be one of [APPROVED, REJECTED]"
-                  ],
-                  "code": "REQUISITIONS-HRASSIGN"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "unauthorized": {
-                    "value": {
-                      "success": false,
-                      "message": "Unauthorized - Token not provided",
-                      "code": "AM-A-1"
-                    }
-                  },
-                  "tokenExpired": {
-                    "value": {
-                      "success": false,
-                      "message": "Invalid Token",
-                      "code": "AM-A-2"
-                    }
+                  "message": "Successfully created presigned URL",
+                  "data": {
+                    "presignedURL": "https://example.com/presigned-url",
+                    "key": "jobDescription/69b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376078747-requisition"
                   }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Bad request. Invalid or missing information in the request body.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "You donot have access to update requisition"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Job Requisitions not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Requisition with this ID not found"
                 }
               }
             }
@@ -1235,21 +1120,76 @@
             "description": "Internal Server Error",
             "content": {
               "application/json": {
-                "examples": {
-                  "Internal server error": {
-                    "value": {
-                      "success": false,
-                      "message": "Some error",
-                      "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
-                    }
-                  },
-                  "Othererror": {
-                    "value": {
-                      "success": false,
-                      "message": "Requisition with this ID not found",
-                      "code": "REQUISITIONS-PATCHHR"
-                    }
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/{requisitionID}/jobDescription": {
+      "get": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Get presigned URL to download job description file",
+        "description": "This endpoint generates a presigned URL for a requisition. The URL can be used for downloading jobDescription\n",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "path",
+            "description": "The ID of the requisition.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Successfully retrieved presigned URL for job description",
+                  "data": {
+                    "presignedURL": "https://example.com/presigned-url"
                   }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Requisition with this requisition id not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
                 }
               }
             }
@@ -1288,30 +1228,30 @@
                   "success": true,
                   "message": "candidate created succesfully",
                   "data": {
-                    "candidateID": 3,                    
-                      "name": "usman",
-                      "email": "yusmn@example.com",
-                      "location": "Bhubaneswar",
-                      "skills": [
-                        "java",
-                        "c++"
-                      ],
-                      "phone": {
-                        "countryCode": "+91",
-                        "number": "9302311390"
-                      },
-                      "currentCTC": 100000,
-                      "expectedCTC": 120000,
-                      "noticePeriod": 2,
-                      "experience": 2.2,
-                      "resumeFileKey":{
-                        "key":"adsasd",
-                        "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                      } ,
-                      "createdBy": "example.parida@eximietas.design",
-                      "updatedBy": "example.parida@eximietas.design",
-                      "updatedAt": "2024-02-28T06:08:25.976Z",
-                      "createdAt": "2024-02-28T06:08:25.976Z"
+                    "candidateID": 3,
+                    "name": "usman",
+                    "email": "yusmn@example.com",
+                    "location": "Bhubaneswar",
+                    "skills": [
+                      "java",
+                      "c++"
+                    ],
+                    "phone": {
+                      "countryCode": "+91",
+                      "number": "9302311390"
+                    },
+                    "currentCTC": 100000,
+                    "expectedCTC": 120000,
+                    "noticePeriod": 2,
+                    "experience": 2.2,
+                    "resumeFileKey": {
+                      "key": "adsasd",
+                      "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    },
+                    "createdBy": "example.parida@eximietas.design",
+                    "updatedBy": "example.parida@eximietas.design",
+                    "updatedAt": "2024-02-28T06:08:25.976Z",
+                    "createdAt": "2024-02-28T06:08:25.976Z"
                   }
                 }
               }
@@ -1428,8 +1368,8 @@
                       "email": "ae@gmail.com",
                       "location": "bbsr",
                       "skills": [
-                          "asd",
-                          "2123"
+                        "asd",
+                        "2123"
                       ],
                       "currentCTC": 900000,
                       "expectedCTC": 1200000,
@@ -1455,8 +1395,8 @@
                       "email": "e@gmail.com",
                       "location": "ctc",
                       "skills": [
-                          "c#",
-                          "node"
+                        "c#",
+                        "node"
                       ],
                       "currentCTC": 900000,
                       "expectedCTC": 1200000,
@@ -1545,8 +1485,8 @@
                     "email": "ae@gmail.com",
                     "location": "bbsr",
                     "skills": [
-                        "asd",
-                        "2123"
+                      "asd",
+                      "2123"
                     ],
                     "currentCTC": 900000,
                     "expectedCTC": 1200000,
@@ -1642,8 +1582,8 @@
                     "email": "john.doe@example.com",
                     "location": "Bhubaneswar",
                     "skills": [
-                        "java",
-                        "c++"
+                      "java",
+                      "c++"
                     ],
                     "currentCTC": 100000,
                     "expectedCTC": 120000,
@@ -2418,26 +2358,13 @@
         ]
       }
     },
-    "interview": {
+    "/interview": {
       "post": {
         "tags": [
           "interview"
         ],
         "summary": "Send a link to the pannelist through mail",
         "description": "Only HR-Recruiter can access this route",
-        "parameters": [
-          {
-            "name": "panalistEmail",
-            "in": "path",
-            "description": "email of the panalist to get all the interview",
-            "required": true,
-            "style": "simple",
-            "explode": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -3035,9 +2962,15 @@
             "example": "Bhubaneswar"
           },
           "skills": {
-            "type":"array",
-            "description": "skill set of a candidate",
-            "example": ["java", "c++"]
+            "type": "array",
+            "description": "Skill set of the candidate",
+            "example": [
+              "Java",
+              "C++"
+            ],
+            "items": {
+              "type": "string"
+            }
           },
           "currentCTC": {
             "type": "integer",
@@ -3227,7 +3160,7 @@
         "type": "object",
         "properties": {
           "jobDescription": {
-            "type": "string"
+            "$ref": "#/components/schemas/requisition_body_1_jobDescription"
           },
           "band": {
             "type": "string"
@@ -3247,6 +3180,12 @@
           "businessUnit": {
             "type": "string"
           },
+          "minExperience": {
+            "type": "number"
+          },
+          "maxExperience": {
+            "type": "number"
+          },
           "panelists": {
             "type": "array",
             "items": {
@@ -3256,7 +3195,7 @@
           "interviewRounds": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/requisition_interviewRounds_1"
+              "type": "string"
             }
           },
           "location": {
@@ -3298,6 +3237,45 @@
           "type": {
             "type": "string",
             "example": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          }
+        }
+      },
+      "requisition_requisitionID_body_3": {
+        "required": [
+          "interviewRounds",
+          "panelists",
+          "skills"
+        ],
+        "type": "object",
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "panelists": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "interviewRounds": {
+            "type": "string"
+          },
+          "hrRecruiter": {
+            "type": "string"
+          }
+        }
+      },
+      "requisition_body_1_jobDescription": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
           }
         }
       }
