@@ -1,3 +1,9 @@
 node_modules/
 .env
 dist/
+build_script.sh
+.env.*
+logs.txt
+pid.txt
+counter.txt
+
