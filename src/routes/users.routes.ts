@@ -7,7 +7,7 @@ import {generateJWTToken,verifyJWTToken} from '../utils/jwt.utils'
 import { envConfiguration } from '../configs/env.config';
 import passport from "passport";
 import { JwtPayload } from 'jsonwebtoken';
-import { envMapper } from 'utils/constants.utils';
+import { envMapper } from '../utils/constants.utils';
 const blackListedToken = require('../utils/revokedTokens.utils');
 require('dotenv').config();
 
