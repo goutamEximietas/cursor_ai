@@ -39,3 +39,10 @@ export const feedbackStatus = {
   APPROVED: 'APPROVED',
   REJECTED: 'REJECTED',
 }
+
+
+export const envMapper: { [key: string]: string } = {
+  development: 'dev',
+  staging: 'stage',
+  production: '', //To be changed later as per production URL
+};

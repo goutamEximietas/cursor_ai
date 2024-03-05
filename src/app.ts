@@ -34,11 +34,13 @@ function App(params: IApp): Express {
   // pre-route middlewares
   app.use(customResponseMiddleware);
   
-  app.use(cors({
-    origin:"http://localhost:3000",
-    methods:"GET,POST,PUT,DELETE,PATCH",
-    credentials:true
-  }))
+  app.use(
+    cors({
+      origin: '*.stovl.co.in',
+      methods: 'GET,POST,PUT,DELETE,PATCH',
+      credentials: true,
+    }),
+  );
   app.use(cookieParser())
   app.use(session({
       secret: envConfiguration.SESSION_SECRET,

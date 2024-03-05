@@ -7,71 +7,182 @@ import {generateJWTToken,verifyJWTToken} from '../utils/jwt.utils'
 import { envConfiguration } from '../configs/env.config';
 import passport from "passport";
 import { JwtPayload } from 'jsonwebtoken';
-const blackListedToken = require('../utils/revokedTokens.utils')
-require('dotenv').config()
+import { envMapper } from 'utils/constants.utils';
+const blackListedToken = require('../utils/revokedTokens.utils');
+require('dotenv').config();
 
 const clientId = process.env.CLIENT_ID;
 const clientSecret = process.env.CLIENT_SECRET;
 
-passport.use(new OAuth2Strategy({
-    clientID:clientId,
-    clientSecret:clientSecret,
-    callbackURL:"/auth/google/callback",
-    scope:["profile","email"]
-  },
-  async(accessToken:string,refreshToken:string,profile:any,done:(a:any,b:any)=>{})=>{
-    try {
-      return done(null,profile._json)
-    } catch (error) {
-      return done(error,null)
-    }
-}))
+passport.use(
+  new OAuth2Strategy(
+    {
+      clientID: clientId,
+      clientSecret: clientSecret,
+      callbackURL: '/auth/google/callback',
+      scope: ['profile', 'email'],
+    },
+    async (
+      accessToken: string,
+      refreshToken: string,
+      profile: any,
+      done: (a: any, b: any) => {},
+    ) => {
+      try {
+        return done(null, profile._json);
+      } catch (error) {
+        return done(error, null);
+      }
+    },
+  ),
+);
 
-passport.serializeUser((user:any,done:(a:any,b:object)=>void)=>{
-done(null,user);
-})
+passport.serializeUser((user: any, done: (a: any, b: object) => void) => {
+  done(null, user);
+});
 
-passport.deserializeUser((user:any,done:(a:any,b:object)=>{})=>{
-done(null,user);
-})
+passport.deserializeUser((user: any, done: (a: any, b: object) => {}) => {
+  done(null, user);
+});
 
 function user() {
   const router = Router();
   const service = new UserService();
 
-  router.get("/auth/google",passport.authenticate("google",{scope:["profile","email"]}))
+  router.get(
+    '/auth/google',
+    passport.authenticate('google', { scope: ['profile', 'email'] }),
+  );
 
   router.get(
     '/auth/google/callback',
     passport.authenticate('google', {
-      // successRedirect:"http://localhost:3000/dashboard",
-      successRedirect: 'https://xceedhire.stovl.co.in/user/authentication',
-      // successRedirect:"http://localhost:5000/user/authentication",
-      // successRedirect:"http://localhost:3000",
-      failureRedirect: 'https://dev.stovl.co.in/login',
+      successRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.stovl.co.in/user/authentication`,
+      failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.stovl.co.in`,
     }),
   );
 
-  router.get("/user/authentication", async (req: Request, res: Response,next:NextFunction) => {
-    try {
-      if ((req as any).isAuthenticated()) {
-        const userProfile = (req as any).user;
-        let userDetails = await service.readUser(userProfile.email);
+  router.get(
+    '/user/authentication',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        if ((req as any).isAuthenticated()) {
+          const userProfile = (req as any).user;
+          let userDetails = await service.readUser(userProfile.email);
+          if (!userDetails) {
+            throw new Error('Error while Reading user!');
+          }
+          const email = (userDetails as any).email;
+          const role = (userDetails as any).role;
+          const isUserValid = (userDetails as any).isUserValid;
+          const name = (userDetails as any).name;
+          const payload: UserAttributes = {
+            email: email,
+            name: name,
+            role: role,
+            isValid: isUserValid,
+          };
+          const accessTokenResponse = generateJWTToken({
+            payload,
+            secret: envConfiguration.JWT_SECRET,
+            type: 'access',
+          });
+          if (!accessTokenResponse.success) {
+            throw Error('Unable to generate access token');
+          }
+          const refreshTokenResponse = generateJWTToken({
+            payload,
+            secret: envConfiguration.REFRESH_TOKEN_SECRET,
+            type: 'refresh',
+          });
+          if (!refreshTokenResponse.success) {
+            throw Error('Unable to generate refresh token');
+          }
+          // const data:UserToken = {
+          //   accessToken: accessTokenResponse.data.token,
+          //   refreshToken: refreshTokenResponse.data.token,
+          //   imageURL: userProfile?.picture??""
+          // };
+          userDetails.token?.push(refreshTokenResponse.data.token);
+          const response: Promise<UserAttributes | undefined> =
+            service.updateUser(userDetails);
+          if (!response) {
+            throw new Error('Error while updating user!');
+          }
+          res.header('Authorization', accessTokenResponse.data.token);
+          res.cookie('refreshToken', refreshTokenResponse.data.token, {
+            httpOnly: true,
+            maxAge: 3600,
+            secure: true,
+            sameSite: 'strict',
+          });
+          res.cookie('accessToken', accessTokenResponse.data.token, {
+            httpOnly: true,
+            maxAge: 3600,
+            secure: true,
+            sameSite: 'strict',
+          });
+          res.redirect(
+            `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}/stovl.co.in`,
+          );
+          // res.success("Login Successfully",null,200);
+        } else {
+          res.error('Login Failed', null, 'UR-AUTH-1', 401);
+        }
+      } catch (err: any) {
+        next(err);
+      }
+    },
+  );
+
+  router.post(
+    '/token/refresh',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const { refreshToken } = req.body;
+        if (!refreshToken) {
+          return res.error(
+            'No refresh token found in body',
+            null,
+            'UR-RT-1',
+            400,
+          );
+        }
+        const decodedToken: {
+          success: boolean;
+          message: string;
+          data: string | JwtPayload | null;
+        } | null = verifyJWTToken(
+          refreshToken,
+          envConfiguration.REFRESH_TOKEN_SECRET,
+        );
+        if (!decodedToken || !decodedToken.success) {
+          return res.error('Refresh token Expired', null, 'UR-RT-2', 401);
+        }
+        const payload = decodedToken?.data as JwtPayload;
+        const { email, role, isUserValid, name } = payload;
+
+        let userDetails = await service.readUser(email);
+
         if (!userDetails) {
           throw new Error('Error while Reading user!');
         }
-        const email = (userDetails as any).email;
-        const role = (userDetails as any).role;
-        const isUserValid = (userDetails as any).isUserValid;
-        const name = (userDetails as any).name;
-        const payload:UserAttributes = {
-          email: email,
-          name: name,
-          role: role,
-          isValid: isUserValid,
+        //here user id check to be done
+        if (
+          !(userDetails as any)?.email ||
+          !(userDetails as any)?.token?.includes(refreshToken)
+        ) {
+          return res.error('Invalid refresh token', null, 'UR-RT-3', 401);
+        }
+        //create access token and refresh token and new payload has to be created from the user table of db
+        const newPayload = {
+          email,
+          name,
+          role,
+          isUserValid,
         };
         const accessTokenResponse = generateJWTToken({
-          payload,
+          payload: newPayload,
           secret: envConfiguration.JWT_SECRET,
           type: 'access',
         });
@@ -79,127 +190,62 @@ function user() {
           throw Error('Unable to generate access token');
         }
         const refreshTokenResponse = generateJWTToken({
-          payload,
+          payload: newPayload,
           secret: envConfiguration.REFRESH_TOKEN_SECRET,
           type: 'refresh',
         });
         if (!refreshTokenResponse.success) {
           throw Error('Unable to generate refresh token');
         }
-        // const data:UserToken = {
-        //   accessToken: accessTokenResponse.data.token,
-        //   refreshToken: refreshTokenResponse.data.token,
-        //   imageURL: userProfile?.picture??""
-        // };
+        userDetails.token = userDetails.token?.filter(
+          (token) => token != refreshToken,
+        );
         userDetails.token?.push(refreshTokenResponse.data.token);
-        const response: Promise<UserAttributes|undefined> = service.updateUser(userDetails);
+        const response: UserAttributes | undefined =
+          await service.updateUser(userDetails);
         if (!response) {
           throw new Error('Error while updating user!');
-        }    
-        res.header('Authorization', accessTokenResponse.data.token);
-        res.cookie('refreshToken',refreshTokenResponse.data.token,{httpOnly: true, maxAge: 3600,secure:true,sameSite:'strict'});
-        res.cookie('accessToken', accessTokenResponse.data.token, {httpOnly:true, maxAge: 3600,secure:true,sameSite:'strict'});
-        res.redirect(`http://localhost:3000/`);
-        // res.success("Login Successfully",null,200);
-      } else {
-        res.error("Login Failed", null, 'UR-AUTH-1',401)
-      }
-    } catch (err: any) {
-      next(err);
-    }
-  });
-
-  router.post('/token/refresh',async(req:Request,res:Response,next:NextFunction)=>{
-    try {
-      const { refreshToken } = req.body;
-      if (!refreshToken) {
-        return res.error('No refresh token found in body',null,'UR-RT-1',400)
-      }
-      const decodedToken: {
-        success: boolean;
-        message: string;
-        data: string | JwtPayload | null;
-      } | null = verifyJWTToken(
-        refreshToken,
-        envConfiguration.REFRESH_TOKEN_SECRET,
-      );
-      if (!decodedToken || !decodedToken.success) {
-        return res.error('Refresh token Expired',null,'UR-RT-2',401)
-      }
-      const payload = decodedToken?.data as JwtPayload;
-      const { email, role,isUserValid,name } = payload;
-      
-      let userDetails = await service.readUser(email);
-
-      if(!userDetails){
-        throw new Error('Error while Reading user!');
-      }
-      //here user id check to be done
-      if (
-        !(userDetails as any)?.email ||
-        !(userDetails as any)?.token?.includes(
-          refreshToken,
-        )
-      ) {
-        return res.error('Invalid refresh token',null,'UR-RT-3',401)
-      }
-      //create access token and refresh token and new payload has to be created from the user table of db
-      const newPayload = {
-        email,
-        name,
-        role,
-        isUserValid
-      };
-      const accessTokenResponse = generateJWTToken({
-        payload: newPayload,
-        secret: envConfiguration.JWT_SECRET,
-        type: 'access',
-      });
-      if (!accessTokenResponse.success) {
-        throw Error('Unable to generate access token');
-      }
-      const refreshTokenResponse = generateJWTToken({
-        payload: newPayload,
-        secret: envConfiguration.REFRESH_TOKEN_SECRET,
-        type: 'refresh',
-      });
-      if (!refreshTokenResponse.success) {
-        throw Error('Unable to generate refresh token');
-      }
-      userDetails.token = userDetails.token?.filter((token)=>token!=refreshToken)
-      userDetails.token?.push(refreshTokenResponse.data.token);
-      const response: UserAttributes|undefined = await service.updateUser(userDetails);
-      if (!response) {
-        throw new Error('Error while updating user!');
-      }        
-      const tokenData = {
-        accessToken: accessTokenResponse.data.token,
-        refreshToken: refreshTokenResponse.data.token,
-      };
-      blackListedToken.push(refreshToken);
-      return res.success("Successfully token get generated and logged in",tokenData,200);
-    } catch (error: any) {
+        }
+        const tokenData = {
+          accessToken: accessTokenResponse.data.token,
+          refreshToken: refreshTokenResponse.data.token,
+        };
+        blackListedToken.push(refreshToken);
+        return res.success(
+          'Successfully token get generated and logged in',
+          tokenData,
+          200,
+        );
+      } catch (error: any) {
         next(error);
       }
-    });
-    router.post('/logout',async(req:Request,res:Response,next:NextFunction)=>{
+    },
+  );
+  router.post(
+    '/logout',
+    async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const {accessToken,refreshToken} = req.body;
-        if(accessToken && refreshToken){
-          if(!blackListedToken.includes(refreshToken)){
+        const { accessToken, refreshToken } = req.body;
+        if (accessToken && refreshToken) {
+          if (!blackListedToken.includes(refreshToken)) {
             blackListedToken.push(accessToken);
             blackListedToken.push(refreshToken);
-            res.success("Token has been blacklisted and Yoy Logged out successfully",null,200);
-          }else{
-            res.success("Already in black list",null,200);
+            res.success(
+              'Token has been blacklisted and Yoy Logged out successfully',
+              null,
+              200,
+            );
+          } else {
+            res.success('Already in black list', null, 200);
           }
-        }else{
-          throw Error("Missing Token");
+        } else {
+          throw Error('Missing Token');
         }
       } catch (error) {
         next(error);
       }
-    })
+    },
+  );
   return router;
 }
 
