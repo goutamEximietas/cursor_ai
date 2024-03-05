@@ -48,7 +48,7 @@ function user() {
       successRedirect: 'https://xceedhire.stovl.co.in/user/authentication',
       // successRedirect:"http://localhost:5000/user/authentication",
       // successRedirect:"http://localhost:3000",
-      failureRedirect: 'http://localhost:3000/login',
+      failureRedirect: 'https://dev.stovl.co.in/login',
     }),
   );
 
