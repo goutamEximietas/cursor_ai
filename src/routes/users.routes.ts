@@ -123,7 +123,7 @@ function user() {
             sameSite: 'strict',
           });
           res.redirect(
-            `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}/stovl.co.in`,
+            `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.stovl.co.in`,
           );
           // res.success("Login Successfully",null,200);
         } else {
