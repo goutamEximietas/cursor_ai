@@ -106,7 +106,7 @@ function requisition() {
       // console.log(buDetails,HEAD_HRDetails,FINANCEDetails);
 
       const emailDetails = [buDetails,HEAD_HRDetails,FINANCEDetails] as UserAttributes[]
-      const mailResponse = sendEmails(emailDetails) //and this too
+      const mailResponse = sendEmails(emailDetails, response) //and this too
       console.log(mailResponse)
       return res.success("Job requisitions created succesfully",response,201)
 
