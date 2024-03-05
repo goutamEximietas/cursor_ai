@@ -57,7 +57,7 @@ function user() {
   router.get(
     '/auth/google/callback',
     passport.authenticate('google', {
-      successRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.stovl.co.in/user/authentication`,
+      successRedirect: `https://xceedhire.stovl.co.in/user/authentication`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.stovl.co.in`,
     }),
   );
