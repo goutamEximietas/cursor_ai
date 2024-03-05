@@ -36,7 +36,7 @@ function App(params: IApp): Express {
   
   app.use(
     cors({
-      origin: '*.stovl.co.in',
+      origin: 'dev.stovl.co.in',
       methods: 'GET,POST,PUT,DELETE,PATCH',
       credentials: true,
     }),

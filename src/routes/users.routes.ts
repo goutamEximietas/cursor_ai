@@ -111,18 +111,18 @@ function user() {
           }
           res.header('Authorization', accessTokenResponse.data.token);
           res.cookie('refreshToken', refreshTokenResponse.data.token, {
-            httpOnly: true,
+            // httpOnly: true,
             maxAge: 3600,
             domain: 'stovl.co.in',
             secure: true,
-            sameSite: 'strict',
+            // sameSite: 'strict',
           });
           res.cookie('accessToken', accessTokenResponse.data.token, {
-            httpOnly: true,
+            // httpOnly: true,
             maxAge: 3600,
             domain: 'stovl.co.in',
             secure: true,
-            sameSite: 'strict',
+            // sameSite: 'strict',
           });
           res.redirect(
             `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.stovl.co.in`,
