@@ -113,12 +113,14 @@ function user() {
           res.cookie('refreshToken', refreshTokenResponse.data.token, {
             httpOnly: true,
             maxAge: 3600,
+            domain: 'stovl.co.in',
             secure: true,
             sameSite: 'strict',
           });
           res.cookie('accessToken', accessTokenResponse.data.token, {
             httpOnly: true,
             maxAge: 3600,
+            domain: 'stovl.co.in',
             secure: true,
             sameSite: 'strict',
           });
