@@ -97,7 +97,8 @@ function user() {
           throw new Error('Error while updating user!');
         }    
         res.header('Authorization', accessTokenResponse.data.token);
-        res.cookie('accessToken', accessTokenResponse.data.token, {httpOnly:false, maxAge: 3600*60});
+        res.cookie('refreshToken',refreshTokenResponse.data.token,{httpOnly: true, maxAge: 3600,secure:true,sameSite:'strict'});
+        res.cookie('accessToken', accessTokenResponse.data.token, {httpOnly:true, maxAge: 3600,secure:true,sameSite:'strict'});
         res.redirect(`http://localhost:3000/`);
         // res.success("Login Successfully",null,200);
       } else {
