@@ -68,7 +68,8 @@ export const Requisition = sequelize.define(
       type: DataTypes.JSON,
       allowNull: false,
       get: function () {
-        return JSON.parse(this.getDataValue('jobDescriptionFileKey') as string);
+        const value = this.getDataValue('jobDescriptionFileKey');
+        return typeof value !== 'undefined' ? JSON.parse(value as string) : { default: 'Undefined' }; 
       },
       set: function (value: any) {
         this.setDataValue('jobDescriptionFileKey', JSON.stringify(value));

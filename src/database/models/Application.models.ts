@@ -97,7 +97,7 @@ export const ApplicationModel = sequelize.define(
       allowNull: false,
       get: function () {
         const value = this.getDataValue('resumeFileKey');
-        return typeof value !== 'undefined' ? JSON.parse(value as string) : { default: 'Undefined' };
+        return typeof value !== 'undefined' ? JSON.parse(value as string) : { default: 'Undefined' }; 
       },
       set: function (value: any) {
         this.setDataValue('resumeFileKey', JSON.stringify(value));

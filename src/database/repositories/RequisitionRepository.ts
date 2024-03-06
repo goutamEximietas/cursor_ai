@@ -1,6 +1,7 @@
 import { IRequisition, Requisition } from '../models/Requisition.models';
 import Repository from '../repository';
 import {
+  applicationStatus,
   approvalStatus,
   requisitionStatus,
   roles,
@@ -8,6 +9,7 @@ import {
 import { User, UserAttributes } from '../../database/models/User.models';
 import { BusinessUnit, IBusinessUnit } from '../models/BusinessUnit.models';
 import { Op } from 'sequelize';
+import { ApplicationModel } from '../../database/models/Application.models';
 // import { string } from 'joi';
 
 class RequisitionRepository implements Repository<IRequisition, string> {
@@ -49,6 +51,14 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           createdBy: email,
         },
         returning: true, // include this option to return the updated rows
+      },
+    );
+    await ApplicationModel.update(
+      { applicationStatus: applicationStatus.CANCELLED },
+      {
+        where: {
+          requisitionID: requisitionID,
+        },
       },
     );
     if (affectedRowCount == 0) {
