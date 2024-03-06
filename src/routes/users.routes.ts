@@ -114,26 +114,33 @@ function user() {
           if (!response) {
             throw new Error('Error while updating user!');
           }
+          const domainName = req.hostname;
           res.header('Authorization', accessTokenResponse?.data?.token??"");
           res.cookie('refreshToken', refreshTokenResponse?.data?.token??"", {
             // httpOnly: true,
             maxAge: 3600*60,
-            domain: DOMAIN_NAME,
+            domain: domainName,
             secure: true,
             // sameSite: 'strict',
           });
           res.cookie('accessToken', accessTokenResponse?.data?.token??"", {
             // httpOnly: true,
             maxAge: 3600*60,
-            domain: DOMAIN_NAME,
+            domain: domainName,
             secure: true,
             // sameSite: 'strict',
           });
-          res.redirect(
-            `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
-          );
-        } else {
-          res.error('Login Failed', null, 'UR-AUTH-1', 401);
+          console.log({req,domainName});
+          
+          if (domainName.includes('localhost')) {
+            res.redirect(`http://localhost:3000/`);
+          } else if (!domainName.includes('localhost')) {
+            res.redirect(
+              `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
+            );
+          }else{
+            res.error('Login Failed', null, 'UR-AUTH-1', 401);
+          }
         }
       } catch (err: any) {
         next(err);

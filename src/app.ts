@@ -36,7 +36,7 @@ function App(params: IApp): Express {
   app.use(customResponseMiddleware);
   
   app.use(cors({
-    origin:`https://dev.${DOMAIN_NAME}/`,
+    origin:[`https://dev.${DOMAIN_NAME}`,`https://stage.${DOMAIN_NAME}`,'http://localhost:3000'],
     methods:"GET,POST,PUT,DELETE,PATCH",
     credentials:true
   }))
