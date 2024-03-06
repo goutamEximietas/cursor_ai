@@ -115,26 +115,41 @@ function user() {
             throw new Error('Error while updating user!');
           }
           const domainName = req.hostname;
-          res.header('Authorization', accessTokenResponse?.data?.token??"");
-          res.cookie('refreshToken', refreshTokenResponse?.data?.token??"", {
-            // httpOnly: true,
-            maxAge: 3600*60,
-            domain: domainName,
-            secure: true,
-            // sameSite: 'strict',
-          });
-          res.cookie('accessToken', accessTokenResponse?.data?.token??"", {
-            // httpOnly: true,
-            maxAge: 3600*60,
-            domain: domainName,
-            secure: true,
-            // sameSite: 'strict',
-          });
           console.log({req,domainName});
           
           if (domainName.includes('localhost')) {
+            res.header('Authorization', accessTokenResponse?.data?.token??"");
+            res.cookie('refreshToken', refreshTokenResponse?.data?.token??"", {
+              // httpOnly: true,
+              maxAge: 3600*60,
+              domain: domainName,
+              secure: true,
+              // sameSite: 'strict',
+            });
+            res.cookie('accessToken', accessTokenResponse?.data?.token??"", {
+              // httpOnly: true,
+              maxAge: 3600*60,
+              domain: domainName,
+              secure: true,
+              // sameSite: 'strict',
+            });
             res.redirect(`http://localhost:3000/`);
           } else if (!domainName.includes('localhost')) {
+            res.header('Authorization', accessTokenResponse?.data?.token??"");
+            res.cookie('refreshToken', refreshTokenResponse?.data?.token??"", {
+              // httpOnly: true,
+              maxAge: 3600*60,
+              domain: DOMAIN_NAME,
+              secure: true,
+              // sameSite: 'strict',
+            });
+            res.cookie('accessToken', accessTokenResponse?.data?.token??"", {
+              // httpOnly: true,
+              maxAge: 3600*60,
+              domain: DOMAIN_NAME,
+              secure: true,
+              // sameSite: 'strict',
+            });
             res.redirect(
               `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
             );
