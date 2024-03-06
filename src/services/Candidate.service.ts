@@ -86,11 +86,11 @@ class CandidateService {
       throw error;
     }
   }
+  
 //delete
 async deleteCandidate(candidateID: string,updatedBy: string) {
       try {
-        const userDetails=await this.userRepository.readById(updatedBy);
-      // console.log(userDetails?.role)
+      const userDetails=await this.userRepository.readById(updatedBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
         throw { statusCode: 401, message: "You are not authorized to delete an applicant profile" };
       }
