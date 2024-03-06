@@ -4,7 +4,7 @@ class UserService {
   private repository: UserRepository = new UserRepository();
 
  // methods
-  public createUser(entity: UserAttributes): Promise<UserAttributes> {
+  public createUser(entity: UserAttributes): Promise<UserAttributes | undefined> {
     return this.repository.create(entity);
   }
   public readUser(email:string) {

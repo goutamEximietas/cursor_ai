@@ -1,4 +1,5 @@
 
+import { roles } from '../../utils/constants.utils';
 import { User, UserAttributes } from '../models/User.models';
 
 import Repository from '../repository';
@@ -16,8 +17,25 @@ class UserRepository implements Repository<UserAttributes, string> {
       return undefined;
     }
   }
-  create(entity: UserAttributes): Promise<UserAttributes> {
-    throw Error('Not Implemented')
+  async create(entity: UserAttributes): Promise<UserAttributes | undefined> {
+    const email = entity?.email;
+    const role = roles.PANELIST;
+    const name = entity?.name;
+    const isUserValid = true;
+    const token: string[] = [];
+    const user = {
+      email,
+      role,
+      name,
+      isUserValid,
+      token
+    }
+    const userDetails = await User.create(user);
+    if (userDetails) {
+      return userDetails.toJSON() as any;
+    } else {
+      return undefined;
+    } 
   }
   async update(entity: UserAttributes): Promise<UserAttributes | undefined> {
     const user = await User.findOne({ where: { email:entity.email } });

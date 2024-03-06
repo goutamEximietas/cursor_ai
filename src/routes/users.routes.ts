@@ -77,7 +77,10 @@ function user() {
           }
           let userDetails = await service.readUser(userEmail);
           if (!userDetails) {
-            throw new Error('Error while Reading user!');
+            userDetails = await service.createUser(userProfile);
+            if(!userDetails){
+              throw Error("Unable to create a User");
+            }
           }
           const email = (userDetails as any)?.email??"";
           const role = (userDetails as any)?.role??"";
@@ -110,13 +113,12 @@ function user() {
           }
           userDetails?.token?.push(refreshTokenResponse?.data?.token??"");
           const response: Promise<UserAttributes | undefined> =
-            service.updateUser(userDetails);
+            service.updateUser(userDetails as any);
           if (!response) {
             throw new Error('Error while updating user!');
           }
           const domainName = req.hostname;
-          console.log({req,domainName});
-          
+          // console.log({req,domainName});
           if (domainName.includes('localhost')) {
             res.header('Authorization', accessTokenResponse?.data?.token??"");
             res.cookie('refreshToken', refreshTokenResponse?.data?.token??"", {

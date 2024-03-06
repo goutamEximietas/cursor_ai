@@ -28,7 +28,7 @@ export const User = sequelize.define('User', {
   },
   role: {
     type: DataTypes.STRING,
-    allowNull: false,
+    allowNull: true,
   },
   isUserValid: {
     type: DataTypes.BOOLEAN,

@@ -177,7 +177,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   }
 
   async closedStatus(requisitionID:string,status:string):Promise<IRequisition | undefined | string>{
-    const updateRequisition = await Requisition.update({status},{where:{requisitionID}});
+    const updateRequisition = await Requisition.update({requisitionStatus:status},{where:{requisitionID}});
     if(updateRequisition){
       return updateRequisition as any;
     }else{

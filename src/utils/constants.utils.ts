@@ -5,7 +5,7 @@ export const roles = {
     BU_OWNER:"BU_OWNER",
     FINANCE:"FINANCE",
     HEAD_HR:"HEAD_HR",
-    PANELIST:"PANELIST"
+    PANELIST:"PANELIST",
   };
 
 export const approvalStatus = {

@@ -21,11 +21,15 @@ function application() {
             if(!email || !role){
                 throw Error("Error in reading email and role");
             }
-            if(role === roles?.HR_RECRUITER??""){
-                const {requisitionID,candidateID} = req?.body??{requisitionID:"",candidateID:""};
+            const {requisitionID,candidateID} = req?.body??{requisitionID:"",candidateID:""};
                 if(!requisitionID||!candidateID){
                     throw Error("Missing fields");
                 }
+            const requisitionDetails = await requisitionService.getRequisitionById(requisitionID);
+            if(!requisitionDetails){
+                throw Error("Error in fetching requisition details");
+            }
+            if(role === roles?.HR_RECRUITER && email===requisitionDetails?.hrRecruiter && requisitionDetails?.buApprovalStatus===requisitionStatus?.APPROVED && requisitionDetails?.financeApprovalStatus===requisitionStatus?.APPROVED && requisitionDetails?.hrApprovalStatus===requisitionStatus?.APPROVED){
                 let candidateDetails = await candidateService.getCandidateDetails(candidateID);               
                 if(!candidateDetails){
                     throw Error("Error in reading candidate details");
@@ -115,7 +119,11 @@ function application() {
                     if(!updatedApplication){
                         throw Error("Error in updating Application");
                     }
-                    const updateRequisition = await requisitionService.closedStatus((application as any)?.requisitionID??"",requisitionStatus?.CLOSED??"");
+                    const requisitionId = application?.requisitionID??"";
+                    if(!requisitionId){
+                        throw Error("Requisition is id is not provided");
+                    }
+                    const updateRequisition = await requisitionService.closedStatus(requisitionId as any,requisitionStatus?.CLOSED??"");
                     if(!updateRequisition){
                         throw Error("Error in updating Requisition");
                     }
@@ -189,10 +197,10 @@ function application() {
                     }
                     res.success("Application fetched successfully",applicationDetails,200);
                 }
-            }else if(role===roles?.PANELIST){
+            }else if(role===roles.PANELIST){
                 const feedbackDetails = await interviewService.getFeedbackPending((application as any)?.applicationID??"");
                 if(!feedbackDetails){
-                    throw Error("Error in Reading the feedback details");
+                    throw Error("Error in Reading the feedback details of this application");
                 }
                 const interviewDetails = await interviewService.getInterviewById((feedbackDetails as any)?.interviewID??"");
                 if(!interviewDetails){

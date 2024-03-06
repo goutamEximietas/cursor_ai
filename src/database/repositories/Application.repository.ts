@@ -6,9 +6,9 @@ class ApplicationRepository implements Repository<ApplicationAttributes, string>
     throw new Error('Method not implemented.');
   }
   async readById(id: string): Promise<ApplicationAttributes | undefined> {
-    const obj = await ApplicationModel.findOne({where:{applicationID:id}});
-    if(obj){
-      return obj.toJSON() as ApplicationAttributes;
+    const application = await ApplicationModel.findOne({where:{applicationID:id}});
+    if(application){
+      return application as any;
     }else{
       return undefined;
     }
