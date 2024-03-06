@@ -7,7 +7,7 @@ import {generateJWTToken,verifyJWTToken} from '../utils/jwt.utils'
 import { envConfiguration } from '../configs/env.config';
 import passport from "passport";
 import { JwtPayload } from 'jsonwebtoken';
-import { envMapper } from '../utils/constants.utils';
+import { DOMAIN_NAME, envMapper } from '../utils/constants.utils';
 const blackListedToken = require('../utils/revokedTokens.utils');
 require('dotenv').config();
 
@@ -57,8 +57,8 @@ function user() {
   router.get(
     '/auth/google/callback',
     passport.authenticate('google', {
-      successRedirect: `https://xceedhire.stovl.co.in/user/authentication`,
-      failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.stovl.co.in`,
+      successRedirect: `https://xceedhire.${DOMAIN_NAME}/user/authentication`,
+      failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
     }),
   );
 
@@ -67,15 +67,25 @@ function user() {
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         if ((req as any).isAuthenticated()) {
-          const userProfile = (req as any).user;
-          let userDetails = await service.readUser(userProfile.email);
+          const userProfile = (req as any)?.user??"";
+          if(!userProfile){
+            throw Error("Unable to read user profile");
+          }
+          const userEmail = userProfile?.email??"";
+          if(!userEmail){
+            throw Error("Email is unable to fetch");
+          }
+          let userDetails = await service.readUser(userEmail);
           if (!userDetails) {
             throw new Error('Error while Reading user!');
           }
-          const email = (userDetails as any).email;
-          const role = (userDetails as any).role;
-          const isUserValid = (userDetails as any).isUserValid;
-          const name = (userDetails as any).name;
+          const email = (userDetails as any)?.email??"";
+          const role = (userDetails as any)?.role??"";
+          const isUserValid = (userDetails as any)?.isUserValid??"";
+          const name = (userDetails as any)?.name??"";
+          if(!email||!role||!isUserValid||!name){
+            throw Error("Unable to fetch something from User Details");
+          }
           const payload: UserAttributes = {
             email: email,
             name: name,
@@ -84,50 +94,44 @@ function user() {
           };
           const accessTokenResponse = generateJWTToken({
             payload,
-            secret: envConfiguration.JWT_SECRET,
+            secret: envConfiguration?.JWT_SECRET??"",
             type: 'access',
           });
-          if (!accessTokenResponse.success) {
+          if (!accessTokenResponse?.success??"") {
             throw Error('Unable to generate access token');
           }
           const refreshTokenResponse = generateJWTToken({
             payload,
-            secret: envConfiguration.REFRESH_TOKEN_SECRET,
+            secret: envConfiguration?.REFRESH_TOKEN_SECRET??"",
             type: 'refresh',
           });
-          if (!refreshTokenResponse.success) {
+          if (!refreshTokenResponse?.success??"") {
             throw Error('Unable to generate refresh token');
           }
-          // const data:UserToken = {
-          //   accessToken: accessTokenResponse.data.token,
-          //   refreshToken: refreshTokenResponse.data.token,
-          //   imageURL: userProfile?.picture??""
-          // };
-          userDetails.token?.push(refreshTokenResponse.data.token);
+          userDetails?.token?.push(refreshTokenResponse?.data?.token??"");
           const response: Promise<UserAttributes | undefined> =
             service.updateUser(userDetails);
           if (!response) {
             throw new Error('Error while updating user!');
           }
-          res.header('Authorization', accessTokenResponse.data.token);
-          res.cookie('refreshToken', refreshTokenResponse.data.token, {
+          res.header('Authorization', accessTokenResponse?.data?.token??"");
+          res.cookie('refreshToken', refreshTokenResponse?.data?.token??"", {
             // httpOnly: true,
-            maxAge: 3600,
-            domain: 'stovl.co.in',
+            maxAge: 3600*60,
+            domain: DOMAIN_NAME,
             secure: true,
             // sameSite: 'strict',
           });
-          res.cookie('accessToken', accessTokenResponse.data.token, {
+          res.cookie('accessToken', accessTokenResponse?.data?.token??"", {
             // httpOnly: true,
-            maxAge: 3600,
-            domain: 'stovl.co.in',
+            maxAge: 3600*60,
+            domain: DOMAIN_NAME,
             secure: true,
             // sameSite: 'strict',
           });
           res.redirect(
-            `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.stovl.co.in`,
+            `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
           );
-          // res.success("Login Successfully",null,200);
         } else {
           res.error('Login Failed', null, 'UR-AUTH-1', 401);
         }
@@ -141,7 +145,7 @@ function user() {
     '/token/refresh',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const { refreshToken } = req.body;
+        const { refreshToken } = req?.body??{refreshToken:""};
         if (!refreshToken) {
           return res.error(
             'No refresh token found in body',
@@ -156,16 +160,17 @@ function user() {
           data: string | JwtPayload | null;
         } | null = verifyJWTToken(
           refreshToken,
-          envConfiguration.REFRESH_TOKEN_SECRET,
+          envConfiguration?.REFRESH_TOKEN_SECRET??"",
         );
-        if (!decodedToken || !decodedToken.success) {
+        if (!decodedToken || !decodedToken?.success) {
           return res.error('Refresh token Expired', null, 'UR-RT-2', 401);
         }
         const payload = decodedToken?.data as JwtPayload;
-        const { email, role, isUserValid, name } = payload;
-
+        const { email="", role="", isUserValid="", name="" } = payload;
+        if(!email||!role||!isUserValid||!name){
+          throw Error("Something is missing from payload")
+        }
         let userDetails = await service.readUser(email);
-
         if (!userDetails) {
           throw new Error('Error while Reading user!');
         }
@@ -185,34 +190,34 @@ function user() {
         };
         const accessTokenResponse = generateJWTToken({
           payload: newPayload,
-          secret: envConfiguration.JWT_SECRET,
+          secret: envConfiguration?.JWT_SECRET??"",
           type: 'access',
         });
-        if (!accessTokenResponse.success) {
+        if (!accessTokenResponse?.success??"") {
           throw Error('Unable to generate access token');
         }
         const refreshTokenResponse = generateJWTToken({
           payload: newPayload,
-          secret: envConfiguration.REFRESH_TOKEN_SECRET,
+          secret: envConfiguration?.REFRESH_TOKEN_SECRET??"",
           type: 'refresh',
         });
-        if (!refreshTokenResponse.success) {
+        if (!refreshTokenResponse?.success??"") {
           throw Error('Unable to generate refresh token');
         }
-        userDetails.token = userDetails.token?.filter(
+        userDetails.token = userDetails?.token?.filter(
           (token) => token != refreshToken,
         );
-        userDetails.token?.push(refreshTokenResponse.data.token);
+        userDetails?.token?.push(refreshTokenResponse?.data?.token??"");
         const response: UserAttributes | undefined =
           await service.updateUser(userDetails);
         if (!response) {
           throw new Error('Error while updating user!');
         }
         const tokenData = {
-          accessToken: accessTokenResponse.data.token,
-          refreshToken: refreshTokenResponse.data.token,
+          accessToken: accessTokenResponse?.data?.token??"",
+          refreshToken: refreshTokenResponse?.data?.token??"",
         };
-        blackListedToken.push(refreshToken);
+        blackListedToken?.push(refreshToken);
         return res.success(
           'Successfully token get generated and logged in',
           tokenData,
@@ -227,18 +232,14 @@ function user() {
     '/logout',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const { accessToken, refreshToken } = req.body;
-        if (accessToken && refreshToken) {
-          if (!blackListedToken.includes(refreshToken)) {
-            blackListedToken.push(accessToken);
-            blackListedToken.push(refreshToken);
-            res.success(
-              'Token has been blacklisted and Yoy Logged out successfully',
-              null,
-              200,
-            );
-          } else {
-            res.success('Already in black list', null, 200);
+        const {accessToken,refreshToken} = req?.body??{accessToken:"",refreshToken:""};
+        if(accessToken && refreshToken){
+          if(!blackListedToken?.includes(refreshToken)){
+            blackListedToken?.push(accessToken);
+            blackListedToken?.push(refreshToken);
+            res.success("Token has been blacklisted and Yoy Logged out successfully",null,200);
+          }else{
+            res.success("Already in black list",null,200);
           }
         } else {
           throw Error('Missing Token');

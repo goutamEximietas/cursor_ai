@@ -19,7 +19,7 @@ function requisition() {
     try {
       const getPresignedResponse = await createPresignedURLForRequisition();
       res.success(
-        'Succcessfuly created presigned url',
+        'Successfully created presigned url',
         getPresignedResponse.data,
         200,
       );
@@ -84,7 +84,7 @@ function requisition() {
       const role = user?.role??"";
       // console.info(req.body);
       if (role !== roles.HIRING_MANAGER){
-        return res.error("You donot have access to create requisition",undefined,undefined,403)
+        return res.error("You don't have access to create requisition",undefined,undefined,403)
       }
       const { error, value } = requisitionSchema.validate(req?.body); //joi validations for userInput
       if (error) {
@@ -108,7 +108,7 @@ function requisition() {
       const emailDetails = [buDetails,HEAD_HRDetails,FINANCEDetails] as UserAttributes[]
       const mailResponse = sendEmails(emailDetails, response) //and this too
       console.log(mailResponse)
-      return res.success("Job requisitions created succesfully",response,201)
+      return res.success("Job requisitions created successfully",response,201)
 
     }catch(err:any){
       next(err);

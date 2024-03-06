@@ -24,7 +24,7 @@ const dbConnection = () => {
   User.hasMany(ApplicationModel, { foreignKey: 'updatedBy' });
 
   ApplicationModel.belongsTo(Requisition, { foreignKey: 'requisitionID', targetKey: 'requisitionID',onDelete: 'CASCADE' });
-  Requisition.hasMany(ApplicationModel, { foreignKey: 'applicationID' });
+  Requisition.hasMany(ApplicationModel, { foreignKey: 'requisitionID' });
 
   ApplicationModel.belongsTo(Candidates, { foreignKey: 'candidateID', targetKey: 'candidateID',onDelete: 'CASCADE' });
   Candidates.hasMany(ApplicationModel, { foreignKey: 'applicationID' });

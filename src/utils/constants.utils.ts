@@ -46,3 +46,5 @@ export const envMapper: { [key: string]: string } = {
   staging: 'stage',
   production: '', //To be changed later as per production URL
 };
+
+export const DOMAIN_NAME = "stovl.co.in";

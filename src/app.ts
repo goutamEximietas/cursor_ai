@@ -20,6 +20,7 @@ import auth from './routes/middleware/auth.middleware'
 import masterRoutes from './routes/master.routes';
 require('dotenv').config();
 import cookieParser from 'cookie-parser';
+import { DOMAIN_NAME } from './utils/constants.utils';
 
 
 interface IApp {
@@ -34,13 +35,11 @@ function App(params: IApp): Express {
   // pre-route middlewares
   app.use(customResponseMiddleware);
   
-  app.use(
-    cors({
-      origin: 'dev.stovl.co.in',
-      methods: 'GET,POST,PUT,DELETE,PATCH',
-      credentials: true,
-    }),
-  );
+  app.use(cors({
+    origin:`https://dev.${DOMAIN_NAME}/`,
+    methods:"GET,POST,PUT,DELETE,PATCH",
+    credentials:true
+  }))
   app.use(cookieParser())
   app.use(session({
       secret: envConfiguration.SESSION_SECRET,
