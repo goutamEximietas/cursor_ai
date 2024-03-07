@@ -30,6 +30,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   }
   async create(entity: IRequisition): Promise<IRequisition> {
     const responseData = await Requisition.create(entity as Omit<any, string>);
+    console.log(responseData);
     return responseData as IRequisition;
   }
   update(entity: IRequisition): Promise<IRequisition> {

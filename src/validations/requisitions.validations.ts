@@ -15,7 +15,7 @@ export const requisitionSchema = Joi.object({ //validating the request fields of
   maxExperience:Joi.number().required(),
   panelists: Joi.array().items(Joi.string()),
   interviewRounds: Joi.array().items(Joi.string()),
-  location: Joi.string().required(),
+  location: Joi.array().items(Joi.string()),
   });
 
   export const updateRequisitionSchema = Joi.object({ //validating the request fields of the requisition schema

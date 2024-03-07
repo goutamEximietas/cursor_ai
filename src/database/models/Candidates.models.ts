@@ -15,7 +15,7 @@ export interface ICandidates{
     name?: string;
     email?: string;
     phone?: PhoneAttributes;
-    location?: string;
+    location?: string[];
     skills?: string[];
     currentCTC?: number;
     expectedCTC?: number;
@@ -58,7 +58,7 @@ export const Candidates = sequelize.define('Candidates', {
       },
     },
     location: {
-      type: DataTypes.STRING,
+      type: DataTypes.ARRAY(DataTypes.STRING),
       allowNull: true,
     },
     skills: {

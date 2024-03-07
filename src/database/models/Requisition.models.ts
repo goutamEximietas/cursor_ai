@@ -29,7 +29,7 @@ export interface IRequisition {
   maxExperience?:Number;
   panelists?: string[];
   interviewRounds?: string[];
-  location?: string;
+  location?: string[];
   hrRecruiter?: string;
   requisitionStatus?:'PENDING'
     | 'APPROVED'
@@ -112,7 +112,7 @@ export const Requisition = sequelize.define(
       allowNull: true,
     },
     location: {
-      type: DataTypes.STRING,
+      type: DataTypes.ARRAY(DataTypes.STRING),
       allowNull: true,
     },
     hrRecruiter: {

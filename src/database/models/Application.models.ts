@@ -24,7 +24,7 @@ export interface ApplicationAttributes {
   currentCTC: Number;
   expectedCTC: Number;
   noticePeriod: Number;
-  location?:string;
+  location?:string[];
   skills?: string[];
   experience?: number;
   resumeFileKey: resumeAttributes;
@@ -70,7 +70,7 @@ export const ApplicationModel = sequelize.define(
         unique: true,
     },
     location: {
-      type: DataTypes.STRING,
+      type: DataTypes.ARRAY(DataTypes.STRING),
       allowNull: true,
     },
     skills: {
