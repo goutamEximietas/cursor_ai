@@ -21,6 +21,7 @@ import masterRoutes from './routes/master.routes';
 require('dotenv').config();
 import cookieParser from 'cookie-parser';
 import { DOMAIN_NAME } from './utils/constants.utils';
+import logger from './logger';
 
 
 interface IApp {
@@ -66,6 +67,13 @@ function App(params: IApp): Express {
 
   // post-route middlewares
   app.use(ErrorResponseHandler);
+
+  // logger.error("error");
+  logger.warn("warn");
+  logger.info("info");
+  logger.verbose("verbose");
+  logger.debug("debug");
+  logger.silly("silly");
 
 
   return app;

@@ -1,3 +1,4 @@
+import logger from '../logger';
 import { Sequelize } from 'sequelize';
 require('dotenv').config();
 
@@ -8,6 +9,7 @@ export const sequelize = new Sequelize({
   username: process.env.DATABASE_USERNAME,
   password: process.env.DATABASE_PASSWORD,
   database: process.env.DATABASE_NAME,
+  logging: (message) => {logger.info(message)}
 });
 
 // export const dbConnection = ()=>{

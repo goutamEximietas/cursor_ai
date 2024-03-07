@@ -135,7 +135,7 @@ function candidate() {
       try {
         const getPresignedResponse = await createPresignedURL();
         res.success(
-          'Successfully crated presigned url',
+          'Successfully created presigned url',
           getPresignedResponse.data,
           200,
         );

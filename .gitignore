@@ -6,4 +6,4 @@ build_script.sh
 logs.txt
 pid.txt
 counter.txt
-
+log.json

@@ -1,3 +1,4 @@
+import logger from "../logger";
 import {sequelize} from "./connection.database";
 import { ApplicationModel } from "./models/Application.models";
 import { BusinessUnit } from "./models/BusinessUnit.models";
@@ -74,7 +75,7 @@ const dbConnection = () => {
   //skill and candidate need to be done
   
     sequelize.sync().then(() => {
-    console.log("Database is ready");
+    logger.info("Database is ready");
   });
 };
 
