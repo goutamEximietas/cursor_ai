@@ -2435,26 +2435,13 @@
         ]
       }
     },
-    "/interview/{panalistEmail}": {
+    "/interviews": {
       "get": {
         "tags": [
           "interview"
         ],
         "summary": "Get all the interviews for a pannelist",
         "description": "To get all the interviews (past and scheduled) in sorted order for a pannelist",
-        "parameters": [
-          {
-            "name": "panalistEmail",
-            "in": "path",
-            "description": "email of the panalist to get all the interview",
-            "required": true,
-            "style": "simple",
-            "explode": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "All interviews fetched succesfully",
@@ -2462,38 +2449,140 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "All interviews fetched succesfully",
+                  "message": "All interviews fetched succesfully for the pannelist",
                   "data": [
                     {
-                      "applicationID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-                      "interviewID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-                      "roundNumber": 3,
-                      "roundName": "Round 1",
-                      "interviewTimeStamp": 1708322906,
-                      "interviewLink": "link_to_interview",
-                      "pannelist": "email_of_the_pannelist"
+                      "dataValues": {
+                        "interviewID": 1,
+                        "requisitionID": 3,
+                        "applicationID": 1,
+                        "roundName": "first",
+                        "roundNumber": 1,
+                        "interviewStartTime": "15:00:00",
+                        "interviewEndTime": "16:00:00",
+                        "date": "2024-05-01T00:00:00.000Z",
+                        "interviewLink": "http//abc",
+                        "interviewer": "aspruha.sahoo@eximietas.design",
+                        "createdBy": "aspruha.sahoo@eximietas.design",
+                        "updatedBy": "aspruha.sahoo@eximietas.design",
+                        "createdAt": "2024-03-06T08:19:44.356Z",
+                        "updatedAt": "2024-03-06T08:19:44.356Z"
+                      },
+                      "_previousDataValues": {
+                        "interviewID": 1,
+                        "requisitionID": 3,
+                        "applicationID": 1,
+                        "roundName": "first",
+                        "roundNumber": 1,
+                        "interviewStartTime": "15:00:00",
+                        "interviewEndTime": "16:00:00",
+                        "date": "2024-05-01T00:00:00.000Z",
+                        "interviewLink": "http//abc",
+                        "interviewer": "aspruha.sahoo@eximietas.design",
+                        "createdBy": "aspruha.sahoo@eximietas.design",
+                        "updatedBy": "aspruha.sahoo@eximietas.design",
+                        "createdAt": "2024-03-06T08:19:44.356Z",
+                        "updatedAt": "2024-03-06T08:19:44.356Z"
+                      },
+                      "uniqno": 1,
+                      "_changed": {},
+                      "_options": {
+                        "isNewRecord": false,
+                        "_schema": null,
+                        "_schemaDelimiter": "",
+                        "raw": true,
+                        "attributes": [
+                          "interviewID",
+                          "requisitionID",
+                          "applicationID",
+                          "roundName",
+                          "roundNumber",
+                          "interviewStartTime",
+                          "interviewEndTime",
+                          "date",
+                          "interviewLink",
+                          "interviewer",
+                          "createdBy",
+                          "updatedBy",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      "isNewRecord": false,
+                      "name": "JoHJGHJGh Doe"
                     },
                     {
-                      "applicationID": "6b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb5t",
-                      "interviewID": "bbfd-4b2d-9b5d-1b9d6bcd-ab8dfbbd4bed",
-                      "roundNumber": 3,
-                      "roundName": "Round 1",
-                      "interviewTimeStamp": 1708321577,
-                      "interviewLink": "link_to_interview",
-                      "pannelist": "email_of_the_pannelist"
+                      "dataValues": {
+                        "interviewID": 2,
+                        "requisitionID": 3,
+                        "applicationID": 1,
+                        "roundName": "second",
+                        "roundNumber": 2,
+                        "interviewStartTime": "15:00:00",
+                        "interviewEndTime": "16:00:00",
+                        "date": "2024-05-01T00:00:00.000Z",
+                        "interviewLink": "http//abc",
+                        "interviewer": "aspruha.sahoo@eximietas.design",
+                        "createdBy": "aspruha.sahoo@eximietas.design",
+                        "updatedBy": "aspruha.sahoo@eximietas.design",
+                        "createdAt": "2024-03-06T08:22:30.668Z",
+                        "updatedAt": "2024-03-06T08:22:30.668Z"
+                      },
+                      "_previousDataValues": {
+                        "interviewID": 2,
+                        "requisitionID": 3,
+                        "applicationID": 1,
+                        "roundName": "second",
+                        "roundNumber": 2,
+                        "interviewStartTime": "15:00:00",
+                        "interviewEndTime": "16:00:00",
+                        "date": "2024-05-01T00:00:00.000Z",
+                        "interviewLink": "http//abc",
+                        "interviewer": "aspruha.sahoo@eximietas.design",
+                        "createdBy": "aspruha.sahoo@eximietas.design",
+                        "updatedBy": "aspruha.sahoo@eximietas.design",
+                        "createdAt": "2024-03-06T08:22:30.668Z",
+                        "updatedAt": "2024-03-06T08:22:30.668Z"
+                      },
+                      "uniqno": 1,
+                      "_changed": {},
+                      "_options": {
+                        "isNewRecord": false,
+                        "_schema": null,
+                        "_schemaDelimiter": "",
+                        "raw": true,
+                        "attributes": [
+                          "interviewID",
+                          "requisitionID",
+                          "applicationID",
+                          "roundName",
+                          "roundNumber",
+                          "interviewStartTime",
+                          "interviewEndTime",
+                          "date",
+                          "interviewLink",
+                          "interviewer",
+                          "createdBy",
+                          "updatedBy",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      "isNewRecord": false,
+                      "name": "JoHn Doe"
                     }
                   ]
                 }
               }
             }
           },
-          "404": {
-            "description": "No interviews found",
+          "400": {
+            "description": "Bad request",
             "content": {
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "No interviews found"
+                  "message": "No interviews found || Invalid pagination parameters"
                 }
               }
             }
@@ -2529,10 +2618,13 @@
           "content": {
             "application/json": {
               "example": {
-                "applicationID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+                "requisitionID": 2,
+                "applicationID": 1,
                 "roundNumber": 3,
                 "roundName": "Round 1",
-                "interviewTimeStamp": "time",
+                "interviewStartTime": "15:00:00",
+                "interviewEndTime": "16:00:00",
+                "date": "2024-05-01",
                 "interviewLink": "link_to_interview",
                 "pannelist": "email_of_the_pannelist"
               }
@@ -2541,13 +2633,51 @@
           "required": true
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Successful operation",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Feedback link created. Mail with feedback link sent succesfully to the pannelist"
+                  "message": "interview created succesfully. Mail has sent succesfully to the pannelist",
+                  "data": {
+                    "interviewID": 6,
+                    "requisitionID": 3,
+                    "applicationID": 1,
+                    "roundName": "second",
+                    "roundNumber": 2,
+                    "interviewStartTime": "15:00:00",
+                    "interviewEndTime": "16:00:00",
+                    "date": "2024-05-01T00:00:00.000Z",
+                    "interviewLink": "http//abc",
+                    "interviewer": "ganesh.behera@eximietas.design",
+                    "createdAt": "2024-03-06T10:11:10.111Z",
+                    "createdBy": "aspruha.sahoo@eximietas.design",
+                    "updatedBy": "aspruha.sahoo@eximietas.design",
+                    "updatedAt": "2024-03-06T10:11:10.111Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Invalid Input or missing required fields || Interview can not be created"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "You are not authorized to schedule Interview"
                 }
               }
             }
@@ -2598,24 +2728,46 @@
             "content": {
               "application/json": {
                 "example": {
-                  "applicationID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-                  "interviewID": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-                  "roundNumber": 3,
-                  "roundName": "Round 1",
-                  "interviewTimeStamp": 1708322906,
-                  "interviewLink": "link_to_interview",
-                  "pannelist": "email_of_the_pannelist"
+                  "success": true,
+                  "message": "Interview details fetched succesfully",
+                  "data": {
+                    "interviewID": 2,
+                    "requisitionID": 3,
+                    "applicationID": 1,
+                    "roundName": "second",
+                    "roundNumber": 2,
+                    "interviewStartTime": "15:00:00",
+                    "interviewEndTime": "16:00:00",
+                    "date": "2024-05-01T00:00:00.000Z",
+                    "interviewLink": "http//abc",
+                    "interviewer": "aspruha.sahoo@eximietas.design",
+                    "createdBy": "aspruha.sahoo@eximietas.design",
+                    "updatedBy": "aspruha.sahoo@eximietas.design",
+                    "createdAt": "2024-03-06T08:22:30.668Z",
+                    "updatedAt": "2024-03-06T08:22:30.668Z"
+                  }
                 }
               }
             }
           },
-          "404": {
+          "400": {
             "description": "Not found",
             "content": {
               "application/json": {
                 "example": {
                   "success": false,
                   "message": "interviewID not found"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Unautherized Access"
                 }
               }
             }
@@ -2728,23 +2880,26 @@
           "content": {
             "application/json": {
               "example": {
-                "interviewID": "4b2d-9b5d-ab8dfbbd4bed-1b9d6bcd-bbfd",
+                "interviewID": 1,
+                "applicationID": 2,
                 "roundName": "L2 interview",
-                "questions": "string",
-                "answers": "string",
+                "roundNumber": 2,
+                "feedback": {
+                  "questionAsked": "string",
+                  "answers": "string",
+                  "skillScore": {
+                    "NodeJS": 5,
+                    "ReactJS": 4
+                  },
                 "overallRemarks": "string",
-                "skillScore": {
-                  "NodeJS": 8,
-                  "ReactJS": 6
-                },
-                "status": "ACCEPTED"
+                "feedbackStatus": "ACCEPTED"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Feedback created succesfully",
             "content": {
               "application/json": {
@@ -2752,8 +2907,36 @@
                   "success": true,
                   "message": "Feedback created succesfully",
                   "data": {
-                    "interviewID": "1b9d6bcd-bbfd-ab8dfbbd4bed-1b9d6bcd-bbfd"
+                    "feedback": {
+                      "questionAsked": "what your name",
+                      "answers": "aspruha",
+                      "skillScore": {
+                        "node": 3,
+                        "java": 4
+                      }
+                    },
+                    "feedbackID": 4,
+                    "interviewID": 3,
+                    "applicationID": 1,
+                    "roundName": "offer",
+                    "roundNumber": null,
+                    "overallRemarks": "good",
+                    "feedbackStatus": "APPROVED",
+                    "createdAt": "2024-03-06T11:16:42.727Z",
+                    "createdBy": "aspruha.sahoo@eximietas.design",
+                    "updatedAt": "2024-03-06T11:16:42.727Z"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Invalid Input or missing required fields"
                 }
               }
             }
@@ -2808,39 +2991,68 @@
                   "message": "Feedback fetched succesfully",
                   "data": [
                     {
-                      "interviewID": "1b9d6bcd-bbfd-ab8dfbbd4bed-1b9d6bcd-bbfd",
-                      "roundName": "L1 interview",
-                      "questions": "string",
-                      "answers": "string",
-                      "overallRemarks": "string",
-                      "skillScore": {
-                        "NodeJS": 8,
-                        "ReactJS": 6
-                      }
-                    },
-                    {
-                      "interviewID": "1b9d6bcd-bbfd-ab8dfbbd4bed-1b9d6bcd-bbfd",
-                      "roundName": "L2 interview",
-                      "questions": "string",
-                      "answers": "string",
-                      "overallRemarks": "string",
-                      "skillScore": {
-                        "Listening": 7,
-                        "Speaking": 8
-                      }
-                    }
+                      "feedback": {
+                          "questionAsked": "what your name",
+                          "answers": "aspruha",
+                          "skillScore": {
+                              "node": 3,
+                              "java": 4
+                          }
+                      },
+                      "feedbackID": 1,
+                      "interviewID": 1,
+                      "applicationID": 1,
+                      "roundName": "first",
+                      "roundNumber": 1,
+                      "overallRemarks": "good",
+                      "feedbackStatus": "APPROVED",
+                      "createdBy": "aspruha.sahoo@eximietas.design",
+                      "createdAt": "2024-03-06T08:21:05.916Z",
+                      "updatedAt": "2024-03-06T08:21:05.916Z"
+                  },
+                  {
+                      "feedback": {
+                          "questionAsked": "what your name",
+                          "answers": "aspruha",
+                          "skillScore": {
+                              "node": 3,
+                              "java": 4
+                          }
+                      },
+                      "feedbackID": 2,
+                      "interviewID": 2,
+                      "applicationID": 1,
+                      "roundName": "second",
+                      "roundNumber": 2,
+                      "overallRemarks": "good",
+                      "feedbackStatus": "APPROVED",
+                      "createdBy": "aspruha.sahoo@eximietas.design",
+                      "createdAt": "2024-03-06T08:23:13.248Z",
+                      "updatedAt": "2024-03-06T08:23:13.248Z"
+                  }
                   ]
                 }
               }
             }
           },
-          "404": {
+          "400": {
             "description": "Not found",
             "content": {
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Interview ID not found"
+                  "message": " ApplicationID not found"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Unautherized Access"
                 }
               }
             }
@@ -3479,4 +3691,5 @@
       }
     }
   }
+}
 }

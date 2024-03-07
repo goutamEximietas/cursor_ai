@@ -2,72 +2,128 @@ import { InteviewRepository } from '../database/repositories/InterviewRepository
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import { InterviewAttributes } from '../database/models/Interview.models';
 import { FeedbackAttributes } from '../database/models/Feedback.models';
+import ApplicationRepository from '../database/repositories/Application.repository';
+import { applicationStatus } from '../utils/constants.utils';
+// import { feedbackStatus } from '../utils/constants.utils';
+// import RequisitionRepository from '../database/repositories/RequisitionRepository';
 
 class InterviewService {
     private repository: InteviewRepository = new InteviewRepository();
     private feedbackRepository : FeedbackRepository = new FeedbackRepository();
+    private applicationRepository : ApplicationRepository = new ApplicationRepository();
+    // private requisitionRepository : RequisitionRepository = new RequisitionRepository();
    // methods
-    async createInterview({ requisitionID, applicationID, roundName, roundNumber, interviewTime, interviewLink, interviewer, createdAt, createdBy, updatedBy  }: InterviewAttributes) {
-      const newInterview: InterviewAttributes = {
-        requisitionID, 
-        applicationID, 
-        roundName, 
-        roundNumber, 
-        interviewTime, 
-        interviewLink, 
-        interviewer, 
-        createdAt, 
-        createdBy, 
-        updatedBy
-      };
-      return await this.repository.create(newInterview);
+    async createInterview({ requisitionID, applicationID, roundName, roundNumber, interviewStartTime, interviewEndTime,date, interviewLink, interviewer, createdAt, createdBy, updatedBy  }: InterviewAttributes) {
+      try{
+        const newInterview: InterviewAttributes = {
+          requisitionID, 
+          applicationID, 
+          roundName, 
+          roundNumber, 
+          interviewStartTime,
+          interviewEndTime, 
+          date,
+          interviewLink, 
+          interviewer, 
+          createdAt, 
+          createdBy, 
+          updatedBy
+        };
+        const interview = await this.repository.create(newInterview);
+        const application = await this.applicationRepository.readById(applicationID as any);
+        let newApplicationStatus = "";
+        if (application?.applicationStatus === applicationStatus.SCREEN_SELECT){
+          newApplicationStatus = `IIP${roundNumber}SCH`;
+        }else if(roundNumber === undefined){
+          newApplicationStatus = applicationStatus.OFFER_DISCUSSION;
+        }else{
+          newApplicationStatus = `IIP${roundNumber}SCH`;
+        }
+        if (newApplicationStatus) {
+          await this.applicationRepository.updateStatus(applicationID as any, newApplicationStatus, application?.applicationStatus as any, updatedBy as any);
+        }
+        return interview;
+      }catch(error){
+        throw error;
+      }
+      
     }
-    async getInterviewsForPanelist(panelistEmail: string): Promise<any>  {
+    async getInterviewsForPanelist(panelistEmail: string, page: number, pageSize: number): Promise<any>  {
          try {
-            const panalistInterview = await this.repository.readByPannelistEmail(panelistEmail);
-            return panalistInterview;
+          this.validatePaginationParameters(page, pageSize);
+          const startIndex = (page - 1) * pageSize;
+          const endIndex = startIndex + pageSize;
+          const panelistInterviews = await this.repository.readByPannelistEmail(panelistEmail);
+          if (!panelistInterviews || panelistInterviews.length === 0) {
+            throw { statusCode: 400, message: 'No interviews found' };
+          }
+          const paginatedInterviews = [];
+          for(const interview of panelistInterviews) {
+            const name = await this.applicationRepository.getApplicantNameById(interview.applicationID as any);
+            paginatedInterviews.push({ ...interview, name });
+          }
+          const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
+          return paginatedResult;
         } catch (error) {
             throw new Error('Failed to fetch interview details: ');
         }
-      }
+    }
+    async validatePaginationParameters(page: number, pageSize: number): Promise<void> {
+        if (isNaN(page) || isNaN(pageSize) || page <= 0 || pageSize <= 0) {
+          throw { statusCode: 400, message: 'Invalid pagination parameters' };
+        }
+    }
     async getFeedbackForApplication(applicationID: string): Promise<any> {
       try{
-        const interviews = await this.repository.findByApplicationID(applicationID);
-        if (!interviews || (interviews as any).length === 0) {
-            return undefined;
+        const feedbacks = await this.feedbackRepository.findByApplicationID(applicationID);
+        if (!Array.isArray(feedbacks) || feedbacks.length === 0) {
+          throw new Error('Failed to feedback details ');
         }
-        const feedbackPromises = (interviews as any).map(async (interview:InterviewAttributes) => {
-            const feedbackID = (interview as any).getDataValue('interviewID');
-            if (!feedbackID) {
-                return undefined;
-            }
-            return await this.feedbackRepository.readById(feedbackID);
-        });
-        const feedbackList = await Promise.all(feedbackPromises);
-        return feedbackList.filter((feedback) => feedback !== undefined);
+        return feedbacks;
       }catch(error){
-        throw new Error('Failed to fetch feedback details ');
+        throw { statusCode: 400, message: 'ApplicationId not found' };
       }
     }
-    async createFeedback({ interviewID,applicationID,roundName,questionAsked,answers,overallRemarks,skillScores,feedbackStatus,createdAt,createdBy }: FeedbackAttributes){
+    async createFeedback({ interviewID,applicationID,roundName,roundNumber,feedback,overallRemarks,feedbackStatus,createdAt,createdBy }: FeedbackAttributes){
       const newFeedback: FeedbackAttributes = {
         interviewID,
         applicationID,
         roundName,
-        questionAsked,
-        answers,
+        roundNumber,
+        feedback,
         overallRemarks,
-        skillScores,
         feedbackStatus,
         createdAt,
         createdBy,
       };
 
-      return await this.feedbackRepository.create(newFeedback);
+      const feedbackData = await this.feedbackRepository.create(newFeedback);
+      let updatatedApplicationStatus = "";
+      const applicationDetails = await this.applicationRepository.readById(applicationID as any);
+      if(roundNumber === undefined){
+        if(feedbackData.feedbackStatus === 'APPROVED'){
+          updatatedApplicationStatus = applicationStatus.OFFERED;
+        }else{
+          updatatedApplicationStatus = applicationStatus.OFFER_DECLINED;
+        }
+      }else{
+        if(feedbackData.feedbackStatus === 'APPROVED'){
+          updatatedApplicationStatus = `IIP${roundNumber}APPROVE`;
+        }else if(feedbackData.feedbackStatus === 'REJECTED'){
+          updatatedApplicationStatus = applicationStatus.REJECT;
+        }
+      }
+      if(updatatedApplicationStatus){
+        await this.applicationRepository.updateStatus(applicationID as any,updatatedApplicationStatus,applicationDetails?.applicationStatus as any,createdBy as any);
+      }
+      return feedbackData;
     }
     async getInterviewDetails(interviewID: string): Promise<any>{
       try {
         const interviewDetails = await this.repository.readById(interviewID);
+        if (!interviewDetails) {
+          throw { statusCode: 400, message: 'interviewID not found' };
+        }
         return interviewDetails;
       } catch (error: any) {
         throw error;

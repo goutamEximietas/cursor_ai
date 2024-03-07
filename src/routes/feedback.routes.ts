@@ -9,10 +9,10 @@ function feedback() {
   const router = Router();
   const service = new InterviewService();
 
-  router.post('/', async (req: Request, res: Response, next: NextFunction) => {
+  router.post('/',auth, async (req: Request, res: Response, next: NextFunction) => {
     try {
       const createdBy = (req as any)?.user?.email ?? "";
-      const { interviewID,applicationID, roundName, questions, answers, overallRemarks, skillScore, status } = req.body;
+      const { interviewID,applicationID, roundName,roundNumber, feedback, overallRemarks, status } = req.body;
       const errorValidation = feedbackSchema?.validate(req.body);
       if (errorValidation?.error) {
         return res.error('Invalid Input or missing required fields', null, 'INPUT_ERROR', 400);
@@ -21,10 +21,9 @@ function feedback() {
         interviewID,
         applicationID,
         roundName,
-        questionAsked: questions,
-        answers,
+        roundNumber,
+        feedback,
         overallRemarks,
-        skillScores: skillScore,
         feedbackStatus: status,
         createdBy: createdBy
       };
@@ -32,7 +31,7 @@ function feedback() {
       if (!savedFeedback) {
         return res.error('Error while creating Feedback', null, 'INTERNAL_SERVER_ERROR', 500);
       }
-      return res.success('Feedback created successfully', savedFeedback.interviewID, 201);
+      return res.success('Feedback created successfully', savedFeedback, 200);
     } catch (error) {
       next(error);
     }
@@ -41,12 +40,13 @@ function feedback() {
 
       try {
         const role = (req as any)?.user?.role;
-        if (role !== roles.HR_RECRUITER) {
-          throw { statusCode: 401, message: 'Unautherized Access' };
+        if (role !== roles.HR_RECRUITER && role!== roles.HIRING_MANAGER) {
+          return res.error('Unautherized Access', null, 'Unautherized', 401);
         }
         const applicationID: string = req?.params?.applicationID ?? "";
-        const feedback = service.getFeedbackForApplication(applicationID);
-        return res.success('Feedback fetched successfully', feedback, 201);
+        const feedback  =await service.getFeedbackForApplication(applicationID);
+       
+        return res.success('Feedback fetched successfully', feedback, 200);
       } catch (error) {
         next(error);
       }

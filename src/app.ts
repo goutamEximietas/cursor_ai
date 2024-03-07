@@ -12,6 +12,7 @@ import requisitionsRoute from './routes/requisitions.routes';
 import userRoute from './routes/users.routes';
 import applicationRoute from './routes/application.routes';
 import interviewRoute from './routes/interview.routes';
+import interviewsRoute from './routes/interviews.routes';
 import feedbackRoute from './routes/feedback.routes';
 import * as swaggerDocument from './swagger.json';
 import { envConfiguration } from './configs/env.config';
@@ -57,6 +58,7 @@ function App(params: IApp): Express {
   app.use('/requisitions',auth,requisitionsRoute())
   app.use('/candidate', candidateRoute());
   app.use('/interview', interviewRoute());
+  app.use('/interviews',interviewsRoute());
   app.use('/interview/feedback',feedbackRoute());
 
   app.use('/candidates',candidatesRoute());

@@ -57,6 +57,16 @@ class ApplicationRepository implements Repository<ApplicationAttributes, string>
   delete(entity: ApplicationAttributes): ApplicationAttributes {
     throw new Error('Method not implemented.');
   }
+  async getApplicantNameById(applicationID: number): Promise<string | undefined> {
+    const application = await ApplicationModel.findOne({ where: { applicationID } });
+
+    if (application) {
+      const appAttributes = application.toJSON() as ApplicationAttributes;
+      return appAttributes.name;
+    } else {
+      return undefined;
+    }
+  }
   async readNumberOfApplicationsByRequisitionID(requisitionID:string): Promise<any>{
     const numberOfApplications = await ApplicationModel.count({
       where: { requisitionID }

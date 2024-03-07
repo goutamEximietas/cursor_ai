@@ -12,14 +12,18 @@ export interface FeedbackAttributes {
   interviewID?: number;
   applicationID?: number;
   roundName?: string;
-  questionAsked?: string;
-  answers?: string;
+  roundNumber?: number;
+  feedback?: {
+    questionAsked?: string;
+    answers?: string;
+    skillScores: skillAttributes;
+  };
   overallRemarks?: string;
-  skillScores?: skillAttributes;
   feedbackStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   createdAt?: string;
   createdBy?: string;
 }
+
 
 const feedbackStatusEnumValues = Object.values(feedbackStatus) as string[]
 
@@ -42,27 +46,30 @@ export const Feedback = sequelize.define('Feedback', {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    questionAsked: {
-      type: DataTypes.STRING,
+    roundNumber: {
+      type: DataTypes.INTEGER,
       allowNull: true,
     },
-    answers: {
-      type: DataTypes.STRING,
-      allowNull: true,
+    feedback: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      defaultValue: {},
+      get: function () {
+        const rawValue = this.getDataValue('feedback');
+        try {
+          return JSON.parse(rawValue);
+        } catch (error) {
+          // Handle parsing error or return the raw value as needed
+          return rawValue;
+        }
+      },
+      set: function (value: any) {
+        this.setDataValue('feedback', JSON.stringify(value));
+      },
     },
     overallRemarks: {
       type: DataTypes.STRING,
       allowNull: false,
-    },
-    skillScores: {
-      type: DataTypes.JSONB,
-      allowNull: false,
-      get: function () {
-        return JSON.parse(this.getDataValue('skillScores') as string);
-      },
-      set: function (value: any) {
-        this.setDataValue('skillScores', JSON.stringify(value));
-      },
     },
     feedbackStatus: {
       type: DataTypes.ENUM(...feedbackStatusEnumValues),
@@ -79,4 +86,4 @@ export const Feedback = sequelize.define('Feedback', {
   });
 
 
-// export default Feedback;
+

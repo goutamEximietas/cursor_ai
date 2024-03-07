@@ -33,6 +33,7 @@ export interface ApplicationAttributes {
   updatedBy: string;
 }
 
+
 export const ApplicationModel = sequelize.define(
   'Application',
   {

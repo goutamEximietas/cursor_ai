@@ -34,7 +34,10 @@ const dbConnection = () => {
   User.hasMany(Feedback, { foreignKey: 'createdBy' });
 
   Feedback.belongsTo(Interview, { foreignKey: 'interviewID', targetKey: 'interviewID',onDelete: 'CASCADE' });
-  Interview.hasOne(Feedback, { foreignKey: 'feedbackID' });
+  Interview.hasOne(Feedback, { foreignKey: 'interviewID' });
+
+  Feedback.belongsTo(ApplicationModel, {foreignKey: 'applicationID', targetKey: 'applicationID', onDelete: 'CASCADE'});
+  ApplicationModel.hasMany(Feedback, { foreignKey: 'applicationID'});
 
   Interview.belongsTo(User, { foreignKey: 'createdBy', targetKey: 'email' ,onDelete: 'CASCADE'});
   User.hasMany(Interview, { foreignKey: 'createdBy' });
@@ -43,10 +46,10 @@ const dbConnection = () => {
   User.hasMany(Interview, { foreignKey: 'updatedBy' });
 
   Interview.belongsTo(Requisition, { foreignKey: 'requisitionID', targetKey: 'requisitionID',onDelete: 'CASCADE' });
-  Requisition.hasMany(Interview, { foreignKey: 'interviewID' });
+  Requisition.hasMany(Interview, { foreignKey: 'requisitionID' });
 
   Interview.belongsTo(ApplicationModel, { foreignKey: 'applicationID', targetKey: 'applicationID' ,onDelete: 'CASCADE'});
-  ApplicationModel.hasMany(Interview, { foreignKey: 'interviewID' });
+  ApplicationModel.hasMany(Interview, { foreignKey: 'applicationID' });
 
   Requisition.belongsTo(User, { foreignKey: 'createdBy', targetKey: 'email' ,onDelete: 'CASCADE'});
   User.hasMany(Requisition, { foreignKey: 'createdBy' });

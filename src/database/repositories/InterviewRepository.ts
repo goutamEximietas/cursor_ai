@@ -24,20 +24,21 @@ export class InteviewRepository implements Repository<InterviewAttributes,string
       });
       return interviewDetails as any;
     }
-    async readByPannelistEmail(panalistEmail: string) {
-        return Interview.findAll({
+    async readByPannelistEmail(panalistEmail: string):Promise<InterviewAttributes[]> {
+        const interviews = Interview.findAll({
           where: {
             interviewer: panalistEmail,
           },
         });
+        return interviews as any;
     }
   
     async create(data: any):Promise<InterviewAttributes> {
       const newFeedback =await Interview.create(data);
-      return newFeedback as any;
+      return newFeedback as InterviewAttributes;
     }
   
-    async updateById(InterviewID: any, data: any):Promise<InterviewAttributes|undefined> {
+    async updateById(InterviewID: any, data: any):Promise<InterviewAttributes> {
       const interview = await Interview.findOne({
         where: {
           interviewID: InterviewID

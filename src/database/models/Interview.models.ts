@@ -7,7 +7,9 @@ export interface InterviewAttributes{
   applicationID?: number;
   roundName?: string;
   roundNumber?: number;
-  interviewTime?: number;
+  interviewStartTime?: string;
+  interviewEndTime?: string;
+  date?: Date;
   interviewLink?: string;
   interviewer?: string;
   createdAt?: string;
@@ -33,14 +35,22 @@ export const Interview =sequelize.define('Interview', {
     },
     roundName: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     roundNumber: {
       type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    interviewStartTime: {
+      type: DataTypes.TIME,
       allowNull: false,
     },
-    interviewTime: {
-      type: DataTypes.INTEGER,
+    interviewEndTime: {
+      type: DataTypes.TIME,
+      allowNull: false,
+    },
+    date:{
+      type: DataTypes.DATE,
       allowNull: false,
     },
     interviewLink: {

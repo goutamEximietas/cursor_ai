@@ -62,6 +62,7 @@ function user() {
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
     }),
   );
+ 
 
   router.get(
     '/user/authentication',
