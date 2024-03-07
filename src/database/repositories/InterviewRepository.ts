@@ -1,6 +1,6 @@
 import Repository from '../repository';
 import { Interview,InterviewAttributes } from '../models/Interview.models';
-import { Feedback } from '../models/Feedback.models';
+import { Feedback, FeedbackAttributes } from '../models/Feedback.models';
 import { feedbackStatus } from '../../utils/constants.utils';
 
 export class InteviewRepository implements Repository<InterviewAttributes,string>{
@@ -67,11 +67,8 @@ export class InteviewRepository implements Repository<InterviewAttributes,string
           return undefined;
         }
       }
-    async findByApplicationIDAndStatus(applicationID:string,status:string){
-      return Interview.findAll
-    }
     async findInterviewByEmail(email:string,applicationID:string):Promise<InterviewAttributes|undefined>{
-      const response = Interview.findAll({
+      const response = await Interview.findAll({
         where:{
           applicationID:applicationID,
           interviewer:email
@@ -83,8 +80,8 @@ export class InteviewRepository implements Repository<InterviewAttributes,string
         return undefined;
       }
     }
-    async readFeedbackByInterviewId(interviewID:string):Promise<InterviewAttributes|undefined>{
-      const response = Feedback.findOne({
+    async readFeedbackByInterviewId(interviewID:string):Promise<FeedbackAttributes|undefined>{
+      const response = await Feedback.findOne({
         where:{
           interviewID:interviewID
         }
@@ -95,7 +92,7 @@ export class InteviewRepository implements Repository<InterviewAttributes,string
         return undefined;
       }
     }
-    async getFeedbackPending(id:string):Promise<InterviewAttributes|undefined>{
+    async getFeedbackPending(id:string):Promise<FeedbackAttributes|undefined>{
       const feedbackDetails = Feedback.findOne({
         where:{
           applicationID:id,

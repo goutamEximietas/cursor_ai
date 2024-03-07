@@ -10,14 +10,14 @@ class ApplicationService {
   public readApplication(id:string) {
     return this.repository.readById(id);
   }
-  public readApplicationByStatus(status:string,id:string){
-    return this.repository.readByStatus(status,id);
+  public readApplicationByStatus(status:string,id:string,page:number,pageSize:number){
+    return this.repository.readByStatus(status,id,page,pageSize);
   }
   public updateApplication(id:string,status:string,prevStatus:string,email:string){
     return this.repository.updateStatus(id,status,prevStatus,email);
   }
-  public readApplicationByRequisitionId(requisitionID:string){
-    return this.repository.readByRequisitionId(requisitionID);
+  public readApplicationByRequisitionId(requisitionID:string,page:number,pageSize:number){
+    return this.repository.readByRequisitionId(requisitionID,page,pageSize);
   }
   public readNumberOfApplicationsByRequisitionID(requisitionID:string){
     return this.repository.readNumberOfApplicationsByRequisitionID(requisitionID);

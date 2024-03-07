@@ -13,6 +13,7 @@ export interface InterviewAttributes{
   createdAt?: string;
   createdBy?: string;
   updatedBy?: string;
+  feedbackStatus?: string;
 }
 
 export const Interview =sequelize.define('Interview', {

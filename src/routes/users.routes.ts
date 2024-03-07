@@ -57,7 +57,8 @@ function user() {
   router.get(
     '/auth/google/callback',
     passport.authenticate('google', {
-      successRedirect: `https://xceedhire.${DOMAIN_NAME}/user/authentication`,
+      successRedirect: `http://localhost:5000/user/authentication`,
+      // successRedirect: `https://xceedhire.${DOMAIN_NAME}/user/authentication`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
     }),
   );
@@ -69,17 +70,17 @@ function user() {
         if ((req as any).isAuthenticated()) {
           const userProfile = (req as any)?.user??"";
           if(!userProfile){
-            throw Error("Unable to read user profile");
+            return res.error("Unable to read user profile", null, 'UR-1', 500);
           }
           const userEmail = userProfile?.email??"";
           if(!userEmail){
-            throw Error("Email is unable to fetch");
+            return res.error("Email is unable to fetch", null, 'UR-2', 500);
           }
           let userDetails = await service.readUser(userEmail);
           if (!userDetails) {
             userDetails = await service.createUser(userProfile);
             if(!userDetails){
-              throw Error("Unable to create a User");
+              return res.error("Unable to create a User", null, 'UR-3', 500);
             }
           }
           const email = (userDetails as any)?.email??"";
@@ -87,13 +88,13 @@ function user() {
           const isUserValid = (userDetails as any)?.isUserValid??"";
           const name = (userDetails as any)?.name??"";
           if(!email||!role||!isUserValid||!name){
-            throw Error("Unable to fetch something from User Details");
+            return res.error("Unable to fetch something from User Details", null, 'UR-4', 500);
           }
           const payload: UserAttributes = {
             email: email,
             name: name,
             role: role,
-            isValid: isUserValid,
+            isUserValid: isUserValid,
           };
           const accessTokenResponse = generateJWTToken({
             payload,
@@ -101,7 +102,7 @@ function user() {
             type: 'access',
           });
           if (!accessTokenResponse?.success??"") {
-            throw Error('Unable to generate access token');
+            return res.error('Unable to generate access token', null, 'UR-5', 500);
           }
           const refreshTokenResponse = generateJWTToken({
             payload,
@@ -109,7 +110,7 @@ function user() {
             type: 'refresh',
           });
           if (!refreshTokenResponse?.success??"") {
-            throw Error('Unable to generate refresh token');
+            return res.error('Unable to generate refresh token', null, 'UR-6', 500);
           }
           userDetails?.token?.push(refreshTokenResponse?.data?.token??"");
           const response: Promise<UserAttributes | undefined> =
@@ -156,8 +157,10 @@ function user() {
               `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
             );
           }else{
-            res.error('Login Failed', null, 'UR-AUTH-1', 401);
+            res.error('Login Failed', null, 'UR-AUTH-1',401);
           }
+        }else{
+          res.error('Unauthorized by Google',null,'UR_AUTH-2',401);
         }
       } catch (err: any) {
         next(err);
@@ -190,9 +193,11 @@ function user() {
           return res.error('Refresh token Expired', null, 'UR-RT-2', 401);
         }
         const payload = decodedToken?.data as JwtPayload;
+        console.log(payload);
         const { email="", role="", isUserValid="", name="" } = payload;
+        // console.log(isUserValid);
         if(!email||!role||!isUserValid||!name){
-          throw Error("Something is missing from payload")
+          return res.error("Something is missing from payload", null, 'INTERNAL_SERVER_ERROR', 500)
         }
         let userDetails = await service.readUser(email);
         if (!userDetails) {
@@ -218,7 +223,7 @@ function user() {
           type: 'access',
         });
         if (!accessTokenResponse?.success??"") {
-          throw Error('Unable to generate access token');
+          return res.error('Unable to generate access token', null, 'UR-RT-4', 500);
         }
         const refreshTokenResponse = generateJWTToken({
           payload: newPayload,
@@ -226,7 +231,7 @@ function user() {
           type: 'refresh',
         });
         if (!refreshTokenResponse?.success??"") {
-          throw Error('Unable to generate refresh token');
+          return res.error('Unable to generate refresh token', null, 'UR-RT-5', 500);
         }
         userDetails.token = userDetails?.token?.filter(
           (token) => token != refreshToken,
@@ -261,12 +266,14 @@ function user() {
           if(!blackListedToken?.includes(refreshToken)){
             blackListedToken?.push(accessToken);
             blackListedToken?.push(refreshToken);
+            res.clearCookie('accessToken');
+            res.clearCookie('refreshToken');
             res.success("Token has been blacklisted and Yoy Logged out successfully",null,200);
           }else{
-            res.success("Already in black list",null,200);
+            return res.success("Already in black list",null,200);
           }
         } else {
-          throw Error('Missing Token');
+          return res.error('Missing Token', null, 'UR-LO-1', 500);
         }
       } catch (error) {
         next(error);

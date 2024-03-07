@@ -76,13 +76,13 @@ class InterviewService {
     public readApplicationById(id:string):Promise<InterviewAttributes|undefined>{
       return this.repository.findByApplicationID(id);;
     }
-    public readFeedbackByInterviewId(interviewID:string):Promise<InterviewAttributes|undefined>{
+    public readFeedbackByInterviewId(interviewID:string):Promise<FeedbackAttributes|undefined>{
       return this.repository.readFeedbackByInterviewId(interviewID);
     }
     public readInterviewByEmail(email:string,applicationID:string):Promise<InterviewAttributes|undefined>{
       return this.repository.findInterviewByEmail(email,applicationID);
     }
-    public getFeedbackPending(id:string):Promise<InterviewAttributes|undefined>{
+    public getFeedbackPending(id:string):Promise<FeedbackAttributes|undefined>{
       return this.repository.getFeedbackPending(id);
     }
     public getInterviewById(id:string):Promise<InterviewAttributes|undefined>{

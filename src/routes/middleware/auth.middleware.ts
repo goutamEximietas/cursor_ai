@@ -8,11 +8,11 @@ const auth = (req:Request,res:Response,next:NextFunction)=>{
     try {
         const token = req.headers['authorization'];
         if (!token) {
-            return res.error('Unauthorized - Token not provided',null,'AM-A-1');
+            return res.error('Unauthorized - Token not provided',null,'AM-A-1',401);
         }
         if (blackListedToken.includes(token)) {
             //to check if the users are logged out. If they are, then they cannot proceed
-            throw Error("Invalid Token, Already Revoked");
+            return res.error("Invalid Token, Already Revoked", null, 'INVALID TOKEN', 401);
         }
         const response = verifyJWTToken(token,envConfiguration.JWT_SECRET)
         if(!response || response.success===false){

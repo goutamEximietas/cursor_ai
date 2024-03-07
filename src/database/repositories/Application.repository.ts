@@ -13,10 +13,13 @@ class ApplicationRepository implements Repository<ApplicationAttributes, string>
       return undefined;
     }
   }
-  async readByStatus(status:string,id:string): Promise<ApplicationAttributes | undefined> {
-    const response = await ApplicationModel.findAll({where:{applicationStatus:status}});
-    if(response){
-      return response as any;
+  async readByStatus(status:string,id:string,page:number,pageSize:number): Promise<ApplicationAttributes | undefined> {
+    let paginatedData = [];
+    const offset = (page - 1) * pageSize;
+    paginatedData = await ApplicationModel.findAll({limit: pageSize,
+      offset: offset,where:{applicationStatus:status,requisitionID:id}});
+    if(paginatedData){
+      return paginatedData as any;
     }else{
       return undefined;
     }
@@ -40,10 +43,13 @@ class ApplicationRepository implements Repository<ApplicationAttributes, string>
       return undefined;
     }
   }
-  async readByRequisitionId(requisitionID:string): Promise<ApplicationAttributes | undefined>{
-    const applications = await ApplicationModel.findAll({where:{requisitionID}});
-    if(applications){
-      return applications as any;
+  async readByRequisitionId(requisitionID:string,page:number,pageSize:number): Promise<ApplicationAttributes | undefined>{
+    let paginatedData = [];
+    const offset = (page - 1) * pageSize;
+    paginatedData = await ApplicationModel.findAll({limit: pageSize,
+      offset: offset,where:{requisitionID}});
+    if(paginatedData){
+      return paginatedData as any;
     }else{
       return undefined;
     }

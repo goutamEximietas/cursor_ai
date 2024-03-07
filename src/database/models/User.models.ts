@@ -6,7 +6,7 @@ export interface UserAttributes {
   email: string;
   name: string;
   role: string;
-  isValid: boolean;
+  isUserValid: boolean;
   token?: string[];
 }
 export interface UserToken {

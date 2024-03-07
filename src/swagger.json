@@ -21,7 +21,7 @@
         "description": "this route redirects to the google sign in page",
         "responses": {
           "200": {
-            "description": "Rediect Successfull"
+            "description": "Redirect Successful"
           }
         }
       }
@@ -35,7 +35,7 @@
         "description": "it will be redirected by /auth/google/callback to consent page for the first time when login",
         "responses": {
           "200": {
-            "description": "Rediect Successfull"
+            "description": "Redirect Successful"
           }
         }
       }
@@ -49,32 +49,7 @@
         "description": "Redirect users to this route after successful authentication.",
         "responses": {
           "200": {
-            "description": "Login Successfully",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": true,
-                  "message": "Login Successfully",
-                  "data": {
-                    "accessToken": "gdafgisafuoiuimsfmsfjsfkfsasdlfjmvf",
-                    "refreshToken": "hkjhakfahsfiuhsiufhtjrkghjrejgiregre",
-                    "imageURL": "dkhdkadhksjdlkasdkannscancskjnsa"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Login failed due to not a authenticated user",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Login Failed",
-                  "code": "UR-AUTH-1"
-                }
-              }
-            }
+            "description": "Rediect Successfully to frontend and set accessToken and refreshToken cookies in browser"
           },
           "500": {
             "description": "Internal server error",
@@ -196,7 +171,7 @@
           }
         }
       }
-    },
+    },    
     "/requisition": {
       "post": {
         "tags": [
@@ -1985,6 +1960,147 @@
       }
     },
     "/application": {
+      "get": {
+        "tags": [
+          "applications"
+        ],
+        "summary": "Get all the details of applications with pagination",
+        "description": "Retrieves a list of all applications with pagination",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "default": 10
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "status of the applications",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "requisitionID",
+            "in": "query",
+            "description": "requisitionID of applications",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful retrieval of application details",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Applications fetched succesfully",
+                  "data": [
+                    {
+                      "resumeFileKey": {
+                        "key": "asdajsd-saduki",
+                        "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      },
+                      "applicationID": 3,
+                      "requisitionID": 2,
+                      "interviewRounds": [],
+                      "candidateID": 3,
+                      "name": "John oe",
+                      "email": "jon.o@example.com",
+                      "phone": {
+                        "number": "9150009037",
+                        "countryCode": "+91"
+                      },
+                      "location": "Bhubaneswar",
+                      "skills": [
+                        "Java",
+                        "C++"
+                      ],
+                      "currentCTC": "100000",
+                      "expectedCTC": "120000",
+                      "noticePeriod": "2",
+                      "experience": 2.2,
+                      "applicationStatus": "JOINED",
+                      "createdBy": "ganesh.behera@eximietas.design",
+                      "updatedBy": "ganesh.behera@eximietas.design",
+                      "createdAt": "2024-03-06T17:31:38.206Z",
+                      "updatedAt": "2024-03-06T17:44:22.257Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Bad request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Invalid Token"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "role and email is not valid || Unable to fetch the requisition details || Hr recruiter is not assigned yet || Unable to find applications || Unable to fetch the requisition || Unable to read applications || status is invalid or unauthorized to access this route",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      },
       "post": {
         "tags": [
           "applications"
@@ -2008,9 +2124,38 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Applications created succesfully",
+                  "message": "Application created successfully",
                   "data": {
-                    "applicationID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+                    "resumeFileKey": {
+                      "key": "asdajsd-saduki,",
+                      "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                      "applicationID": 3,
+                      "requisitionID": 2,
+                      "interviewRounds": [
+                        {}
+                      ],
+                      "candidateID": 3,
+                      "name": "John doe",
+                      "email": "john.doe@example.com",
+                      "phone": {
+                        "number": "9150009037",
+                        "countryCode": "+91"
+                      },
+                      "currentCTC": "100000",
+                      "expectedCTC": "120000",
+                      "noticePeriod": "2",
+                      "location": "Bhubaneswar",
+                      "skills": [
+                        "Java",
+                        "c++"
+                      ],
+                      "experience": 2.2,
+                      "applicationStatus": "SCREENING",
+                      "createdBy": "ganesh.behera@eximietas.design",
+                      "updatedBy": "ganesh.behera@eximietas.design",
+                      "updatedAt": "2024-03-06T17:31:38.206Z",
+                      "createdAt": "2024-03-06T17:31:38.206Z"
+                    }
                   }
                 }
               }
@@ -2022,18 +2167,18 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Invalid Input or missing required fields"
+                  "message": "Bad request"
                 }
               }
             }
           },
-          "404": {
-            "description": "Not found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "requisitionID/candidateID not found"
+                  "message": "Invalid Token"
                 }
               }
             }
@@ -2044,8 +2189,8 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Internal Server Error. Please try again later.",
-                  "code": "fileName-functionName"
+                  "message": "Error in reading email and role || Error in fetching requisition details ||Error in reading candidate details || Something is not able to be fetched from user details || Unable to fetch Candidate email || Error in creating the application || You are not a Authenticate User to access things",
+                  "code": "AP-RO-1"
                 }
               }
             }
@@ -2056,20 +2201,19 @@
             "authorization": []
           }
         ]
-      }
-    },
-    "/applications": {
+      },
       "patch": {
         "tags": [
           "applications"
         ],
-        "summary": "update selected applications to a specific status",
-        "description": "this route can only be accessed by the hiring manager. Here he/she can reject/accept a bulk of applications. Here the request body will be an array of applicationIds and status, to which it will be changed to.",
+        "summary": "update application status",
+        "description": "this route can only be accessed by the hiring manager and hr recruiter and hiring manager can change the status from screen to SCREENSELECT or SCREENREJECT and hr recruiter will change the status from OFFERED to joined to DIDNOTJOIN",
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/applications_body"
+              "example": {
+                "applicationID": 2,
+                "status": "SCREENSELECT"
               }
             }
           },
@@ -2082,18 +2226,21 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Batch update successful"
+                  "message": "updated successfully",
+                  "data": [
+                    1
+                  ]
                 }
               }
             }
           },
-          "404": {
-            "description": "Not found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "some/all applicationIDs not found"
+                  "message": "Invalid Token"
                 }
               }
             }
@@ -2104,8 +2251,7 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Internal Server Error. Please try again later.",
-                  "code": "fileName-functionName"
+                  "message": "Missing Fields || Unable to fetch the application details || error in reading requisition Details || Unable to read hiring manager || Unable to read HR recruiter or HR recruiter may not be assigned || Unable to read email and role || Error in updating application || Invalid Status || Error in updating Application || Requisition is id is not provided || Error in updating Requisition || Error in Status you Provided || Unauthorized to this route"
                 }
               }
             }
@@ -2167,13 +2313,24 @@
               }
             }
           },
-          "404": {
+          "400": {
             "description": "Not found",
             "content": {
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "some/all applicationIDs not found"
+                  "message": "Bad request"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Invalid Token"
                 }
               }
             }
@@ -2184,8 +2341,8 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Internal Server Error. Please try again later.",
-                  "code": "fileName-functionName"
+                  "message": "Invalid role and email || Parameter application id is missing || Unable to read application || Unable to read requisition || Unable to find the business Unit Email || Unable to fetch the User Details || Error in Reading the feedback details of this application || Unable to read interview details || Unable to read requisition Details || You are a unauthorized Person to access this route",
+                  "code": "fileName-errorNo"
                 }
               }
             }
@@ -2227,30 +2384,33 @@
                   "success": true,
                   "message": "Interviews fetched succesfully",
                   "data": {
-                    "interviewID": "789e0123-ab45-cd67-ef89-0123456789ab",
-                    "requisitionID": "123e4567-e89b-12d3-a456-426614174001",
-                    "applicationID": "456e7890-ab12-cd34-ef56-789012345678",
-                    "feedbackStatus": "ACCEPTED",
-                    "roundName": "Technical Interview",
-                    "interviewTime": "15:00:00",
-                    "interviewLink": "https://example.com/interview-room",
-                    "interviewer": "interviewer1@example.com",
-                    "feedback": {
-                      "strengths": "Good problem-solving skills",
-                      "areasToImprove": "Needs more experience in X"
-                    }
+                    "interviewID": 1,
+                    "requisitionID": 3,
+                    "applicationID": 1,
+                    "roundName": "first",
+                    "roundNumber": 1,
+                    "interviewStartTime": "15:00:00",
+                    "interviewEndTime": "16:00:00",
+                    "date": "2024-05-01T00:00:00.000Z",
+                    "interviewLink": "http//abc",
+                    "interviewer": "aspruha.sahoo@eximietas.design",
+                    "createdBy": "aspruha.sahoo@eximietas.design",
+                    "updatedBy": "aspruha.sahoo@eximietas.design",
+                    "createdAt": "2024-03-06T08:19:44.356Z",
+                    "updatedAt": "2024-03-06T08:19:44.356Z",
+                    "feedbackStatus": "APPROVED"
                   }
                 }
               }
             }
           },
-          "404": {
-            "description": "Not found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "applicationID not found"
+                  "message": "Invalid Token"
                 }
               }
             }
@@ -2261,7 +2421,7 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Internal Server Error. Please try again later.",
+                  "message": "id is not provided || Unable to fetch the requisition details || Unable to read interview || Unable to read feedback details || Unauthorized to access this route.",
                   "code": "fileName-functionName"
                 }
               }
@@ -2830,9 +2990,24 @@
         }
       },
       "Application": {
+        "required": [
+          "applicationID",
+          "applicationStatus",
+          "candidateID",
+          "createdBy",
+          "currentCTC",
+          "email",
+          "expectedCTC",
+          "name",
+          "noticePeriod",
+          "phone",
+          "requisitionID",
+          "resumeFileKey",
+          "updatedBy"
+        ],
         "type": "object",
         "properties": {
-          "uniqueApplicationID": {
+          "applicationID": {
             "type": "string",
             "format": "uuid"
           },
@@ -2857,7 +3032,19 @@
             "type": "string"
           },
           "phone": {
-            "$ref": "#/components/schemas/PhoneAttributes"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhoneAttributes"
+            }
+          },
+          "location": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "currentCTC": {
             "type": "number"
@@ -2881,6 +3068,9 @@
             ]
           },
           "createdBy": {
+            "type": "string"
+          },
+          "updatedBy": {
             "type": "string"
           }
         }
