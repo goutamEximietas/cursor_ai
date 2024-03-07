@@ -25,9 +25,6 @@ class InterviewService {
     async getInterviewsForPanelist(panelistEmail: string): Promise<any>  {
          try {
             const panalistInterview = await this.repository.readByPannelistEmail(panelistEmail);
-            if (!panalistInterview) {
-              throw { statusCode: 404, message: 'no interview found' };
-            }
             return panalistInterview;
         } catch (error) {
             throw new Error('Failed to fetch interview details: ');
@@ -71,9 +68,6 @@ class InterviewService {
     async getInterviewDetails(interviewID: string): Promise<any>{
       try {
         const interviewDetails = await this.repository.readById(interviewID);
-        if (!interviewDetails) {
-          throw { statusCode: 404, message: 'interviewID not found' };
-        }
         return interviewDetails;
       } catch (error: any) {
         throw error;

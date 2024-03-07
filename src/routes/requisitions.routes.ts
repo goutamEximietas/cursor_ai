@@ -16,8 +16,8 @@ function requisitions() {
         try{
             const data:IRequisition[] | undefined = await service.getRequisitionsByRole(role,email,page, pageSize)
             if (data?.length===0 || data===undefined)
-                return res.error("No requisitions found",undefined,'REQUISITION-GETBYROLE',404);
-            return res.success("Requisitions fetched succesfully",data)
+                return res.success("No requisitions found",[]);
+            return res.success("Requisitions fetched succesfully",data);
         }catch(err){
             next(err)
         }

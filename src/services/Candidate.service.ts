@@ -24,7 +24,7 @@ class CandidateService {
       return await this.repository.create(newCandidate);
     } catch (error: any) {
       if(error?.name==='SequelizeUniqueConstraintError'){
-        throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
+        throw { statusCode: 409, message: 'Candidate with the same email or phone exists' };
       }
       throw error;
     }
@@ -35,9 +35,6 @@ class CandidateService {
   async getCandidateDetails(candidateID: string) {
     try {
       const candidateDetails = await this.repository.readById(candidateID);
-      if (!candidateDetails) {
-        throw { statusCode: 404, message: 'Candidate with this candidate id not found' };
-      }
       return candidateDetails;
     } catch (error: any) {
       throw error; // Rethrow the custom error
@@ -50,18 +47,14 @@ class CandidateService {
       const startIndex = (page - 1) * pageSize;
       const endIndex = startIndex + pageSize;  
       if (startIndex < 0 || endIndex <= 0 || isNaN(page) || isNaN(pageSize)) {
-        throw { statusCode: 400, message: 'Invalid pagination parameters' };
+        return [];
       }  
       const candidateArray = await this.repository.read();  
       if (!candidateArray || candidateArray.length === 0) {
-        throw { statusCode: 404, message: 'No candidates found' };
+        return [];
       }  
       const paginatedCandidates = candidateArray.slice(startIndex, endIndex);  
-      if (paginatedCandidates.length > 0) {
-        return paginatedCandidates;
-      } else {
-        throw { statusCode: 400, message: 'No candidates found for the specified page' };
-      }
+      return paginatedCandidates;
     } catch (error: any) {
       throw error; // Rethrow the custom error
     }

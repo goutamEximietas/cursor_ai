@@ -43,12 +43,9 @@ export class InteviewRepository implements Repository<InterviewAttributes,string
           interviewID: InterviewID
         }
       });
-      if (!interview) {
-        throw {statusCode: 404, message:'Interview not found'};
-      }
   
-      Object.assign(interview, data);
-      const updatedInterview=await interview.save();
+      Object.assign(interview??{}, data);
+      const updatedInterview=await interview?.save();
       return updatedInterview as InterviewAttributes;
     }
   

@@ -46,9 +46,6 @@ function feedback() {
         }
         const applicationID: string = req?.params?.applicationID ?? "";
         const feedback = service.getFeedbackForApplication(applicationID);
-        if (!feedback) {
-          throw { statusCode: 404, message: 'Application ID not found' };
-        }
         return res.success('Feedback fetched successfully', feedback, 201);
       } catch (error) {
         next(error);

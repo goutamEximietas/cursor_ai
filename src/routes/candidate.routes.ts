@@ -184,7 +184,7 @@ function candidate() {
         const candidateID: string = req?.params?.candidateID ?? "";
         const getCandidateDetails = await candidateService.getCandidateDetails(candidateID);
         let key = req.body.key;
-        if ('resumeFileKey' in getCandidateDetails) {
+        if (getCandidateDetails && 'resumeFileKey' in getCandidateDetails) {
           key = getCandidateDetails.resumeFileKey;
         }
         const getPresignedResponse = await getS3DocumentURL({ Key: key });

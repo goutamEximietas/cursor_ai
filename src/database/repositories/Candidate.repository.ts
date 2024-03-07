@@ -50,13 +50,9 @@ export class CandidateRepository implements Repository<ICandidates,string>{
         isCandidateValid: true
       }
     });
-    if (!candidate) {
-      throw { statusCode: 404, message: 'Candidate with this candidate ID does not exist' };
-      // throw new Error('Candidate not found');
-    }
 
-    Object.assign(candidate, entity);
-    const updatedCandidate=await candidate.save();
+    Object.assign(candidate??{}, entity);
+    const updatedCandidate=await candidate?.save();
     return updatedCandidate as ICandidates;
   }
 
@@ -69,7 +65,7 @@ export class CandidateRepository implements Repository<ICandidates,string>{
       });
 
       if (!candidate) {
-        throw { statusCode: 404, message: 'Candidate with this candidate ID does not exist' };
+        throw { statusCode: 500, message: 'Candidate with this candidate ID does not exist' };
       }
 
       (candidate as any).isCandidateValid = false;

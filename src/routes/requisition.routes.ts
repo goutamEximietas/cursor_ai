@@ -32,16 +32,13 @@ function requisition() {
     try {
       const requisitionID:string = req?.params?.requisitionID??"";
       const response: IRequisition | undefined = await service.getRequisitionById(requisitionID); //get the requisition details
-      if (!response) {
-        // throw new Error("No requisitions found")
-        return res.error("Requisition not found",undefined,'REQUISITION-GETBYID',404);
-
-      }
+  
       // console.log(response.requisitionID)
-      const numberOfApplications = await applicationService.readNumberOfApplicationsByRequisitionID(response.requisitionID as string)
+      const numberOfApplications = await applicationService.readNumberOfApplicationsByRequisitionID(response?.requisitionID??"" as string)
       // console.log(numberOfApplications)
       // console.log(response);
-      response.dataValues.numberOfApplications = numberOfApplications;
+      if(response){
+      response.dataValues.numberOfApplications = numberOfApplications;}
 
 
       return res.success("Job requisitions fetched succesfully",response)
@@ -64,10 +61,7 @@ function requisition() {
       }
       const {status,message} = value??{status:"",message:""};
       const response: IRequisition | undefined | string = await service.updateStatus(requisitionID,status,role,email,message);
-      if (response === undefined) {
-        // throw new Error("No requisitions found")
-        return res.error("No requisitions found",undefined,'REQUISITION-PATCHSTATUS',404);
-      }
+      
       if (typeof response=== 'string'){
         return res.error(response,undefined,undefined,409)
       }
@@ -128,10 +122,10 @@ function requisition() {
       const response: IRequisition| string = await service.deleteByID(requisitionID,email); 
 
       if (typeof response ==='string'){
-        return res.error(response,undefined,'REQUISITION-DELETEBYID',404)
+        return res.success(response,{});
       }
       
-      return res.success("Job requisition deleted succesfully",response)
+      return res.success("Job requisition deleted succesfully",response);
     } catch (err: any) {
       next(err);
     }
@@ -155,9 +149,9 @@ function requisition() {
         const response: IRequisition | string = await service.updateByID(requisitionID,requisitionObject,email)
 
         if (typeof response ==='string'){
-          return res.error(response,undefined,undefined,404)
+          return res.success(response,{});
         }
-        return res.success("Job requisition updated succesfully",response,200)
+        return res.success("Job requisition updated succesfully",response,200);
       }
       else if(role === roles.HEAD_HR){
         const { error, value } = emailSchema.validate(req?.body); //joi validations for userInput
@@ -172,9 +166,6 @@ function requisition() {
          
         if (typeof response ==='string'){
             return res.error(response,undefined,'REQUISITIONS-PATCHHR',500)
-        }
-        if (typeof response==='undefined'){
-            return res.error("Requisition with this ID not found",undefined,undefined,404)
         }
         return res.success("HR-Recruiter assigned succesfully",response)
 
@@ -195,8 +186,8 @@ function requisition() {
         const getRequisitionDetails = await service.getRequisitionDetails(requisitionID);
         let key = req?.body?.key??"";
         // console.log(getRequisitionDetails)
-        if ('jobDescriptionFileKey' in getRequisitionDetails) {
-          key=getRequisitionDetails.jobDescriptionFileKey?.key;
+        if (getRequisitionDetails && 'jobDescriptionFileKey' in getRequisitionDetails) {
+          key = getRequisitionDetails?.jobDescriptionFileKey?.key;
         }
         const getPresignedResponse = await getS3DocumentURL({ Key: key });
         const data={

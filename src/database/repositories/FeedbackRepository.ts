@@ -35,12 +35,9 @@ export class FeedbackRepository implements Repository<FeedbackAttributes,string>
           feedbackID: FeedbackID
         }
       });
-      if (!feedback) {
-        throw {statusCode: 404, message:'Feedback not found'};
-      }
   
-      Object.assign(feedback, data);
-      const updatedFeedback=await feedback.save();
+      Object.assign(feedback??{}, data);
+      const updatedFeedback=await feedback?.save();
       return updatedFeedback as FeedbackAttributes;
     }
   
