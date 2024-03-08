@@ -7,17 +7,21 @@ export const candidateSchema = Joi.object({
   email: Joi.string().email().required(),
   phone: Joi.object({
     countryCode: Joi.string().required(),
-    number: Joi.string().pattern(/^[0-9]{10}$/).required(),
+    number: Joi.string()
+      .pattern(/^[0-9]{10}$/)
+      .required(),
   }).required(),
-  location: Joi.array().items(Joi.string()).allow(null).optional(),
+  location: Joi.string().required(),
   skills: Joi.array().items(Joi.string()).required(),
   currentCTC: Joi.number().required(),
   expectedCTC: Joi.number().required(),
   noticePeriod: Joi.number().required(),
   experience: Joi.number().required(),
-  resumeFileKey:  Joi.object({
+  resumeFileKey: Joi.object({
     key: Joi.string().required(),
-    type: Joi.string().valid(...allowedMimeTypes).required()
+    type: Joi.string()
+      .valid(...allowedMimeTypes)
+      .required(),
   }).required(),
 });
 
