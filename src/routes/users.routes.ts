@@ -57,8 +57,8 @@ function user() {
   router.get(
     '/auth/google/callback',
     passport.authenticate('google', {
-      successRedirect: `http://localhost:5000/user/authentication`,
-      // successRedirect: `https://xceedhire.${DOMAIN_NAME}/user/authentication`,
+      // successRedirect: `http://localhost:5000/user/authentication`,
+      successRedirect: `https://xceedhire.${DOMAIN_NAME}/user/authentication`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
     }),
   );
