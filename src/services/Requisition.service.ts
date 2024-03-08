@@ -25,11 +25,10 @@ class RequisitionService {
     message: string,
   ): Promise<string | IRequisition | undefined> {
     const requisitionToUpdate = await this.repository.readById(requisitionID);
-
+    console.log({ requisitionStatus });
     if (!requisitionToUpdate) {
       return undefined;
     }
-
     if (status === approvalStatus.REJECTED) {
       if (role === roles.HEAD_HR) {
         requisitionToUpdate.rejectionMessage = {
@@ -45,7 +44,6 @@ class RequisitionService {
         const data: IBusinessUnit[] =
           await this.repository.getBusinessUnits(email);
         const businessUnits = data.map((item) => item.businessUnit); //getting an array of businessUnits
-
         if (businessUnits.includes(requisitionToUpdate.businessUnit)) {
           //checking if the requisition's business unit is in businessUnits of BU_OWNER
           requisitionToUpdate.rejectionMessage = {
@@ -55,7 +53,6 @@ class RequisitionService {
         }
       }
     }
-
     if (role === roles.HEAD_HR) {
       if (requisitionToUpdate.hrApprovalStatus === approvalStatus.PENDING) {
         requisitionToUpdate.hrApprovalStatus = status;
@@ -63,6 +60,7 @@ class RequisitionService {
         return Promise.resolve('HR has already updated the status');
       }
     } else if (role === roles.BU_OWNER) {
+      console.log('enterd');
       if (requisitionToUpdate.buApprovalStatus === approvalStatus.PENDING) {
         requisitionToUpdate.buApprovalStatus = status;
       } else {
@@ -92,20 +90,21 @@ class RequisitionService {
         'Your role doesnot have sufficient access to update this',
       );
     }
-
-    if (
-      requisitionToUpdate.hrApprovalStatus === approvalStatus.APPROVED &&
-      requisitionToUpdate.buApprovalStatus === approvalStatus.APPROVED &&
-      requisitionToUpdate.financeApprovalStatus === approvalStatus.APPROVED
-    ) {
-      requisitionToUpdate.requisitionStatus = approvalStatus.APPROVED as any;
-    } else {
+    const statusArray = [];
+    statusArray.push(requisitionToUpdate.hrApprovalStatus);
+    statusArray.push(requisitionToUpdate.buApprovalStatus);
+    statusArray.push(requisitionToUpdate.financeApprovalStatus);
+    if (statusArray.includes('REJECTED')) {
       requisitionToUpdate.requisitionStatus = approvalStatus.REJECTED as any;
+    } else if (statusArray.includes('PENDING')) {
+      return this.repository.update(requisitionToUpdate);
+    } else {
+      console.log('reject');
+      requisitionToUpdate.requisitionStatus = approvalStatus.APPROVED as any;
     }
-
     return this.repository.update(requisitionToUpdate);
   }
-
+  
   public async closedStatus(
     requisitionID: string,
     status: string,
