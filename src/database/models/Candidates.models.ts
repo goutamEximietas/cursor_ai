@@ -10,27 +10,28 @@ interface resumeAttributes{
   key: string;
   type: string;
 }
-export interface ICandidates{
-    candidateID?: number;
-    name?: string;
-    email?: string;
-    phone?: PhoneAttributes;
-    location?: string[];
-    skills?: string[];
-    currentCTC?: number;
-    expectedCTC?: number;
-    noticePeriod?: number;
-    experience?: number;
-    resumeFileKey?: resumeAttributes;
-    isCandidateValid?: boolean;
-    createdAt?: string
-    updatedAt?: string;
-    createdBy?: string;
-    updatedBy?: string;
+export interface ICandidates {
+  candidateID?: number;
+  name?: string;
+  email?: string;
+  phone?: PhoneAttributes;
+  location?: string;
+  skills?: string[];
+  currentCTC?: number;
+  expectedCTC?: number;
+  noticePeriod?: number;
+  experience?: number;
+  resumeFileKey?: resumeAttributes;
+  isCandidateValid?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  createdBy?: string;
+  updatedBy?: string;
 }
 
-
-export const Candidates = sequelize.define('Candidates', {
+export const Candidates = sequelize.define(
+  'Candidates',
+  {
     candidateID: {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -44,7 +45,7 @@ export const Candidates = sequelize.define('Candidates', {
     email: {
       type: DataTypes.STRING,
       allowNull: false,
-      unique: true, 
+      unique: true,
     },
     phone: {
       type: DataTypes.JSONB,
@@ -58,7 +59,7 @@ export const Candidates = sequelize.define('Candidates', {
       },
     },
     location: {
-      type: DataTypes.ARRAY(DataTypes.STRING),
+      type: DataTypes.STRING,
       allowNull: true,
     },
     skills: {
@@ -79,7 +80,7 @@ export const Candidates = sequelize.define('Candidates', {
     },
     experience: {
       type: DataTypes.FLOAT,
-      allowNull: false
+      allowNull: false,
     },
     resumeFileKey: {
       type: DataTypes.JSONB,
@@ -106,6 +107,7 @@ export const Candidates = sequelize.define('Candidates', {
     },
   },
   {
-    timestamps: true
-  });
+    timestamps: true,
+  },
+);
 
