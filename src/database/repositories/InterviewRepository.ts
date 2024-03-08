@@ -81,12 +81,12 @@ export class InteviewRepository implements Repository<InterviewAttributes,string
         return undefined;
       }
     }
-    async readFeedbackByInterviewId(interviewID:string):Promise<FeedbackAttributes|undefined>{
+    async readFeedbackByInterviewId(interviewID:number):Promise<FeedbackAttributes|undefined>{
       const response = await Feedback.findOne({
         where:{
           interviewID:interviewID
         }
-      })
+      })      
       if(response){
         return (response as any);
       }else{

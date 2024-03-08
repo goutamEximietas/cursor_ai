@@ -132,7 +132,7 @@ class InterviewService {
     public readApplicationById(id:string):Promise<InterviewAttributes|undefined>{
       return this.repository.findByApplicationID(id);;
     }
-    public readFeedbackByInterviewId(interviewID:string):Promise<FeedbackAttributes|undefined>{
+    public readFeedbackByInterviewId(interviewID:number):Promise<FeedbackAttributes|undefined>{
       return this.repository.readFeedbackByInterviewId(interviewID);
     }
     public readInterviewByEmail(email:string,applicationID:string):Promise<InterviewAttributes|undefined>{

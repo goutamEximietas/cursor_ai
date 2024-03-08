@@ -145,6 +145,17 @@
         ],
         "summary": "Logout from the application",
         "description": "on logging out, the cookies, if any should be clear and any authorization token should be revoked.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "refreshToken": "kjjjkkauwtinmkfrygdetujkaojcmakacsadkjDKJAHKSD",
+                "accessToken": "fyuagdahsdkjkkjhjkjKJDAHAHDAKJCJBCHJDasdlkkljl"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "Token has been blacklisted and Yoy Logged out successfully",
@@ -152,7 +163,7 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Token has been blacklisted and Yoy Logged out successfully || Already in black list"
+                  "message": "Token has been blacklisted and You Logged out successfully || Already in black list"
                 }
               }
             }
@@ -171,7 +182,7 @@
           }
         }
       }
-    },    
+    },
     "/requisition": {
       "post": {
         "tags": [
@@ -1959,7 +1970,7 @@
         ]
       }
     },
-    "/application": {
+    "/applications": {
       "get": {
         "tags": [
           "applications"
@@ -2100,7 +2111,9 @@
             "authorization": []
           }
         ]
-      },
+      }
+    },
+    "/application": {
       "post": {
         "tags": [
           "applications"
@@ -2488,7 +2501,6 @@
                       "_changed": {},
                       "_options": {
                         "isNewRecord": false,
-                        "_schema": null,
                         "_schemaDelimiter": "",
                         "raw": true,
                         "attributes": [
@@ -2548,7 +2560,6 @@
                       "_changed": {},
                       "_options": {
                         "isNewRecord": false,
-                        "_schema": null,
                         "_schemaDelimiter": "",
                         "raw": true,
                         "attributes": [
@@ -2891,12 +2902,12 @@
                     "NodeJS": 5,
                     "ReactJS": 4
                   },
-                "overallRemarks": "string",
-                "feedbackStatus": "ACCEPTED"
+                  "overallRemarks": "string",
+                  "feedbackStatus": "ACCEPTED"
+                }
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -2919,7 +2930,6 @@
                     "interviewID": 3,
                     "applicationID": 1,
                     "roundName": "offer",
-                    "roundNumber": null,
                     "overallRemarks": "good",
                     "feedbackStatus": "APPROVED",
                     "createdAt": "2024-03-06T11:16:42.727Z",
@@ -2992,12 +3002,12 @@
                   "data": [
                     {
                       "feedback": {
-                          "questionAsked": "what your name",
-                          "answers": "aspruha",
-                          "skillScore": {
-                              "node": 3,
-                              "java": 4
-                          }
+                        "questionAsked": "what your name",
+                        "answers": "aspruha",
+                        "skillScore": {
+                          "node": 3,
+                          "java": 4
+                        }
                       },
                       "feedbackID": 1,
                       "interviewID": 1,
@@ -3009,15 +3019,15 @@
                       "createdBy": "aspruha.sahoo@eximietas.design",
                       "createdAt": "2024-03-06T08:21:05.916Z",
                       "updatedAt": "2024-03-06T08:21:05.916Z"
-                  },
-                  {
+                    },
+                    {
                       "feedback": {
-                          "questionAsked": "what your name",
-                          "answers": "aspruha",
-                          "skillScore": {
-                              "node": 3,
-                              "java": 4
-                          }
+                        "questionAsked": "what your name",
+                        "answers": "aspruha",
+                        "skillScore": {
+                          "node": 3,
+                          "java": 4
+                        }
                       },
                       "feedbackID": 2,
                       "interviewID": 2,
@@ -3029,7 +3039,7 @@
                       "createdBy": "aspruha.sahoo@eximietas.design",
                       "createdAt": "2024-03-06T08:23:13.248Z",
                       "updatedAt": "2024-03-06T08:23:13.248Z"
-                  }
+                    }
                   ]
                 }
               }
@@ -3691,5 +3701,4 @@
       }
     }
   }
-}
 }

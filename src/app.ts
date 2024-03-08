@@ -10,6 +10,7 @@ import customResponseMiddleware from './routes/middleware/customResponse.middlew
 import requisitionRoute from './routes/requisition.routes';
 import requisitionsRoute from './routes/requisitions.routes';
 import userRoute from './routes/users.routes';
+import applicationsroute from './routes/applications.routes'
 import applicationRoute from './routes/application.routes';
 import interviewRoute from './routes/interview.routes';
 import interviewsRoute from './routes/interviews.routes';
@@ -54,6 +55,7 @@ function App(params: IApp): Express {
   // route-middlewares
   app.use(userRoute())
   app.use('/application',auth,applicationRoute())
+  app.use('/applications',auth,applicationsroute())
   app.use('/requisition',auth, requisitionRoute());
   app.use('/requisitions',auth,requisitionsRoute())
   app.use('/candidate', candidateRoute());

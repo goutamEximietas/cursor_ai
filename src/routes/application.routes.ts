@@ -1,6 +1,6 @@
 import { Router,Request, Response, NextFunction } from 'express';
 import ApplicationService from '../services/Application.service';
-import { applicationStatus, roles, requisitionStatus } from '../utils/constants.utils';
+import { applicationStatus, roles, requisitionStatus, feedbackStatus } from '../utils/constants.utils';
 import CandidateService from '../services/Candidate.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
@@ -233,73 +233,49 @@ function application() {
             if(!applicationId){
                 return res.error("id is not provided", null, 'AP-RO-28', 500);
             }
-            const requisitionDetails = await requisitionService.getRequisitionById(applicationId);
+            const applicationDetails = await applicationService.readApplication(applicationId);
+            if(!applicationDetails){
+                return res.error("Unable to fetch the application details",null,'AP-RO-29',500);
+            }
+            const requisitionDetails = await requisitionService.getRequisitionById(applicationDetails?.requisitionID as any);
             if(!requisitionDetails){
-                return res.error("Unable to fetch the requisition details", null, 'AP-RO-29', 500);
+                return res.error("Unable to fetch the requisition details", null, 'AP-RO-30', 500);
             }
             if((role === roles?.HIRING_MANAGER && email===requisitionDetails?.createdBy) || (role === roles?.HR_RECRUITER && email === requisitionDetails?.hrRecruiter)){
                 const interviews = await interviewService.readApplicationById(applicationId);
                 if(!interviews){
-                    return res.error("Unable to read interview", null, 'AP-RO-30', 500);
-                }
+                    return res.error("Unable to read interview", null, 'AP-RO-31', 500);
+                }                
                 let interviewsDetails:any[] = [];
                 for(const interview of (interviews as InterviewAttributes[])){
                     const feedbackDetails = await interviewService.readFeedbackByInterviewId(interview.interviewID as any);
+                    let status = "";
                     if(!feedbackDetails){
-                        return res.error("Unable to read feedback details",null,'AP-RO-31');
+                        status = feedbackStatus.PENDING;
+                    }else{
+                        status = feedbackDetails.feedbackStatus as any;
                     }
-                    interview.feedbackStatus = feedbackDetails.feedbackStatus;
-                    interviewsDetails.push(interview);
+                    const interviewDetails = {
+                        requisitionID:interview.requisitionID,
+                        interviewID: interview.interviewID,
+                        applicationID: interview.applicationID,
+                        roundName: interview.roundName,
+                        roundNumber: interview.roundNumber,
+                        interviewStartTime: interview.interviewStartTime,
+                        interviewEndTime: interview.interviewEndTime,
+                        date: interview.date,
+                        interviewLink: interview.interviewLink,
+                        interviewer: interview.interviewer,
+                        createdBy: interview.createdBy,
+                        updatedBy: interview.updatedBy,
+                        createdAt: interview.createdAt,
+                        feedbackStatus: status
+                    }
+                    interviewsDetails.push(interviewDetails);
                 }
                 return res.success("Interviews fetched successfully",interviewsDetails,200);
             }else{
-                return res.error("Unauthorized to access this route", null, 'AP-RO-32', 500);
-            }
-        } catch (error) {
-            next(error);
-        }
-    })
-    //test done
-    router.get('/',async(req:Request,res:Response,next:NextFunction)=>{
-        try {
-            const {role,email} = (req as any)?.user??{role:"",email:""};
-            if(!role || !email){
-                return res.error("role and email is not valid", null, 'AP-RO-32', 500);
-            }
-            const { status="",requisitionID, page = 1 , pageSize = 10 }: { status?: string;requisitionID?:string;page?: number; pageSize?: number } = req?.query??{status:"",requisitionID:"",page:1,pageSize:10};
-            if(!requisitionID){
-                return res.error("Missing requisition id", null, 'Bad Request', 400);
-            }else if(!status && requisitionID && role === roles?.HR_RECRUITER){
-                const requisitionDetails = await requisitionService.getRequisitionById(requisitionID);
-                if(!requisitionDetails){
-                    return res.error("Unable to fetch the requisition details", null, 'AP-RO-33', 500);
-                }
-                if(!requisitionDetails?.hrRecruiter){
-                    return res.error("Hr recruiter is not assigned yet", null, 'AP-RO-34', 500);
-                }
-                if(email === requisitionDetails?.hrRecruiter){
-                    const applications = await applicationService.readApplicationByRequisitionId(requisitionID,page,pageSize);
-                    if(!applications){
-                        return res.error("Unable to find applications", null, 'AP-RO-35', 500);
-                    }
-                    return res.success("Applications fetched successfully",applications,200);
-                }
-            }else if(requisitionID && status){
-                const requisitionDetails = await requisitionService.getRequisitionById(requisitionID);
-                if(!requisitionDetails){
-                    return res.error("Unable to fetch the requisition", null, 'AP-RO-36', 500);
-                }
-                if((status === applicationStatus?.SCREENING && role === roles?.HIRING_MANAGER && email===requisitionDetails?.createdBy)||(role === roles?.HR_RECRUITER && email === requisitionDetails?.hrRecruiter)){
-                    const applications = await applicationService.readApplicationByStatus(status,requisitionID,page,pageSize);
-                    if(!applications){
-                        return res.error("Unable to read applications", null, 'AP-RO-37', 500);
-                    }
-                    return res.success("Applications fetched successfully",applications,200);
-                }else{
-                    return res.error("status is invalid or unauthorized to access this route", null, 'AP-RO-38', 500);
-                }
-            }else{
-                return res.error("Unauthorized to access this route", null, 'AP-RO-38', 500);
+                return res.error("Unauthorized to access this route", null, 'AP-RO-33', 500);
             }
         } catch (error) {
             next(error);
