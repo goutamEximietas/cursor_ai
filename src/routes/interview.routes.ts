@@ -66,8 +66,25 @@ function interview() {
         }
         const interviewId:string = req?.params?.interviewID??"";
         const interviewDetails = await service.getInterviewDetails(interviewId);
-        
-        return res.success('Interview details fetched succesfully', interviewDetails, 200);
+        const applicationID = interviewDetails.applicationID;
+        const applicaitonDetails =
+          await applicationRepository.readById(applicationID);
+        const skillsArray = applicaitonDetails?.skills ?? [];
+        const skillRating = skillsArray.map((skill) => {
+          return {
+            [skill]: 0,
+          };
+        });
+        const response = {
+          ...interviewDetails.dataValues,
+          skillRating,
+          skills: skillsArray,
+        };
+        return res.success(
+          'Interview details fetched succesfully',
+          response,
+          200,
+        );
       }catch(error){
         next(error)
       }
