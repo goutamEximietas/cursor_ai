@@ -7,129 +7,200 @@ import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
 import { applicationStatus } from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
 import {sequelize} from "../database/connection.database";
+import RequisitionService from '../services/Requisition.service';
 
 function candidate() {
   const router = Router();
   const candidateService = new CandidateService();
-  const applicationService= new ApplicationService();
+  const applicationService = new ApplicationService();
+  const requisitionService = new RequisitionService();
 
-  router.post('/', auth, async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const createdBy = (req as any)?.user?.email ?? "";
-      const updatedBy = createdBy;
-      const { name, email, phone, location, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey } = req.body;
-      const errorValidation = candidateSchema?.validate(req.body);
-      if (errorValidation?.error) {
-        return res.error('Invalid Input or missing required fields', null, 'INPUT_ERROR', 400);
+  router.post(
+    '/',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const createdBy = (req as any)?.user?.email ?? '';
+        const updatedBy = createdBy;
+        const {
+          name,
+          email,
+          phone,
+          location,
+          skills,
+          currentCTC,
+          expectedCTC,
+          noticePeriod,
+          experience,
+          resumeFileKey,
+        } = req.body;
+        const errorValidation = candidateSchema?.validate(req.body);
+        if (errorValidation?.error) {
+          return res.error(
+            'Invalid Input or missing required fields',
+            null,
+            'INPUT_ERROR',
+            400,
+          );
+        }
+        const data: ICandidates = {
+          name: name,
+          email: email,
+          phone: phone,
+          location: location,
+          skills: skills,
+          currentCTC: currentCTC,
+          expectedCTC: expectedCTC,
+          noticePeriod: noticePeriod,
+          experience: experience,
+          resumeFileKey: resumeFileKey,
+          createdBy: createdBy,
+          updatedBy: updatedBy,
+        };
+        const response = await candidateService.createCandidate(data);
+        if (!response) {
+          return res.error(
+            'Error while creating Candidate profile',
+            null,
+            'INTERNAL_SERVER_ERROR',
+            500,
+          );
+        }
+        return res.success('Candidate added successfully!', response, 201);
+      } catch (error: any) {
+        next(error);
       }
-      const data: ICandidates = {
-        name: name,
-        email: email,
-        phone: phone,
-        location: location,
-        skills: skills,
-        currentCTC: currentCTC,
-        expectedCTC: expectedCTC,
-        noticePeriod: noticePeriod,
-        experience: experience,
-        resumeFileKey: resumeFileKey,
-        createdBy: createdBy,
-        updatedBy: updatedBy
-      };
-      const response = await candidateService.createCandidate(data);
-      if (!response) {
-        return res.error('Error while creating Candidate profile', null, 'INTERNAL_SERVER_ERROR', 500);
-      }
-      return res.success('Candidate added successfully!', response, 201);
-    } catch (error: any) {
-      next(error);
-    }
-  });
+    },
+  );
 
-  //creating an orchestration layer for candidate and application 
-  router.post('/orchestrate', auth, async (req: Request, res: Response, next: NextFunction) => {
-    const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+  //creating an orchestration layer for candidate and application
+  router.post(
+    '/orchestrate',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
 
-    try {
-      const createdBy = (req as any)?.user?.email ?? "";
-      const updatedBy = createdBy;
+      try {
+        const createdBy = (req as any)?.user?.email ?? '';
+        const updatedBy = createdBy;
 
         const { requisitionID } = req.body;
-        const { name, email, phone, location, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey } = req.body;
+        const {
+          name,
+          email,
+          phone,
+          location,
+          skills,
+          currentCTC,
+          expectedCTC,
+          noticePeriod,
+          experience,
+          resumeFileKey,
+        } = req.body;
 
-        const errorValidation = candidateSchema?.validate({ name, email, phone, location, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey });
+        const errorValidation = candidateSchema?.validate({
+          name,
+          email,
+          phone,
+          location,
+          skills,
+          currentCTC,
+          expectedCTC,
+          noticePeriod,
+          experience,
+          resumeFileKey,
+        });
 
         if (errorValidation?.error) {
-            throw Error('Invalid Input or missing required fields');
+          throw Error('Invalid Input or missing required fields');
         }
 
         const candidateData: ICandidates = {
+          name,
+          email,
+          phone,
+          location,
+          skills,
+          currentCTC,
+          expectedCTC,
+          noticePeriod,
+          experience,
+          resumeFileKey,
+          createdBy,
+          updatedBy,
+        };
+
+        const candidateResponse =
+          await candidateService.createCandidate(candidateData);
+
+        if (!candidateResponse) {
+          throw Error('Error while creating Candidate profile');
+        }
+        if (!requisitionID) {
+          // If requisitionID is not provided, create only candidate
+          await t.commit(); // Commit the transaction if everything is successful
+          return res.success(
+            'Candidate added successfully!',
+            candidateResponse,
+            201,
+          );
+        } else {
+          // If requisitionID is provided, create both candidate and application
+
+          const getInterviewRoundsDetails =
+            await requisitionService.getRequisitionById(requisitionID);
+          const interviewRounds =
+            getInterviewRoundsDetails?.interviewRounds ?? [];
+          // const candidateEmail = candidateDetails.email;
+          const candidateID = candidateResponse.candidateID;
+          const applicationData = {
+            requisitionID,
+            interviewRounds: interviewRounds,
+            candidateID,
             name,
             email,
             phone,
-            location,
-            skills,
             currentCTC,
             expectedCTC,
             noticePeriod,
-            experience,
             resumeFileKey,
+            location,
+            skills,
+            experience,
+            applicationStatus: applicationStatus.SCREENING,
             createdBy,
-            updatedBy
-        };
+            updatedBy: createdBy,
+          };
 
-        const candidateResponse = await candidateService.createCandidate(candidateData);
+          const applicationResponse =
+            await applicationService.createApplication(applicationData as any);
 
-        if (!candidateResponse) {
-            throw Error('Error while creating Candidate profile');
+          if (!applicationResponse) {
+            throw Error('Error in creating the application');
+          }
+
+          await t.commit(); // Commit the transaction if everything is successful
+
+          return res.success(
+            'Candidate and Application created successfully!',
+            {
+              candidateID: candidateID,
+              applicationID: applicationResponse.applicationID,
+            },
+            201,
+          );
         }
-        if (!requisitionID ) {
-            // If requisitionID is not provided, create only candidate           
-            await t.commit(); // Commit the transaction if everything is successful
-            return res.success('Candidate added successfully!', candidateResponse, 201);
-        } else {
-            // If requisitionID is provided, create both candidate and applicatio        
-
-            // const candidateEmail = candidateDetails.email;
-            const candidateID= candidateResponse.candidateID;
-            const applicationData = {
-                requisitionID,
-                interviewRounds: [],
-                candidateID,
-                name,
-                email,
-                phone,
-                currentCTC,
-                expectedCTC,
-                noticePeriod,
-                resumeFileKey,
-                location,
-                skills,
-                experience,
-                applicationStatus: applicationStatus.SCREENING,
-                createdBy,
-                updatedBy: createdBy
-            };
-
-            const applicationResponse = await applicationService.createApplication(applicationData as any);
-
-            if (!applicationResponse) {
-                throw Error('Error in creating the application');
-            }
-
-            await t.commit(); // Commit the transaction if everything is successful
-
-            return res.success('Candidate and Application created successfully!', { candidateID: candidateID, applicationID: applicationResponse.applicationID }, 201);
-        }
-    } catch (error) {
+      } catch (error) {
         await t.rollback(); // Rollback the transaction if there is an error
         next(error);
-    }
-});
+      }
+    },
+  );
 
   //Creating presigned url
   router.get(
-    '/createPresignedURL', auth,
+    '/createPresignedURL',
+    auth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const getPresignedResponse = await createPresignedURL();
@@ -145,46 +216,91 @@ function candidate() {
   );
 
   //get api for individual candidates
-  router.get('/:candidateID', auth, async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const candidateID: string = req?.params?.candidateID ?? "";
-      const getCandidateDetails = await candidateService.getCandidateDetails(candidateID);
-      return res.success(
-        'Candidate details fetched successfully',
-        getCandidateDetails ?? {},
-        200,
-      );
-    } catch (error: any) {
-      next(error);
-    }
-  });
+  router.get(
+    '/:candidateID',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const candidateID: string = req?.params?.candidateID ?? '';
+        const getCandidateDetails =
+          await candidateService.getCandidateDetails(candidateID);
+        return res.success(
+          'Candidate details fetched successfully',
+          getCandidateDetails ?? {},
+          200,
+        );
+      } catch (error: any) {
+        next(error);
+      }
+    },
+  );
 
   //put api for individual candidates
-  router.put('/:candidateID', auth, async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const updatedBy = (req as any)?.user?.email ?? ""
-      const candidateID: string = req?.params?.candidateID ?? "";
-      const { name, email, phone, location, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey } =
-        req.body;
-      const errorValidation = candidateSchema?.validate(req.body);
-      if (errorValidation?.error) {
-        return res.error('Invalid Input or missing required fields', null, 'INPUT_ERROR', 400);
+  router.put(
+    '/:candidateID',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const updatedBy = (req as any)?.user?.email ?? '';
+        const candidateID: string = req?.params?.candidateID ?? '';
+        const {
+          name,
+          email,
+          phone,
+          location,
+          skills,
+          currentCTC,
+          expectedCTC,
+          noticePeriod,
+          experience,
+          resumeFileKey,
+        } = req.body;
+        const errorValidation = candidateSchema?.validate(req.body);
+        if (errorValidation?.error) {
+          return res.error(
+            'Invalid Input or missing required fields',
+            null,
+            'INPUT_ERROR',
+            400,
+          );
+        }
+        const data = {
+          name,
+          email,
+          phone,
+          location,
+          skills,
+          currentCTC,
+          expectedCTC,
+          noticePeriod,
+          experience,
+          resumeFileKey,
+          updatedBy,
+        };
+        const updatedCandidateDetails = await candidateService.updateCandidate(
+          candidateID,
+          data,
+        );
+        return res.success(
+          'Candidate details updated succesfully',
+          updatedCandidateDetails,
+          200,
+        );
+      } catch (error: any) {
+        next(error);
       }
-      const data = { name, email, phone, location, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, updatedBy };
-      const updatedCandidateDetails = await candidateService.updateCandidate(candidateID, data);
-      return res.success('Candidate details updated succesfully', updatedCandidateDetails, 200);
-    } catch (error: any) {
-      next(error);
-    }
-  });
+    },
+  );
 
   //This is for getting the downloadable link
   router.get(
-    '/:candidateID/resume', auth,
+    '/:candidateID/resume',
+    auth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const candidateID: string = req?.params?.candidateID ?? "";
-        const getCandidateDetails = await candidateService.getCandidateDetails(candidateID);
+        const candidateID: string = req?.params?.candidateID ?? '';
+        const getCandidateDetails =
+          await candidateService.getCandidateDetails(candidateID);
         let key = req.body.key;
         if (getCandidateDetails && 'resumeFileKey' in getCandidateDetails) {
           key = getCandidateDetails.resumeFileKey;
@@ -202,17 +318,24 @@ function candidate() {
   );
 
   //Delete api for candidate
-  router.delete('/:candidateID', auth, async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const candidateID: string = req?.params?.candidateID ?? "";
-      const updatedBy = (req as any)?.user?.email ?? ""
-      const result = await candidateService.deleteCandidate(candidateID, updatedBy);
+  router.delete(
+    '/:candidateID',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const candidateID: string = req?.params?.candidateID ?? '';
+        const updatedBy = (req as any)?.user?.email ?? '';
+        const result = await candidateService.deleteCandidate(
+          candidateID,
+          updatedBy,
+        );
 
-      return res.success(result as any, { "candidateID": candidateID }, 200);
-    } catch (error: any) {
-      next(error);
-    }
-  });
+        return res.success(result as any, { candidateID: candidateID }, 200);
+      } catch (error: any) {
+        next(error);
+      }
+    },
+  );
   return router;
 }
 
