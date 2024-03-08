@@ -8,6 +8,36 @@ class UserRepository implements Repository<UserAttributes, string> {
   read(): Promise<UserAttributes[]|undefined> {
     throw new Error('Method not implemented.');
   }
+
+  async readByRole(role: string): Promise<UserAttributes | undefined> {
+    const user = await User.findOne({
+      where: {
+        role: role,
+      },
+    });
+    // If user is found, return it
+    if (user) {
+      return user.toJSON() as UserAttributes;
+    } else {
+      return undefined;
+    }
+  }
+
+  async getEmailAndName(role: string): Promise<UserAttributes | string> {
+    const user = (await User.findOne({
+      where: {
+        role: role,
+      },
+    })) as UserAttributes | null;
+
+    if (user === null) {
+      return Promise.resolve('User with this role not found');
+    }
+    const userDetails = { name: user.name, email: user.email };
+    return userDetails as UserAttributes;
+  }
+
+
   async readById(email: string): Promise<UserAttributes | undefined> {
     const user = await User.findOne({ where: { email } });
     // If user is found, return it

@@ -1,32 +1,31 @@
-import { Router,Request, Response, NextFunction } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { IRequisition } from '../database/models/Requisition.models';
 import RequisitionService from '../services/Requisition.service';
 
 
 function requisitions() {
-    const router = Router();  
+    const router = Router();
     const service = new RequisitionService();
-    router.get('/', async(req:Request,res:Response,next:NextFunction)=>{ // Can be accessed by the hiring manager who has created it and by the hr-recruiter who is assigned to it
-        const { page=1, pageSize=10 }: { page?: number; pageSize?: number } = req?.query??{page:1,pageSize:10};
-        const user:any=req?.user??"";
-        const role:string=user?.role??"";
-        const email:string=user?.email??"";
+    router.get('/', async (req: Request, res: Response, next: NextFunction) => { // Can be accessed by the hiring manager who has created it and by the hr-recruiter who is assigned to it
+        const { page = 1, pageSize = 10 }: { page?: number; pageSize?: number } = req?.query ?? { page: 1, pageSize: 10 };
+        const user: any = req?.user ??"";
+        const role: string = user?.role ?? "";
+        const email: string = user?.email ?? "";
         // const role:string = "HR_RECRUITER"??""; //we will get the role from the user auth token
         // const email: string = "john@example.com"??""; //email from auth token
-        try{
-            const data:IRequisition[] | undefined = await service.getRequisitionsByRole(role,email,page, pageSize)
-            if (data?.length===0 || data===undefined)
-                return res.success("No requisitions found",[]);
-            return res.success("Requisitions fetched succesfully",data);
-        }catch(err){
+        try {
+            const data: IRequisition[] | undefined = await service.getRequisitionsByRole(role, email, page, pageSize)
+            if (!data?.length)
+                return res.success("No requisitions found", []);
+            return res.success("Requisitions fetched succesfully", data);
+        } catch (err) {
             next(err)
         }
     });
 
-    
+
 
     return router;
-  }
-  
-  export default requisitions;
-  
+}
+
+export default requisitions;
