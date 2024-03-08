@@ -149,7 +149,11 @@ function candidate() {
     try {
       const candidateID: string = req?.params?.candidateID ?? "";
       const getCandidateDetails = await candidateService.getCandidateDetails(candidateID);
-      return res.success('Candidate details fetched successfully', getCandidateDetails, 200);
+      return res.success(
+        'Candidate details fetched successfully',
+        getCandidateDetails ?? {},
+        200,
+      );
     } catch (error: any) {
       next(error);
     }
