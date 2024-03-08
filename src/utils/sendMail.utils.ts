@@ -1,6 +1,7 @@
 import { UserAttributes } from 'database/models/User.models';
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 import { IRequisition } from 'database/models/Requisition.models';
+import logger from '../logger';
 
 require('dotenv').config();
 
@@ -43,10 +44,10 @@ export const sendEmail = async (
     const command = new SendEmailCommand(params);
     const response = await AWS_SES.send(command);
 
-    console.log('Email sent successfully. Response:', response);
+    logger.info('Email sent successfully. Response:', response);
     return response;
   } catch (error) {
-    console.error('Error sending email:', error);
+    logger.error('Error sending email:', error);
     throw error; // Re-throw the error to handle it at the calling site if needed.
   }
 };
@@ -101,10 +102,10 @@ export const sendEmails = (
 
     sendEmail(email, subject, body)
       .then((response: any) => {
-        console.log(`Email sent successfully to ${email}. Response:`, response);
+        logger.info(`Email sent successfully to ${email}. Response:`, response);
       })
       .catch((error: Error) => {
-        console.error(`Error sending email to ${email}:`, error);
+        logger.info(`Error sending email to ${email}:`, error);
       });
   });
 };

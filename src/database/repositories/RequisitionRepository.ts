@@ -30,7 +30,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   }
   async create(entity: IRequisition): Promise<IRequisition> {
     const responseData = await Requisition.create(entity as Omit<any, string>);
-    console.log(responseData);
     return responseData as IRequisition;
   }
   update(entity: IRequisition): Promise<IRequisition> {
@@ -77,7 +76,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     // const requisitionToUpdate = (await Requisition.findByPk(
     //   requisitionID,
     // )) as IRequisition | null;
-    // console.log(message);
+
     const requisitionToUpdate = (await Requisition.findOne({
       where: {
         requisitionID: requisitionID,
@@ -105,7 +104,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           //getting the business units of BU_OWNER
           where: { email: email },
         })) as IBusinessUnit[];
-        // console.log(data);  //[{businessUnits: 'BU1',email: 'bu1@example.com'},{businessUnit: 'BU2',email: 'bu1@example.com'}]
+         //[{businessUnits: 'BU1',email: 'bu1@example.com'},{businessUnit: 'BU2',email: 'bu1@example.com'}]
         const businessUnits = data.map((item) => item.businessUnit); //getting an array of businessUnits
 
         if (businessUnits.includes(requisitionToUpdate.businessUnit)) {
@@ -283,7 +282,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   
       return existingRequisition as IRequisition;
     } catch (error) {
-      console.error('Error updating requisition:', error);
       return Promise.resolve('Error updating requisition');
     }
   }

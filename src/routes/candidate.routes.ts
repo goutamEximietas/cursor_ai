@@ -92,7 +92,6 @@ function candidate() {
 
             // const candidateEmail = candidateDetails.email;
             const candidateID= candidateResponse.candidateID;
-            // console.log(candidateID);
             const applicationData = {
                 requisitionID,
                 interviewRounds: [],
@@ -180,7 +179,6 @@ function candidate() {
     '/:candidateID/resume', auth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        // console.log({ key: req?.body?.key ?? '' });
         const candidateID: string = req?.params?.candidateID ?? "";
         const getCandidateDetails = await candidateService.getCandidateDetails(candidateID);
         let key = req.body.key;

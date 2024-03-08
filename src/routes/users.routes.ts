@@ -120,7 +120,6 @@ function user() {
             throw new Error('Error while updating user!');
           }
           const domainName = req.hostname;
-          // console.log({req,domainName});
           if (domainName.includes('localhost')) {
             res.header('Authorization', accessTokenResponse?.data?.token??"");
             res.cookie('refreshToken', refreshTokenResponse?.data?.token??"", {
@@ -194,9 +193,7 @@ function user() {
           return res.error('Refresh token Expired', null, 'UR-RT-2', 401);
         }
         const payload = decodedToken?.data as JwtPayload;
-        console.log(payload);
         const { email="", role="", isUserValid="", name="" } = payload;
-        // console.log(isUserValid);
         if(!email||!role||!isUserValid||!name){
           return res.error("Something is missing from payload", null, 'INTERNAL_SERVER_ERROR', 500)
         }

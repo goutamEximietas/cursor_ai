@@ -4,6 +4,7 @@ import App from './app';
 import { envConfiguration } from './configs/env.config';
 
 import './configs/global.config';
+import logger from './logger';
 // import { dbConnection } from './database/connection.database';
 
 // dotEnv configuration
@@ -25,5 +26,5 @@ app.use(express.json())
 // dbConnection();
 
 app.listen(port, () => {
-  console.log(`[server]: Server is running at http://localhost:${port}`);
+  logger.info(`[server]: Server is running at http://localhost:${port}`);
 });

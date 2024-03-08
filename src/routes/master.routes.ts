@@ -20,7 +20,6 @@ function masterRoutes(){
             });
 
         } catch (error) {
-            console.error('Error fetching skills:', error);
             res.status(500).json({ error: 'Internal Server Error' });
         }
     });
@@ -35,7 +34,6 @@ function masterRoutes(){
                 jobDetails
             });
         } catch (error) {
-            console.error('Error fetching job details:', error);
             res.status(500).json({ error: 'Internal Server Error' });
         }
     });
@@ -50,7 +48,6 @@ function masterRoutes(){
                 data: businessUnitData
             });
         } catch (error) {
-            console.error('Error fetching business units:', error);
             res.status(500).json({ error: 'Internal Server Error' });
         }
     });
@@ -65,7 +62,6 @@ function masterRoutes(){
                 data: locationData
             });
         }catch(error){
-            console.error('Error fetching locations', error);
             res.status(500).json({ error: 'Internal Server Error' });
         }
     });
@@ -94,7 +90,6 @@ function masterRoutes(){
                 data: users
             });
         } catch (error) {
-            console.error('Error fetching users:', error);
             res.status(500).json({ error: 'Internal Server Error' });
         }
     });

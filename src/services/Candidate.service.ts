@@ -15,7 +15,6 @@ class CandidateService {
         name, email, phone,location,skills, currentCTC, expectedCTC, noticePeriod,experience, resumeFileKey,createdBy,updatedBy
       };
       const userDetails=await this.userRepository.readById((newCandidate as any).createdBy);
-      // console.log(userDetails?.role)
       if (userDetails?.role !== roles.HR_RECRUITER) {
         throw { statusCode: 401, message: "You are not authorized to create an applicant profile" };
       }
@@ -42,21 +41,33 @@ class CandidateService {
   }
 
   //getting all the candidates
-  async getCandidates(page: number = 1, pageSize: number = 10): Promise<any> {
+  async getCandidates(page: number = 1, pageSize: number = 10, filter: Record<string, any> = {}): Promise<any> {
     try {
       const startIndex = (page - 1) * pageSize;
-      const endIndex = startIndex + pageSize;  
+      const endIndex = startIndex + pageSize;
+
       if (startIndex < 0 || endIndex <= 0 || isNaN(page) || isNaN(pageSize)) {
         return [];
-      }  
-      const candidateArray = await this.repository.read();  
+      }
+
+      const candidateArray = await this.repository.read();
+
       if (!candidateArray || candidateArray.length === 0) {
         return [];
-      }  
-      const paginatedCandidates = candidateArray.slice(startIndex, endIndex);  
+      }
+
+      // Apply filtering 
+      const filteredCandidates = filter
+        ? candidateArray.filter(candidate =>
+            Object.entries(filter).every(([key, value]) => candidate[key as keyof typeof candidate] === value)
+          )
+        : candidateArray;
+
+      const paginatedCandidates = filteredCandidates.slice(startIndex, endIndex);
+
       return paginatedCandidates;
     } catch (error: any) {
-      throw error; // Rethrow the custom error
+      throw error; 
     }
   }
   
@@ -65,7 +76,6 @@ class CandidateService {
   async updateCandidate(candidateID: string, updatedFields: Partial<ICandidates>) {
     try {
       const userDetails=await this.userRepository.readById((updatedFields as any).updatedBy);
-      // console.log(userDetails?.role)
       if (userDetails?.role !== roles.HR_RECRUITER) {
         throw { statusCode: 401, message: "You are not authorized to update an applicant profile" };
       }
