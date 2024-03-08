@@ -58,37 +58,42 @@ function interview() {
             next(error);
         }  
     })
-    .get('/:interviewID',auth,async (req: Request, res: Response, next: NextFunction)=>{
-      try{
-        const role = (req as any)?.user?.role;
-        if (role !== roles.HR_RECRUITER && role!== roles.PANELIST){
-          return res.error('Unautherized Access', null, 'Unautherized', 401);
-        }
-        const interviewId:string = req?.params?.interviewID??"";
-        const interviewDetails = await service.getInterviewDetails(interviewId);
-        const applicationID = interviewDetails.applicationID;
-        const applicaitonDetails =
-          await applicationRepository.readById(applicationID);
-        const skillsArray = applicaitonDetails?.skills ?? [];
-        const skillRating = skillsArray.map((skill) => {
-          return {
-            [skill]: 0,
+    router.get(
+      '/:interviewID',
+      auth,
+      async (req: Request, res: Response, next: NextFunction) => {
+        try {
+          const role = (req as any)?.user?.role;
+          if (role !== roles.HR_RECRUITER && role !== roles.PANELIST) {
+            return res.error('Unautherized Access', null, 'Unautherized', 401);
+          }
+          const interviewId: string = req?.params?.interviewID ?? '';
+          const interviewDetails =
+            await service.getInterviewDetails(interviewId);
+          const applicationID = interviewDetails.applicationID;
+          const applicaitonDetails =
+            await applicationRepository.readById(applicationID);
+          const skillsArray = applicaitonDetails?.skills ?? [];
+          const skillRating = skillsArray.map((skill) => {
+            return {
+              [skill]: 0,
+            };
+          });
+          const response = {
+            ...interviewDetails.dataValues,
+            skillRating,
+            skills: skillsArray,
           };
-        });
-        const response = {
-          ...interviewDetails.dataValues,
-          skillRating,
-          skills: skillsArray,
-        };
-        return res.success(
-          'Interview details fetched succesfully',
-          response,
-          200,
-        );
-      }catch(error){
-        next(error)
-      }
-    })
+          return res.success(
+            'Interview details fetched succesfully',
+            response,
+            200,
+          );
+        } catch (error) {
+          next(error);
+        }
+      },
+    );
     return router;
 }
 
