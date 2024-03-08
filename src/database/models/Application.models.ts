@@ -24,7 +24,7 @@ export interface ApplicationAttributes {
   currentCTC: Number;
   expectedCTC: Number;
   noticePeriod: Number;
-  location?:string[];
+  location?: string;
   skills?: string[];
   experience?: number;
   resumeFileKey: resumeAttributes;
@@ -33,7 +33,6 @@ export interface ApplicationAttributes {
   updatedBy: string;
 }
 
-
 export const ApplicationModel = sequelize.define(
   'Application',
   {
@@ -41,7 +40,7 @@ export const ApplicationModel = sequelize.define(
       type: DataTypes.INTEGER,
       primaryKey: true,
       allowNull: false,
-      autoIncrement:true
+      autoIncrement: true,
     },
     requisitionID: {
       type: DataTypes.INTEGER,
@@ -52,8 +51,8 @@ export const ApplicationModel = sequelize.define(
       allowNull: true,
     },
     candidateID: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
+      type: DataTypes.INTEGER,
+      allowNull: false,
     },
     name: {
       type: DataTypes.STRING,
@@ -65,13 +64,13 @@ export const ApplicationModel = sequelize.define(
       unique: true,
     },
     phone: {
-        type: DataTypes.JSONB,
-        allowNull: false,
-        unique: true,
+      type: DataTypes.JSONB,
+      allowNull: false,
+      unique: true,
     },
     location: {
-      type: DataTypes.ARRAY(DataTypes.STRING),
-      allowNull: true,
+      type: DataTypes.STRING,
+      allowNull: false,
     },
     skills: {
       type: DataTypes.ARRAY(DataTypes.STRING),
@@ -83,22 +82,24 @@ export const ApplicationModel = sequelize.define(
     },
     expectedCTC: {
       type: DataTypes.DECIMAL,
-      allowNull: false
+      allowNull: false,
     },
     noticePeriod: {
       type: DataTypes.DECIMAL,
-      allowNull: false
+      allowNull: false,
     },
     experience: {
       type: DataTypes.FLOAT,
-      allowNull: false
+      allowNull: false,
     },
     resumeFileKey: {
       type: DataTypes.JSONB,
       allowNull: false,
       get: function () {
         const value = this.getDataValue('resumeFileKey');
-        return typeof value !== 'undefined' ? JSON.parse(value as string) : { default: 'Undefined' }; 
+        return typeof value !== 'undefined'
+          ? JSON.parse(value as string)
+          : { default: 'Undefined' };
       },
       set: function (value: any) {
         this.setDataValue('resumeFileKey', JSON.stringify(value));
@@ -112,10 +113,10 @@ export const ApplicationModel = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
-    updatedBy:{
+    updatedBy: {
       type: DataTypes.STRING,
       allowNull: false,
-    }
+    },
   },
   {},
 );
