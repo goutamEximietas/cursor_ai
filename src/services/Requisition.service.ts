@@ -113,13 +113,7 @@ class RequisitionService {
     return this.repository.closedStatus(requisitionID, status);
   }
 
-  public async getRequisitionsByRole(
-    role: string,
-    email: string,
-    page: number,
-    pageSize: number,
-  ): Promise<IRequisition[]> {
-    //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
+  public async getRequisitionsByRole(role: string, email: string, page: number, pageSize: number, filter: Record<string, any> = {}): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
     // return this.repository.readByRole(role, email, page, pageSize);
 
     let paginatedData: IRequisition[] = [];
@@ -134,8 +128,10 @@ class RequisitionService {
         offset,
         where,
       );
-    } else if (role === roles.HIRING_MANAGER) {
-      const where = {
+      
+    }
+    else if (role === roles.HIRING_MANAGER) {
+      const where={
         createdBy: email,
         isRequisitionDeleted: false,
       };
@@ -144,11 +140,12 @@ class RequisitionService {
         offset,
         where,
       );
-    } else if (roles.HEAD_HR === role) {
+    } else if (role===roles.HEAD_HR ) {
       const where = {
         isRequisitionDeleted: false,
-        requisitionStatus:
-          requisitionStatus.PENDING || requisitionStatus.APPROVED,
+        requisitionStatus: {
+          [Op.in]: [requisitionStatus.PENDING, requisitionStatus.APPROVED],
+        }
       };
       paginatedData = await this.repository.findRequisitionWithWhereClause(
         pageSize,
@@ -182,7 +179,12 @@ class RequisitionService {
         where,
       );
     }
-    return paginatedData;
+    const filteredCandidates = filter
+        ? paginatedData.filter(requisition =>
+            Object.entries(filter).every(([key, value]) => requisition[key as keyof typeof requisition] === value)
+          )
+        : paginatedData;
+    return filteredCandidates;
   }
 
   public async create(requisitionObject: IRequisition): Promise<IRequisition> {

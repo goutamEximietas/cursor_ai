@@ -71,10 +71,9 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return Requisition.findAll({
       limit: pageSize,
       offset: offset,
-      where: {
-        createdBy: where.createdBy,
-        isRequisitionDeleted: where.isRequisitionDeleted,       
-      },
+     where:{
+      ...where
+     }
     });
   }
 
