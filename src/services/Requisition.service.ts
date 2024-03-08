@@ -1,6 +1,10 @@
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import { IRequisition } from '../database/models/Requisition.models';
-import { approvalStatus, requisitionStatus, roles } from '../utils/constants.utils';
+import {
+  approvalStatus,
+  requisitionStatus,
+  roles,
+} from '../utils/constants.utils';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { Op } from 'sequelize';
 import UserRepository from '../database/repositories/UserRepository';
@@ -8,11 +12,18 @@ class RequisitionService {
   private repository: RequisitionRepository = new RequisitionRepository();
   private userRepository: UserRepository = new UserRepository();
 
-
-  public getRequisitionById(requisitionID: string): Promise<IRequisition | undefined> {
+  public getRequisitionById(
+    requisitionID: string,
+  ): Promise<IRequisition | undefined> {
     return this.repository.readById(requisitionID);
   }
-  public async updateStatus(requisitionID: string, status: "APPROVED" | "REJECTED", role: string, email: string, message: string): Promise<string | IRequisition | undefined> {
+  public async updateStatus(
+    requisitionID: string,
+    status: 'APPROVED' | 'REJECTED',
+    role: string,
+    email: string,
+    message: string,
+  ): Promise<string | IRequisition | undefined> {
     const requisitionToUpdate = await this.repository.readById(requisitionID);
 
     if (!requisitionToUpdate) {
@@ -31,7 +42,8 @@ class RequisitionService {
           finance: message,
         };
       } else if (role === roles.BU_OWNER) {
-        const data: IBusinessUnit[] = await this.repository.getBusinessUnits(email);
+        const data: IBusinessUnit[] =
+          await this.repository.getBusinessUnits(email);
         const businessUnits = data.map((item) => item.businessUnit); //getting an array of businessUnits
 
         if (businessUnits.includes(requisitionToUpdate.businessUnit)) {
@@ -65,7 +77,8 @@ class RequisitionService {
         return Promise.resolve('FINANCE has already updated the status');
       }
     } else if (role === roles.BU_OWNER) {
-      const data: IBusinessUnit[] = await this.repository.getBusinessUnits(email);
+      const data: IBusinessUnit[] =
+        await this.repository.getBusinessUnits(email);
       const businessUnits = data.map((item) => item.businessUnit);
       if (businessUnits.includes(requisitionToUpdate.businessUnit)) {
         if (requisitionToUpdate.buApprovalStatus === approvalStatus.PENDING) {
@@ -93,62 +106,80 @@ class RequisitionService {
     return this.repository.update(requisitionToUpdate);
   }
 
-  public async closedStatus(requisitionID: string, status: string): Promise<string | IRequisition | undefined> {
+  public async closedStatus(
+    requisitionID: string,
+    status: string,
+  ): Promise<string | IRequisition | undefined> {
     return this.repository.closedStatus(requisitionID, status);
   }
 
-  public async getRequisitionsByRole(role: string, email: string, page: number, pageSize: number): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
+  public async getRequisitionsByRole(
+    role: string,
+    email: string,
+    page: number,
+    pageSize: number,
+  ): Promise<IRequisition[]> {
+    //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
     // return this.repository.readByRole(role, email, page, pageSize);
 
-    let paginatedData:IRequisition[] = [];
+    let paginatedData: IRequisition[] = [];
     const offset = (page - 1) * pageSize;
     if (role === roles.HR_RECRUITER) {
-      const where={
+      const where = {
         hrRecruiter: email,
         isRequisitionDeleted: false,
-      }
+      };
       paginatedData = await this.repository.findRequisitionWithWhereClause(
         pageSize,
         offset,
-        where ,
+        where,
       );
-    }
-    else if (role === roles.HIRING_MANAGER) {
-      const where={
+    } else if (role === roles.HIRING_MANAGER) {
+      const where = {
         createdBy: email,
         isRequisitionDeleted: false,
-      }
+      };
       paginatedData = await this.repository.findRequisitionWithWhereClause(
         pageSize,
         offset,
-        where ,
+        where,
       );
-    }
-    else if ([roles.HEAD_HR, roles.FINANCE].includes(role)) {
-      const where={
+    } else if (roles.HEAD_HR === role) {
+      const where = {
+        isRequisitionDeleted: false,
+        requisitionStatus:
+          requisitionStatus.PENDING || requisitionStatus.APPROVED,
+      };
+      paginatedData = await this.repository.findRequisitionWithWhereClause(
+        pageSize,
+        offset,
+        where,
+      );
+    } else if (roles.FINANCE === role) {
+      const where = {
         isRequisitionDeleted: false,
         requisitionStatus: requisitionStatus.PENDING,
-      }
+      };
       paginatedData = await this.repository.findRequisitionWithWhereClause(
         pageSize,
         offset,
-        where ,
+        where,
       );
-    }
-    else if (role === roles.BU_OWNER) {
-      const data: IBusinessUnit[] = await this.repository.getBusinessUnits(email);
+    } else if (role === roles.BU_OWNER) {
+      const data: IBusinessUnit[] =
+        await this.repository.getBusinessUnits(email);
       const businessUnits = data.map((item) => item.businessUnit);
 
-      const where={
+      const where = {
         isRequisitionDeleted: false,
         businessUnit: {
           [Op.in]: businessUnits,
         },
-      }
+      };
       paginatedData = await this.repository.findRequisitionWithWhereClause(
         pageSize,
         offset,
-        where ,
+        where,
       );
     }
     return paginatedData;
@@ -157,39 +188,49 @@ class RequisitionService {
   public async create(requisitionObject: IRequisition): Promise<IRequisition> {
     return this.repository.create(requisitionObject);
   }
-  public async deleteByID(requisitionID: string, email: string): Promise<IRequisition | string> {
+  public async deleteByID(
+    requisitionID: string,
+    email: string,
+  ): Promise<IRequisition | string> {
     return this.repository.deleteByID(requisitionID, email);
   }
 
-  public async updateByID(requisitionID: string, requisitionObject: IRequisition, email: string): Promise<IRequisition | string> {
+  public async updateByID(
+    requisitionID: string,
+    requisitionObject: IRequisition,
+    email: string,
+  ): Promise<IRequisition | string> {
     return this.repository.updateByID(requisitionID, requisitionObject, email);
   }
 
-  public async assignHrRecruiter(requisitionID: string, hrRecruiter: string): Promise<IRequisition | string | undefined> {
-    const requisitionToUpdate: IRequisition| undefined = await this.repository.readById(requisitionID);
+  public async assignHrRecruiter(
+    requisitionID: string,
+    hrRecruiter: string,
+  ): Promise<IRequisition | string | undefined> {
+    const requisitionToUpdate: IRequisition | undefined =
+      await this.repository.readById(requisitionID);
 
     if (!requisitionToUpdate) {
       return undefined;
     }
-    return this.repository.assignHrRecruiter( requisitionToUpdate,hrRecruiter);
+    return this.repository.assignHrRecruiter(requisitionToUpdate, hrRecruiter);
   }
   public getDetails(role: string) {
     return this.userRepository.getEmailAndName(role);
   }
 
-  public getEmailAndNameOfBU(bu:string){
+  public getEmailAndNameOfBU(bu: string) {
     return this.repository.getEmailAndNameOfBU(bu);
   }
 
   public async getRequisitionDetails(requisitionID: string) {
-      const requisitionDetails = await this.repository.readById(requisitionID);
-      return requisitionDetails;
+    const requisitionDetails = await this.repository.readById(requisitionID);
+    return requisitionDetails;
   }
-  
+
   public async getBusinessUnitEmail(businessUnit: string) {
     return this.repository.getBusinessUnitEmail(businessUnit);
   }
-
 }
 
 export default RequisitionService;
