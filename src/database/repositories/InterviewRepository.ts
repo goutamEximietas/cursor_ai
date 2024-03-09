@@ -3,119 +3,135 @@ import { Interview,InterviewAttributes } from '../models/Interview.models';
 import { Feedback, FeedbackAttributes } from '../models/Feedback.models';
 import { feedbackStatus } from '../../utils/constants.utils';
 
-export class InteviewRepository implements Repository<InterviewAttributes,string>{
-    update(entity: InterviewAttributes): Promise<InterviewAttributes | undefined> {
-      throw new Error('Method not implemented.');
-    }
-    delete(entity: InterviewAttributes): InterviewAttributes {
-      throw new Error('Method not implemented.');
-    }
+export class InteviewRepository
+  implements Repository<InterviewAttributes, string>
+{
+  update(
+    entity: InterviewAttributes,
+  ): Promise<InterviewAttributes | undefined> {
+    throw new Error('Method not implemented.');
+  }
+  delete(entity: InterviewAttributes): InterviewAttributes {
+    throw new Error('Method not implemented.');
+  }
 
-    async read(): Promise<InterviewAttributes[]> {
-      const allInterview=await Interview.findAll();
-      return allInterview as any;
+  async read(): Promise<InterviewAttributes[]> {
+    const allInterview = await Interview.findAll();
+    return allInterview as any;
+  }
+
+  async readById(interviewID: any): Promise<InterviewAttributes | undefined> {
+    const interviewDetails = await Interview.findOne({
+      where: {
+        interviewID: interviewID,
+      },
+    });
+    return interviewDetails as any;
+  }
+  async readByPanelistEmail(
+    panelistEmail: string,
+  ): Promise<InterviewAttributes[]> {
+    const interviews = Interview.findAll({
+      where: {
+        interviewer: panelistEmail,
+      },
+    });
+    return interviews as any;
+  }
+
+  async create(data: any): Promise<InterviewAttributes> {
+    const newFeedback = await Interview.create(data);
+    return newFeedback as InterviewAttributes;
+  }
+
+  async updateById(InterviewID: any, data: any): Promise<InterviewAttributes> {
+    const interview = await Interview.findOne({
+      where: {
+        interviewID: InterviewID,
+      },
+    });
+
+    Object.assign(interview ?? {}, data);
+    const updatedInterview = await interview?.save();
+    return updatedInterview as InterviewAttributes;
+  }
+
+  async deleteById(InterviewID: any) {
+    return Interview.destroy({
+      where: { InterviewID },
+    });
+  }
+
+  async findByApplicationID(
+    applicationID: string,
+  ): Promise<InterviewAttributes | undefined> {
+    const response = await Interview.findAll({
+      where: {
+        applicationID: applicationID,
+      },
+    });
+    if (response) {
+      return response as any;
+    } else {
+      return undefined;
     }
-  
-    async readById(interviewID: any):Promise<InterviewAttributes|undefined> {
-      const interviewDetails = await Interview.findOne({
-        where: {
-          interviewID: interviewID
-        }
-      });
+  }
+  async findInterviewByEmail(
+    email: string,
+    applicationID: string,
+  ): Promise<InterviewAttributes | undefined> {
+    const response = await Interview.findAll({
+      where: {
+        applicationID: applicationID,
+        interviewer: email,
+      },
+    });
+    if (response) {
+      return response as any;
+    } else {
+      return undefined;
+    }
+  }
+  async readFeedbackByInterviewId(
+    interviewID: number,
+  ): Promise<FeedbackAttributes | undefined> {
+    const response = await Feedback.findOne({
+      where: {
+        interviewID: interviewID,
+      },
+    });
+    console.log({ response });
+    if (response) {
+      return response as any;
+    } else {
+      return {};
+    }
+  }
+  async getFeedbackPending(
+    id: string,
+  ): Promise<FeedbackAttributes | undefined> {
+    const feedbackDetails = Feedback.findOne({
+      where: {
+        applicationID: id,
+        feedbackStatus: feedbackStatus.PENDING,
+      },
+    });
+    if (feedbackDetails) {
+      return feedbackDetails as any;
+    } else {
+      return undefined;
+    }
+  }
+  async getInterviewById(id: string): Promise<InterviewAttributes | undefined> {
+    const interviewDetails = Interview.findOne({
+      where: {
+        interviewID: id,
+      },
+    });
+    if (interviewDetails) {
       return interviewDetails as any;
+    } else {
+      return undefined;
     }
-    async readByPannelistEmail(panalistEmail: string):Promise<InterviewAttributes[]> {
-        const interviews = Interview.findAll({
-          where: {
-            interviewer: panalistEmail,
-          },
-        });
-        return interviews as any;
-    }
-  
-    async create(data: any):Promise<InterviewAttributes> {
-      const newFeedback =await Interview.create(data);
-      return newFeedback as InterviewAttributes;
-    }
-  
-    async updateById(InterviewID: any, data: any):Promise<InterviewAttributes> {
-      const interview = await Interview.findOne({
-        where: {
-          interviewID: InterviewID
-        }
-      });
-  
-      Object.assign(interview??{}, data);
-      const updatedInterview=await interview?.save();
-      return updatedInterview as InterviewAttributes;
-    }
-  
-    async deleteById(InterviewID: any) {
-      return Interview.destroy({
-        where: { InterviewID }
-      });
-    }
-
-    async findByApplicationID(applicationID: string):Promise<InterviewAttributes|undefined> {
-        const response = await Interview.findAll({
-          where: {
-            applicationID: applicationID,
-          },
-        });
-        if(response){
-          return (response as any);
-        }else{
-          return undefined;
-        }
-      }
-    async findInterviewByEmail(email:string,applicationID:string):Promise<InterviewAttributes|undefined>{
-      const response = await Interview.findAll({
-        where:{
-          applicationID:applicationID,
-          interviewer:email
-        }
-      })
-      if(response){
-        return (response as any);
-      }else{
-        return undefined;
-      }
-    }
-    async readFeedbackByInterviewId(interviewID:number):Promise<FeedbackAttributes|undefined>{
-      const response = await Feedback.findOne({
-        where:{
-          interviewID:interviewID
-        }
-      })      
-      if(response){
-        return (response as any);
-      }else{
-        return undefined;
-      }
-    }
-    async getFeedbackPending(id:string):Promise<FeedbackAttributes|undefined>{
-      const feedbackDetails = Feedback.findOne({
-        where:{
-          applicationID:id,
-          feedbackStatus:feedbackStatus.PENDING
-        }
-      })
-      if(feedbackDetails){
-        return feedbackDetails as any;
-      }else{
-        return undefined;
-      }
-    }
-    async getInterviewById(id:string):Promise<InterviewAttributes|undefined>{
-      const interviewDetails = Interview.findOne({
-        where:{
-          interviewID:id
-        }
-      })
-      if(interviewDetails){
-        return interviewDetails as any;
-      }else{
-        return undefined;
-      }
-    }
+  }
 }  

@@ -12,52 +12,96 @@ function interview() {
     const service = new InterviewService();
     const applicationRepository : ApplicationRepository = new ApplicationRepository();
 
-    router.post('/',auth, async(req: Request, res: Response, next: NextFunction) => {
-      try {
-            const role = (req as any)?.user?.role;
-            const createdBy=(req as any)?.user?.email??"";
-            const updatedBy=(req as any)?.user?.email??"";
-            if (role !== roles.HR_RECRUITER){
-               return res.error('You are not authorized to schedule Interview', null, 'Unautherized', 401);
-            } 
-            const {requisitionID,applicationID,roundNumber,roundName,startTime,endTime,date,interviewLink,pannelist } = req.body;
-            const errorValidation = interviewSchema?.validate(req.body);
-            if (errorValidation?.error) {
-              return res.error('Invalid Input or missing required fields', null, 'INPUT_ERROR', 400);
-            }
-            const application = await applicationRepository.readById(applicationID);
-            if ( application?.applicationStatus === applicationStatus.SCREEN_REJECT ||
-              application?.applicationStatus === applicationStatus.REJECT || application?.applicationStatus === applicationStatus.SCREENING){
-              return res.error('Interview can not be created',null,'REJECT',400)
-            }
-            const newInterview: InterviewAttributes = {
-              requisitionID,
-              applicationID,
-              roundNumber,
-              roundName,
-              interviewStartTime: startTime,
-              interviewEndTime: endTime, 
-              date,
-              interviewLink,
-              interviewer: pannelist, 
-              createdBy: createdBy, 
-              updatedBy: updatedBy,
-            };
-            const response = await service.createInterview(newInterview);
-            if (!response) {
-              return res.error('Error while creating Interview', null, 'INTERNAL_SERVER_ERROR', 500);
-            }
-            const panelistEmail = pannelist;
-            const emailSubject = 'Interview Schedule';
-            const panelistEmailParts = pannelist.split('@');
-            const panelistName = panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
-            const emailBody = `<p>Hello ${panelistName},</p><p>You have been scheduled for an interview. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${date}</p><p>Time: ${startTime} - ${endTime}</p>`;
-            await sendEmail(panelistEmail, emailSubject, emailBody);
-           return res.success('Interview created successfully and email has been send to panalist', response, 200);
-          } catch (error) {
-            next(error);
-        }  
-    })
+    router.post(
+      '/',
+      auth,
+      async (req: Request, res: Response, next: NextFunction) => {
+        try {
+          const role = (req as any)?.user?.role;
+          const createdBy = (req as any)?.user?.email ?? '';
+          const updatedBy = (req as any)?.user?.email ?? '';
+          if (role !== roles.HR_RECRUITER) {
+            return res.error(
+              'You are not authorized to schedule Interview',
+              null,
+              'Unauthorized',
+              401,
+            );
+          }
+          const {
+            requisitionID,
+            applicationID,
+            roundNumber,
+            roundName,
+            startTime,
+            endTime,
+            date,
+            interviewLink,
+            panelist,
+          } = req.body;
+          const errorValidation = interviewSchema?.validate(req.body);
+          if (errorValidation?.error) {
+            return res.error(
+              'Invalid Input or missing required fields',
+              null,
+              'INPUT_ERROR',
+              400,
+            );
+          }
+          const application =
+            await applicationRepository.readById(applicationID);
+          if (
+            application?.applicationStatus ===
+              applicationStatus.SCREEN_REJECT ||
+            application?.applicationStatus === applicationStatus.REJECT ||
+            application?.applicationStatus === applicationStatus.SCREENING
+          ) {
+            return res.error(
+              'Interview can not be created',
+              null,
+              'REJECT',
+              400,
+            );
+          }
+          const newInterview: InterviewAttributes = {
+            requisitionID,
+            applicationID,
+            roundNumber,
+            roundName,
+            interviewStartTime: startTime,
+            interviewEndTime: endTime,
+            date,
+            interviewLink,
+            interviewer: panelist,
+            createdBy: createdBy,
+            updatedBy: updatedBy,
+          };
+          const response = await service.createInterview(newInterview);
+          if (!response) {
+            return res.error(
+              'Error while creating Interview',
+              null,
+              'INTERNAL_SERVER_ERROR',
+              500,
+            );
+          }
+          const panelistEmail = panelist;
+          const emailSubject = 'Interview Schedule';
+          const panelistEmailParts = panelist.split('@');
+          const panelistName =
+            panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+          const emailBody = `<p>Hello ${panelistName},</p><p>You have been scheduled for an interview. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${date}</p><p>Time: ${startTime} - ${endTime}</p>`;
+          await sendEmail(panelistEmail, emailSubject, emailBody);
+          return res.success(
+            'Interview created successfully and email has been send to panalist',
+            response,
+            200,
+          );
+        } catch (error) {
+          next(error);
+        }
+      },
+    );
     router.get(
       '/:interviewID',
       auth,
@@ -65,23 +109,25 @@ function interview() {
         try {
           const role = (req as any)?.user?.role;
           if (role !== roles.HR_RECRUITER && role !== roles.PANELIST) {
-            return res.error('Unautherized Access', null, 'Unautherized', 401);
+            return res.error('Unauthorized Access', null, 'Unauthorized', 401);
           }
           const interviewId: string = req?.params?.interviewID ?? '';
           const interviewDetails =
             await service.getInterviewDetails(interviewId);
+          console.log({ interviewDetails });
           const applicationID = interviewDetails.applicationID;
-          const applicaitonDetails =
+          const applicationDetails =
             await applicationRepository.readById(applicationID);
-          const skillsArray = applicaitonDetails?.skills ?? [];
-          const skillRating = skillsArray.map((skill) => {
-            return {
-              [skill]: 0,
-            };
+          const skillsArray = applicationDetails?.skills ?? [];
+          const skillRating: any = {};
+
+          skillsArray.forEach((skill) => {
+            skillRating[skill] = 0;
           });
           const response = {
             ...interviewDetails.dataValues,
             skillRating,
+            candidateName: applicationDetails?.name ?? '',
             skills: skillsArray,
           };
           return res.success(

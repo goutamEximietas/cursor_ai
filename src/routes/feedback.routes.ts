@@ -13,9 +13,16 @@ function feedback() {
     try {
       const createdBy = (req as any)?.user?.email ?? "";
       const { interviewID,applicationID, roundName,roundNumber, feedback, overallRemarks, status } = req.body;
-      const errorValidation = feedbackSchema?.validate(req.body);
+      const errorValidation = feedbackSchema?.validate(req.body, {
+        allowUnknown: true,
+      });
       if (errorValidation?.error) {
-        return res.error('Invalid Input or missing required fields', null, 'INPUT_ERROR', 400);
+        return res.error(
+          'Invalid Input or missing required fields',
+          errorValidation?.error,
+          'MISSING-FIELDS-1',
+          400,
+        );
       }
       const feedbackData: FeedbackAttributes = {
         interviewID,
@@ -41,7 +48,7 @@ function feedback() {
       try {
         const role = (req as any)?.user?.role;
         if (role !== roles.HR_RECRUITER && role!== roles.HIRING_MANAGER) {
-          return res.error('Unautherized Access', null, 'Unautherized', 401);
+          return res.error('Unauthorized Access', null, 'Unauthorized', 401);
         }
         const applicationID: string = req?.params?.applicationID ?? "";
         const feedback  =await service.getFeedbackForApplication(applicationID);
