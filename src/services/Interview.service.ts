@@ -138,9 +138,7 @@ class InterviewService {
       createdBy,
     };
 
-    console.log({newFeedback})
     const feedbackData = await this.feedbackRepository.create(newFeedback);
-    console.log({feedbackCreationRespisne:feedbackData})
     let updatedApplicationStatus = '';
     const applicationDetails = await this.applicationRepository.readById(
       applicationID as any,
@@ -182,7 +180,6 @@ class InterviewService {
       const feedbackDetails = await this.readFeedbackByInterviewId(
         Number(interviewDetails.interviewID),
       );
-      console.log({interviewDetails})
       return {interviewDetails,feedbackDetails};
     } catch (error: any) {
       throw error;
