@@ -138,28 +138,30 @@ class InterviewService {
       createdBy,
     };
 
+    console.log({newFeedback})
     const feedbackData = await this.feedbackRepository.create(newFeedback);
-    let updatatedApplicationStatus = '';
+    console.log({feedbackCreationRespisne:feedbackData})
+    let updatedApplicationStatus = '';
     const applicationDetails = await this.applicationRepository.readById(
       applicationID as any,
     );
     if (roundNumber === undefined) {
       if (feedbackData.feedbackStatus === 'APPROVED') {
-        updatatedApplicationStatus = applicationStatus.OFFERED;
+        updatedApplicationStatus = applicationStatus.OFFERED;
       } else {
-        updatatedApplicationStatus = applicationStatus.OFFER_DECLINED;
+        updatedApplicationStatus = applicationStatus.OFFER_DECLINED;
       }
     } else {
       if (feedbackData.feedbackStatus === 'APPROVED') {
-        updatatedApplicationStatus = `IIP${roundNumber}APPROVE`;
+        updatedApplicationStatus = `IIP${roundNumber}APPROVE`;
       } else if (feedbackData.feedbackStatus === 'REJECTED') {
-        updatatedApplicationStatus = applicationStatus.REJECT;
+        updatedApplicationStatus = applicationStatus.REJECT;
       }
     }
-    if (updatatedApplicationStatus) {
+    if (updatedApplicationStatus) {
       await this.applicationRepository.updateStatus(
         applicationID as any,
-        updatatedApplicationStatus,
+        updatedApplicationStatus,
         applicationDetails?.applicationStatus as any,
         createdBy as any,
       );
@@ -177,8 +179,11 @@ class InterviewService {
       if (!interviewDetails) {
         throw { statusCode: 400, message: 'interviewID not found' };
       }
-
-      return interviewDetails;
+      const feedbackDetails = await this.readFeedbackByInterviewId(
+        Number(interviewDetails.interviewID),
+      );
+      console.log({interviewDetails})
+      return {interviewDetails,feedbackDetails};
     } catch (error: any) {
       throw error;
     }

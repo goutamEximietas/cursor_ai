@@ -91,9 +91,10 @@ function interview() {
           const panelistName =
             panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
           const emailBody = `<p>Hello ${panelistName},</p><p>You have been scheduled for an interview. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${date}</p><p>Time: ${startTime} - ${endTime}</p>`;
-          await sendEmail(panelistEmail, emailSubject, emailBody);
+          //Don't use async in the below function as it should be async function
+          sendEmail(panelistEmail, emailSubject, emailBody);
           return res.success(
-            'Interview created successfully and email has been send to panalist',
+            'Interview created successfully and email has been send to panelist',
             response,
             200,
           );
@@ -112,9 +113,12 @@ function interview() {
             return res.error('Unauthorized Access', null, 'Unauthorized', 401);
           }
           const interviewId: string = req?.params?.interviewID ?? '';
-          const interviewDetails =
+          const interviewDetailsResponse =
             await service.getInterviewDetails(interviewId);
-          console.log({ interviewDetails });
+          const interviewDetails =
+            interviewDetailsResponse?.interviewDetails ?? {};
+          const feedbackDetails =
+            interviewDetailsResponse?.feedbackDetails ?? {};
           const applicationID = interviewDetails.applicationID;
           const applicationDetails =
             await applicationRepository.readById(applicationID);
@@ -125,13 +129,14 @@ function interview() {
             skillRating[skill] = 0;
           });
           const response = {
-            ...interviewDetails.dataValues,
+            ...(interviewDetails?.dataValues ?? {}),
+            ...(feedbackDetails?.dataValues ?? { feedbackStatus: 'PENDING' }),
             skillRating,
             candidateName: applicationDetails?.name ?? '',
             skills: skillsArray,
           };
           return res.success(
-            'Interview details fetched succesfully',
+            'Interview details fetched successfully',
             response,
             200,
           );
