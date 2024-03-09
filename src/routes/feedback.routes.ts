@@ -9,12 +9,11 @@ function feedback() {
   const router = Router();
   const service = new InterviewService();
 
-  router.post(
+  router.patch(
     '/',
     auth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const createdBy = (req as any)?.user?.email ?? '';
         const {
           interviewID,
           applicationID,
@@ -43,18 +42,17 @@ function feedback() {
           feedback,
           overallRemarks,
           feedbackStatus,
-          createdBy: createdBy,
         };
-        const savedFeedback = await service.createFeedback(feedbackData);
+        const savedFeedback = await service.updateFeedback(feedbackData);
         if (!savedFeedback) {
           return res.error(
             'Error while creating Feedback',
             null,
-            'INTERNAL-SERVER-ERROR',
+            'FB-UR-1',
             500,
           );
         }
-        return res.success('Feedback created successfully', savedFeedback, 200);
+        return res.success('Feedback updated successfully', savedFeedback, 200);
       } catch (error) {
         next(error);
       }

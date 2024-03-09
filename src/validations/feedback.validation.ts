@@ -10,5 +10,4 @@ export const feedbackSchema = Joi.object({
   feedbackStatus: Joi.string()
     .valid('PENDING', 'APPROVED', 'REJECTED')
     .required(),
-  createdBy: Joi.string().email(),
 });

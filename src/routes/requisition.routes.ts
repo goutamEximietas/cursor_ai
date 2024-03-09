@@ -28,87 +28,165 @@ function requisition() {
     }
   });
 
-  router.get('/:requisitionID',async (req: Request, res: Response, next: NextFunction) => { //to get the details of each requisition by id.
-    try {
-      const requisitionID:string = req?.params?.requisitionID??"";
-      const response: IRequisition | undefined = await service.getRequisitionById(requisitionID); //get the requisition details
-  
-      // console.log(response.requisitionID)
-      const numberOfApplications = await applicationService.readNumberOfApplicationsByRequisitionID(response?.requisitionID??"" as string)
-      // console.log(numberOfApplications)
-      // console.log(response);
-      if(response){
-      response.dataValues.numberOfApplications = numberOfApplications;}
+  router.get(
+    '/:requisitionID',
+    async (req: Request, res: Response, next: NextFunction) => {
+      //to get the details of each requisition by id.
+      try {
+        const requisitionID: string = req?.params?.requisitionID ?? '';
+        const response: IRequisition | undefined =
+          await service.getRequisitionById(requisitionID); //get the requisition details
 
+        // console.log(response.requisitionID)
+        const numberOfApplications =
+          await applicationService.readNumberOfApplicationsByRequisitionID(
+            response?.requisitionID ?? ('' as string),
+          );
+        // console.log(numberOfApplications)
+        // console.log(response);
+        if (response) {
+          response.dataValues.numberOfApplications = numberOfApplications;
+        }
 
-      return res.success("Job requisitions fetched succesfully",response)
-    } catch (err: any) {
-      next(err);
-    }
-  });
-
-  router.patch('/:requisitionID',async (req: Request, res: Response, next: NextFunction) => {//to update the verification status of the requisition
-    try {
-      const user:any=req?.user??"";
-      const role:string=user?.role??"";
-      const email:string=user?.email??"";
-      const requisitionID:string = req?.params?.requisitionID??"";
-      const {error,value} = statusSchema.validate(req?.body);
-
-      if (error){
-        const  errorData=error.details.map((detail) => detail.message)
-        return res.error("Please enter a correct verification status",errorData,"REQUISITION-PATCHJOI",400)
+        return res.success('Job requisitions fetched successfully', response);
+      } catch (err: any) {
+        next(err);
       }
-      const {status,message} = value??{status:"",message:""};
-      const response: IRequisition | undefined | string = await service.updateStatus(requisitionID,status,role,email,message);
-      
-      if (typeof response=== 'string'){
-        return res.error(response,undefined,undefined,409)
+    },
+  );
+
+  router.patch(
+    '/:requisitionID',
+    async (req: Request, res: Response, next: NextFunction) => {
+      //to update the verification status of the requisition
+      try {
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
+        const email: string = user?.email ?? '';
+        const requisitionID: string = req?.params?.requisitionID ?? '';
+        const { error, value } = statusSchema.validate(req?.body);
+
+        if (error) {
+          const errorData = error.details.map((detail) => detail.message);
+          return res.error(
+            'Please enter a correct verification status',
+            errorData,
+            'REQUISITION-PATCHJOI-1',
+            400,
+          );
+        }
+        const { status, message } = value ?? { status: '', message: '' };
+        const response: IRequisition | undefined | string =
+          await service.updateStatus(
+            requisitionID,
+            status,
+            role,
+            email,
+            message,
+          );
+
+        if (typeof response === 'string') {
+          return res.error(response, undefined, undefined, 409);
+        }
+
+        return res.success('Requisition status updated successfully', response);
+      } catch (err: any) {
+        next(err);
       }
-      
-      return res.success("Requisition status updated succesfully",response)
-    } catch (err: any) {
-      next(err);
-    }
-  })
-  router.post("/",async(req:Request,res:Response,next: NextFunction)=>{//to create a requisition and store it in the database
-    try{
-      const user:any=req?.user??"";
-      const email:string=user?.email??"";
-      const role = user?.role??"";
+    },
+  );
+  router.post('/', async (req: Request, res: Response, next: NextFunction) => {
+    //to create a requisition and store it in the database
+    try {
+      const user: any = req?.user ?? '';
+      const email: string = user?.email ?? '';
+      const role = user?.role ?? '';
       // console.info(req.body);
-      if (role !== roles.HIRING_MANAGER){
-        return res.error("You don't have access to create requisition",undefined,undefined,403)
+      if (role !== roles.HIRING_MANAGER) {
+        return res.error(
+          "You don't have access to create requisition",
+          undefined,
+          undefined,
+          403,
+        );
       }
       const { error, value } = requisitionSchema.validate(req?.body); //joi validations for userInput
       if (error) {
-        const errorData=error.details.map((detail) => detail.message)
-        return res.error("The request body is invalid or missing required fields",errorData,'REQUISITION-POST',400);
+        const errorData = error.details.map((detail) => detail.message);
+        return res.error(
+          'The request body is invalid or missing required fields',
+          errorData,
+          'REQUISITION-POST',
+          400,
+        );
       }
-      const {jobDescriptionFileKey,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,minExperience,maxExperience} = value??{jobDescriptionFileKey:{key:"",type:""}, band:"", grade:"", title:"", skills:[], businessUnit:"",panelists:[],interviewRounds:[],location:"",minExperience:0,maxExperience:0}; 
+      const {
+        jobDescriptionFileKey,
+        band,
+        grade,
+        title,
+        skills,
+        businessUnit,
+        panelists,
+        interviewRounds,
+        location,
+        minExperience,
+        maxExperience,
+      } = value ?? {
+        jobDescriptionFileKey: { key: '', type: '' },
+        band: '',
+        grade: '',
+        title: '',
+        skills: [],
+        businessUnit: '',
+        panelists: [],
+        interviewRounds: [],
+        location: '',
+        minExperience: 0,
+        maxExperience: 0,
+      };
 
-      const requisitionObject = {jobDescriptionFileKey,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,minExperience,maxExperience,createdBy:email,updatedBy:email}
+      const requisitionObject = {
+        jobDescriptionFileKey,
+        band,
+        grade,
+        title,
+        skills,
+        businessUnit,
+        panelists,
+        interviewRounds,
+        location,
+        minExperience,
+        maxExperience,
+        createdBy: email,
+        updatedBy: email,
+      };
       // console.log(requisitionObject)
-      const response: IRequisition = await service.create(requisitionObject) 
+      const response: IRequisition = await service.create(requisitionObject);
 
       // send Mail to the HR,BU,Finance
       // const emailObject = {businessUnit}; //to store the businessUnit
       const buDetails = await service.getEmailAndNameOfBU(businessUnit);
       const HEAD_HRDetails = await service.getDetails(roles.HEAD_HR);
       const FINANCEDetails = await service.getDetails(roles.FINANCE);
-      
+
       // console.log(buDetails,HEAD_HRDetails,FINANCEDetails);
 
-      const emailDetails = [buDetails,HEAD_HRDetails,FINANCEDetails] as UserAttributes[]
-      const mailResponse = sendEmails(emailDetails, response) //and this too
-      console.log(mailResponse)
-      return res.success("Job requisitions created successfully",response,201)
-
-    }catch(err:any){
+      const emailDetails = [
+        buDetails,
+        HEAD_HRDetails,
+        FINANCEDetails,
+      ] as UserAttributes[];
+      sendEmails(emailDetails, response); //and this too
+      return res.success(
+        'Job requisitions created successfully',
+        response,
+        201,
+      );
+    } catch (err: any) {
       next(err);
     }
-
-  }) 
+  }); 
 
   router.delete("/:requisitionID",async (req: Request, res: Response, next: NextFunction) => { //to delete a requisition. This can be done by HIRING_MANAGER only
     try {

@@ -6,146 +6,170 @@ import auth from './middleware/auth.middleware';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { applicationStatus, roles } from '../utils/constants.utils';
 import { sendEmail } from '../utils/sendMail.utils';
+import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 
 function interview() {
-    const router = Router();
-    const service = new InterviewService();
-    const applicationRepository : ApplicationRepository = new ApplicationRepository();
+  const router = Router();
+  const service = new InterviewService();
+  const applicationRepository: ApplicationRepository =
+    new ApplicationRepository();
+  const feedbackRepository: FeedbackRepository = new FeedbackRepository();
 
-    router.post(
-      '/',
-      auth,
-      async (req: Request, res: Response, next: NextFunction) => {
-        try {
-          const role = (req as any)?.user?.role;
-          const createdBy = (req as any)?.user?.email ?? '';
-          const updatedBy = (req as any)?.user?.email ?? '';
-          if (role !== roles.HR_RECRUITER) {
-            return res.error(
-              'You are not authorized to schedule Interview',
-              null,
-              'Unauthorized',
-              401,
-            );
-          }
-          const {
-            requisitionID,
-            applicationID,
-            roundNumber,
-            roundName,
-            startTime,
-            endTime,
-            date,
-            interviewLink,
-            panelist,
-          } = req.body;
-          const errorValidation = interviewSchema?.validate(req.body);
-          if (errorValidation?.error) {
-            return res.error(
-              'Invalid Input or missing required fields',
-              null,
-              'INPUT_ERROR',
-              400,
-            );
-          }
-          const application =
-            await applicationRepository.readById(applicationID);
-          if (
-            application?.applicationStatus ===
-              applicationStatus.SCREEN_REJECT ||
-            application?.applicationStatus === applicationStatus.REJECT ||
-            application?.applicationStatus === applicationStatus.SCREENING
-          ) {
-            return res.error(
-              'Interview can not be created',
-              null,
-              'REJECT',
-              400,
-            );
-          }
-          const newInterview: InterviewAttributes = {
-            requisitionID,
-            applicationID,
-            roundNumber,
-            roundName,
-            interviewStartTime: startTime,
-            interviewEndTime: endTime,
-            date,
-            interviewLink,
-            interviewer: panelist,
-            createdBy: createdBy,
-            updatedBy: updatedBy,
-          };
-          const response = await service.createInterview(newInterview);
-          if (!response) {
-            return res.error(
-              'Error while creating Interview',
-              null,
-              'INTERNAL_SERVER_ERROR',
-              500,
-            );
-          }
-          const panelistEmail = panelist;
-          const emailSubject = 'Interview Schedule';
-          const panelistEmailParts = panelist.split('@');
-          const panelistName =
-            panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
-          const emailBody = `<p>Hello ${panelistName},</p><p>You have been scheduled for an interview. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${date}</p><p>Time: ${startTime} - ${endTime}</p>`;
-          //Don't use async in the below function as it should be async function
-          sendEmail(panelistEmail, emailSubject, emailBody);
-          return res.success(
-            'Interview created successfully and email has been send to panelist',
-            response,
-            200,
+  router.post(
+    '/',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const role = (req as any)?.user?.role;
+        const createdBy = (req as any)?.user?.email ?? '';
+        const updatedBy = (req as any)?.user?.email ?? '';
+        if (role !== roles.HR_RECRUITER) {
+          return res.error(
+            'You are not authorized to schedule Interview',
+            null,
+            'Unauthorized',
+            401,
           );
-        } catch (error) {
-          next(error);
         }
-      },
-    );
-    router.get(
-      '/:interviewID',
-      auth,
-      async (req: Request, res: Response, next: NextFunction) => {
-        try {
-          const role = (req as any)?.user?.role;
-          if (role !== roles.HR_RECRUITER && role !== roles.PANELIST) {
-            return res.error('Unauthorized Access', null, 'Unauthorized', 401);
-          }
-          const interviewId: string = req?.params?.interviewID ?? '';
-          const interviewDetailsResponse =
-            await service.getInterviewDetails(interviewId);
-          const interviewDetails =
-            interviewDetailsResponse?.interviewDetails ?? {};
-          const feedbackDetails =
-            interviewDetailsResponse?.feedbackDetails ?? {};
-          const applicationID = interviewDetails.applicationID;
-          const applicationDetails =
-            await applicationRepository.readById(applicationID);
-          const skillsArray = applicationDetails?.skills ?? [];
-          const skillRating: any = {};
+        const {
+          requisitionID,
+          applicationID,
+          roundNumber,
+          roundName,
+          startTime,
+          endTime,
+          date,
+          interviewLink,
+          panelist,
+        } = req.body;
+        const errorValidation = interviewSchema?.validate(req.body, {
+          allowUnknown: true,
+        });
+        if (errorValidation?.error) {
+          return res.error(
+            'Invalid Input or missing required fields',
+            null,
+            'IN-PO-1',
+            400,
+          );
+        }
+        const application = await applicationRepository.readById(applicationID);
+        if (
+          application?.applicationStatus === applicationStatus.SCREEN_REJECT ||
+          application?.applicationStatus === applicationStatus.REJECT ||
+          application?.applicationStatus === applicationStatus.SCREENING
+        ) {
+          return res.error(
+            'Interview can not be created',
+            null,
+            'IN-PO-2',
+            400,
+          );
+        }
+        const newInterview: InterviewAttributes = {
+          requisitionID,
+          applicationID,
+          roundNumber,
+          roundName,
+          interviewStartTime: startTime,
+          interviewEndTime: endTime,
+          date,
+          interviewLink,
+          interviewer: panelist,
+          createdBy: createdBy,
+          updatedBy: updatedBy,
+        };
+        const response = await service.createInterview(newInterview);
+        if (!response) {
+          return res.error(
+            'Error while creating Interview',
+            null,
+            'IN-PO-3',
+            500,
+          );
+        }
+        const createFeedbackResponse = await feedbackRepository.create({
+          interviewID: response?.interviewID ?? '',
+          applicationID,
+          roundName,
+          roundNumber,
+          feedback: {
+            questionAsked: '',
+            answers: '',
+            skillScores: {},
+          },
+          overallRemarks: '',
+          feedbackStatus: 'PENDING',
+          createdBy,
+        });
+        if (!createFeedbackResponse) {
+          return res.error(
+            'Error while creating Feedback',
+            null,
+            'IN-PO-4',
+            500,
+          );
+        }
+        const panelistEmail = panelist;
+        const emailSubject = 'Interview Schedule';
+        const panelistEmailParts = panelist.split('@');
+        const panelistName =
+          panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+        const emailBody = `<p>Hello ${panelistName},</p><p>You have been scheduled for an interview. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${date}</p><p>Time: ${startTime} - ${endTime}</p>`;
+        //Don't use async in the below function as it should be async function
+        sendEmail(panelistEmail, emailSubject, emailBody);
+        return res.success(
+          'Interview created successfully and email has been send to panelist',
+          response,
+          200,
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  router.get(
+    '/:interviewID',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const role = (req as any)?.user?.role;
+        if (role !== roles.HR_RECRUITER && role !== roles.PANELIST) {
+          return res.error('Unauthorized Access', null, 'Unauthorized', 401);
+        }
+        const interviewId: string = req?.params?.interviewID ?? '';
+        const interviewDetailsResponse =
+          await service.getInterviewDetails(interviewId);
+        const interviewDetails =
+          interviewDetailsResponse?.interviewDetails ?? {};
+        const feedbackDetails = interviewDetailsResponse?.feedbackDetails ?? {};
+        const applicationID = interviewDetails.applicationID;
+        const applicationDetails =
+          await applicationRepository.readById(applicationID);
+        const skillsArray = applicationDetails?.skills ?? [];
+        const skillRating: any = {};
 
-          skillsArray.forEach((skill) => {
-            skillRating[skill] = 0;
-          });
-          const response = {
-            ...(interviewDetails?.dataValues ?? {}),
-            ...(feedbackDetails?.dataValues ?? { feedbackStatus: 'PENDING' }),
-            skillRating,
-            candidateName: applicationDetails?.name ?? '',
-            skills: skillsArray,
-          };
-          return res.success(
-            'Interview details fetched successfully',
-            response,
-            200,
-          );
-        } catch (error) {
-          next(error);
-        }
-      },
-    );
-    return router;
+        skillsArray.forEach((skill) => {
+          skillRating[skill] = 0;
+        });
+        const response = {
+          ...(interviewDetails?.dataValues ?? {}),
+          ...(feedbackDetails?.dataValues ?? { feedbackStatus: 'PENDING' }),
+          skillRating,
+          candidateName: applicationDetails?.name ?? '',
+          skills: skillsArray,
+        };
+        return res.success(
+          'Interview details fetched successfully',
+          response,
+          200,
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  return router;
 }
 
 export default interview;

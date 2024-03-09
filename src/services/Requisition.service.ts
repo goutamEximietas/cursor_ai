@@ -25,7 +25,6 @@ class RequisitionService {
     message: string,
   ): Promise<string | IRequisition | undefined> {
     const requisitionToUpdate = await this.repository.readById(requisitionID);
-    console.log({ requisitionStatus });
     if (!requisitionToUpdate) {
       return undefined;
     }
@@ -60,7 +59,6 @@ class RequisitionService {
         return Promise.resolve('HR has already updated the status');
       }
     } else if (role === roles.BU_OWNER) {
-      console.log('enterd');
       if (requisitionToUpdate.buApprovalStatus === approvalStatus.PENDING) {
         requisitionToUpdate.buApprovalStatus = status;
       } else {
@@ -99,7 +97,6 @@ class RequisitionService {
     } else if (statusArray.includes('PENDING')) {
       return this.repository.update(requisitionToUpdate);
     } else {
-      console.log('reject');
       requisitionToUpdate.requisitionStatus = approvalStatus.APPROVED as any;
     }
     return this.repository.update(requisitionToUpdate);

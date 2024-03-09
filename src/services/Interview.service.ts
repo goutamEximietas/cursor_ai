@@ -7,6 +7,15 @@ import { applicationStatus } from '../utils/constants.utils';
 // import { feedbackStatus } from '../utils/constants.utils';
 // import RequisitionRepository from '../database/repositories/RequisitionRepository';
 
+export interface IFeedbackUpdate {
+  interviewID: number;
+  applicationID: number;
+  roundName: string;
+  roundNumber: number;
+  feedback: Record<string, any>;
+  overallRemarks: string;
+  feedbackStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+}
 class InterviewService {
   private repository: InteviewRepository = new InteviewRepository();
   private feedbackRepository: FeedbackRepository = new FeedbackRepository();
@@ -74,7 +83,7 @@ class InterviewService {
     pageSize: number,
   ): Promise<any> {
     try {
-      this.validatePaginationParameters(page, pageSize);
+      // this.validatePaginationParameters(page, pageSize);
       const startIndex = (page - 1) * pageSize;
       const endIndex = startIndex + pageSize;
       const panelistInterviews =
@@ -92,6 +101,7 @@ class InterviewService {
       const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
       return paginatedResult;
     } catch (error) {
+      console.log({ error });
       throw new Error('Failed to fetch interview details: ');
     }
   }
@@ -99,8 +109,13 @@ class InterviewService {
     page: number,
     pageSize: number,
   ): Promise<void> {
-    if (isNaN(page) || isNaN(pageSize) || page <= 0 || pageSize <= 0) {
-      throw { statusCode: 400, message: 'Invalid pagination parameters' };
+    try {
+      if (isNaN(page) || isNaN(pageSize) || page <= 0 || pageSize <= 0) {
+        throw { statusCode: 400, message: 'Invalid pagination parameters' };
+      }
+      return;
+    } catch (err) {
+      throw err;
     }
   }
   async getFeedbackForApplication(applicationID: string): Promise<any> {
@@ -123,7 +138,6 @@ class InterviewService {
     feedback,
     overallRemarks,
     feedbackStatus,
-    createdAt,
     createdBy,
   }: FeedbackAttributes) {
     const newFeedback: FeedbackAttributes = {
@@ -134,7 +148,6 @@ class InterviewService {
       feedback,
       overallRemarks,
       feedbackStatus,
-      createdAt,
       createdBy,
     };
 
@@ -180,7 +193,7 @@ class InterviewService {
       const feedbackDetails = await this.readFeedbackByInterviewId(
         Number(interviewDetails.interviewID),
       );
-      return {interviewDetails,feedbackDetails};
+      return { interviewDetails, feedbackDetails };
     } catch (error: any) {
       throw error;
     }
@@ -206,6 +219,9 @@ class InterviewService {
   ): Promise<InterviewAttributes | undefined> {
     return this.repository.getInterviewById(id);
   }
+  public updateFeedback(data: FeedbackAttributes) {
+    return this.repository.updateFeedback(data);
+  }
 }
 
-  export default InterviewService;
+export default InterviewService;
