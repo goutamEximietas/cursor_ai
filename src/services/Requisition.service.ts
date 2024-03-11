@@ -170,6 +170,7 @@ class RequisitionService {
         businessUnit: {
           [Op.in]: businessUnits,
         },
+        requisitionStatus: requisitionStatus.PENDING,
       };
       paginatedData = await this.repository.findRequisitionWithWhereClause(
         pageSize,
