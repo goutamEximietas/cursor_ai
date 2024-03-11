@@ -154,7 +154,7 @@ function user() {
               // sameSite: 'strict',
             });
             res.redirect(
-              `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
+              `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}/home`,
             );
           }else{
             res.error('Login Failed', null, 'UR-AUTH-1',401);
