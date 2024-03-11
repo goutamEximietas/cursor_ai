@@ -1,64 +1,98 @@
 import { ApplicationAttributes,ApplicationModel } from '../models/Application.models';
 import Repository from '../repository';
 
-class ApplicationRepository implements Repository<ApplicationAttributes, string> {
-  read(): Promise<ApplicationAttributes[]|undefined> {
+class ApplicationRepository
+  implements Repository<ApplicationAttributes, string>
+{
+  read(): Promise<ApplicationAttributes[] | undefined> {
     throw new Error('Method not implemented.');
   }
   async readById(id: string): Promise<ApplicationAttributes | undefined> {
-    const application = await ApplicationModel.findOne({where:{applicationID:id}});
-    if(application){
+    const application = await ApplicationModel.findOne({
+      where: { applicationID: id },
+    });
+    if (application) {
       return application as any;
-    }else{
+    } else {
       return undefined;
     }
   }
-  async readByStatus(status:string,id:string,page:number,pageSize:number): Promise<ApplicationAttributes | undefined> {
+  async readByStatus(
+    status: string,
+    id: string,
+    page: number,
+    pageSize: number,
+  ): Promise<ApplicationAttributes | undefined> {
     let paginatedData = [];
     const offset = (page - 1) * pageSize;
-    paginatedData = await ApplicationModel.findAll({limit: pageSize,
-      offset: offset,where:{applicationStatus:status,requisitionID:id}});
-    if(paginatedData){
+    paginatedData = await ApplicationModel.findAll({
+      limit: pageSize,
+      offset: offset,
+      where: { applicationStatus: status, requisitionID: id },
+    });
+    if (paginatedData) {
       return paginatedData as any;
-    }else{
+    } else {
       return undefined;
     }
   }
-  async create(entity: ApplicationAttributes): Promise<ApplicationAttributes|undefined> {
+  async create(
+    entity: ApplicationAttributes,
+  ): Promise<ApplicationAttributes | undefined> {
     const response = await ApplicationModel.create(entity as any);
-    if(response){
+    if (response) {
       return response.toJSON() as ApplicationAttributes;
-    }else{
+    } else {
       return undefined;
     }
   }
-  update(entity: ApplicationAttributes): Promise<ApplicationAttributes | undefined> {
-    throw Error("Not Implemented");
+  update(
+    entity: ApplicationAttributes,
+  ): Promise<ApplicationAttributes | undefined> {
+    throw Error('Not Implemented');
   }
-  async updateStatus(id: string,status:string,prevStatus:string,email:string): Promise<ApplicationAttributes | undefined> {
-    const updateApplication = await ApplicationModel.update({applicationStatus:status,updatedBy:email},{where:{applicationID:id}});
-    if(updateApplication){
+  async updateStatus(
+    id: string,
+    status: string,
+    email: string,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = await ApplicationModel.update(
+      { applicationStatus: status, updatedBy: email },
+      { where: { applicationID: id } },
+    );
+    if (updateApplication) {
       return updateApplication as any;
-    }else{
+    } else {
       return undefined;
     }
   }
-  async readByRequisitionId(requisitionID:string,page:number,pageSize:number): Promise<ApplicationAttributes | undefined>{
+  async readByRequisitionId(
+    requisitionID: string,
+    page: number,
+    pageSize: number,
+  ): Promise<ApplicationAttributes | undefined> {
     let paginatedData = [];
     const offset = (page - 1) * pageSize;
-    paginatedData = await ApplicationModel.findAll({limit: pageSize,
-      offset: offset,where:{requisitionID}});
-    if(paginatedData){
+    paginatedData = await ApplicationModel.findAll({
+      limit: pageSize,
+      offset: offset,
+      where: { requisitionID },
+    });
+    if (paginatedData) {
       return paginatedData as any;
-    }else{
+    } else {
       return undefined;
     }
   }
   delete(entity: ApplicationAttributes): ApplicationAttributes {
     throw new Error('Method not implemented.');
   }
-  async getApplicantNameById(applicationID: number): Promise<string | undefined> {
-    const application = await ApplicationModel.findOne({ where: { applicationID } });
+  async getApplicantNameById(
+    applicationID: number,
+  ): Promise<string | undefined> {
+    const application = await ApplicationModel.findOne({
+      where: { applicationID },
+    });
 
     if (application) {
       const appAttributes = application.toJSON() as ApplicationAttributes;
@@ -67,9 +101,11 @@ class ApplicationRepository implements Repository<ApplicationAttributes, string>
       return undefined;
     }
   }
-  async readNumberOfApplicationsByRequisitionID(requisitionID:string): Promise<any>{
+  async readNumberOfApplicationsByRequisitionID(
+    requisitionID: string,
+  ): Promise<any> {
     const numberOfApplications = await ApplicationModel.count({
-      where: { requisitionID }
+      where: { requisitionID },
     });
     return numberOfApplications;
   }

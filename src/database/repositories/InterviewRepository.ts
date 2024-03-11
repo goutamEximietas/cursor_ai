@@ -3,7 +3,9 @@ import { Interview,InterviewAttributes } from '../models/Interview.models';
 import { Feedback, FeedbackAttributes } from '../models/Feedback.models';
 import { feedbackStatus } from '../../utils/constants.utils';
 
-export class InteviewRepository implements Repository<InterviewAttributes, string> {
+export class InteviewRepository
+  implements Repository<InterviewAttributes, string>
+{
   update(
     entity: InterviewAttributes,
   ): Promise<InterviewAttributes | undefined> {
@@ -120,22 +122,21 @@ export class InteviewRepository implements Repository<InterviewAttributes, strin
     }
   }
 
-  async updateFeedback(data: FeedbackAttributes) {
-    const feedbackDetails = await Feedback.findOne({
-      where: {
-        applicationID: data.applicationID,
-        interviewID: data.interviewID,
-      },
-    });
+  // async updateFeedback(data: FeedbackAttributes) {
+  //   const feedbackDetails = await Feedback.findOne({
+  //     where: {
+  //       applicationID: data.applicationID,
+  //       interviewID: data.interviewID,
+  //     },
+  //   });
 
-    if (feedbackDetails) {
-      Object.assign(feedbackDetails ?? {}, data);
-      const updatedDetails = await feedbackDetails?.save();
-      return updatedDetails;
-    } else {
-      return undefined;
-    }
-  }
+  //   if (feedbackDetails) {
+  //     const updatedDetails = await feedbackDetails?.save();
+  //     return updatedDetails;
+  //   } else {
+  //     return undefined;
+  //   }
+  // }
   async getInterviewById(id: string): Promise<InterviewAttributes | undefined> {
     const interviewDetails = Interview.findOne({
       where: {

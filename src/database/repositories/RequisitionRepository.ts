@@ -76,6 +76,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: {
         ...where,
       },
+      order: [['createdAt', 'ASC']],
     });
   }
 

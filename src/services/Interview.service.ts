@@ -68,7 +68,6 @@ class InterviewService {
         await this.applicationRepository.updateStatus(
           applicationID as any,
           newApplicationStatus,
-          application?.applicationStatus as any,
           updatedBy as any,
         );
       }
@@ -129,7 +128,7 @@ class InterviewService {
       throw { statusCode: 400, message: 'ApplicationId not found' };
     }
   }
-  async createFeedback({
+  async updateFeedback({
     interviewID,
     applicationID,
     roundName,
@@ -138,45 +137,50 @@ class InterviewService {
     overallRemarks,
     feedbackStatus,
     createdBy,
+    feedbackID,
   }: FeedbackAttributes) {
-    const newFeedback: FeedbackAttributes = {
-      interviewID,
-      applicationID,
-      roundName,
-      roundNumber,
-      feedback,
-      overallRemarks,
-      feedbackStatus,
-      createdBy,
-    };
+    try {
+      const newFeedback: FeedbackAttributes = {
+        interviewID,
+        applicationID,
+        roundName,
+        roundNumber,
+        feedback,
+        overallRemarks,
+        feedbackStatus,
+        createdBy,
+      };
 
-    const feedbackData = await this.feedbackRepository.create(newFeedback);
-    let updatedApplicationStatus = '';
-    const applicationDetails = await this.applicationRepository.readById(
-      applicationID as any,
-    );
-    if (roundNumber === undefined) {
-      if (feedbackData.feedbackStatus === 'APPROVED') {
-        updatedApplicationStatus = applicationStatus.OFFERED;
+      const feedbackData = { ...newFeedback };
+      let updatedApplicationStatus = '';
+      if (roundNumber === undefined) {
+        if (feedbackData.feedbackStatus === 'APPROVED') {
+          updatedApplicationStatus = applicationStatus.OFFERED;
+        } else {
+          updatedApplicationStatus = applicationStatus.OFFER_DECLINED;
+        }
       } else {
-        updatedApplicationStatus = applicationStatus.OFFER_DECLINED;
+        if (feedbackData.feedbackStatus === 'APPROVED') {
+          updatedApplicationStatus = `IIP${roundNumber}APPROVE`;
+        } else if (feedbackData.feedbackStatus === 'REJECTED') {
+          updatedApplicationStatus = applicationStatus.REJECT;
+        }
       }
-    } else {
-      if (feedbackData.feedbackStatus === 'APPROVED') {
-        updatedApplicationStatus = `IIP${roundNumber}APPROVE`;
-      } else if (feedbackData.feedbackStatus === 'REJECTED') {
-        updatedApplicationStatus = applicationStatus.REJECT;
+      if (updatedApplicationStatus) {
+        await this.applicationRepository.updateStatus(
+          applicationID as any,
+          updatedApplicationStatus,
+          createdBy as any,
+        );
       }
-    }
-    if (updatedApplicationStatus) {
-      await this.applicationRepository.updateStatus(
-        applicationID as any,
-        updatedApplicationStatus,
-        applicationDetails?.applicationStatus as any,
-        createdBy as any,
+      const updateFeedbackResponse = await this.feedbackRepository.updateById(
+        feedbackID,
+        newFeedback,
       );
+      return updateFeedbackResponse;
+    } catch (err) {
+      throw err;
     }
-    return feedbackData;
   }
   public readFeedbackByInterviewId(
     interviewID: number,
@@ -217,9 +221,6 @@ class InterviewService {
     id: string,
   ): Promise<InterviewAttributes | undefined> {
     return this.repository.getInterviewById(id);
-  }
-  public updateFeedback(data: FeedbackAttributes) {
-    return this.repository.updateFeedback(data);
   }
 }
 

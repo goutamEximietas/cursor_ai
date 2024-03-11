@@ -103,7 +103,12 @@ function application() {
             }
             if(role===roles?.HIRING_MANAGER && email===hiringManagerEmail){
                 if((status===applicationStatus?.SCREEN_SELECT || status===applicationStatus?.SCREEN_REJECT )&& application?.applicationStatus===applicationStatus?.SCREENING){                    
-                    const updatedApplicationStatus = await applicationService.updateApplication(applicationID,status,application.applicationStatus,email);
+                    const updatedApplicationStatus =
+                      await applicationService.updateApplication(
+                        applicationID,
+                        status,
+                        email,
+                      );
                     if(!updatedApplicationStatus){
                         return res.error("Error in updating application", null, 'AP-RO-11', 500);
                     }
@@ -113,10 +118,15 @@ function application() {
                 }
             }else if(role===roles?.HR_RECRUITER && email===hrRecruiterEmail){
                 if(status===applicationStatus?.DID_NOT_JOIN && application?.applicationStatus===applicationStatus?.OFFERED){
-                    const updatedApplication = await applicationService.updateApplication(applicationID,status,application?.applicationStatus??"",email);
+                    const updatedApplication = await applicationService.updateApplication(applicationID,status,email);
                     res.success("Updated successfully",updatedApplication,200);
                 }else if(status===applicationStatus.JOINED && application?.applicationStatus===applicationStatus.OFFERED){
-                    const updatedApplication = await applicationService.updateApplication(applicationID,status,application?.applicationStatus??"",email);
+                    const updatedApplication =
+                      await applicationService.updateApplication(
+                        applicationID,
+                        status,
+                        email,
+                      );
                     if(!updatedApplication){
                         return res.error("Error in updating Application", null, 'AP-RO-13', 500);
                     }

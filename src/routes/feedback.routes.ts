@@ -22,6 +22,7 @@ function feedback() {
           feedback,
           overallRemarks,
           feedbackStatus,
+          feedbackID,
         } = req.body;
         const errorValidation = feedbackSchema?.validate(req.body, {
           allowUnknown: true,
@@ -42,8 +43,9 @@ function feedback() {
           feedback,
           overallRemarks,
           feedbackStatus,
+          feedbackID,
         };
-        const savedFeedback = await service.updateFeedback(feedbackData);
+        const savedFeedback = await service.updateFeedback({ ...feedbackData });
         if (!savedFeedback) {
           return res.error(
             'Error while creating Feedback',
