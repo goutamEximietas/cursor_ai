@@ -162,7 +162,7 @@ function user() {
               refreshTokenResponse?.data?.token ?? '',
               {
                 // httpOnly: true,
-                maxAge: 3600 * 60,
+                maxAge: 3600 * 1000 * 24 * 4, //4days
                 domain: DOMAIN_NAME,
                 secure: true,
                 // sameSite: 'strict',
@@ -170,7 +170,7 @@ function user() {
             );
             res.cookie('accessToken', accessTokenResponse?.data?.token ?? '', {
               // httpOnly: true,
-              maxAge: 3600 * 60,
+              maxAge: 3600 * 1000 * 24 * 4, //4days
               domain: DOMAIN_NAME,
               secure: true,
               // sameSite: 'strict',

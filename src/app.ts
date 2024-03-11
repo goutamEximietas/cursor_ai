@@ -66,8 +66,16 @@ function App(params: IApp): Express {
   app.use('/candidates',candidatesRoute());
   app.use('/master',masterRoutes());
 
-
-  app.use('/', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+  // Swagger documentation route
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+  // 404 Error handling
+  app.use((req, res, next) => {
+    if (req.originalUrl === '/') {
+      res.redirect('/api-docs');
+    }else{
+      res.status(404).send("404 Page Not Found");
+    }
+  });
 
   // post-route middlewares
   app.use(ErrorResponseHandler);

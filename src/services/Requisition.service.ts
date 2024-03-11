@@ -88,6 +88,8 @@ class RequisitionService {
         'Your role doesnot have sufficient access to update this',
       );
     }
+    requisitionToUpdate.updatedBy = email;
+    requisitionToUpdate.updatedAt = new Date();
     const statusArray = [];
     statusArray.push(requisitionToUpdate.hrApprovalStatus);
     statusArray.push(requisitionToUpdate.buApprovalStatus);
@@ -204,6 +206,7 @@ class RequisitionService {
   public async assignHrRecruiter(
     requisitionID: string,
     hrRecruiter: string,
+    email: string
   ): Promise<IRequisition | string | undefined> {
     const requisitionToUpdate: IRequisition | undefined =
       await this.repository.readById(requisitionID);
@@ -211,7 +214,7 @@ class RequisitionService {
     if (!requisitionToUpdate) {
       return undefined;
     }
-    return this.repository.assignHrRecruiter(requisitionToUpdate, hrRecruiter);
+    return this.repository.assignHrRecruiter(requisitionToUpdate, hrRecruiter,email);
   }
   public getDetails(role: string) {
     return this.userRepository.getEmailAndName(role);

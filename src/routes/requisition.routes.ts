@@ -75,19 +75,14 @@ function requisition() {
             400,
           );
         }
-        const { status, message } = value ?? { status: '', message: '' };
-        const response: IRequisition | undefined | string =
-          await service.updateStatus(
-            requisitionID,
-            status,
-            role,
-            email,
-            message,
-          );
-
-        if (typeof response === 'string') {
-          return res.error(response, undefined, undefined, 409);
-        }
+        const {status,message} = value??{status:"",message:""};
+      const response: IRequisition | undefined | string = await service.updateStatus(requisitionID,status,role,email,message);
+      if (response === undefined) { //when no requisition present and we are updating
+        return res.error("Requisition with this ID not found",{},undefined,400);
+      }
+      if (typeof response=== 'string'){
+        return res.error(response,undefined,undefined,409)
+      }
 
         return res.success('Requisition status updated successfully', response);
       } catch (err: any) {
@@ -240,7 +235,7 @@ function requisition() {
 
         const { hrRecruiter } = value??{hrRecruiter:""}; 
 
-        const response:IRequisition | string |undefined = await service.assignHrRecruiter(requisitionID,hrRecruiter);
+        const response:IRequisition | string |undefined = await service.assignHrRecruiter(requisitionID,hrRecruiter,email);
          
         if (typeof response ==='string'){
             return res.error(response,undefined,'REQUISITIONS-PATCHHR',500)

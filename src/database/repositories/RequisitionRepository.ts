@@ -138,7 +138,8 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async assignHrRecruiter(
     requisitionToUpdate: IRequisition,
     hrRecruiter: string,
-  ): Promise<IRequisition | string | undefined> {
+    email: string
+  ): Promise<IRequisition | string | undefined> {  
     if (requisitionToUpdate.requisitionStatus === requisitionStatus.APPROVED) {
       requisitionToUpdate.requisitionStatus = requisitionStatus.ACTIVE as any;
       requisitionToUpdate.hrRecruiter = hrRecruiter;
@@ -149,6 +150,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     } else {
       return Promise.resolve('Requisition is not yet approved');
     }
+    requisitionToUpdate.updatedBy = email;
     await (requisitionToUpdate as any).save();
 
     return requisitionToUpdate as IRequisition;
