@@ -30,7 +30,7 @@ function feedback() {
           return res.error(
             'Invalid Input or missing required fields',
             errorValidation?.error,
-            'MISSING-FIELDS-1',
+            'FB-FIELDS-1',
             400,
           );
         }

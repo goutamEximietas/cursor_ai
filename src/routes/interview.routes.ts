@@ -152,9 +152,12 @@ function interview() {
         skillsArray.forEach((skill) => {
           skillRating[skill] = 0;
         });
+        console.log({ data: feedbackDetails?.dataValues });
         const response = {
           ...(interviewDetails?.dataValues ?? {}),
-          ...(feedbackDetails?.dataValues ?? { feedbackStatus: 'PENDING' }),
+          ...(feedbackDetails?.dataValues ?? {
+            feedbackStatus: 'PENDING',
+          }),
           skillRating,
           candidateName: applicationDetails?.name ?? '',
           skills: skillsArray,

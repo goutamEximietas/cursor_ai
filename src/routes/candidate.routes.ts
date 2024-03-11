@@ -39,7 +39,7 @@ function candidate() {
           return res.error(
             'Invalid Input or missing required fields',
             null,
-            'INPUT_ERROR',
+            'CR-POST-1',
             400,
           );
         }
@@ -260,7 +260,7 @@ function candidate() {
           return res.error(
             'Invalid Input or missing required fields',
             null,
-            'INPUT_ERROR',
+            'CR-PUT-1',
             400,
           );
         }

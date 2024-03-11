@@ -98,7 +98,6 @@ export class InteviewRepository implements Repository<InterviewAttributes, strin
         interviewID: interviewID,
       },
     });
-    console.log({ response });
     if (response) {
       return response as any;
     } else {

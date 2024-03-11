@@ -101,7 +101,6 @@ class InterviewService {
       const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
       return paginatedResult;
     } catch (error) {
-      console.log({ error });
       throw new Error('Failed to fetch interview details: ');
     }
   }
