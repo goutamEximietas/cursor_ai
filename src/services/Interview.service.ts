@@ -161,9 +161,9 @@ class InterviewService {
         }
       } else {
         if (feedbackData.feedbackStatus === 'APPROVED') {
-          updatedApplicationStatus = `IIP${roundNumber}APPROVE`;
+          updatedApplicationStatus = `IIP${roundNumber}-SELECTED`;
         } else if (feedbackData.feedbackStatus === 'REJECTED') {
-          updatedApplicationStatus = applicationStatus.REJECT;
+          updatedApplicationStatus = "REJECTED";
         }
       }
       if (updatedApplicationStatus) {
