@@ -24,6 +24,7 @@ require('dotenv').config();
 import cookieParser from 'cookie-parser';
 import { DOMAIN_NAME } from './utils/constants.utils';
 import logger from './logger';
+import { fetchPanelistEmails } from './utils/functions.utils';
 
 
 interface IApp {
@@ -79,6 +80,8 @@ function App(params: IApp): Express {
 
   // post-route middlewares
   app.use(ErrorResponseHandler);
+  // store panelists in an array when server starts
+  fetchPanelistEmails();
 
   // logger.error("error");
   logger.warn("warn");

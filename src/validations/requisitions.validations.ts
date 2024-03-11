@@ -13,7 +13,9 @@ export const requisitionSchema = Joi.object({ //validating the request fields of
   businessUnit: Joi.string().required(),
   minExperience:Joi.number().required(),
   maxExperience:Joi.number().required(),
-  panelists: Joi.array().items(Joi.string()),
+  panelists: Joi.array().items(
+    Joi.string().email({ tlds: { allow: false } }).regex(/^[^\s@]+@eximietas\.design$/)
+  ),
   interviewRounds: Joi.array().items(Joi.string()),
   location: Joi.array().items(Joi.string()),
   });

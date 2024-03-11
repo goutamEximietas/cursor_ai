@@ -15,7 +15,7 @@ function masterRoutes(){
             const skillData = skills.map((skillIndex)=>skillIndex.skill)
             res.status(200).json({
                 success:true,
-                message:"Skills fetched succesfuly",
+                message:"Skills fetched successfully",
                 skills:skillData
             });
 
@@ -30,7 +30,7 @@ function masterRoutes(){
             const jobDetails = await JobDetails.findAll();
             res.status(200).json({
                 success:true,
-                message:"Job Details fetched succesfuly",
+                message:"Job Details fetched successfully",
                 jobDetails
             });
         } catch (error) {

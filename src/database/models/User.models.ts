@@ -1,6 +1,7 @@
 // Import necessary modules and types from Sequelize and Sequelize DataTypes
 import { DataTypes } from 'sequelize';
 import {sequelize} from '../connection.database';
+import { fetchPanelistEmails } from '../../utils/functions.utils';
 // Define the interface for the User model attributes
 export interface UserAttributes {
   email: string;
@@ -42,3 +43,6 @@ export const User = sequelize.define('User', {
   timestamps: false
 });
 
+User.afterCreate(async (user, options) => {
+  fetchPanelistEmails();
+});

@@ -83,11 +83,7 @@ class RequisitionService {
           return Promise.resolve('BU has already updated the status');
         }
       }
-    } else {
-      return Promise.resolve(
-        'Your role doesnot have sufficient access to update this',
-      );
-    }
+    } 
     requisitionToUpdate.updatedBy = email;
     requisitionToUpdate.updatedAt = new Date();
     const statusArray = [];
