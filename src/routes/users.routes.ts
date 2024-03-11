@@ -62,34 +62,38 @@ function user() {
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
     }),
   );
- 
 
   router.get(
     '/user/authentication',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         if ((req as any).isAuthenticated()) {
-          const userProfile = (req as any)?.user??"";
-          if(!userProfile){
-            return res.error("Unable to read user profile", null, 'UR-1', 500);
+          const userProfile = (req as any)?.user ?? '';
+          if (!userProfile) {
+            return res.error('Unable to read user profile', null, 'UR-1', 500);
           }
-          const userEmail = userProfile?.email??"";
-          if(!userEmail){
-            return res.error("Email is unable to fetch", null, 'UR-2', 500);
+          const userEmail = userProfile?.email ?? '';
+          if (!userEmail) {
+            return res.error('Email is unable to fetch', null, 'UR-2', 500);
           }
           let userDetails = await service.readUser(userEmail);
           if (!userDetails) {
             userDetails = await service.createUser(userProfile);
-            if(!userDetails){
-              return res.error("Unable to create a User", null, 'UR-3', 500);
+            if (!userDetails) {
+              return res.error('Unable to create a User', null, 'UR-3', 500);
             }
           }
-          const email = (userDetails as any)?.email??"";
-          const role = (userDetails as any)?.role??"";
-          const isUserValid = (userDetails as any)?.isUserValid??"";
-          const name = (userDetails as any)?.name??"";
-          if(!email||!role||!isUserValid||!name){
-            return res.error("Unable to fetch something from User Details", null, 'UR-4', 500);
+          const email = (userDetails as any)?.email ?? '';
+          const role = (userDetails as any)?.role ?? '';
+          const isUserValid = (userDetails as any)?.isUserValid ?? '';
+          const name = (userDetails as any)?.name ?? '';
+          if (!email || !role || !isUserValid || !name) {
+            return res.error(
+              'Unable to fetch something from User Details',
+              null,
+              'UR-4',
+              500,
+            );
           }
           const payload: UserAttributes = {
             email: email,
@@ -99,21 +103,31 @@ function user() {
           };
           const accessTokenResponse = generateJWTToken({
             payload,
-            secret: envConfiguration?.JWT_SECRET??"",
+            secret: envConfiguration?.JWT_SECRET ?? '',
             type: 'access',
           });
-          if (!accessTokenResponse?.success??"") {
-            return res.error('Unable to generate access token', null, 'UR-5', 500);
+          if (!accessTokenResponse?.success ?? '') {
+            return res.error(
+              'Unable to generate access token',
+              null,
+              'UR-5',
+              500,
+            );
           }
           const refreshTokenResponse = generateJWTToken({
             payload,
-            secret: envConfiguration?.REFRESH_TOKEN_SECRET??"",
+            secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? '',
             type: 'refresh',
           });
-          if (!refreshTokenResponse?.success??"") {
-            return res.error('Unable to generate refresh token', null, 'UR-6', 500);
+          if (!refreshTokenResponse?.success ?? '') {
+            return res.error(
+              'Unable to generate refresh token',
+              null,
+              'UR-6',
+              500,
+            );
           }
-          userDetails?.token?.push(refreshTokenResponse?.data?.token??"");
+          userDetails?.token?.push(refreshTokenResponse?.data?.token ?? '');
           const response: Promise<UserAttributes | undefined> =
             service.updateUser(userDetails as any);
           if (!response) {
@@ -121,34 +135,42 @@ function user() {
           }
           const domainName = req.hostname;
           if (domainName.includes('localhost')) {
-            res.header('Authorization', accessTokenResponse?.data?.token??"");
-            res.cookie('refreshToken', refreshTokenResponse?.data?.token??"", {
+            res.header('Authorization', accessTokenResponse?.data?.token ?? '');
+            res.cookie(
+              'refreshToken',
+              refreshTokenResponse?.data?.token ?? '',
+              {
+                // httpOnly: true,
+                maxAge: 3600 * 1000 * 24 * 4, //4days
+                domain: domainName,
+                secure: true,
+                // sameSite: 'strict',
+              },
+            );
+            res.cookie('accessToken', accessTokenResponse?.data?.token ?? '', {
               // httpOnly: true,
-              maxAge: 3600*60,
-              domain: domainName,
-              secure: true,
-              // sameSite: 'strict',
-            });
-            res.cookie('accessToken', accessTokenResponse?.data?.token??"", {
-              // httpOnly: true,
-              maxAge: 3600*60,
+              maxAge: 3600 * 1000 * 24 * 4, //4 days
               domain: domainName,
               secure: true,
               // sameSite: 'strict',
             });
             res.redirect(`http://localhost:3000/`);
           } else if (!domainName.includes('localhost')) {
-            res.header('Authorization', accessTokenResponse?.data?.token??"");
-            res.cookie('refreshToken', refreshTokenResponse?.data?.token??"", {
+            res.header('Authorization', accessTokenResponse?.data?.token ?? '');
+            res.cookie(
+              'refreshToken',
+              refreshTokenResponse?.data?.token ?? '',
+              {
+                // httpOnly: true,
+                maxAge: 3600 * 60,
+                domain: DOMAIN_NAME,
+                secure: true,
+                // sameSite: 'strict',
+              },
+            );
+            res.cookie('accessToken', accessTokenResponse?.data?.token ?? '', {
               // httpOnly: true,
-              maxAge: 3600*60,
-              domain: DOMAIN_NAME,
-              secure: true,
-              // sameSite: 'strict',
-            });
-            res.cookie('accessToken', accessTokenResponse?.data?.token??"", {
-              // httpOnly: true,
-              maxAge: 3600*60,
+              maxAge: 3600 * 60,
               domain: DOMAIN_NAME,
               secure: true,
               // sameSite: 'strict',
@@ -156,11 +178,11 @@ function user() {
             res.redirect(
               `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}/home`,
             );
-          }else{
-            res.error('Login Failed', null, 'UR-AUTH-1',401);
+          } else {
+            res.error('Login Failed', null, 'UR-AUTH-1', 401);
           }
-        }else{
-          res.error('Unauthorized by Google',null,'UR_AUTH-2',401);
+        } else {
+          res.error('Unauthorized by Google', null, 'UR_AUTH-2', 401);
         }
       } catch (err: any) {
         next(err);

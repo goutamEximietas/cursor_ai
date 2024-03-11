@@ -303,11 +303,14 @@ function candidate() {
           await candidateService.getCandidateDetails(candidateID);
         let key = req.body.key;
         if (getCandidateDetails && 'resumeFileKey' in getCandidateDetails) {
-          key = getCandidateDetails.resumeFileKey;
+          key = getCandidateDetails?.resumeFileKey?.key ?? '';
         }
         const getPresignedResponse = await getS3DocumentURL({ Key: key });
+        if (!getPresignedResponse?.data) {
+          throw Error('Cannot create download link');
+        }
         res.success(
-          'Succcessfuuly crated presigned url',
+          'Successfully crated presigned url',
           getPresignedResponse.data,
           200,
         );
