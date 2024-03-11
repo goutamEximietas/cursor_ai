@@ -95,8 +95,7 @@ export const sendEmails = (
             <td>${response.createdAt}</td>
         </tr>
     </table>
-    <p>Please click <a href="https://xceedhire.stovl.co.in/requisition/:${response.requisitionID}">here</a> to approve / reject.</p>
-    <p>-- XceedHire</p>
+    <p>Please click <a href="https://dev.stovl.co.in/ApprovalFlow/${response.requisitionID}">here</a> to approve / reject.</p>    <p>-- XceedHire</p>
     </html>
     `;
 

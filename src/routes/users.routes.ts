@@ -185,6 +185,7 @@ function user() {
           res.error('Unauthorized by Google', null, 'UR_AUTH-2', 401);
         }
       } catch (err: any) {
+        console.log({ 'Login Error': err });
         next(err);
       }
     },
