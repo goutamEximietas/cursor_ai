@@ -13,18 +13,27 @@ function candidates() {
         page = 1,
         pageSize = 10,
         candidateID,
-        experience,
+        noticePeriod,
+        minExperience,
+        maxExperience,
         location,
-      }: { page?: number; pageSize?: number; candidateID?: string|number; experience?: string|number; location?: string } = req?.query??{page:1,pageSize:10,candidateID:null,experience:null,location:""};
+      }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number; location?: string } = req?.query??{page:1,pageSize:10,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,location:""};
 
       const filter: Record<string, any> = {};
       
       if (candidateID) {
         filter.candidateID = typeof candidateID === 'string' ? Number(candidateID) : candidateID;
       }
+           
+      if (noticePeriod) {
+        filter.noticePeriod = typeof noticePeriod === 'string' ? Number(noticePeriod) : noticePeriod;
+      }
 
-      if (experience) {
-        filter.experience = typeof experience === 'string' ? Number(experience) : experience;
+      if (maxExperience) {
+        filter.maxExperience = typeof maxExperience === 'string' ? Number(maxExperience) : maxExperience;
+      }
+      if (minExperience) {
+        filter.minExperience = typeof minExperience === 'string' ? Number(minExperience) : minExperience;
       }
 
       if (location) {

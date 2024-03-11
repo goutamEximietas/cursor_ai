@@ -41,7 +41,7 @@ class CandidateService {
   }
 
   //getting all the candidates
-  async getCandidates(page: number = 1, pageSize: number = 10, filter: Record<string, any> = {}): Promise<any> {
+  async getCandidates(page: number = 1, pageSize: number = 10, filters: Record<string, any> = {}): Promise<any> {
     try {
       const startIndex = (page - 1) * pageSize;
       const endIndex = startIndex + pageSize;
@@ -55,13 +55,20 @@ class CandidateService {
       if (!candidateArray || candidateArray.length === 0) {
         return [];
       }
+      // console.log(filters)
 
       // Apply filtering 
-      const filteredCandidates = filter
-        ? candidateArray.filter(candidate =>
-            Object.entries(filter).every(([key, value]) => candidate[key as keyof typeof candidate] === value)
-          )
-        : candidateArray;
+      const filteredCandidates = candidateArray.filter(candidate => {
+        return Object.entries(filters).every(([key, value]) => {
+          if (key === 'minExperience') {
+            return candidate.experience as any >= value;
+          } else if (key === 'maxExperience') {
+            return candidate.experience as any <= value;
+          } else {
+            return candidate[key as keyof typeof candidate] === value;
+          }
+        });
+      });
 
       const paginatedCandidates = filteredCandidates.slice(startIndex, endIndex);
 
