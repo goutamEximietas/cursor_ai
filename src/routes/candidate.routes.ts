@@ -6,7 +6,7 @@ import auth from './middleware/auth.middleware';
 import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
 import { applicationStatus } from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
-import {sequelize} from "../database/connection.database";
+import { sequelize } from "../database/connection.database";
 import RequisitionService from '../services/Requisition.service';
 
 function candidate() {
@@ -214,6 +214,18 @@ function candidate() {
       }
     },
   );
+  router.get('/:input/exists', auth, async (req: Request, res: Response, next: NextFunction) => {
+    const { input } = req.params;
+    const getDetails = await candidateService.getCandidateDetailsByEmailPhone(input);
+    if (!getDetails) {
+      return res.error('Candidate Does not exist', {
+        status: false
+      },'CA-RO-1', 500);
+    }
+    return res.success("Candidate exists with this input!", {
+      status: true
+    },  200);
+  })
 
   //get api for individual candidates
   router.get(

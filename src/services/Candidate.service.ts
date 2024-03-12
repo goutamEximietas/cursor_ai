@@ -29,6 +29,14 @@ class CandidateService {
     }
 
   }
+  async getCandidateDetailsByEmailPhone(input: string){
+    try {
+      const details=await this.repository.readByEmailPhone(input, input);
+      return details;
+    } catch (error: any) {
+      throw error;
+    }
+  }
   //logic for getting the details of the individual candidate
 
   async getCandidateDetails(candidateID: string) {
