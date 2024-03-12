@@ -8,7 +8,6 @@ import { sendEmails } from '../utils/sendMail.utils';
 import { UserAttributes } from '../database/models/User.models';
 import { createPresignedURLForRequisition, getS3DocumentURL } from '../utils/aws.utils';
 import ApplicationService from '../services/Application.service';
-import { panelistEmails } from '../utils/functions.utils';
 
 
 function requisition() {
@@ -117,11 +116,6 @@ function requisition() {
         );
       }
       const {jobDescriptionFileKey,band,grade,title,skills,businessUnit,panelists,interviewRounds,location,minExperience,maxExperience} = value??{jobDescriptionFileKey:{key:"",type:""}, band:"", grade:"", title:"", skills:[], businessUnit:"",panelists:[],interviewRounds:[],location:"",minExperience:0,maxExperience:0}; 
-      console.log(panelists);
-
-      if(!(panelists.every((panelist: any) => panelistEmails.includes(panelist)))){
-        return res.error("The request body is invalid or missing required fields",'Invalid panelist email.','REQUISITION-POST',400);
-      }
 
       const requisitionObject = {
         jobDescriptionFileKey,

@@ -2,7 +2,6 @@ import RequisitionRepository from '../database/repositories/RequisitionRepositor
 import { IRequisition } from '../database/models/Requisition.models';
 import {
   approvalStatus,
-  requisitionStatus,
   roles,
 } from '../utils/constants.utils';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
@@ -137,9 +136,6 @@ class RequisitionService {
     } else if (role===roles.HEAD_HR ) {
       const where = {
         isRequisitionDeleted: false,
-        requisitionStatus: {
-          [Op.in]: [requisitionStatus.PENDING, requisitionStatus.APPROVED],
-        }
       };
       paginatedData = await this.repository.findRequisitionWithWhereClause(
         pageSize,
@@ -149,7 +145,6 @@ class RequisitionService {
     } else if (roles.FINANCE === role) {
       const where = {
         isRequisitionDeleted: false,
-        requisitionStatus: requisitionStatus.PENDING,
       };
       paginatedData = await this.repository.findRequisitionWithWhereClause(
         pageSize,
@@ -166,7 +161,6 @@ class RequisitionService {
         businessUnit: {
           [Op.in]: businessUnits,
         },
-        requisitionStatus: requisitionStatus.PENDING,
       };
       paginatedData = await this.repository.findRequisitionWithWhereClause(
         pageSize,
