@@ -29,6 +29,8 @@ class ApplicationRepository
       limit: pageSize,
       offset: offset,
       where: { applicationStatus: status, requisitionID: id },
+      order: [["createdAt", "ASC"]],
+
     });
     if (paginatedData) {
       return paginatedData as any;
@@ -77,6 +79,7 @@ class ApplicationRepository
       limit: pageSize,
       offset: offset,
       where: { requisitionID },
+      order: [["createdAt", "ASC"]],
     });
     if (paginatedData) {
       return paginatedData as any;
