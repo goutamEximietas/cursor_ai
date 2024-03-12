@@ -258,12 +258,18 @@ function application() {
                 }                
                 let interviewsDetails:any[] = [];
                 for(const interview of (interviews as InterviewAttributes[])){
-                    const feedbackDetails = await interviewService.readFeedbackByInterviewId(interview.interviewID as any);
-                    let status = "";
-                    if(!feedbackDetails){
-                        status = feedbackStatus.PENDING;
-                    }else{
-                        status = feedbackDetails.feedbackStatus as any;
+                    const feedbackDetails: any =
+                      await interviewService.readFeedbackByInterviewId(
+                        interview.interviewID as any,
+                      );
+                    let status = '';
+                    if (
+                      !feedbackDetails ||
+                      Object.keys(feedbackDetails ?? {}).length === 0
+                    ) {
+                      status = feedbackStatus.PENDING;
+                    } else {
+                      status = feedbackDetails.feedbackStatus as any;
                     }
                     const interviewDetails = {
                       ...(feedbackDetails ?? {}),
