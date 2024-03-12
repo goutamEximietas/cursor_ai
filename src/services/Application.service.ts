@@ -1,5 +1,5 @@
 import ApplicationRepository from '../database/repositories/Application.repository';
-import { ApplicationAttributes } from '../database/models/Application.models';
+import { ApplicationAttributes, filterInterface } from '../database/models/Application.models';
 class ApplicationService {
   private repository: ApplicationRepository = new ApplicationRepository();
 
@@ -12,23 +12,23 @@ class ApplicationService {
   public readApplication(id: string) {
     return this.repository.readById(id);
   }
-  public readApplicationByStatus(
+  public readApplicationByStatusAndFilter(
     status: string,
-    id: string,
     page: number,
     pageSize: number,
+    condition: filterInterface
   ) {
-    return this.repository.readByStatus(status, id, page, pageSize);
+    return this.repository.readByStatus(status, page, pageSize,condition);
   }
   public updateApplication(id: string, status: string, email: string) {
     return this.repository.updateStatus(id, status, email);
   }
-  public readApplicationByRequisitionId(
-    requisitionID: string,
+  public readApplicationByRequisitionIdAndFilter(
     page: number,
     pageSize: number,
+    condition: filterInterface
   ) {
-    return this.repository.readByRequisitionId(requisitionID, page, pageSize);
+    return this.repository.readByRequisitionIdAndFilter(page, pageSize,condition);
   }
   public readNumberOfApplicationsByRequisitionID(requisitionID: string) {
     return this.repository.readNumberOfApplicationsByRequisitionID(

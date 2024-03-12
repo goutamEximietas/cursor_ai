@@ -1,4 +1,4 @@
-import { ApplicationAttributes,ApplicationModel } from '../models/Application.models';
+import { ApplicationAttributes,ApplicationModel, filterInterface } from '../models/Application.models';
 import Repository from '../repository';
 
 class ApplicationRepository
@@ -19,18 +19,17 @@ class ApplicationRepository
   }
   async readByStatus(
     status: string,
-    id: string,
     page: number,
     pageSize: number,
+    condition:filterInterface
   ): Promise<ApplicationAttributes | undefined> {
     let paginatedData = [];
     const offset = (page - 1) * pageSize;
     paginatedData = await ApplicationModel.findAll({
       limit: pageSize,
       offset: offset,
-      where: { applicationStatus: status, requisitionID: id },
+      where: { applicationStatus: status, ...condition },
       order: [["createdAt", "ASC"]],
-
     });
     if (paginatedData) {
       return paginatedData as any;
@@ -87,6 +86,32 @@ class ApplicationRepository
       return undefined;
     }
   }
+
+
+
+  async readByRequisitionIdAndFilter(
+    page: number,
+    pageSize: number,
+    condition: filterInterface
+  ): Promise<ApplicationAttributes | undefined> {
+    let paginatedData = [];
+    const offset = (page - 1) * pageSize;
+    paginatedData = await ApplicationModel.findAll({
+      limit: pageSize,
+      offset: offset,
+      where: {
+        ...condition
+      },
+      order: [["createdAt", "ASC"]],
+    });
+    if (paginatedData) {
+      return paginatedData as any;
+    } else {
+      return undefined;
+    }
+  }
+
+
   delete(entity: ApplicationAttributes): ApplicationAttributes {
     throw new Error('Method not implemented.');
   }

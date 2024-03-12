@@ -1,4 +1,5 @@
 import { DataTypes } from 'sequelize';
+import {Op} from 'sequelize';
 import {sequelize} from '../connection.database';
 
 export interface PhoneAttributes {
@@ -12,6 +13,17 @@ interface resumeAttributes{
 export interface interviewRoundInterface {
   name?: string;
   interviewers?: string[];
+}
+
+export interface filterInterface{
+  requisitionID?:number|string;
+  noticePeriod?: {
+    [Op.gte]: number|string; // Adjust the type according to your noticePeriod type
+  };
+  experience?: {
+    [Op.gte]?: number|string; // Adjust the type according to your minExperience type
+    [Op.lte]?: number|string; // Adjust the type according to your maxExperience type
+  };
 }
 export interface ApplicationAttributes {
   applicationID: number;
