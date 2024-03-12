@@ -266,21 +266,22 @@ function application() {
                         status = feedbackDetails.feedbackStatus as any;
                     }
                     const interviewDetails = {
-                        requisitionID:interview.requisitionID,
-                        interviewID: interview.interviewID,
-                        applicationID: interview.applicationID,
-                        roundName: interview.roundName,
-                        roundNumber: interview.roundNumber,
-                        interviewStartTime: interview.interviewStartTime,
-                        interviewEndTime: interview.interviewEndTime,
-                        date: interview.date,
-                        interviewLink: interview.interviewLink,
-                        interviewer: interview.interviewer,
-                        createdBy: interview.createdBy,
-                        updatedBy: interview.updatedBy,
-                        createdAt: interview.createdAt,
-                        feedbackStatus: status
-                    }
+                      ...(feedbackDetails ?? {}),
+                      requisitionID: interview.requisitionID,
+                      interviewID: interview.interviewID,
+                      applicationID: interview.applicationID,
+                      roundName: interview.roundName,
+                      roundNumber: interview.roundNumber,
+                      interviewStartTime: interview.interviewStartTime,
+                      interviewEndTime: interview.interviewEndTime,
+                      date: interview.date,
+                      interviewLink: interview.interviewLink,
+                      interviewer: interview.interviewer,
+                      createdBy: interview.createdBy,
+                      updatedBy: interview.updatedBy,
+                      createdAt: interview.createdAt,
+                      feedbackStatus: status,
+                    };
                     interviewsDetails.push(interviewDetails);
                 }
                 return res.success("Interviews fetched successfully",interviewsDetails,200);

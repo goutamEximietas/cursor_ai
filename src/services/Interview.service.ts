@@ -87,8 +87,8 @@ class InterviewService {
       const endIndex = startIndex + pageSize;
       const panelistInterviews =
         await this.repository.readByPanelistEmail(panelistEmail);
-      if (!panelistInterviews || panelistInterviews.length === 0) {
-        throw { statusCode: 400, message: 'No interviews found' };
+      if (!panelistInterviews || panelistInterviews?.length === 0) {
+       return [];
       }
       const paginatedInterviews = [];
       for (const interview of panelistInterviews) {
@@ -100,6 +100,7 @@ class InterviewService {
       const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
       return paginatedResult;
     } catch (error) {
+      console.log({ error });
       throw new Error('Failed to fetch interview details: ');
     }
   }
