@@ -294,7 +294,7 @@ function candidate() {
           data,
         );
         return res.success(
-          'Candidate details updated succesfully',
+          'Candidate details updated successfully',
           updatedCandidateDetails,
           200,
         );
@@ -322,7 +322,7 @@ function candidate() {
           throw Error('Cannot create download link');
         }
         res.success(
-          'Successfully crated presigned url',
+          'Successfully created presigned url',
           getPresignedResponse.data,
           200,
         );
