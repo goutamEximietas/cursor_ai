@@ -112,6 +112,7 @@ function applications() {
               500,
             );
           }
+          whereClause.requisitionID = requisitionID;
           if (email === requisitionDetails?.createdBy) {
             const applications =
               await applicationService.readApplicationByRequisitionIdAndFilter(
