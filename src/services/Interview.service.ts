@@ -4,6 +4,7 @@ import { InterviewAttributes } from '../database/models/Interview.models';
 import { FeedbackAttributes } from '../database/models/Feedback.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { applicationStatus } from '../utils/constants.utils';
+import RequisitionRepository from '../database/repositories/RequisitionRepository';
 // import { feedbackStatus } from '../utils/constants.utils';
 // import RequisitionRepository from '../database/repositories/RequisitionRepository';
 
@@ -18,10 +19,12 @@ export interface IFeedbackUpdate {
 }
 class InterviewService {
   private repository: InteviewRepository = new InteviewRepository();
+  private requisitionRepository: RequisitionRepository =
+    new RequisitionRepository();
   private feedbackRepository: FeedbackRepository = new FeedbackRepository();
   private applicationRepository: ApplicationRepository =
     new ApplicationRepository();
-  // private requisitionRepository : RequisitionRepository = new RequisitionRepository();
+
   // methods
   async createInterview({
     requisitionID,
@@ -52,17 +55,44 @@ class InterviewService {
         createdBy,
         updatedBy,
       };
-      const interview = await this.repository.create(newInterview);
+
       const application = await this.applicationRepository.readById(
         applicationID as any,
       );
+      if (
+        application?.applicationStatus === applicationStatus.SCREEN_REJECT ||
+        application?.applicationStatus === applicationStatus.REJECT ||
+        application?.applicationStatus === applicationStatus.SCREENING
+      ) {
+        throw { statusCode: 400, message: 'Interview can not be created' };
+      }
+      const feedbacks = await this.feedbackRepository.findByApplicationID(
+        applicationID as any,
+      );
+      console.log(feedbacks);
+
+      const interviewRounds = await this.requisitionRepository.readById(
+        requisitionID as any,
+      );
+      const totalRounds = interviewRounds?.interviewRounds?.length;
+      if (roundNumber !== 1 && roundNumber !== undefined) {
+        if (
+          this.isValidFeedbackRounds(feedbacks as any, roundNumber, totalRounds)
+        ) {
+          throw {
+            statusCode: 400,
+            message: 'Invalid roundNumber for scheduling the interview',
+          };
+        }
+      }
+
+      
+      const interview = await this.repository.create(newInterview);
       let newApplicationStatus = '';
       if (application?.applicationStatus === applicationStatus.SCREEN_SELECT) {
-        newApplicationStatus = `IIP${roundNumber}SCH`;
-      } else if (roundNumber === undefined) {
-        newApplicationStatus = applicationStatus.OFFER_DISCUSSION;
-      } else {
-        newApplicationStatus = `IIP${roundNumber}SCH`;
+        newApplicationStatus = `IIP${roundNumber}-SCHEDULED`;
+      }else {
+        newApplicationStatus = `IIP${roundNumber}-SCHEDULED`;
       }
       if (newApplicationStatus) {
         await this.applicationRepository.updateStatus(
@@ -88,14 +118,16 @@ class InterviewService {
       const panelistInterviews =
         await this.repository.readByPanelistEmail(panelistEmail);
       if (!panelistInterviews || panelistInterviews?.length === 0) {
-       return [];
+        return [];
       }
       const paginatedInterviews = [];
       for (const interview of panelistInterviews) {
         const name = await this.applicationRepository.getApplicantNameById(
           interview.applicationID as any,
         );
-        paginatedInterviews.push({ ...interview, name });
+        const feedbacks = await this.feedbackRepository.findByInterviewId(interview.interviewID);
+        const feedbackStatus = feedbacks.feedbackStatus;
+        paginatedInterviews.push({ ...interview, name, feedbackStatus });
       }
       const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
       return paginatedResult;
@@ -154,18 +186,24 @@ class InterviewService {
 
       const feedbackData = { ...newFeedback };
       let updatedApplicationStatus = '';
-      if (roundNumber === undefined) {
+      const application = await this.applicationRepository.readById(applicationID as any);
+      const requisitionId = application?.requisitionID;
+      const interviewRounds = await this.requisitionRepository.readById(
+        requisitionId as any,
+      );
+      const totalRounds = interviewRounds?.interviewRounds?.length;
+      if(roundNumber === totalRounds){
         if (feedbackData.feedbackStatus === 'APPROVED') {
-          updatedApplicationStatus = applicationStatus.OFFERED;
-        } else {
-          updatedApplicationStatus = applicationStatus.OFFER_DECLINED;
-        }
-      } else {
+              updatedApplicationStatus = applicationStatus.OFFER_DISCUSSION;
+            } else {
+              updatedApplicationStatus = applicationStatus.REJECT;
+            }
+      }else{
         if (feedbackData.feedbackStatus === 'APPROVED') {
-          updatedApplicationStatus = `IIP${roundNumber}-SELECTED`;
-        } else if (feedbackData.feedbackStatus === 'REJECTED') {
-          updatedApplicationStatus = "REJECTED";
-        }
+              updatedApplicationStatus = `IIP${roundNumber}-SELECTED`;
+            } else if (feedbackData.feedbackStatus === 'REJECTED') {
+              updatedApplicationStatus = applicationStatus.REJECT;
+            }
       }
       if (updatedApplicationStatus) {
         await this.applicationRepository.updateStatus(
@@ -218,6 +256,45 @@ class InterviewService {
   ): Promise<FeedbackAttributes | undefined> {
     return this.repository.getFeedbackPending(id);
   }
+  private isValidFeedbackRounds(
+    feedbacks: FeedbackAttributes[] | undefined,
+    currentRoundNumber: number | undefined,
+    totalRounds: number | undefined,
+  ): boolean {
+    if (!feedbacks || feedbacks.length === 0) {
+      return true;
+    }
+    if (currentRoundNumber! > totalRounds!) {
+      return true;
+    }
+    const sortedFeedbacks = feedbacks.sort(
+      (a, b) => (a.roundNumber || 0) - (b.roundNumber || 0),
+    );
+    const lastFeedback = sortedFeedbacks[sortedFeedbacks.length - 1];
+    const lastRoundNumber = lastFeedback?.roundNumber;
+    let result = false;
+    const feedbackStatus = this.getFeedbackStatusForLastRound(feedbacks, lastRoundNumber);
+    if (feedbackStatus === 'PENDING'){
+      result = true;
+    }
+    return result;
+  }
+  private getFeedbackStatusForLastRound(
+    feedbacks: FeedbackAttributes[] | undefined,
+    lastRoundNumber: number | undefined
+  ): string | undefined {
+    if (!feedbacks || feedbacks.length === 0 || lastRoundNumber === undefined) {
+      return undefined; 
+    }
+  
+    const lastRoundFeedback = feedbacks.find(
+      (feedback) => feedback.roundNumber === lastRoundNumber
+    );
+    const lastStatus = lastRoundFeedback?.feedbackStatus;
+    return lastStatus;
+    
+  }
+  
   public getInterviewById(
     id: string,
   ): Promise<InterviewAttributes | undefined> {
