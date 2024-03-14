@@ -12,6 +12,237 @@
     }
   ],
   "paths": {
+    "/master/skils": {
+      "get": {
+        "tags": [
+          "master"
+        ],
+        "summary": "Fetch all skills",
+        "description": "this route fetch all skills for the requisition",
+        "responses": {
+          "200": {
+            "description": "skills fetched successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Skills fetched succesfuly",
+                  "skills": [
+                    "nodeJs"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/master/jobDetails": {
+      "get": {
+        "tags": [
+          "master"
+        ],
+        "summary": "Fetch all JobDetails",
+        "description": "this route fetch job details for the requisition",
+        "responses": {
+          "200": {
+            "description": "Job Details fetched succesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Job Details fetched succesfully",
+                  "jobDetails": [
+                    {
+                      "title": "title",
+                      "band": "band",
+                      "grade": "a"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/master/businessUnits": {
+      "get": {
+        "tags": [
+          "master"
+        ],
+        "summary": "Fetch all BusinessUnits",
+        "description": "this route fetch Business Units for the requisition",
+        "responses": {
+          "200": {
+            "description": "Business Units fetched succesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Business Units fetched succesfully",
+                  "data": [
+                    "bu1"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/master/locations": {
+      "get": {
+        "tags": [
+          "master"
+        ],
+        "summary": "Fetch all Locations",
+        "description": "this route fetch Locations for the requisition",
+        "responses": {
+          "200": {
+            "description": "Locations fetched succesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Locations fetched succesfully",
+                  "data": [
+                    "Bangalore",
+                    "Bhubaneswar"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/master/users/{role}": {
+      "get": {
+        "tags": [
+          "master"
+        ],
+        "summary": "Fetch the user for the role",
+        "description": "Fetch the user for the role",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "path",
+            "description": "role of the user",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Users fetched successfully || No users found with the specified role",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Users fetched successfully",
+                  "data": [
+                    {
+                      "name": "aspruha",
+                      "email": "aspruha.sahoo@eximietas.design"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
     "/auth/google/callback": {
       "get": {
         "tags": [
@@ -45,7 +276,7 @@
         "tags": [
           "user"
         ],
-        "summary": "On success, redirect Url by the google",
+        "summary": "On success, redirect Url by the google. Not for testing",
         "description": "Redirect users to this route after successful authentication.",
         "responses": {
           "200": {
@@ -207,45 +438,40 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Job Requisition created successfully",
+                  "message": "Job requisitions created successfully",
                   "data": {
-                    "requisitionID": 1,
-                    "jobDescription": {
-                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                    "jobDescriptionFileKey": {
+                      "key": "string",
                       "type": "application/pdf"
                     },
-                    "band": "Band 5",
-                    "grade": "G10",
-                    "title": "Chief Architect",
-                    "skills": [
-                      "Java",
-                      "Spring Boot"
-                    ],
-                    "businessUnit": "IT",
-                    "panelists": [
-                      "John Doe",
-                      "Jane Smith",
-                      "Alex Johnson",
-                      "Emily Brown"
-                    ],
-                    "minExperience": 5,
-                    "maxExperience": 8,
-                    "interviewRounds": [
-                      "Round 1",
-                      "Round 2"
-                    ],
-                    "location": "Bhubaneswar",
                     "requisitionStatus": "PENDING",
                     "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "PENDING",
                     "financeApprovalStatus": "PENDING",
-                    "hrRecruiter": "null",
-                    "rejectionMessage": "null",
                     "isRequisitionDeleted": false,
-                    "createdAt": "2024-01-30T10:00:00Z",
-                    "updatedAt": "2024-01-30T10:00:00Z",
-                    "createdBy": "admin@abc.com",
-                    "updatedBy": "admin@abc.com"
+                    "rejectionMessage": null,
+                    "requisitionID": 17,
+                    "band": "string",
+                    "grade": "string",
+                    "title": "string",
+                    "skills": [
+                      "string"
+                    ],
+                    "businessUnit": "bu1",
+                    "panelists": [
+                      "string"
+                    ],
+                    "interviewRounds": [
+                      "string"
+                    ],
+                    "location": "{\"string\",\"dsad\"}",
+                    "minExperience": 0,
+                    "maxExperience": 0,
+                    "createdBy": "ayusman.parida@eximietas.design",
+                    "updatedBy": "ayusman.parida@eximietas.design",
+                    "updatedAt": "2024-03-11T08:33:10.609Z",
+                    "createdAt": "2024-03-11T08:33:10.609Z",
+                    "hrRecruiter": null
                   }
                 }
               }
@@ -353,6 +579,117 @@
               "type": "integer",
               "default": 10
             }
+          },
+          {
+            "name": "requisitionID",
+            "in": "query",
+            "description": "ID of the requisition",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "description": "Title of the requisition",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "band",
+            "in": "query",
+            "description": "band of the requisition",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "grade",
+            "in": "query",
+            "description": "grade of the requisition",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "businessUnit",
+            "in": "query",
+            "description": "businessUnit of the requisition",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hrRecruiter",
+            "in": "query",
+            "description": "hrRecruiter of the requisition",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxExperience",
+            "in": "query",
+            "description": "maxExperience of the requisition",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "minExperience",
+            "in": "query",
+            "description": "minExperience of the requisition",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "noticePeriod",
+            "in": "query",
+            "description": "Candidate's notice period",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "searchQuery",
+            "in": "query",
+            "description": "search query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -362,85 +699,75 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Requisitions fetched succesfully",
+                  "message": "Requisitions fetched successfully",
                   "data": [
                     {
-                      "requisitionID": 1,
-                      "jobDescription": {
-                        "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                      "jobDescriptionFileKey": {
+                        "key": "string",
                         "type": "application/pdf"
                       },
-                      "band": "Band 5",
-                      "grade": "G10",
-                      "title": "Chief Architect",
+                      "requisitionID": 7,
+                      "band": "Band-A",
+                      "grade": "Grade-1",
+                      "title": "Software Engineer",
                       "skills": [
-                        "Java",
-                        "Spring Boot"
+                        "java"
                       ],
-                      "businessUnit": "IT",
+                      "businessUnit": "bu1",
+                      "minExperience": 0,
+                      "maxExperience": 0,
                       "panelists": [
-                        "John Doe",
-                        "Jane Smith",
-                        "Alex Johnson",
-                        "Emily Brown"
+                        "string"
                       ],
-                      "minExperience": 5,
-                      "maxExperience": 8,
                       "interviewRounds": [
-                        "Round 1",
-                        "Round 2"
+                        "string"
                       ],
-                      "location": "Bhubaneswar",
+                      "location": "{\"ds\",\"sds\"}",
+                      "hrRecruiter": null,
                       "requisitionStatus": "PENDING",
                       "hrApprovalStatus": "PENDING",
                       "buApprovalStatus": "PENDING",
                       "financeApprovalStatus": "PENDING",
-                      "hrRecruiter": "null",
-                      "rejectionMessage": "null",
                       "isRequisitionDeleted": false,
-                      "createdAt": "2024-01-30T10:00:00Z",
-                      "updatedAt": "2024-01-30T10:00:00Z",
-                      "createdBy": "admin@abc.com",
-                      "updatedBy": "admin@abc.com"
+                      "rejectionMessage": null,
+                      "createdBy": "ayusman.parida@eximietas.design",
+                      "updatedBy": "ayusman.parida@eximietas.design",
+                      "createdAt": "2024-03-08T05:56:16.903Z",
+                      "updatedAt": "2024-03-08T05:56:16.903Z"
                     },
                     {
-                      "requisitionID": 2,
-                      "jobDescription": {
-                        "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                      "jobDescriptionFileKey": {
+                        "key": "string",
                         "type": "application/pdf"
                       },
-                      "band": "Band 5",
-                      "grade": "G10",
-                      "title": "Chief Architect",
+                      "requisitionID": 8,
+                      "band": "Band-A",
+                      "grade": "Grade-1",
+                      "title": "Software Engineer",
                       "skills": [
-                        "Java",
-                        "Spring Boot"
+                        "java"
                       ],
-                      "businessUnit": "IT",
+                      "businessUnit": "bu1",
+                      "minExperience": 0,
+                      "maxExperience": -1,
                       "panelists": [
-                        "John Doe",
-                        "Jane Smith",
-                        "Alex Johnson",
-                        "Emily Brown"
+                        "string"
                       ],
-                      "minExperience": 5,
-                      "maxExperience": 8,
                       "interviewRounds": [
-                        "Round 1",
-                        "Round 2"
+                        "string"
                       ],
-                      "location": "Bhubaneswar",
+                      "location": "{\"ds\",\"sds\"}",
+                      "hrRecruiter": null,
                       "requisitionStatus": "PENDING",
                       "hrApprovalStatus": "PENDING",
                       "buApprovalStatus": "PENDING",
                       "financeApprovalStatus": "PENDING",
-                      "hrRecruiter": "null",
-                      "rejectionMessage": "null",
                       "isRequisitionDeleted": false,
-                      "createdAt": "2024-01-30T10:00:00Z",
-                      "updatedAt": "2024-01-30T10:00:00Z",
-                      "createdBy": "admin@abc.com",
-                      "updatedBy": "admin@abc.com"
+                      "rejectionMessage": null,
+                      "createdBy": "ayusman.parida@eximietas.design",
+                      "updatedBy": "ayusman.parida@eximietas.design",
+                      "createdAt": "2024-03-08T05:58:48.885Z",
+                      "updatedAt": "2024-03-08T05:58:48.885Z"
                     }
                   ]
                 }
@@ -470,20 +797,8 @@
               }
             }
           },
-          "404": {
-            "description": "Job Requisitions not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "No requisitions found",
-                  "code": "REQUISITION-GETBYROLE"
-                }
-              }
-            }
-          },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal Server Error || Job Requisitions not found",
             "content": {
               "application/json": {
                 "example": {
@@ -529,45 +844,40 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "job requisition fetched successfully",
+                  "message": "Job requisitions fetched successfully",
                   "data": {
-                    "requisitionID": 1,
-                    "jobDescription": {
-                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                    "jobDescriptionFileKey": {
+                      "key": "string",
                       "type": "application/pdf"
                     },
-                    "band": "Band 5",
-                    "grade": "G10",
-                    "title": "Chief Architect",
+                    "requisitionID": 7,
+                    "band": "Band-A",
+                    "grade": "Grade-1",
+                    "title": "Software Engineer",
                     "skills": [
-                      "Java",
-                      "Spring Boot"
+                      "java"
                     ],
-                    "businessUnit": "IT",
+                    "businessUnit": "bu1",
+                    "minExperience": 0,
+                    "maxExperience": 0,
                     "panelists": [
-                      "John Doe",
-                      "Jane Smith",
-                      "Alex Johnson",
-                      "Emily Brown"
+                      "string"
                     ],
-                    "minExperience": 5,
-                    "maxExperience": 8,
                     "interviewRounds": [
-                      "Round 1",
-                      "Round 2"
+                      "string"
                     ],
-                    "location": "Bhubaneswar",
+                    "location": "{\"ds\",\"sds\"}",
+                    "hrRecruiter": null,
                     "requisitionStatus": "PENDING",
                     "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "PENDING",
                     "financeApprovalStatus": "PENDING",
-                    "hrRecruiter": "null",
-                    "rejectionMessage": "null",
                     "isRequisitionDeleted": false,
-                    "createdAt": "2024-01-30T10:00:00Z",
-                    "updatedAt": "2024-01-30T10:00:00Z",
-                    "createdBy": "admin@abc.com",
-                    "updatedBy": "admin@abc.com",
+                    "rejectionMessage": null,
+                    "createdBy": "ayusman.parida@eximietas.design",
+                    "updatedBy": "ayusman.parida@eximietas.design",
+                    "createdAt": "2024-03-08T05:56:16.903Z",
+                    "updatedAt": "2024-03-08T05:56:16.903Z",
                     "numberOfApplications": 0
                   }
                 }
@@ -597,20 +907,8 @@
               }
             }
           },
-          "404": {
-            "description": "Job Requisition not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Requisition not found",
-                  "code": "REQUISITION-GETBYID"
-                }
-              }
-            }
-          },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal Server Error || Job Requisition not found",
             "content": {
               "application/json": {
                 "example": {
@@ -666,7 +964,7 @@
                   "message": "Job requisition updated succesfully",
                   "data": {
                     "requisitionID": 1,
-                    "jobDescription": {
+                    "jobDescriptionFileKey": {
                       "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
                       "type": "application/pdf"
                     },
@@ -752,19 +1050,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Requisition with this ID not found"
-                }
-              }
-            }
-          },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal Server Error || Not found",
             "content": {
               "application/json": {
                 "example": {
@@ -810,7 +1097,7 @@
                   "message": "Requisition status deleted succesfully",
                   "data": {
                     "requisitionID": 1,
-                    "jobDescription": {
+                    "jobDescriptionFileKey": {
                       "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
                       "type": "application/pdf"
                     },
@@ -886,20 +1173,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Requisition ID not found",
-                  "code": "REQUISITION-DELETEBYID"
-                }
-              }
-            }
-          },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal Server Error || Requisition ID not found",
             "content": {
               "application/json": {
                 "example": {
@@ -1035,18 +1310,6 @@
               }
             }
           },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "No requisitions found",
-                  "code": "REQUISITION-PATCHSTATUS"
-                }
-              }
-            }
-          },
           "409": {
             "description": "Conflict",
             "content": {
@@ -1060,7 +1323,7 @@
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal Server Error || No requisitions found",
             "content": {
               "application/json": {
                 "example": {
@@ -1079,7 +1342,7 @@
         ]
       }
     },
-    "/createPresignedURL": {
+    "/requisition/createPresignedURL": {
       "get": {
         "tags": [
           "requisitions"
@@ -1157,19 +1420,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Requisition with this requisition id not found"
-                }
-              }
-            }
-          },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal Server Error || Requisition with this requisition id not found",
             "content": {
               "application/json": {
                 "example": {
@@ -1296,6 +1548,106 @@
         ]
       }
     },
+    "/candidate/orchestrate": {
+      "post": {
+        "tags": [
+          "candidate"
+        ],
+        "summary": "create candidate and application simultaneously",
+        "description": "create candidate and application simultaneously",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "requisitionID": "7",
+                "name": "Ayusman parida",
+                "email": "ayusan@example.com",
+                "phone": {
+                  "countryCode": "+91",
+                  "number": "8312983381"
+                },
+                "currentCTC": 100000,
+                "expectedCTC": 120000,
+                "experience": 8.9,
+                "noticePeriod": 2,
+                "resumeFileKey": {
+                  "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                  "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                },
+                "location": "Bbbsr",
+                "skills": [
+                  "ghgf",
+                  "ytytf"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Candidate and Application created successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Candidate and Application created successfully!",
+                  "data": {
+                    "candidateID": 75,
+                    "applicationID": 29
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - Invalid input or missing required fields",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Invalid Input or missing required fields"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "You are not authorized to create applicant details"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate with the provided email or phone already exists",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Candidate with the same email or phone exixts"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Internal Server Error. Please try again later.",
+                  "code": "fileName-functionName"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/candidates": {
       "get": {
         "tags": [
@@ -1328,6 +1680,61 @@
               "minimum": 1,
               "type": "integer",
               "default": 10
+            }
+          },
+          {
+            "name": "candidateID",
+            "in": "query",
+            "description": "ID of the candidate",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "minExperience",
+            "in": "query",
+            "description": "Lower range experience of the candidate",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "MaxExperience",
+            "in": "query",
+            "description": "Upper range experience of the candidate",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "description": "location of the candidate",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "noticePeriod",
+            "in": "query",
+            "description": "notice period of the candidate",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1399,19 +1806,8 @@
               }
             }
           },
-          "404": {
-            "description": "Candidates not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "No candidates found"
-                }
-              }
-            }
-          },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal Server Error || Candidates not found",
             "content": {
               "application/json": {
                 "example": {
@@ -1488,19 +1884,8 @@
               }
             }
           },
-          "404": {
-            "description": "Candidate not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Candidate with this candidate id not found"
-                }
-              }
-            }
-          },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal Server Error || Candidate with this candidate id not found",
             "content": {
               "application/json": {
                 "example": {
@@ -1607,19 +1992,8 @@
               }
             }
           },
-          "404": {
-            "description": "Candidate not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Candidate with this candidate ID does not exist"
-                }
-              }
-            }
-          },
           "409": {
-            "description": "Candidate with the provided email or phone already exists",
+            "description": "Candidate with the provided email or phone already exists || Candidate with this candidate ID does not exist",
             "content": {
               "application/json": {
                 "example": {
@@ -1692,19 +2066,8 @@
               }
             }
           },
-          "404": {
-            "description": "Candidate with this candidate ID doesnot exist",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Candidate with this candidate ID does not exist"
-                }
-              }
-            }
-          },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal Server Error || Candidate with this candidate ID does not exist",
             "content": {
               "application/json": {
                 "example": {
@@ -1723,134 +2086,52 @@
         ]
       }
     },
-    "/candidate/{candidateID}/requisitions": {
+    "/candidate/{input}/exists": {
       "get": {
         "tags": [
           "candidate"
         ],
-        "summary": "Get all the requisitions and applicationID in which a candidate has applied",
-        "description": "to get all the requisitions in which a candidate has applied.",
+        "summary": "verify duplicate email and phone",
+        "description": "verify duplicate email and phone by comparing with existing candidate",
         "parameters": [
           {
-            "name": "candidateID",
+            "name": "input",
             "in": "path",
             "required": true,
             "style": "simple",
             "explode": false,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "example": "Input parameters can be an email or a number"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "All the requisitions of a candidate fetched succesfully",
+            "description": "Successful",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "All the requisitions of a candidate fetched succesfully",
-                  "data": [
-                    {
-                      "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
-                      "applicationID": "e89b-12d3-a456-426614174000-123e4567",
-                      "jobDescription": "Senior Software Engineer",
-                      "band": "Band A",
-                      "grade": "Grade 5",
-                      "title": "Software Engineer",
-                      "skills": [
-                        "Java",
-                        "Spring Boot"
-                      ],
-                      "businessUnit": "IT",
-                      "panelists": [
-                        "John Doe",
-                        "Jane Smith",
-                        "Alex Johnson",
-                        "Emily Brown"
-                      ],
-                      "interviewRounds": [
-                        {
-                          "name": "Round 1",
-                          "interviewers": [
-                            "John Doe",
-                            "Jane Smith"
-                          ]
-                        },
-                        {
-                          "name": "Round 2",
-                          "interviewers": [
-                            "Alex Johnson",
-                            "Emily Brown"
-                          ]
-                        }
-                      ],
-                      "location": "Bhubaneswar",
-                      "requisitionStatus": "PENDING",
-                      "createdAt": "2024-01-30T10:00:00Z"
-                    },
-                    {
-                      "requisitionID": "123e4567-e89b-12d3-a456-426614174000",
-                      "applicationID": "e89b-12d3-a456-426614174000-123e4567",
-                      "jobDescription": "Senior Software Engineer",
-                      "band": "Band A",
-                      "grade": "Grade 5",
-                      "title": "Software Engineer",
-                      "skills": [
-                        "Java",
-                        "Spring Boot"
-                      ],
-                      "businessUnit": "IT",
-                      "panelists": [
-                        "John Doe",
-                        "Jane Smith",
-                        "Alex Johnson",
-                        "Emily Brown"
-                      ],
-                      "interviewRounds": [
-                        {
-                          "name": "Round 1",
-                          "interviewers": [
-                            "John Doe",
-                            "Jane Smith"
-                          ]
-                        },
-                        {
-                          "name": "Round 2",
-                          "interviewers": [
-                            "Alex Johnson",
-                            "Emily Brown"
-                          ]
-                        }
-                      ],
-                      "location": "Bhubaneswar",
-                      "requisitionStatus": "PENDING",
-                      "createdAt": "2024-01-30T10:00:00Z"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Candidate with this candidate ID doesnot exist",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Candidate with this candidate ID does not exist"
+                  "message": "Candidate exists with this input!",
+                  "data": {
+                    "status": true
+                  }
                 }
               }
             }
           },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal Server Error || Candidate Does not exist",
             "content": {
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "Internal Server Error. Please try again later.",
-                  "code": "fileName-functionName"
+                  "message": "Candidate Does not exist",
+                  "data": {
+                    "status": false
+                  },
+                  "code": "CA-RO-1"
                 }
               }
             }
@@ -1894,19 +2175,8 @@
               }
             }
           },
-          "404": {
-            "description": "File not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "File not found"
-                }
-              }
-            }
-          },
           "500": {
-            "description": "Internal Server Error",
+            "description": "Internal Server Error || File not found",
             "content": {
               "application/json": {
                 "example": {
@@ -1925,7 +2195,7 @@
         ]
       }
     },
-    "/candidate/presigned-url": {
+    "/candidate/createPresignedURL": {
       "get": {
         "tags": [
           "candidate"
@@ -2396,23 +2666,25 @@
                 "example": {
                   "success": true,
                   "message": "Interviews fetched succesfully",
-                  "data": {
-                    "interviewID": 1,
-                    "requisitionID": 3,
-                    "applicationID": 1,
-                    "roundName": "first",
-                    "roundNumber": 1,
-                    "interviewStartTime": "15:00:00",
-                    "interviewEndTime": "16:00:00",
-                    "date": "2024-05-01T00:00:00.000Z",
-                    "interviewLink": "http//abc",
-                    "interviewer": "aspruha.sahoo@eximietas.design",
-                    "createdBy": "aspruha.sahoo@eximietas.design",
-                    "updatedBy": "aspruha.sahoo@eximietas.design",
-                    "createdAt": "2024-03-06T08:19:44.356Z",
-                    "updatedAt": "2024-03-06T08:19:44.356Z",
-                    "feedbackStatus": "APPROVED"
-                  }
+                  "data": [
+                    {
+                      "interviewID": 1,
+                      "requisitionID": 3,
+                      "applicationID": 1,
+                      "roundName": "first",
+                      "roundNumber": 1,
+                      "interviewStartTime": "15:00:00",
+                      "interviewEndTime": "16:00:00",
+                      "date": "2024-05-01T00:00:00.000Z",
+                      "interviewLink": "http//abc",
+                      "interviewer": "aspruha.sahoo@eximietas.design",
+                      "createdBy": "aspruha.sahoo@eximietas.design",
+                      "updatedBy": "aspruha.sahoo@eximietas.design",
+                      "createdAt": "2024-03-06T08:19:44.356Z",
+                      "updatedAt": "2024-03-06T08:19:44.356Z",
+                      "feedbackStatus": "APPROVED"
+                    }
+                  ]
                 }
               }
             }
@@ -2454,7 +2726,7 @@
           "interview"
         ],
         "summary": "Get all the interviews for a pannelist",
-        "description": "To get all the interviews (past and scheduled) in sorted order for a pannelist",
+        "description": "To get all the interviews (past and scheduled) in sorted order for a pannelist (pagination required)",
         "responses": {
           "200": {
             "description": "All interviews fetched succesfully",
@@ -2521,7 +2793,8 @@
                         ]
                       },
                       "isNewRecord": false,
-                      "name": "JoHJGHJGh Doe"
+                      "name": "JoHJGHJGh Doe",
+                      "feedbackStatus":"APPROVED"
                     },
                     {
                       "dataValues": {
@@ -2580,7 +2853,8 @@
                         ]
                       },
                       "isNewRecord": false,
-                      "name": "JoHn Doe"
+                      "name": "JoHn Doe",
+                      "feedbackStatus":"APPROVED"
                     }
                   ]
                 }
@@ -2744,18 +3018,28 @@
                   "data": {
                     "interviewID": 2,
                     "requisitionID": 3,
-                    "applicationID": 1,
+                    "applicationID": 2,
                     "roundName": "second",
                     "roundNumber": 2,
                     "interviewStartTime": "15:00:00",
                     "interviewEndTime": "16:00:00",
                     "date": "2024-05-01T00:00:00.000Z",
                     "interviewLink": "http//abc",
-                    "interviewer": "aspruha.sahoo@eximietas.design",
+                    "interviewer": "ganesh.behera@eximietas.design",
                     "createdBy": "aspruha.sahoo@eximietas.design",
                     "updatedBy": "aspruha.sahoo@eximietas.design",
-                    "createdAt": "2024-03-06T08:22:30.668Z",
-                    "updatedAt": "2024-03-06T08:22:30.668Z"
+                    "createdAt": "2024-03-08T12:41:26.858Z",
+                    "updatedAt": "2024-03-08T12:41:26.858Z",
+                    "feedbackStatus": "PENDING",
+                    "skillRating": {
+                      "node": 0,
+                      "java": 0
+                    },
+                    "candidateName": "JoHJGHJGh Doe",
+                    "skills": [
+                      "node",
+                      "java"
+                    ]
                   }
                 }
               }
@@ -2801,91 +3085,15 @@
             "authorization": []
           }
         ]
-      },
-      "put": {
-        "tags": [
-          "interview"
-        ],
-        "summary": "Update the interview details.",
-        "description": "Only HR-Recruiter can access this route. If there is any change in the interview schedule. then send the updates to the concerned pannelist through mail.",
-        "parameters": [
-          {
-            "name": "interviewID",
-            "in": "path",
-            "description": "ID of the interview to get all the details of it",
-            "required": true,
-            "style": "simple",
-            "explode": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "example": {
-                "applicationID": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-                "roundNumber": 3,
-                "roundName": "Round 1",
-                "interviewTimeStamp": "date-time",
-                "interviewLink": "link_to_interview",
-                "pannelist": "email_of_the_pannelist"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful operation",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": true,
-                  "message": "Interview details updated succesfully"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "interviewID not found"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Internal Server Error. Please try again later.",
-                  "code": "fileName-functionName"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "authorization": []
-          }
-        ]
       }
     },
     "/interview/feedback": {
-      "post": {
+      "patch": {
         "tags": [
           "interview"
         ],
         "summary": "Capture feedback of an interview round",
-        "description": "this route will capture feedback from the link recieved in email",
+        "description": "this route will capture feedback and update it",
         "requestBody": {
           "description": "SkillScore should be out of 10",
           "content": {
@@ -2903,7 +3111,8 @@
                     "ReactJS": 4
                   },
                   "overallRemarks": "string",
-                  "feedbackStatus": "ACCEPTED"
+                  "feedbackStatus": "ACCEPTED",
+                  "feedbackID":1
                 }
               }
             }
@@ -2911,12 +3120,12 @@
         },
         "responses": {
           "200": {
-            "description": "Feedback created succesfully",
+            "description": "Feedback updated succesfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Feedback created succesfully",
+                  "message": "Feedback updated successfully",
                   "data": {
                     "feedback": {
                       "questionAsked": "what your name",
@@ -2926,15 +3135,16 @@
                         "java": 4
                       }
                     },
-                    "feedbackID": 4,
-                    "interviewID": 3,
-                    "applicationID": 1,
-                    "roundName": "offer",
+                    "feedbackID": 1,
+                    "interviewID": 5,
+                    "applicationID": 2,
+                    "roundName": "FIRST",
+                    "roundNumber": 1,
                     "overallRemarks": "good",
                     "feedbackStatus": "APPROVED",
-                    "createdAt": "2024-03-06T11:16:42.727Z",
                     "createdBy": "aspruha.sahoo@eximietas.design",
-                    "updatedAt": "2024-03-06T11:16:42.727Z"
+                    "createdAt": "2024-03-11T09:52:34.032Z",
+                    "updatedAt": "2024-03-11T10:01:30.780Z"
                   }
                 }
               }
@@ -2992,7 +3202,7 @@
           }
         ],
         "responses": {
-          "201": {
+          "200": {
             "description": "Feedback fetched succesfully",
             "content": {
               "application/json": {
@@ -3063,72 +3273,6 @@
                 "example": {
                   "success": false,
                   "message": "Unauthorized Access"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Internal Server Error. Please try again later.",
-                  "code": "fileName-functionName"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "authorization": []
-          }
-        ]
-      }
-    },
-    "/interview/feedback/{interviewId}": {
-      "get": {
-        "tags": [
-          "interview"
-        ],
-        "summary": "get the feedback for a specific round of an interview",
-        "description": "this route can be accessed by hiring manager,HR-recruiter",
-        "parameters": [
-          {
-            "name": "interviewId",
-            "in": "path",
-            "description": "ID of the application to get all the details of it",
-            "required": true,
-            "style": "simple",
-            "explode": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Feedback fetched succesfully",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": true,
-                  "message": "Feedback fetched succesfully",
-                  "data": {
-                    "requisitionId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-                    "applicationId": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-                    "interviewId": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-                    "roundNumber": 1,
-                    "roundName": "L1 interview",
-                    "questions": "string",
-                    "answers": "string",
-                    "overallRemarks": "string",
-                    "skillScore": {
-                      "NodeJS": 8,
-                      "ReactJS": 6
-                    }
-                  }
                 }
               }
             }
@@ -3300,7 +3444,7 @@
       "requisition_body": {
         "type": "object",
         "properties": {
-          "jobDescription": {
+          "jobDescriptionFileKey": {
             "type": "string"
           },
           "band": {
@@ -3320,6 +3464,12 @@
           },
           "businessUnit": {
             "type": "string"
+          },
+          "minExperience": {
+            "type": "number"
+          },
+          "maxExperience": {
+            "type": "number"
           },
           "panelists": {
             "type": "array",
@@ -3412,7 +3562,7 @@
       "requisition_requisitionID_body": {
         "type": "object",
         "properties": {
-          "jobDescription": {
+          "jobDescriptionFileKey": {
             "type": "string"
           },
           "band": {
@@ -3432,6 +3582,12 @@
           },
           "businessUnit": {
             "type": "string"
+          },
+          "minExperience": {
+            "type": "number"
+          },
+          "maxExperience": {
+            "type": "number"
           },
           "panelists": {
             "type": "array",
