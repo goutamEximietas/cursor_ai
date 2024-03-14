@@ -106,74 +106,106 @@ class RequisitionService {
     return this.repository.closedStatus(requisitionID, status);
   }
 
-  public async getRequisitionsByRole(role: string, email: string, page: number, pageSize: number, filter: Record<string, any> = {}): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
+  public async getRequisitionsByRole(role: string, email: string, page: number, pageSize: number, filter: Record<string, any> = {},searchQuery: string): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
     // return this.repository.readByRole(role, email, page, pageSize);
-
     let paginatedData: IRequisition[] = [];
-    const offset = (page - 1) * pageSize;
-    if (role === roles.HR_RECRUITER) {
-      const where = {
-        hrRecruiter: email,
-        isRequisitionDeleted: false,
-      };
-      paginatedData = await this.repository.findRequisitionWithWhereClause(
-        pageSize,
-        offset,
-        where,
-      );
-      
-    }
-    else if (role === roles.HIRING_MANAGER) {
-      const where={
-        createdBy: email,
-        isRequisitionDeleted: false,
-      };
-      paginatedData = await this.repository.findRequisitionWithWhereClause(
-        pageSize,
-        offset,
-        where,
-      );
-    } else if (role===roles.HEAD_HR ) {
-      const where = {
-        isRequisitionDeleted: false,
-      };
-      paginatedData = await this.repository.findRequisitionWithWhereClause(
-        pageSize,
-        offset,
-        where,
-      );
-    } else if (roles.FINANCE === role) {
-      const where = {
-        isRequisitionDeleted: false,
-      };
-      paginatedData = await this.repository.findRequisitionWithWhereClause(
-        pageSize,
-        offset,
-        where,
-      );
-    } else if (role === roles.BU_OWNER) {
-      const data: IBusinessUnit[] =
-        await this.repository.getBusinessUnits(email);
-      const businessUnits = data.map((item) => item.businessUnit);
+if(!page||!pageSize){
+  // let allData: IRequisition[] = [];
+  let where={}
+  if((role=roles.HEAD_HR)||(role=roles.FINANCE)){
+     where = {
+      // hrRecruiter: email,
+      isRequisitionDeleted: false,
+    };
+  }else if (role === roles.BU_OWNER) {
+    const data: IBusinessUnit[] =
+      await this.repository.getBusinessUnits(email);
+    const businessUnits = data.map((item) => item.businessUnit);
 
-      const where = {
-        isRequisitionDeleted: false,
-        businessUnit: {
-          [Op.in]: businessUnits,
-        },
-      };
-      paginatedData = await this.repository.findRequisitionWithWhereClause(
-        pageSize,
-        offset,
-        where,
-      );
-    }
-    const filteredCandidates = filter
+    const where = {
+      isRequisitionDeleted: false,
+      businessUnit: {
+        [Op.in]: businessUnits,
+      },
+    };
+    paginatedData = await this.repository.findAllWithoutPagination(where);
+  }
+  else{
+     where = {
+      hrRecruiter: email,
+      isRequisitionDeleted: false,
+    };   
+  }
+  paginatedData= await this.repository.findAllWithoutPagination(where);
+  
+  // return allData;
+}
+else{
+  let where={};
+  const offset = (page - 1) * pageSize;
+  if (role === roles.HR_RECRUITER) {
+     where = {
+      hrRecruiter: email,
+      isRequisitionDeleted: false,
+    };
+      
+  }
+  else if (role === roles.HIRING_MANAGER) {
+     where={
+      createdBy: email,
+      isRequisitionDeleted: false,
+    };
+    
+  } else if (role===roles.HEAD_HR ) {
+     where = {
+      isRequisitionDeleted: false,
+    };
+   
+  } else if (roles.FINANCE === role) {
+     where = {
+      isRequisitionDeleted: false,
+    };
+    
+  } else if (role === roles.BU_OWNER) {
+    const data: IBusinessUnit[] =
+      await this.repository.getBusinessUnits(email);
+    const businessUnits = data.map((item) => item.businessUnit);
+
+     where = {
+      isRequisitionDeleted: false,
+      businessUnit: {
+        [Op.in]: businessUnits,
+      },
+    };
+   
+  }
+  paginatedData = await this.repository.findRequisitionWithWhereClause(
+    pageSize,
+    offset,
+    where,
+  );
+}
+   
+
+    let filteredRequisitions = filter
         ? paginatedData.filter(requisition =>
             Object.entries(filter).every(([key, value]) => requisition[key as keyof typeof requisition] === value)
           )
         : paginatedData;
-    return filteredCandidates;
+    if(searchQuery)
+    {
+      function searchRequisitions(query: string): IRequisition[] {
+        return filteredRequisitions.filter(requisition =>
+          requisition.businessUnit && requisition.businessUnit.toLowerCase().includes(query.toLowerCase())||
+          requisition.requisitionID && (requisition.requisitionID==query)||
+          requisition.requisitionStatus && requisition.requisitionStatus.toLowerCase().includes(query.toLowerCase()) ||
+          requisition.createdAt && (new Date(requisition.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })).toLowerCase().includes(query.toLowerCase())
+        );
+      }
+    
+      filteredRequisitions = searchRequisitions(searchQuery);
+    }
+    return filteredRequisitions;
   }
 
   public async create(requisitionObject: IRequisition): Promise<IRequisition> {

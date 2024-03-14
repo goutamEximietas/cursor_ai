@@ -79,6 +79,14 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       order: [['createdAt', 'ASC']],
     });
   }
+  async findAllWithoutPagination(where: any) {
+    return Requisition.findAll({
+      where: {
+        ...where,
+      }
+    });
+  }
+
 
   async closedStatus(
     requisitionID: string,
