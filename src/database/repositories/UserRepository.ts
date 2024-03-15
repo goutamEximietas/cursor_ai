@@ -33,7 +33,7 @@ class UserRepository implements Repository<UserAttributes, string> {
     if (user === null) {
       return Promise.resolve('User with this role not found');
     }
-    const userDetails = { name: user.name, email: user.email };
+    const userDetails = { name: user.name, email: user.email, role:user.role };
     return userDetails as UserAttributes;
   }
 

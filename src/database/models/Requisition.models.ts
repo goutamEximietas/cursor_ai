@@ -20,6 +20,7 @@ export interface IRequisition {
   [x: string]: any;
   requisitionID?: string;
   jobDescriptionFileKey?: IJobDescription;
+  hiringManager?: string;
   band?: string;
   grade?: string;
   title?: string;
@@ -74,6 +75,10 @@ export const Requisition = sequelize.define(
       set: function (value: any) {
         this.setDataValue('jobDescriptionFileKey', JSON.stringify(value));
       },
+    },
+    hiringManager: {
+      type: DataTypes.STRING,
+      allowNull: true,
     },
     band: {
       type: DataTypes.STRING,

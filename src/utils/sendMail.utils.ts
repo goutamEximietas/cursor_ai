@@ -2,6 +2,7 @@ import { UserAttributes } from 'database/models/User.models';
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 import { IRequisition } from 'database/models/Requisition.models';
 import logger from '../logger';
+import { getEmailBodyAndSubject } from './functions.utils';
 
 require('dotenv').config();
 
@@ -55,49 +56,9 @@ export const sendEmails = (
   recipients: UserAttributes[],
   response: IRequisition ,
 ) => {
-  recipients.forEach(({ email, name }) => {
-    const subject = `Review New Requisition - ${response.requisitionID}`;
-    const body = `
-    <html>
-    <style>
-        table {
-            width: 100%;
-            table-layout: auto;
-            border-collapse: collapse;
-        }
-        td {
-            padding: 8px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-    </style>
-    <p>Dear ${name},</p>
-    <p>A new requisition is created for your review. Below are the high level details for your reference.</p>
-    <table>
-        <tr>
-            <td><strong>Requisition ID</strong></td>
-            <td>${response.requisitionID}</td>
-        </tr>
-        <tr>
-            <td><strong>Title</strong></td>
-            <td>${response.title}</td>
-        </tr>
-        <tr>
-            <td><strong>Business Unit</strong></td>
-            <td>${response.businessUnit}</td>
-        </tr>
-        <tr>
-            <td><strong>Submitted By</strong></td>
-            <td>${response.createdBy}</td>
-        </tr>
-        <tr>
-            <td><strong>Submitted Date</strong></td>
-            <td>${response.createdAt}</td>
-        </tr>
-    </table>
-    <p>Please click <a href="https://dev.stovl.co.in/ApprovalFlow/${response.requisitionID}">here</a> to approve / reject.</p>    <p>-- XceedHire</p>
-    </html>
-    `;
+  recipients.forEach(({ email, name, role }) => {
+
+    const {subject, body} = getEmailBodyAndSubject(response,name,role);
 
     sendEmail(email, subject, body)
       .then((response: any) => {

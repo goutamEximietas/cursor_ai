@@ -131,8 +131,11 @@ if(!page||!pageSize){
     paginatedData = await this.repository.findAllWithoutPagination(where);
   }
   else{
-     where = {
-      hrRecruiter: email,
+    where = {
+      [Op.or]: [
+        { createdBy: email },
+        { hrRecruiter: email }
+      ],
       isRequisitionDeleted: false,
     };   
   }
@@ -144,15 +147,18 @@ else{
   let where={};
   const offset = (page) * pageSize;
   if (role === roles.HR_RECRUITER) {
-     where = {
-      hrRecruiter: email,
+    where = {
+      [Op.or]: [
+        { createdBy: email },
+        { hrRecruiter: email }
+      ],
       isRequisitionDeleted: false,
     };
       
   }
   else if (role === roles.HIRING_MANAGER) {
      where={
-      createdBy: email,
+      hiringManager: email,
       isRequisitionDeleted: false,
     };
     
@@ -259,6 +265,10 @@ else{
 
   public getEmailAndNameOfBU(bu: string) {
     return this.repository.getEmailAndNameOfBU(bu);
+  }
+
+  public getDetailsOfHiringManager(email: string) {
+    return this.repository.getDetailsOfHiringManager(email);
   }
 
   public async getRequisitionDetails(requisitionID: string) {
