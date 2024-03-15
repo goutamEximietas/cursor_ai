@@ -930,7 +930,7 @@
         "tags": [
           "requisitions"
         ],
-        "summary": "Update the requisition details",
+        "summary": "Assign Hr_recruiter or Update the 3 fields of requisition details",
         "description": "Hiring manager can update the requisition details. Head HR can add the HR recruiter to a requisition after the requisition status is active.",
         "parameters": [
           {
@@ -1324,6 +1324,151 @@
           },
           "500": {
             "description": "Internal Server Error || No requisitions found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/requisition/all/{requisitionID}":{
+      "put": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Update the requisition details",
+        "description": "Everyone except panelist can update the requisition details.",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Contains every field but businessUnit can not be updated.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/requisition_body_1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Job requisition updated succesfully",
+                  "data": {
+                    "requisitionID": 1,
+                    "jobDescriptionFileKey": {
+                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                      "type": "application/pdf"
+                    },
+                    "band": "Band 5",
+                    "grade": "G10",
+                    "title": "Chief Architect",
+                    "skills": [
+                      "Java",
+                      "Spring Boot"
+                    ],
+                    "businessUnit": "IT",
+                    "panelists": [
+                      "John Doe",
+                      "Jane Smith",
+                      "Alex Johnson",
+                      "Emily Brown"
+                    ],
+                    "minExperience": 5,
+                    "maxExperience": 8,
+                    "interviewRounds": [
+                      "Round 1",
+                      "Round 2"
+                    ],
+                    "location": "Bhubaneswar",
+                    "requisitionStatus": "PENDING",
+                    "hrApprovalStatus": "PENDING",
+                    "buApprovalStatus": "PENDING",
+                    "financeApprovalStatus": "PENDING",
+                    "hrRecruiter": "null",
+                    "rejectionMessage": "null",
+                    "isRequisitionDeleted": false,
+                    "createdAt": "2024-01-30T10:00:00Z",
+                    "updatedAt": "2024-01-30T10:00:00Z",
+                    "createdBy": "admin@abc.com",
+                    "updatedBy": "admin@abc.com"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "The request body is invalid or missing required fields"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "success": false,
+                      "message": "Unauthorized - Token not provided",
+                      "code": "AM-A-1"
+                    }
+                  },
+                  "tokenExpired": {
+                    "value": {
+                      "success": false,
+                      "message": "Invalid Token",
+                      "code": "AM-A-2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "You donot have access to update requisition"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error || Not found",
             "content": {
               "application/json": {
                 "example": {

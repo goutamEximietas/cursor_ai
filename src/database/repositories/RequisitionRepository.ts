@@ -143,6 +143,33 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     }
   }
 
+  async updateAllByID(
+    requisitionID: string,
+    requisitionObject: IRequisition,
+    //email: string,
+  ): Promise<IRequisition | string> {
+    try {
+      let existingRequisition: IRequisition | null =
+        (await Requisition.findOne({
+          where: {
+            requisitionID: requisitionID,
+            isRequisitionDeleted: false,
+            //createdBy: email,
+          },
+        })) as IRequisition | null;
+      if (!existingRequisition) {
+        return Promise.resolve('Requisition with this ID not found');
+      }
+      // Update the fields based on requisitionObject
+      if (requisitionObject) {
+        existingRequisition = {...existingRequisition.dataValues, ...requisitionObject};
+      }
+      //await existingRequisition.save();
+      return existingRequisition as IRequisition;
+    } catch (error) {
+      return Promise.resolve('Error updating requisition');
+    }
+  }
   //to assign an HR recruiter to a requisition
   async assignHrRecruiter(
     requisitionToUpdate: IRequisition,

@@ -227,6 +227,53 @@ function requisition() {
     }
   }) 
 
+  //Api for updating all the details by everyone except panelist
+  router.put("/all/:requisitionID", async (req: Request, res: Response, next: NextFunction) =>{//to update te details of a requisition
+    try{
+      const user:any=req?.user??"";
+      const email:string=user?.email??"";
+      const role = user?.role??"";
+      const requisitionID:string = req?.params?.requisitionID??"";
+      if(role===roles.PANELIST){
+        return res.error("You do not have access to update requisition",undefined,undefined,403)
+      }
+      const { error, value } = requisitionSchema.validate(req?.body); //joi validations for userInput
+      if (error) {
+        const errorData = error.details.map((detail) => detail.message);
+        return res.error(
+          'The request body is invalid or missing required fields',
+          errorData,
+          'REQUISITION-PUT',
+          400,
+        );
+      }
+      const {jobDescriptionFileKey,band,grade,title,skills,panelists,interviewRounds,location,minExperience,maxExperience} = value??{jobDescriptionFileKey:{key:"",type:""}, band:"", grade:"", title:"", skills:[], businessUnit:"",panelists:[],interviewRounds:[],location:"",minExperience:0,maxExperience:0};
+      const requisitionObject = {
+        jobDescriptionFileKey,
+        band,
+        grade,
+        title,
+        skills,
+        panelists,
+        interviewRounds,
+        location,
+        minExperience,
+        maxExperience,
+        updatedBy: email,
+      };
+        const response: IRequisition | string = await service.updateAllByID(requisitionID,requisitionObject)
+        if (typeof response ==='string'){
+          return res.success(response,{});
+        }
+        if(Object.keys(response).length === 0){
+          return res.error("Requisition can not be update at this stage",null,'REQUISITION-PUT',500);
+        }
+        return res.success("Job requisition updated successfully",response,200);      
+    }catch(err:any){
+      next(err);
+    }
+  })
+
   
   router.get('/:requisitionID/jobDescription',async (req: Request, res: Response, next: NextFunction) => {
       try {

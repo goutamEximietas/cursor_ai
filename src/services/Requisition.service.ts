@@ -226,6 +226,20 @@ else{
     return this.repository.updateByID(requisitionID, requisitionObject, email);
   }
 
+  public async updateAllByID(
+    requisitionID: string,
+    requisitionObject: IRequisition,
+    //email: string,
+  ): Promise<IRequisition | string> {
+    const data= await this.getRequisitionById(requisitionID);
+    let updatedData={};
+    if(data?.hrApprovalStatus===approvalStatus.PENDING&&data?.buApprovalStatus===approvalStatus.PENDING&&data?.financeApprovalStatus===approvalStatus.PENDING){
+       updatedData= await this.repository.updateAllByID(requisitionID, requisitionObject/*, email*/);
+    }
+    return updatedData;
+    
+  }
+
   public async assignHrRecruiter(
     requisitionID: string,
     hrRecruiter: string,
