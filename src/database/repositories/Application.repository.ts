@@ -115,18 +115,26 @@ class ApplicationRepository
   delete(entity: ApplicationAttributes): ApplicationAttributes {
     throw new Error('Method not implemented.');
   }
-  async getApplicantNameById(
+  
+
+  async getApplicantDetailsById(
     applicationID: number,
-  ): Promise<string | undefined> {
+  ): Promise<{ name: string | undefined, resumeFileKey: JSON | undefined }> {
     const application = await ApplicationModel.findOne({
       where: { applicationID },
     });
-
+  
     if (application) {
       const appAttributes = application.toJSON() as ApplicationAttributes;
-      return appAttributes.name;
+      return {
+        name: appAttributes.name,
+        resumeFileKey: appAttributes.resumeFileKey as any,
+      };
     } else {
-      return undefined;
+      return {
+        name: undefined,
+        resumeFileKey: undefined,
+      };
     }
   }
   async readNumberOfApplicationsByRequisitionID(

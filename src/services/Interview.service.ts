@@ -122,12 +122,12 @@ class InterviewService {
       }
       const paginatedInterviews = [];
       for (const interview of panelistInterviews) {
-        const name = await this.applicationRepository.getApplicantNameById(
-          interview.applicationID as any,
-        );
+        const {name, resumeFileKey} = await this.applicationRepository.getApplicantDetailsById(
+          interview.applicationID as any
+        )
         const feedbacks = await this.feedbackRepository.findByInterviewId(interview.interviewID);
         const feedbackStatus = feedbacks.feedbackStatus;
-        paginatedInterviews.push({ ...interview, name, feedbackStatus });
+        paginatedInterviews.push({ ...interview, name, feedbackStatus, resumeFileKey });
       }
       const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
       return paginatedResult;

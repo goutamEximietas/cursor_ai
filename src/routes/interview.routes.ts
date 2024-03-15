@@ -4,7 +4,7 @@ import InterviewService from '../services/Interview.service';
 import { interviewSchema } from '../validations/interview.validation';
 import auth from './middleware/auth.middleware';
 import ApplicationRepository from '../database/repositories/Application.repository';
-import { applicationStatus, roles } from '../utils/constants.utils';
+import { roles } from '../utils/constants.utils';
 import { sendEmail } from '../utils/sendMail.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 
@@ -53,19 +53,7 @@ function interview() {
             400,
           );
         }
-        const application = await applicationRepository.readById(applicationID);
-        if (
-          application?.applicationStatus === applicationStatus.SCREEN_REJECT ||
-          application?.applicationStatus === applicationStatus.REJECT ||
-          application?.applicationStatus === applicationStatus.SCREENING
-        ) {
-          return res.error(
-            'Interview can not be created',
-            null,
-            'IN-PO-2',
-            400,
-          );
-        }
+        
         const newInterview: InterviewAttributes = {
           requisitionID,
           applicationID,
