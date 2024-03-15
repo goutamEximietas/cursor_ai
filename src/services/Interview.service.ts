@@ -113,7 +113,7 @@ class InterviewService {
   ): Promise<any> {
     try {
       // this.validatePaginationParameters(page, pageSize);
-      const startIndex = (page - 1) * pageSize;
+      const startIndex = (page) * pageSize;
       const endIndex = startIndex + pageSize;
       const panelistInterviews =
         await this.repository.readByPanelistEmail(panelistEmail);

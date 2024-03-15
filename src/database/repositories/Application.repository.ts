@@ -24,7 +24,7 @@ class ApplicationRepository
     condition:filterInterface
   ): Promise<ApplicationAttributes | undefined> {
     let paginatedData = [];
-    const offset = (page - 1) * pageSize;
+    const offset = (page) * pageSize;
     paginatedData = await ApplicationModel.findAll({
       limit: pageSize,
       offset: offset,
@@ -73,7 +73,7 @@ class ApplicationRepository
     pageSize: number,
   ): Promise<ApplicationAttributes | undefined> {
     let paginatedData = [];
-    const offset = (page - 1) * pageSize;
+    const offset = (page) * pageSize;
     paginatedData = await ApplicationModel.findAll({
       limit: pageSize,
       offset: offset,
@@ -95,7 +95,7 @@ class ApplicationRepository
     condition: filterInterface
   ): Promise<ApplicationAttributes | undefined> {
     let paginatedData = [];
-    const offset = (page - 1) * pageSize;
+    const offset = (page) * pageSize;
     paginatedData = await ApplicationModel.findAll({
       limit: pageSize,
       offset: offset,

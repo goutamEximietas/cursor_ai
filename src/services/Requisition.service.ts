@@ -142,7 +142,7 @@ if(!page||!pageSize){
 }
 else{
   let where={};
-  const offset = (page - 1) * pageSize;
+  const offset = (page) * pageSize;
   if (role === roles.HR_RECRUITER) {
      where = {
       hrRecruiter: email,

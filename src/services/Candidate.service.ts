@@ -49,9 +49,9 @@ class CandidateService {
   }
 
   //getting all the candidates
-  async getCandidates(page: number = 1, pageSize: number = 10, filters: Record<string, any> = {}): Promise<any> {
+  async getCandidates(page: number = 0, pageSize: number = 10, filters: Record<string, any> = {}): Promise<any> {
     try {
-      const startIndex = (page - 1) * pageSize;
+      const startIndex = (page) * pageSize;
       const endIndex = startIndex + pageSize;
 
       if (startIndex < 0 || endIndex <= 0 || isNaN(page) || isNaN(pageSize)) {

@@ -10,7 +10,7 @@ function candidates() {
   router.get('/', auth, async (req: Request, res: Response, next: NextFunction) => {
     try {
       const {
-        page = 1,
+        page = 0,
         pageSize = 10,
         candidateID,
         noticePeriod,

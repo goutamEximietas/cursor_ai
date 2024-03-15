@@ -10,7 +10,7 @@ function interviews() {
         try {
           const email = (req as any)?.user?.email;
           const {
-            page = 1,
+            page = 0,
             pageSize = 10,
           }: { page?: number; pageSize?: number } = req?.query ?? {
             page: 1,

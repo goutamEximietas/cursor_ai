@@ -18,7 +18,7 @@ function applications() {
       const {
         status = '',
         requisitionID,
-        page = 1,
+        page = 0,
         pageSize = 10,
         noticePeriod,
         minExperience,
