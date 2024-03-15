@@ -67,11 +67,11 @@ export const Candidates = sequelize.define(
       allowNull: false,
     },
     currentCTC: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.FLOAT,
       allowNull: false,
     },
     expectedCTC: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.FLOAT,
       allowNull: false,
     },
     noticePeriod: {

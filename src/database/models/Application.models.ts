@@ -89,11 +89,11 @@ export const ApplicationModel = sequelize.define(
       allowNull: false,
     },
     currentCTC: {
-      type: DataTypes.DECIMAL,
+      type: DataTypes.FLOAT,
       allowNull: false,
     },
     expectedCTC: {
-      type: DataTypes.DECIMAL,
+      type: DataTypes.FLOAT,
       allowNull: false,
     },
     noticePeriod: {
