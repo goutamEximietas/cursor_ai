@@ -67,7 +67,7 @@ function application() {
                 }
                 return res.success("Application created successfully",response,200);
             }else{
-                return res.error("You are not a Authenticate User to access things", null, 'INTERNAL_SERVER_ERROR', 500);
+                return res.error("You are not a Authenticate User to access things", null, 'INTERNAL_SERVER_ERROR', 401);
             }
         } catch (error) {
             next(error)
@@ -114,7 +114,7 @@ function application() {
                     }
                     res.success("Updated successfully",updatedApplicationStatus,200);
                 }else{
-                    return res.error("Invalid Status", null, 'AP-RO-12', 500);
+                    return res.error("Invalid Status", null, 'AP-RO-12', 400);
                 }
             }else if(role===roles?.HR_RECRUITER && email===hrRecruiterEmail){
                 if(status===applicationStatus?.DID_NOT_JOIN && application?.applicationStatus===applicationStatus?.OFFERED){
@@ -140,10 +140,10 @@ function application() {
                     }
                     res.success("Updated successfully",updatedApplication,200);
                 }else{
-                    return res.error("Error in Status you Provided", null, 'AP-RO-16', 500);
+                    return res.error("Invalid Status", null, 'AP-RO-16', 400);
                 }
             }else{
-                return res.error("Unauthorized to this route", null, 'AP-RO-17', 500);
+                return res.error("Unauthorized to this route", null, 'AP-RO-17', 401);
             }
         } catch (error) {
             next(error);
@@ -229,7 +229,7 @@ function application() {
                     return res.success("Application fetched successfully",data,200);
                 }
             }else{
-                return res.error("You are a unauthorized Person to access this route", null, 'AP-RO-27', 500);
+                return res.error("You are a unauthorized Person to access this route", null, 'AP-RO-27', 401);
             }
         } catch (error) {
             next(error);
@@ -241,7 +241,7 @@ function application() {
         try {
             const applicationId = req?.params?.applicationID??"";
             if(!applicationId){
-                return res.error("id is not provided", null, 'AP-RO-28', 500);
+                return res.error("id is not provided", null, 'AP-RO-28', 400);
             }
             const applicationDetails = await applicationService.readApplication(applicationId);
             if(!applicationDetails){
@@ -292,7 +292,7 @@ function application() {
                 }
                 return res.success("Interviews fetched successfully",interviewsDetails,200);
             }else{
-                return res.error("Unauthorized to access this route", null, 'AP-RO-33', 500);
+                return res.error("Unauthorized to access this route", null, 'AP-RO-33', 401);
             }
         } catch (error) {
             next(error);
