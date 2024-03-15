@@ -86,7 +86,11 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       }
     });
   }
-
+  async findAll() {
+    return Requisition.findAll({
+      attributes: ['title','requisitionID']
+    });
+  }
 
   async closedStatus(
     requisitionID: string,

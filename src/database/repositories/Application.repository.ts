@@ -1,4 +1,4 @@
-import { ApplicationAttributes,ApplicationModel, filterInterface } from '../models/Application.models';
+import { ApplicationAttributes,ApplicationModel, FilterInterface } from '../models/Application.models';
 import Repository from '../repository';
 
 class ApplicationRepository
@@ -21,7 +21,7 @@ class ApplicationRepository
     status: string,
     page: number,
     pageSize: number,
-    condition:filterInterface
+    condition:FilterInterface
   ): Promise<ApplicationAttributes | undefined> {
     let paginatedData = [];
     const offset = (page) * pageSize;
@@ -92,8 +92,8 @@ class ApplicationRepository
   async readByRequisitionIdAndFilter(
     page: number,
     pageSize: number,
-    condition: filterInterface
-  ): Promise<ApplicationAttributes | undefined> {
+    condition: FilterInterface
+  ): Promise<ApplicationAttributes[] | undefined> {
     let paginatedData = [];
     const offset = (page) * pageSize;
     paginatedData = await ApplicationModel.findAll({

@@ -63,7 +63,14 @@ function requisitions() {
             next(err)
         }
     });
-
+    router.get('/all', async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const data: IRequisition[] = await service.getRequisitions();
+        return res.success("Requisitions fetched Successfully",data,200);
+      } catch (error) {
+        next(error)
+      }
+    });
 
 
     return router;

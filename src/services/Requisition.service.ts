@@ -214,6 +214,11 @@ else{
     return filteredRequisitions;
   }
 
+  public async getRequisitions(): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
+  return this.repository.findAll();
+    
+  }
+
   public async create(requisitionObject: IRequisition): Promise<IRequisition> {
     return this.repository.create(requisitionObject);
   }

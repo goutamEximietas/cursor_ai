@@ -45,7 +45,7 @@ function application() {
                 }
                 const application = {
                     requisitionID:requisitionID,
-                    interviewRounds:[{}],
+                    interviewRounds:requisitionDetails.interviewRounds,
                     candidateID:candidateID,
                     name:name,
                     email:candidateEmail,

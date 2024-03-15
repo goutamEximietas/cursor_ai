@@ -15,7 +15,7 @@ export interface interviewRoundInterface {
   interviewers?: string[];
 }
 
-export interface filterInterface{
+export interface FilterInterface{
   requisitionID?:number|string;
   noticePeriod?: {
     [Op.gte]: number|string; // Adjust the type according to your noticePeriod type

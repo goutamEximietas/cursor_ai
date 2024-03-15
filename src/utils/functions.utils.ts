@@ -2,7 +2,7 @@
 import { IRequisition } from 'database/models/Requisition.models';
 import { User } from '../database/models/User.models';
 import { roles } from './constants.utils';
-// import { requisitionSchema } from 'validations/requisitions.validations';
+
 export let panelistEmails: any;
 export async function fetchPanelistEmails() {
   try {

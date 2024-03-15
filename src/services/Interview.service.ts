@@ -300,6 +300,9 @@ class InterviewService {
   ): Promise<InterviewAttributes | undefined> {
     return this.repository.getInterviewById(id);
   }
+  public getFeedbackForApplicationId(applicationID:number){
+    return this.repository.getAllFeedback(applicationID);
+  }
 }
 
 export default InterviewService;

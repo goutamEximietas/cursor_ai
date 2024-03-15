@@ -149,4 +149,16 @@ export class InteviewRepository
       return undefined;
     }
   }
+  async getAllFeedback(id:number): Promise<FeedbackAttributes[] | undefined>  {
+    const feedbackDetails = Feedback.findAll({
+      where:{
+        applicationID:id
+      }
+    })
+    if(feedbackDetails){
+      return feedbackDetails as any;
+    }else{
+      return undefined;
+    }
+  }
 }  
