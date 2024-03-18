@@ -5,7 +5,7 @@ import RequisitionService from '../services/Requisition.service';
 
 function requisitions() {
     const router = Router();
-    const service = new RequisitionService();
+  const service: RequisitionService = new RequisitionService();
     router.get('/', async (req: Request, res: Response, next: NextFunction) => { // Can be accessed by the hiring manager who has created it and by the hr-recruiter who is assigned to it
         const {
             page,
@@ -15,14 +15,15 @@ function requisitions() {
             band,
             grade,
             businessUnit,
-            hrRecruiter,
+          hrRecruiters,
             searchQuery
-          }: { page?: number; pageSize?: number; requisitionID?: string|number; title?: string|number; band?: string; grade?: string;businessUnit?:string; hrRecruiter?: string,searchQuery?: string|undefined } = req?.query??{page:null,pageSize:null,requisitionID:null,
+        }: { page?: number; pageSize?: number; requisitionID?: string | number; title?: string | number; band?: string; grade?: string; businessUnit?: string; hrRecruiters?: string[], searchQuery?: string | undefined } = req?.query ?? {
+          page: null, pageSize: null, requisitionID: null,
             title:null,
             band:null,
             grade:null,
             businessUnit:null,
-            hrRecruiter:null,
+            hrRecruiters: null,
           searchQuery:null};
 
             
@@ -45,8 +46,8 @@ function requisitions() {
       if (businessUnit) {
         filter.businessUnit = businessUnit;
       }
-      if (hrRecruiter) {
-        filter.hrRecruiter = hrRecruiter;
+      if (hrRecruiters) {
+        filter.hrRecruiters = hrRecruiters;
       }
     
         const user: any = req?.user ??"";

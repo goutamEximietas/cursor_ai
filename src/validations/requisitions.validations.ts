@@ -28,5 +28,7 @@ export const requisitionSchema = Joi.object({ //validating the request fields of
   });
 
 export const emailSchema = Joi.object({
-  hrRecruiter: Joi.string().email().required(),
+  hrRecruiters: Joi.array().items(
+    Joi.string().email({ tlds: { allow: false } }).required()
+  ),
   })
