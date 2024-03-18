@@ -6,10 +6,15 @@ import { feedbackStatus } from '../../utils/constants.utils';
 export class InteviewRepository
   implements Repository<InterviewAttributes, string>
 {
-  update(
+  async update(
     entity: InterviewAttributes,
-  ): Promise<InterviewAttributes | undefined> {
-    throw new Error('Method not implemented.');
+  ): Promise<InterviewAttributes> {
+    const interviewDetails = await Interview.findOne({
+      where: {
+        interviewID: entity.interviewID,
+      },
+    });
+    return interviewDetails as InterviewAttributes;
   }
   delete(entity: InterviewAttributes): InterviewAttributes {
     throw new Error('Method not implemented.');

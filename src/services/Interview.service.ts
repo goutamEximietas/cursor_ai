@@ -69,8 +69,6 @@ class InterviewService {
       const feedbacks = await this.feedbackRepository.findByApplicationID(
         applicationID as any,
       );
-      console.log(feedbacks);
-
       const interviewRounds = await this.requisitionRepository.readById(
         requisitionID as any,
       );
@@ -102,6 +100,43 @@ class InterviewService {
         );
       }
       return interview;
+    } catch (error) {
+      throw error;
+    }
+  }
+  async updateInterview({
+    requisitionID,
+    applicationID,
+    roundName,
+    interviewID,
+    roundNumber,
+    interviewStartTime,
+    interviewEndTime,
+    date,
+    interviewLink,
+    interviewer,
+    createdAt,
+    createdBy,
+    updatedBy,
+  }: InterviewAttributes): Promise<any> {
+    try {
+      const updatedInterview: InterviewAttributes = {
+        requisitionID,
+        applicationID,
+        roundName,
+        roundNumber,
+        interviewStartTime,
+        interviewEndTime,
+        date,
+        interviewID,
+        interviewLink,
+        interviewer,
+        createdAt,
+        createdBy,
+        updatedBy,
+      };
+      await this.repository.updateById(interviewID, updatedInterview
+      );
     } catch (error) {
       throw error;
     }

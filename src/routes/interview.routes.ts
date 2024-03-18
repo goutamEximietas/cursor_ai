@@ -159,6 +159,109 @@ function interview() {
       }
     },
   );
+  router.put(
+    '/',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const role = (req as any)?.user?.role;
+        const createdBy = (req as any)?.user?.email ?? '';
+        const updatedBy = (req as any)?.user?.email ?? '';
+        if (role !== roles.HR_RECRUITER) {
+          return res.error(
+            'You are not authorized to schedule Interview',
+            null,
+            'Unauthorized',
+            401,
+          );
+        }
+        const {
+          requisitionID,
+          applicationID,
+          roundNumber,
+          roundName,
+          startTime,
+          endTime,
+          date,
+          interviewLink,
+          panelist,
+          interviewID,
+        } = req.body;
+        const errorValidation = interviewSchema?.validate(req.body, {
+          allowUnknown: true,
+        });
+        if (errorValidation?.error) {
+          return res.error(
+            'Invalid Input or missing required fields',
+            null,
+            'IN-PATCH-1',
+            400,
+          );
+        }
+
+        const newInterview: InterviewAttributes = {
+          requisitionID,
+          applicationID,
+          interviewID,
+          roundNumber,
+          roundName,
+          interviewStartTime: startTime,
+          interviewEndTime: endTime,
+          date,
+          interviewLink,
+          interviewer: panelist,
+          createdBy: createdBy,
+          updatedBy: updatedBy,
+        };
+        const response = await service.updateInterview(newInterview);
+        if (!response) {
+          return res.error(
+            'Error while creating Interview',
+            null,
+            'IN-PATCH-3',
+            500,
+          );
+        }
+        const createFeedbackResponse = await feedbackRepository.create({
+          interviewID: response?.interviewID ?? '',
+          applicationID,
+          roundName,
+          roundNumber,
+          feedback: {
+            questionAsked: '',
+            answers: '',
+            skillScores: {},
+          },
+          overallRemarks: '',
+          feedbackStatus: 'PENDING',
+          createdBy,
+        });
+        if (!createFeedbackResponse) {
+          return res.error(
+            'Error while creating Feedback',
+            null,
+            'IN-PATCH-4',
+            500,
+          );
+        }
+        const panelistEmail = panelist;
+        const emailSubject = 'Interview Schedule';
+        const panelistEmailParts = panelist.split('@');
+        const panelistName =
+          panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+        const emailBody = `<p>Hello ${panelistName},</p><p>You have rescheduled an interview. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${date}</p><p>Time: ${startTime} - ${endTime}</p>`;
+        //Don't use async in the below function as it should be async function
+        sendEmail(panelistEmail, emailSubject, emailBody);
+        return res.success(
+          'Interview created successfully and email has been send to panelist',
+          response,
+          200,
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   return router;
 }
 
