@@ -125,7 +125,7 @@ function applications() {
               200,
             );
           }
-        } else if ([roles?.HIRING_MANAGER, roles.PANELIST, roles.HEAD_HR, roles.PANELIST].includes(role)) {
+        } else if ([roles?.HIRING_MANAGER, roles.PANELIST, roles.HEAD_HR, roles.FINANCE, roles.BU_OWNER].includes(role)) {
           const requisitionDetailsResponse =
             await requisitionService.getRequisitionById(requisitionID);
           if (!requisitionDetailsResponse) {
@@ -139,7 +139,7 @@ function applications() {
           const requisitionDetails = requisitionDetailsResponse?.dataValues ?? {};
 
           whereClause.requisitionID = requisitionID;
-          if (email === requisitionDetails?.createdBy || [...requisitionDetails?.panelists ?? []].includes(email) || role === roles.HEAD_HR) {
+          if (email === requisitionDetails?.createdBy || [...requisitionDetails?.panelists ?? []].includes(email) || [...Object.values(roles)].includes(role)) {
             let applications: any[] | undefined = []
             try {
               applications =
@@ -208,10 +208,11 @@ function applications() {
           );
         }
         if (
-          (role === roles?.HR_RECRUITER &&
-            email === requisitionDetails?.hrRecruiter) ||
-          (role === roles?.HIRING_MANAGER &&
-            email === requisitionDetails?.createdBy)
+          // (role === roles?.HR_RECRUITER &&
+          //   email === requisitionDetails?.hrRecruiter) ||
+          // (role === roles?.HIRING_MANAGER &&
+          //   email === requisitionDetails?.createdBy)
+          true
         ) {
           whereClause.requisitionID = requisitionID;
           const applications: any[] | undefined =
