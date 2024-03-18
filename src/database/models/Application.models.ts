@@ -15,7 +15,7 @@ export interface interviewRoundInterface {
   interviewers?: string[];
 }
 
-export interface FilterInterface{
+export interface FilterInterface {
   requisitionID?:number|string;
   noticePeriod?: {
     [Op.gte]: number|string; // Adjust the type according to your noticePeriod type
@@ -24,6 +24,7 @@ export interface FilterInterface{
     [Op.gte]?: number|string; // Adjust the type according to your minExperience type
     [Op.lte]?: number|string; // Adjust the type according to your maxExperience type
   };
+  applicationStatus?: string
 }
 export interface ApplicationAttributes {
   applicationID: number;

@@ -4,7 +4,7 @@ import { FilterInterface } from '../database/models/Application.models';
 import ApplicationService from '../services/Application.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
-import { roles } from '../utils/constants.utils';
+import { applicationStatus, roles } from '../utils/constants.utils';
 
 function applications() {
   const router = Router();
@@ -26,7 +26,18 @@ function applications() {
         minExperience,
         maxExperience,
       }: {
-        status?: string;
+          status?: '' |
+          'SCREENING' |
+          'SCREEN_SELECT' |
+          'SCREEN_REJECT' |
+          'OFFERED' |
+          'DID_NOT_JOIN' |
+          'JOINED' |
+          'CANCELLED' |
+          'OFFER_DECLINED' |
+          'REJECT' |
+          'OFFER_DISCUSSION'
+          ;
         requisitionID?: string;
         page?: number;
         pageSize?: number;
@@ -215,6 +226,7 @@ function applications() {
           true
         ) {
           whereClause.requisitionID = requisitionID;
+          whereClause.applicationStatus = applicationStatus?.[status ?? ''] ?? '' as string;
           const applications: any[] | undefined =
               await applicationService.readApplicationByRequisitionIdAndFilter(
                 page,
