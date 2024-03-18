@@ -44,17 +44,17 @@ function requisition() {
         const response: IRequisition | undefined =
           await service.getRequisitionById(requisitionID); //get the requisition details
 
+        if (!response) {
+          return res.error("No such requisition found", null, 'RR-GRID-1', 400);
+        } else {
+
         // console.log(response.requisitionID)
         const numberOfApplications =
           await applicationService.readNumberOfApplicationsByRequisitionID(
             response?.requisitionID ?? ('' as string),
           );
-        // console.log(numberOfApplications)
-        // console.log(response);
-        if (response) {
           response.dataValues.numberOfApplications = numberOfApplications;
         }
-
         return res.success('Job requisitions fetched successfully', response);
       } catch (err: any) {
         next(err);
