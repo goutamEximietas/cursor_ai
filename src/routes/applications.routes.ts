@@ -15,7 +15,7 @@ function applications() {
     try {
       const { role, email } = (req as any)?.user ?? { role: '', email: '' };
       if (!role || !email) {
-        return res.error('role and email is not valid', null, 'AP-ROS-1', 500);
+        return res.error('Role and email is not valid', null, 'AP-ROS-1', 500);
       }
       const {
         status = '',
@@ -81,7 +81,7 @@ function applications() {
             );
           }
           whereClause.requisitionID = requisitionID;
-          if (email === requisitionDetails?.hrRecruiter) {
+          if ([...requisitionDetails?.hrRecruiter) {
             const applications: any[] | undefined =
               await applicationService.readApplicationByRequisitionIdAndFilter(
                 page,
@@ -125,10 +125,10 @@ function applications() {
               200,
             );
           }
-        } else if (role === roles?.HIRING_MANAGER) {
-          const requisitionDetails =
+        } else if ([roles?.HIRING_MANAGER, roles.PANELIST, roles.HEAD_HR, roles.PANELIST].includes(role)) {
+          const requisitionDetailsResponse =
             await requisitionService.getRequisitionById(requisitionID);
-          if (!requisitionDetails) {
+          if (!requisitionDetailsResponse) {
             return res.error(
               'Unable to fetch the requisition details',
               null,
@@ -136,14 +136,21 @@ function applications() {
               500,
             );
           }
+          const requisitionDetails = requisitionDetailsResponse?.dataValues ?? {};
+
           whereClause.requisitionID = requisitionID;
-          if (email === requisitionDetails?.createdBy) {
-            const applications: any[] | undefined =
+          if (email === requisitionDetails?.createdBy || [...requisitionDetails?.panelists ?? []].includes(email) || role === roles.HEAD_HR) {
+            let applications: any[] | undefined = []
+            try {
+              applications =
               await applicationService.readApplicationByRequisitionIdAndFilter(
                 page,
                 pageSize,
                 whereClause,
               );
+            } catch (error) {
+              throw Error('Unable to find application details')
+            }
             if (!applications) {
               return res.error(
                 'Unable to find applications',
@@ -154,26 +161,25 @@ function applications() {
             }
             let allApplications: any = [];
             for (let application of applications as any[]) {
-              const applicationID = application.dataValues.applicationID;
-              const feedbackDetails =
-                await interviewService.getFeedbackForApplicationId(
-                  applicationID as any,
-                );
-              if (!feedbackDetails) {
-                res.error(
-                  'Unable to fetch feedback details',
-                  null,
-                  'AP-ROS-5',
-                  500,
-                );
+              try {
+                const applicationID = application.dataValues.applicationID;
+                const feedbackDetails =
+                  await interviewService.getFeedbackForApplicationId(
+                    applicationID as any,
+                  );
+                if (!feedbackDetails) {
+                  continue;
+                }
+                const applicationObject = {
+                  ...application.dataValues,
+                  feedbacks: feedbackDetails?.map(
+                    (item: any) => item?.dataValues ?? {},
+                  ),
+                };
+                allApplications.push(applicationObject);
+              } catch (err) {
+                continue;
               }
-              const applicationObject = {
-                ...application.dataValues,
-                feedbacks: feedbackDetails?.map(
-                  (item: any) => item?.dataValues ?? {},
-                ),
-              };
-              allApplications.push(applicationObject);
             }
             return res.success(
               'Applications fetched successfully',
@@ -181,9 +187,10 @@ function applications() {
               200,
             );
           }
-        } else {
+        }
+        else {
           return res.error(
-            'unauthorized to access this route',
+            'Unauthorized to access this route',
             null,
             'AP-ROS-8',
             401,
