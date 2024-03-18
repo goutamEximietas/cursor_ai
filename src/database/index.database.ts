@@ -5,9 +5,7 @@ import { BusinessUnit } from "./models/BusinessUnit.models";
 import { Candidates } from "./models/Candidates.models";
 import { Feedback } from "./models/Feedback.models";
 import { Interview } from "./models/Interview.models";
-// import { JobDetails } from "./models/JobDetails.models";
 import { Requisition } from "./models/Requisition.models";
-// import { Skills } from "./models/Skills.models";
 import { User } from "./models/User.models";
 
 const dbConnection = () => {
@@ -57,23 +55,9 @@ const dbConnection = () => {
   Requisition.belongsTo(User, { foreignKey: 'updatedBy', targetKey: 'email' ,onDelete: 'CASCADE'});
   User.hasMany(Requisition, { foreignKey: 'updatedBy' });
 
-  // User.belongsTo(BusinessUnit,{foreignKey: 'email', targetKey: 'email', onDelete: 'CASCADE'});
-  // BusinessUnit.hasMany(User,{foreignKey: 'email'});
 
   Requisition.belongsTo(BusinessUnit, {foreignKey: 'businessUnit', targetKey: 'businessUnit'});
   BusinessUnit.hasMany(Requisition,{foreignKey: 'businessUnit'});
-
-  // Requisition.belongsTo(JobDetails, { foreignKey: 'title', targetKey: 'title',onDelete: 'CASCADE' });
-  // JobDetails.hasMany(Requisition, { foreignKey: 'title' });
-
-  // Requisition.belongsTo(JobDetails, { foreignKey: 'band', targetKey: 'band',onDelete: 'CASCADE' });
-  // JobDetails.hasMany(Requisition, { foreignKey: 'band', sourceKey: 'band' });
-  
-  // Requisition.belongsTo(JobDetails, { foreignKey: 'grade', targetKey: 'grade',onDelete: 'CASCADE' });
-  // JobDetails.hasMany(Requisition, { foreignKey: 'grade', sourceKey: 'grade' });
-
-  // Requisition.belongsToMany(Skills, { foreignKey: 'skills', targetKey: 'skills' });
-  // Skills.hasMany(Requisition, { foreignKey: 'skills', sourceKey: 'skills' });
   
   //skill and candidate need to be done
   
