@@ -102,17 +102,16 @@ function application() {
                 return res.error("Unable to read email and role", null, 'AP-RO-10', 500);
             }
             if(role===roles?.HIRING_MANAGER && email===hiringManagerEmail){
-                if((status===applicationStatus?.SCREEN_SELECT || status===applicationStatus?.SCREEN_REJECT )&& application?.applicationStatus===applicationStatus?.SCREENING){                    
+                if ([applicationStatus?.SCREEN_SELECT, applicationStatus.SCREEN_REJECT].includes(status) && application?.applicationStatus === applicationStatus?.SCREENING) {                    
                     const updatedApplicationStatus =
                       await applicationService.updateApplication(
                         applicationID,
                         status,
-                        email,
+                          'ayusmasn.parida@eximietas.design',
                       );
-                    if(!updatedApplicationStatus){
+                    if (!updatedApplicationStatus)
                         return res.error("Error in updating application", null, 'AP-RO-11', 500);
-                    }
-                    res.success("Updated successfully",updatedApplicationStatus,200);
+                    res.success("Updated successfully", null, 200);
                 }else{
                     return res.error("Invalid Status", null, 'AP-RO-12', 400);
                 }

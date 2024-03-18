@@ -7,6 +7,8 @@ import ApplicationRepository from '../database/repositories/Application.reposito
 import { roles } from '../utils/constants.utils';
 import { sendEmail } from '../utils/sendMail.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
+import { compareTimes } from '../utils/functions.utils';
+import { getRescheduleInterviewTemplate } from '../utils/mailTemplates';
 
 function interview() {
   const router = Router();
@@ -213,6 +215,11 @@ function interview() {
           createdBy: createdBy,
           updatedBy: updatedBy,
         };
+        const interviewDetailsPriorToUpdate = await service.getInterviewById(interviewID);
+        if (!interviewDetailsPriorToUpdate) {
+          return res.error('Unable to find interview details', null, 'IN-PATCH-22', 500)
+        }
+        const { interviewEndTime: oldInterviewEndTime, interviewStartTime: oldInterviewStartTime, date: oldInterviewDate, interviewLink: oldInterviewLink } = interviewDetailsPriorToUpdate ?? {};
         const response = await service.updateInterview(newInterview);
         if (!response) {
           return res.error(
@@ -222,38 +229,20 @@ function interview() {
             500,
           );
         }
-        const createFeedbackResponse = await feedbackRepository.create({
-          interviewID: response?.interviewID ?? '',
-          applicationID,
-          roundName,
-          roundNumber,
-          feedback: {
-            questionAsked: '',
-            answers: '',
-            skillScores: {},
-          },
-          overallRemarks: '',
-          feedbackStatus: 'PENDING',
-          createdBy,
-        });
-        if (!createFeedbackResponse) {
-          return res.error(
-            'Error while creating Feedback',
-            null,
-            'IN-PATCH-4',
-            500,
-          );
-        }
         const panelistEmail = panelist;
         const emailSubject = 'Interview Schedule';
         const panelistEmailParts = panelist.split('@');
         const panelistName =
           panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
-        const emailBody = `<p>Hello ${panelistName},</p><p>You have rescheduled an interview. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${date}</p><p>Time: ${startTime} - ${endTime}</p>`;
+        if (new Date(date).getDate() !== new Date(oldInterviewDate as Date).getDate() ||
+          compareTimes(oldInterviewEndTime as string, endTime) ||
+          compareTimes(oldInterviewStartTime as string, startTime) || interviewLink !== oldInterviewLink) {
+          const emailBody = getRescheduleInterviewTemplate({ interviewLink, startTime, endTime, date, panelistName })
         //Don't use async in the below function as it should be async function
         sendEmail(panelistEmail, emailSubject, emailBody);
+        }
         return res.success(
-          'Interview created successfully and email has been send to panelist',
+          'Interview details updated successfully and email has been send to panelist',
           response,
           200,
         );

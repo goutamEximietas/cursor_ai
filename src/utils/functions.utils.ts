@@ -114,4 +114,17 @@ export function getEmailBodyAndSubject(
 
   return { subject, body };
 }
+export function compareTimes(time1: string, time2: string) {
+    const [hours1, minutes1, seconds1] = time1.split(':').map(Number);
+    const [hours2, minutes2, seconds2] = time2.split(':').map(Number);
+
+    if (hours1 !== hours2) {
+        return hours1 < hours2;
+    } else if (minutes1 !== minutes2) {
+        return minutes1 < minutes2;
+    } else {
+        return seconds1 < seconds2;
+    }
+}
+
 

@@ -135,8 +135,9 @@ class InterviewService {
         createdBy,
         updatedBy,
       };
-      await this.repository.updateById(interviewID, updatedInterview
-      );
+      const response = await this.repository.updateById(interviewID, updatedInterview);
+      console.log({ data: response })
+      return response;
     } catch (error) {
       throw error;
     }
