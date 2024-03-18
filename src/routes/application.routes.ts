@@ -30,7 +30,7 @@ function application() {
             if(!requisitionDetails){
                 return res.error("Error in fetching requisition details", null, 'AP-RO-2', 500);
             }
-            if(role === roles?.HR_RECRUITER && email===requisitionDetails?.hrRecruiter && requisitionDetails?.buApprovalStatus===requisitionStatus?.APPROVED && requisitionDetails?.financeApprovalStatus===requisitionStatus?.APPROVED && requisitionDetails?.hrApprovalStatus===requisitionStatus?.APPROVED){
+            if (role === roles?.HR_RECRUITER && [...requisitionDetails?.hrRecruiters ?? []].includes(email) && requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.financeApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED) {
                 let candidateDetails = await candidateService.getCandidateDetails(candidateID);               
                 if(!candidateDetails){
                     return res.error("Error in reading candidate details", null, 'AP-RO-3', 500);
@@ -93,8 +93,8 @@ function application() {
             if(!hiringManagerEmail){
                 return res.error("Unable to read hiring manager", null, 'AP-RO-8', 500);
             }
-            const hrRecruiterEmail = requisitionDetails?.hrRecruiter??"";
-            if(!hrRecruiterEmail){
+            const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? null;
+            if (!hrRecruiterEmailArray || hrRecruiterEmailArray?.length == 0) {
                 return res.error("Unable to read HR recruiter or HR recruiter may not be assigned", null, 'AP-RO-9', 500);
             }
             const {email,role} = (req as any)?.user??{email:"",role:""};
@@ -115,7 +115,7 @@ function application() {
                 }else{
                     return res.error("Invalid Status", null, 'AP-RO-12', 400);
                 }
-            }else if(role===roles?.HR_RECRUITER && email===hrRecruiterEmail){
+            } else if (role === roles?.HR_RECRUITER && hrRecruiterEmailArray?.includes(email)) {
                 if(status===applicationStatus?.DID_NOT_JOIN && application?.applicationStatus===applicationStatus?.OFFERED){
                     const updatedApplication = await applicationService.updateApplication(applicationID,status,email);
                     res.success("Updated successfully",updatedApplication,200);
@@ -184,7 +184,7 @@ function application() {
                 if(userDetails?.email===email){
                     return res.success("Application fetched Successfully",application,200);
                 }
-            }else if(role===roles?.HR_RECRUITER && requisition?.hrRecruiter===email){
+            } else if (role === roles?.HR_RECRUITER && (requisition?.hrRecruiters ?? []).includes(email)) {
                 return res.success("Application fetched successfully",application,200);
             } else if (role === roles?.HIRING_MANAGER && email === requisition?.hiringManager) {
                 const requisitionDetails = await requisitionService.getRequisitionById((application as any)?.requisitionID??"");
@@ -250,7 +250,7 @@ function application() {
             if(!requisitionDetails){
                 return res.error("Unable to fetch the requisition details", null, 'AP-RO-30', 500);
             }
-            if((role === roles?.HIRING_MANAGER && email===requisitionDetails?.createdBy) || (role === roles?.HR_RECRUITER && email === requisitionDetails?.hrRecruiter)){
+            if ((role === roles?.HIRING_MANAGER && email === requisitionDetails?.createdBy) || (role === roles?.HR_RECRUITER && (requisitionDetails?.hrRecruiters ?? []).includes(email))) {
                 const interviews = await interviewService.readApplicationById(applicationId);
                 if(!interviews){
                     return res.error("Unable to read interview", null, 'AP-RO-31', 500);
