@@ -112,7 +112,7 @@ class RequisitionService {
 if(!page||!pageSize){
   // let allData: IRequisition[] = [];
   let where={}
-  if((role=roles.HEAD_HR)||(role=roles.FINANCE)){
+  if ((role === roles.HEAD_HR) || (role === roles.FINANCE)) {
      where = {
       // hrRecruiter: email,
       isRequisitionDeleted: false,
