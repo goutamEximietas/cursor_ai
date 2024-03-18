@@ -72,7 +72,7 @@ function applications() {
               500,
             );
           }
-          if (!requisitionDetails?.hrRecruiters || requisitionDetails.hrRecruiters?.length === 0) {
+          if (!requisitionDetails?.hrRecruiter) {
             return res.error(
               'Hr recruiter is not assigned yet',
               null,
@@ -81,7 +81,7 @@ function applications() {
             );
           }
           whereClause.requisitionID = requisitionID;
-          if (requisitionDetails?.hrRecruiters?.includes(email)) {
+          if (email === requisitionDetails?.hrRecruiter) {
             const applications: any[] | undefined =
               await applicationService.readApplicationByRequisitionIdAndFilter(
                 page,
@@ -209,7 +209,7 @@ function applications() {
         }
         if (
           (role === roles?.HR_RECRUITER &&
-            requisitionDetails?.hrRecruiters?.includes(email)) ||
+            email === requisitionDetails?.hrRecruiter) ||
           (role === roles?.HIRING_MANAGER &&
             email === requisitionDetails?.createdBy)
         ) {
