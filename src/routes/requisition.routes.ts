@@ -347,9 +347,9 @@ function requisition() {
             return res.error("The request body is invalid or missing required fields", errorData, 'REQUISITIONS-HR-ASSIGN', 400);
           }
 
-          const { hrRecruiter } = value ?? { hrRecruiter: "" };
+          const { hrRecruiters } = value ?? { hrRecruiters: null };
 
-          const response: IRequisition | string | undefined = await service.assignHrRecruiter(requisitionID, hrRecruiter, email);
+          const response: IRequisition | string | undefined = await service.assignHrRecruiter(requisitionID, hrRecruiters, email);
 
           if (typeof response === 'string') {
             return res.error(response, undefined, 'REQUISITIONS-PATCH-HR', 500)
@@ -454,21 +454,21 @@ function requisition() {
       const { error, value } = emailSchema.validate(req?.body); //joi validations for userInput
       if (error) {
         const errorData = error.details.map((detail) => detail.message)
-        return res.error("Mandatory fields missing", errorData, 'REQUISITIONS-HR-ASSIGN-1', 400);
+        return res.error("Mandatory fields missing", errorData, 'RR-HR-ASSIGN-1', 400);
       }
 
-      const { hrRecruiter } = value ?? { hrRecruiter: "" };
+      const { hrRecruiters } = value ?? { hrRecruiters: null };
 
       if (role !== roles.HEAD_HR) {
-        return res.error("You do not have access to update requisition", undefined, undefined, 403)
+        return res.error("You do not have access to update requisition", undefined, 'RR-HR-ASSIGN-2', 403)
       }
-      const response: IRequisition | string | undefined = await service.assignHrRecruiter(requisitionID, hrRecruiter, requisitionUpdatedBy);
+      const response: IRequisition | string | undefined = await service.assignHrRecruiter(requisitionID, hrRecruiters, requisitionUpdatedBy);
 
       if (typeof response === 'string') {
-        return res.error(response, undefined, 'REQUISITIONS-HR-ASSIGN-2', 500)
+        return res.error(response, undefined, 'RR-HR-ASSIGN-3', 500)
       }
       if (typeof response === 'undefined') {
-        return res.error("Requisition with this ID not found", undefined, undefined, 404)
+        return res.error("Requisition with this ID not found", undefined, 'RR-HR-ASSIGN-4', 404)
       }
       return res.success("HR-Recruiter assigned successfully", response)
     } catch (err) {

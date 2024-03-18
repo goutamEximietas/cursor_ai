@@ -134,7 +134,7 @@ if(!page||!pageSize){
     where = {
       [Op.or]: [
         { createdBy: email },
-        { hrRecruiter: email }
+        { hrRecruiters: { [Op.contains]: [email] } }
       ],
       isRequisitionDeleted: false,
     };   
@@ -150,7 +150,7 @@ else{
     where = {
       [Op.or]: [
         { createdBy: email },
-        { hrRecruiter: email }
+        { hrRecruiters: { [Op.contains]: [email] } }
       ],
       isRequisitionDeleted: false,
     };
@@ -253,7 +253,7 @@ else{
 
   public async assignHrRecruiter(
     requisitionID: string,
-    hrRecruiter: string,
+    hrRecruiters: string[],
     email: string
   ): Promise<IRequisition | string | undefined> {
     const requisitionToUpdate: IRequisition | undefined =
@@ -262,7 +262,7 @@ else{
     if (!requisitionToUpdate) {
       return undefined;
     }
-    return this.repository.assignHrRecruiter(requisitionToUpdate, hrRecruiter,email);
+    return this.repository.assignHrRecruiter(requisitionToUpdate, hrRecruiters, email);
   }
   public getDetails(role: string) {
     return this.userRepository.getEmailAndName(role);

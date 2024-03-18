@@ -177,12 +177,12 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   //to assign an HR recruiter to a requisition
   async assignHrRecruiter(
     requisitionToUpdate: IRequisition,
-    hrRecruiter: string,
+    hrRecruiters: string[],
     email: string
   ): Promise<IRequisition | string | undefined> {  
     if (requisitionToUpdate.requisitionStatus === requisitionStatus.APPROVED) {
       requisitionToUpdate.requisitionStatus = requisitionStatus.ACTIVE as any;
-      requisitionToUpdate.hrRecruiter = hrRecruiter;
+      requisitionToUpdate.hrRecruiters = hrRecruiters;
     } else if (
       requisitionToUpdate.requisitionStatus === requisitionStatus.ACTIVE
     ) {

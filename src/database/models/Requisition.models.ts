@@ -31,7 +31,7 @@ export interface IRequisition {
   panelists?: string[];
   interviewRounds?: string[];
   location?: string[];
-  hrRecruiter?: string;
+  hrRecruiters?: string[];
   requisitionStatus?:'PENDING'
     | 'APPROVED'
     | 'ACTIVE'
@@ -110,7 +110,7 @@ export const Requisition = sequelize.define(
     },
     panelists: {
       type: DataTypes.ARRAY(DataTypes.STRING),
-      allowNull: true,
+      allowNull: false,
     },
     interviewRounds: {
       type: DataTypes.ARRAY(DataTypes.STRING),
@@ -120,8 +120,8 @@ export const Requisition = sequelize.define(
       type: DataTypes.ARRAY(DataTypes.STRING),
       allowNull: true,
     },
-    hrRecruiter: {
-      type: DataTypes.STRING,
+    hrRecruiters: {
+      type: DataTypes.ARRAY(DataTypes.STRING),
       allowNull: true,
     },
     requisitionStatus: {
