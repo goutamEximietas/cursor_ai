@@ -89,7 +89,7 @@ function application() {
             if(!requisitionDetails){
                 return res.error("error in reading requisition Details", null, 'AP-RO-7', 500);
             }
-            const hiringManagerEmail = requisitionDetails?.createdBy??"";
+            const hiringManagerEmail = requisitionDetails?.hiringManager ?? "";
             if(!hiringManagerEmail){
                 return res.error("Unable to read hiring manager", null, 'AP-RO-8', 500);
             }
@@ -187,12 +187,12 @@ function application() {
                 }
             }else if(role===roles?.HR_RECRUITER && requisition?.hrRecruiter===email){
                 return res.success("Application fetched successfully",application,200);
-            }else if(role===roles?.HIRING_MANAGER && email===requisition?.createdBy){
+            } else if (role === roles?.HIRING_MANAGER && email === requisition?.hiringManager) {
                 const requisitionDetails = await requisitionService.getRequisitionById((application as any)?.requisitionID??"");
                 if(!requisitionDetails){
                     return res.error("Unable to read requisition details", null, 'AP-RO-23', 500);
                 } 
-                if(email===requisitionDetails?.createdBy){
+                if (email === requisitionDetails?.hiringManager) {
                     const applicationDetails = {
                         applicationId:application?.applicationID??"",
                         requisitionID:application?.requisitionID??"",
