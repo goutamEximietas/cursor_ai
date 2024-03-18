@@ -107,7 +107,7 @@ function application() {
                       await applicationService.updateApplication(
                         applicationID,
                         status,
-                          'ayusmasn.parida@eximietas.design',
+                          email,
                       );
                     if (!updatedApplicationStatus)
                         return res.error("Error in updating application", null, 'AP-RO-11', 500);
