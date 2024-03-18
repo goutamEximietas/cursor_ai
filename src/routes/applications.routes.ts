@@ -81,7 +81,7 @@ function applications() {
             );
           }
           whereClause.requisitionID = requisitionID;
-          if (requisitionDetails?.hrRecruiter) {
+          if (email === requisitionDetails?.hrRecruiter) {
             const applications: any[] | undefined =
               await applicationService.readApplicationByRequisitionIdAndFilter(
                 page,
