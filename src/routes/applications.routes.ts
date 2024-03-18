@@ -83,7 +83,7 @@ function applications() {
               500,
             );
           }
-          if (!requisitionDetails?.hrRecruiter) {
+          if (!requisitionDetails?.hrRecruiters || (requisitionDetails?.hrRecruiters ?? []).length === 0) {
             return res.error(
               'Hr recruiter is not assigned yet',
               null,
@@ -92,7 +92,7 @@ function applications() {
             );
           }
           whereClause.requisitionID = requisitionID;
-          if (email === requisitionDetails?.hrRecruiter) {
+          if ([...requisitionDetails?.hrRecruiters ?? []].includes(email)) {
             const applications: any[] | undefined =
               await applicationService.readApplicationByRequisitionIdAndFilter(
                 page,
