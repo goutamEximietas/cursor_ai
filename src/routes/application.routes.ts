@@ -250,7 +250,7 @@ function application() {
             if(!requisitionDetails){
                 return res.error("Unable to fetch the requisition details", null, 'AP-RO-30', 500);
             }
-            if ((role === roles?.HIRING_MANAGER && email === requisitionDetails?.createdBy) || (role === roles?.HR_RECRUITER && (requisitionDetails?.hrRecruiters ?? []).includes(email))) {
+            if ((role === roles?.HIRING_MANAGER) || (role === roles?.HR_RECRUITER && (requisitionDetails?.hrRecruiters ?? []).includes(email))) {
                 const interviews = await interviewService.readApplicationById(applicationId);
                 if(!interviews){
                     return res.error("Unable to read interview", null, 'AP-RO-31', 500);
