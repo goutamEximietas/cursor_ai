@@ -11,7 +11,7 @@ export interface InterviewAttributes{
   interviewEndTime?: string;
   date?: Date;
   interviewLink?: string;
-  interviewer?: string;
+  interviewers?: string[];
   createdAt?: string;
   createdBy?: string;
   updatedBy?: string;
@@ -57,8 +57,8 @@ export const Interview =sequelize.define('Interview', {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    interviewer: {
-      type: DataTypes.STRING,
+  interviewers: {
+    type: DataTypes.ARRAY(DataTypes.STRING),
       allowNull: false,
     },
     createdBy: {

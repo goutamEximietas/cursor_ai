@@ -216,7 +216,7 @@ function application() {
                 if(!interviewDetails){
                     return res.error("Unable to read interview details", null, 'AP-RO-25', 500);
                 }
-                if(email===interviewDetails?.interviewer){
+                if ((interviewDetails?.interviewers ?? []).includes(email)) {
                     const requisitionDetails = await requisitionService.getRequisitionById((application as any)?.requisitionID??"");
                     if(!requisitionDetails){
                         return res.error("Unable to read requisition Details", null, 'AP-RO-26', 500);
@@ -281,7 +281,7 @@ function application() {
                       interviewEndTime: interview.interviewEndTime,
                       date: interview.date,
                       interviewLink: interview.interviewLink,
-                      interviewer: interview.interviewer,
+                        interviewers: interview.interviewers,
                       createdBy: interview.createdBy,
                       updatedBy: interview.updatedBy,
                       createdAt: interview.createdAt,

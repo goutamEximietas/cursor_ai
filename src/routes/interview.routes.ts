@@ -8,7 +8,7 @@ import { roles } from '../utils/constants.utils';
 import { sendEmail } from '../utils/sendMail.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import { compareTimes } from '../utils/functions.utils';
-import { getRescheduleInterviewTemplate } from '../utils/mailTemplates';
+import { getRescheduleInterviewTemplate, getScheduleInterviewTemplate } from '../utils/mailTemplates';
 
 function interview() {
   const router = Router();
@@ -42,7 +42,7 @@ function interview() {
           endTime,
           date,
           interviewLink,
-          panelist,
+          panelists,
         } = req.body;
         const errorValidation = interviewSchema?.validate(req.body, {
           allowUnknown: true,
@@ -65,7 +65,7 @@ function interview() {
           interviewEndTime: endTime,
           date,
           interviewLink,
-          interviewer: panelist,
+          interviewers: panelists,
           createdBy: createdBy,
           updatedBy: updatedBy,
         };
@@ -100,14 +100,16 @@ function interview() {
             500,
           );
         }
-        const panelistEmail = panelist;
-        const emailSubject = 'Interview Schedule';
-        const panelistEmailParts = panelist.split('@');
-        const panelistName =
-          panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
-        const emailBody = `<p>Hello ${panelistName},</p><p>You have been scheduled for an interview. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${date}</p><p>Time: ${startTime} - ${endTime}</p>`;
-        //Don't use async in the below function as it should be async function
-        sendEmail(panelistEmail, emailSubject, emailBody);
+        panelists.forEach((panelist: string) => {
+          const panelistEmail = panelist;
+          const emailSubject = 'Interview Schedule';
+          const panelistEmailParts = panelist.split('@');
+          const panelistName =
+            panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+          const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
+          //Don't use async in the below function as it should be async function
+          sendEmail(panelistEmail, emailSubject, emailBody);
+        })
         return res.success(
           'Interview created successfully and email has been send to panelist',
           response,
@@ -186,7 +188,7 @@ function interview() {
           endTime,
           date,
           interviewLink,
-          panelist,
+          panelists,
           interviewID,
         } = req.body;
         const errorValidation = interviewSchema?.validate(req.body, {
@@ -211,7 +213,7 @@ function interview() {
           interviewEndTime: endTime,
           date,
           interviewLink,
-          interviewer: panelist,
+          interviewers: panelists,
           createdBy: createdBy,
           updatedBy: updatedBy,
         };
@@ -229,20 +231,22 @@ function interview() {
             500,
           );
         }
-        const panelistEmail = panelist;
-        const emailSubject = 'Interview Schedule';
-        const panelistEmailParts = panelist.split('@');
-        const panelistName =
-          panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
         if (new Date(date).getDate() !== new Date(oldInterviewDate as Date).getDate() ||
           compareTimes(oldInterviewEndTime as string, endTime) ||
           compareTimes(oldInterviewStartTime as string, startTime) || interviewLink !== oldInterviewLink) {
-          const emailBody = getRescheduleInterviewTemplate({ interviewLink, startTime, endTime, date, panelistName })
-        //Don't use async in the below function as it should be async function
-        sendEmail(panelistEmail, emailSubject, emailBody);
+          panelists.forEach((panelist: string) => {
+            const panelistEmail = panelist;
+            const emailSubject = 'Interview Schedule';
+            const panelistEmailParts = panelist.split('@');
+            const panelistName =
+              panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+            const emailBody = getRescheduleInterviewTemplate({ interviewLink, startTime, endTime, date, panelistName })
+            //Don't use async in the below function as it should be async function
+            sendEmail(panelistEmail, emailSubject, emailBody);
+          });
         }
         return res.success(
-          'Interview details updated successfully and email has been send to panelist',
+          'Interview details updated successfully',
           response,
           200,
         );

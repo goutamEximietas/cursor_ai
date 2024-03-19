@@ -2,6 +2,8 @@ import Repository from '../repository';
 import { Interview,InterviewAttributes } from '../models/Interview.models';
 import { Feedback, FeedbackAttributes } from '../models/Feedback.models';
 import { feedbackStatus } from '../../utils/constants.utils';
+import { Op } from 'sequelize';
+
 
 export class InteviewRepository
   implements Repository<InterviewAttributes, string>
@@ -38,7 +40,7 @@ export class InteviewRepository
   ): Promise<InterviewAttributes[]> {
     const interviews = Interview.findAll({
       where: {
-        interviewer: panelistEmail,
+        interviewers: { [Op.contains]: [panelistEmail] },
       },
     });
     return interviews as any;
@@ -88,7 +90,7 @@ export class InteviewRepository
     const response = await Interview.findAll({
       where: {
         applicationID: applicationID,
-        interviewer: email,
+        interviewers: { [Op.contains]: [email] },
       },
     });
     if (response) {

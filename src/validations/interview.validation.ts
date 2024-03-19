@@ -9,6 +9,8 @@ export const interviewSchema = Joi.object({
   endTime: Joi.required(),
   date: Joi.required(),
   interviewLink: Joi.string().required(),
-  panelist: Joi.string().email().required(),
+  panelists: Joi.array().items(
+    Joi.string().email({ tlds: { allow: false } }).required()
+  ),
 });
 

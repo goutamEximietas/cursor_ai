@@ -251,7 +251,7 @@ function requisition() {
           return res.error(
             'You do not have access to delete requisition',
             undefined,
-            'REQUISITION-DELETE_ID',
+            'RR-DELETE-ID-1',
             403,
           );
         }
