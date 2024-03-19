@@ -61,7 +61,7 @@ const dbConnection = () => {
   
   //skill and candidate need to be done
   
-    sequelize.sync().then(() => {
+  sequelize.sync().then(() => {
     logger.info("Database is ready");
   });
 };

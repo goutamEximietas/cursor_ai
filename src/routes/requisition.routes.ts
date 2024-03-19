@@ -166,6 +166,12 @@ function requisition() {
       if (role === roles.HIRING_MANAGER) {
         hiringManager = email;
       }
+      else if (!hiringManager) return res.error(
+        'Missing hiring manager field',
+        null,
+        'REQUISITION-POST-1',
+        400,
+      );
       const requisitionObject: Partial<IRequisition> = {
         jobDescriptionFileKey,
         hiringManager,

@@ -6,7 +6,7 @@ export const requisitionSchema = Joi.object({ //validating the request fields of
     key: Joi.string().required(),
     type: Joi.string().valid(...allowedMimeTypes).required()
   }).required(),
-  hiringManager: Joi.string().email({ tlds: { allow: false } }),
+  hiringManager: Joi.string().email({ tlds: { allow: false } }).optional(),
   band: Joi.string().required(),
   grade: Joi.string().required(),
   title: Joi.string().required(),
