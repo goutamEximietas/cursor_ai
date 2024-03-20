@@ -2,8 +2,8 @@ import { NextFunction, Request, Response, Router } from 'express';
 import InterviewService from '../services/Interview.service';
 import auth from './middleware/auth.middleware';
 import { feedbackSchema } from '../validations/feedback.validation';
-import { FeedbackAttributes } from '../database/models/Feedback.models';
 import { roles } from '../utils/constants.utils';
+import { FeedbackAttributes } from '../database/models/Feedback.models';
 
 function feedback() {
   const router = Router();
@@ -24,6 +24,8 @@ function feedback() {
           feedbackStatus,
           feedbackID,
         } = req.body;
+        const user: any = req?.user ?? {};
+        const updatedBy = user?.email ?? '';
         const errorValidation = feedbackSchema?.validate(req.body, {
           allowUnknown: true,
         });
@@ -44,8 +46,9 @@ function feedback() {
           overallRemarks,
           feedbackStatus,
           feedbackID,
+          updatedBy,
         };
-        const savedFeedback = await service.updateFeedback({ ...feedbackData });
+        const savedFeedback = await service.updateFeedback({ ...feedbackData, updatedBy, });
         if (!savedFeedback) {
           return res.error(
             'Error while creating Feedback',

@@ -110,7 +110,6 @@ function candidate() {
           experience,
           resumeFileKey,
         });
-
         if (errorValidation?.error) {
           throw Error('Invalid Input or missing required fields');
         }

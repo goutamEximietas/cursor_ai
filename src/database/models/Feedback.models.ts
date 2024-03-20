@@ -22,6 +22,7 @@ export interface FeedbackAttributes {
   feedbackStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   createdAt?: string;
   createdBy?: string;
+  updatedBy?: string | null
 }
 
 
@@ -80,6 +81,10 @@ export const Feedback = sequelize.define('Feedback', {
       type: DataTypes.STRING,
       allowNull: true,
     },
+  updatedBy: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
   },
   {
     timestamps: true

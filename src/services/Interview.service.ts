@@ -8,15 +8,15 @@ import RequisitionRepository from '../database/repositories/RequisitionRepositor
 // import { feedbackStatus } from '../utils/constants.utils';
 // import RequisitionRepository from '../database/repositories/RequisitionRepository';
 
-export interface IFeedbackUpdate {
-  interviewID: number;
-  applicationID: number;
-  roundName: string;
-  roundNumber: number;
-  feedback: Record<string, any>;
-  overallRemarks: string;
-  feedbackStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
-}
+// export interface IFeedbackUpdate {
+//   interviewID: number;
+//   applicationID: number;
+//   roundName: string;
+//   roundNumber: number;
+//   feedback: Record<string, any>;
+//   overallRemarks: string;
+//   feedbackStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+// }
 class InterviewService {
   private repository: InteviewRepository = new InteviewRepository();
   private requisitionRepository: RequisitionRepository =
@@ -136,7 +136,6 @@ class InterviewService {
         updatedBy,
       };
       const response = await this.repository.updateById(interviewID, updatedInterview);
-      console.log({ data: response })
       return response;
     } catch (error) {
       throw error;
@@ -163,12 +162,12 @@ class InterviewService {
         )
         const feedbacks = await this.feedbackRepository.findByInterviewId(interview.interviewID);
         const feedbackStatus = feedbacks.feedbackStatus;
-        paginatedInterviews.push({ ...interview, name, feedbackStatus, resumeFileKey });
+        const feedbackUpdatedBy = feedbacks?.updatedBy ?? ''
+        paginatedInterviews.push({ ...interview, name, feedbackStatus, feedbackUpdatedBy, resumeFileKey });
       }
       const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
       return paginatedResult;
     } catch (error) {
-      console.log({ error });
       throw new Error('Failed to fetch interview details: ');
     }
   }
@@ -207,6 +206,7 @@ class InterviewService {
     feedbackStatus,
     createdBy,
     feedbackID,
+    updatedBy,
   }: FeedbackAttributes) {
     try {
       const newFeedback: FeedbackAttributes = {
@@ -218,8 +218,8 @@ class InterviewService {
         overallRemarks,
         feedbackStatus,
         createdBy,
+        updatedBy,
       };
-
       const feedbackData = { ...newFeedback };
       let updatedApplicationStatus = '';
       const application = await this.applicationRepository.readById(applicationID as any);
@@ -271,7 +271,7 @@ class InterviewService {
       const feedbackDetails = await this.readFeedbackByInterviewId(
         Number(interviewDetails.interviewID),
       );
-      return { interviewDetails, feedbackDetails };
+      return { interviewDetails, feedbackDetails, feedbackUpdatedBy: feedbackDetails?.updatedBy ?? '' };
     } catch (error: any) {
       throw error;
     }

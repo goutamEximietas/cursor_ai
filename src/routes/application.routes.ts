@@ -272,6 +272,7 @@ function application() {
                     }
                     const interviewDetails = {
                       ...(feedbackDetails ?? {}),
+                        feedbackUpdatedBy: feedbackDetails?.updatedBy ?? '',
                       requisitionID: interview.requisitionID,
                       interviewID: interview.interviewID,
                       applicationID: interview.applicationID,

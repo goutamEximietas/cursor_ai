@@ -91,6 +91,7 @@ function interview() {
           overallRemarks: '',
           feedbackStatus: 'PENDING',
           createdBy,
+          updatedBy,
         });
         if (!createFeedbackResponse) {
           return res.error(
