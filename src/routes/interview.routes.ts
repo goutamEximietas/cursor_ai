@@ -8,7 +8,7 @@ import { roles } from '../utils/constants.utils';
 import { sendEmail } from '../utils/sendMail.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import { compareTimes } from '../utils/functions.utils';
-import { getRescheduleInterviewTemplate, getScheduleInterviewTemplate } from '../utils/mailTemplates';
+import { getApplicantMailTemplate, getRescheduleInterviewTemplate, getScheduleInterviewTemplate } from '../utils/mailTemplates';
 
 function interview() {
   const router = Router();
@@ -69,6 +69,11 @@ function interview() {
           createdBy: createdBy,
           updatedBy: updatedBy,
         };
+        const getApplicationDetails = await applicationRepository.readById(applicationID);
+        console.log({ getApplicationDetails });
+        if (!getApplicationDetails) return res.error('Unable to get the application details', null, 'IN-PO-5', 500)
+        const applicantEmail = getApplicationDetails?.email ?? '';
+        const applicantName = getApplicationDetails?.name ?? '';
         const response = await service.createInterview(newInterview);
         if (!response) {
           return res.error(
@@ -101,16 +106,20 @@ function interview() {
             500,
           );
         }
+        const emailSubject = 'Interview Schedule';
+        const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date });
         panelists.forEach((panelist: string) => {
           const panelistEmail = panelist;
-          const emailSubject = 'Interview Schedule';
           const panelistEmailParts = panelist.split('@');
           const panelistName =
             panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
           const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
+
           //Don't use async in the below function as it should be async function
           sendEmail(panelistEmail, emailSubject, emailBody);
         })
+        //Send email to applicant
+        sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
         return res.success(
           'Interview created successfully and email has been send to panelist',
           response,

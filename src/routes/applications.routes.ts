@@ -55,17 +55,17 @@ function applications() {
       };
       const whereClause: FilterInterface = {};
       if (noticePeriod) {
-        whereClause.noticePeriod = { [Op.gte]: noticePeriod };
+        whereClause.noticePeriod = { [Op.gte]: Number(noticePeriod) };
       }
       if (minExperience || maxExperience) {
         whereClause.experience = {};
     
         if (minExperience) {
-          whereClause.experience[Op.gte] = minExperience;
+          whereClause.experience[Op.gte] = Number(minExperience);
         }
     
         if (maxExperience) {
-          whereClause.experience[Op.lte] = maxExperience;
+          whereClause.experience[Op.lte] = Number(maxExperience);
         }
       }
       if (!requisitionID) {

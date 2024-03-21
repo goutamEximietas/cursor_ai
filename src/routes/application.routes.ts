@@ -6,6 +6,7 @@ import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
 import UserService from '../services/User.service';
 import { InterviewAttributes } from '../database/models/Interview.models';
+import { IUser } from 'utils/interfaces';
 
 function application() {
     const router = Router();  
@@ -93,7 +94,8 @@ function application() {
             if(!hiringManagerEmail){
                 return res.error("Unable to read hiring manager", null, 'AP-RO-8', 500);
             }
-            const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? null;
+            const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? [];
+            console.log({ hrRecruiterEmailArray })
             if (!hrRecruiterEmailArray || hrRecruiterEmailArray?.length == 0) {
                 return res.error("Unable to read HR recruiter or HR recruiter may not be assigned", null, 'AP-RO-9', 500);
             }
@@ -102,6 +104,7 @@ function application() {
                 return res.error("Unable to read email and role", null, 'AP-RO-10', 500);
             }
             if(role===roles?.HIRING_MANAGER && email===hiringManagerEmail){
+                console.log({ applicationStatus: application?.applicationStatus, status, role })
                 if ([applicationStatus?.SCREEN_SELECT, applicationStatus.SCREEN_REJECT].includes(status) && application?.applicationStatus === applicationStatus?.SCREENING) {                    
                     const updatedApplicationStatus =
                       await applicationService.updateApplication(
@@ -116,33 +119,38 @@ function application() {
                     return res.error("Invalid Status", null, 'AP-RO-12', 400);
                 }
             } else if (role === roles?.HR_RECRUITER && hrRecruiterEmailArray?.includes(email)) {
-                if(status===applicationStatus?.DID_NOT_JOIN && application?.applicationStatus===applicationStatus?.OFFERED){
+                if (([applicationStatus?.DID_NOT_JOIN, applicationStatus?.JOINED].includes(status)
+                    && application?.applicationStatus === applicationStatus?.OFFERED) ||
+                    (status === applicationStatus.OFFER_DECLINED && application?.applicationStatus === applicationStatus.OFFER_DISCUSSION)) {
                     const updatedApplication = await applicationService.updateApplication(applicationID,status,email);
-                    res.success("Updated successfully",updatedApplication,200);
-                }else if(status===applicationStatus.JOINED && application?.applicationStatus===applicationStatus.OFFERED){
-                    const updatedApplication =
-                      await applicationService.updateApplication(
-                        applicationID,
-                        status,
-                        email,
-                      );
-                    if(!updatedApplication){
-                        return res.error("Error in updating Application", null, 'AP-RO-13', 500);
-                    }
-                    const requisitionId = application?.requisitionID??"";
-                    if(!requisitionId){
-                        return res.error("Requisition is id is not provided", null, 'AP-RO-14', 500);
-                    }
-                    const updateRequisition = await requisitionService.closedStatus(requisitionId as any,requisitionStatus?.CLOSED??"");
-                    if(!updateRequisition){
-                        return res.error("Error in updating Requisition", null, 'AP-RO-15', 500);
+                    if (!updatedApplication) return res.error("Error in updating Application", null, 'AP-RO-13', 500);
+                    if (status === applicationStatus.JOINED) {
+                        const requisitionId = application?.requisitionID ?? "";
+                        if (!requisitionId) {
+                            return res.error("Requisition is id is not provided", null, 'AP-RO-14', 500);
+                        }
+                        const updateRequisition = await requisitionService.closedStatus(requisitionId as any, requisitionStatus?.CLOSED ?? "");
+                        if (!updateRequisition) {
+                            return res.error("Error in updating Requisition", null, 'AP-RO-15', 500);
+                        }
                     }
                     res.success("Updated successfully",updatedApplication,200);
-                }else{
-                    return res.error("Invalid Status", null, 'AP-RO-16', 400);
+
                 }
-            }else{
-                return res.error("Unauthorized to this route", null, 'AP-RO-17', 401);
+                else {
+                    return res.error("Invalid Status", null, 'AP-RO-21 ', 400);
+                }
+            } else if (role === roles?.HEAD_HR) {
+                console.log({ applicationStatus: application?.applicationStatus ?? '' })
+                if (status === applicationStatus.OFFERED && application?.applicationStatus === applicationStatus.OFFER_DISCUSSION) {
+                    const updatedApplication = await applicationService.updateApplication(applicationID, status, email);
+                    if (!updatedApplication) return res.error("Error in updating Application", null, 'AP-RO-16', 500);
+                    res.success("Updated successfully", null, 200);
+                }
+                return res.error("Invalid status for current state", null, 'AP-RO-17', 400);
+            }
+            else {
+                return res.error("Unauthorized to this route", null, 'AP-RO-19', 401);
             }
         } catch (error) {
             next(error);
@@ -250,7 +258,7 @@ function application() {
             if(!requisitionDetails){
                 return res.error("Unable to fetch the requisition details", null, 'AP-RO-30', 500);
             }
-            if ((role === roles?.HIRING_MANAGER) || (role === roles?.HR_RECRUITER && (requisitionDetails?.hrRecruiters ?? []).includes(email))) {
+            if ((role === roles?.HIRING_MANAGER) || (role === roles?.HR_RECRUITER && (requisitionDetails?.hrRecruiters ?? []).includes(email)) || role === roles.HEAD_HR) {
                 const interviews = await interviewService.readApplicationById(applicationId);
                 if(!interviews){
                     return res.error("Unable to read interview", null, 'AP-RO-31', 500);
@@ -295,6 +303,46 @@ function application() {
                 return res.error("Unauthorized to access this route", null, 'AP-RO-33', 401);
             }
         } catch (error) {
+            next(error);
+        }
+    })
+    router.patch('/offerStatus', async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const user: IUser = (req?.user ?? {}) as IUser;
+            const applicationID: string = req?.body.applicationID ?? '';
+            const statusToBeUpdated = req?.body?.applicationStatus ?? '';
+            const requisitionID = req?.body?.requisitionID ?? ''
+
+            if (![roles.HEAD_HR, roles.HR_RECRUITER].includes(user?.role ?? ''))
+                return res.error('Unauthorized to access this feature', null, 'AR-OS-1', 401);
+            const applicationDetails = await applicationService.readApplication(applicationID);
+            if (!applicationDetails) throw Error('Unable to find the application');
+            const currentApplicationStatus = applicationDetails?.applicationStatus ?? applicationStatus.SCREENING;
+            if (![applicationStatus.OFFERED, applicationStatus.OFFER_DISCUSSION].includes(currentApplicationStatus))
+                throw Error('Current application status is not valid for this operation');
+            if (roles.HR_RECRUITER) {
+                if ((statusToBeUpdated === applicationStatus.OFFER_DECLINED
+                    && currentApplicationStatus === applicationStatus.OFFER_DISCUSSION) ||
+                    ([applicationStatus.DID_NOT_JOIN, applicationStatus.JOINED].includes(statusToBeUpdated)
+                        && currentApplicationStatus === applicationStatus.OFFERED)) {
+                    const updateApplicationResponse = await applicationService.updateApplication(applicationID, statusToBeUpdated, user.email);
+                    if (!updateApplicationResponse) return res.error('Unable to update application status', null, 'AR-OS-2', 500);
+                    if (currentApplicationStatus === applicationStatus.JOINED) {
+                        //update requisition status
+                        const updateRequisitionResponse = await requisitionService.closedStatus(requisitionID, requisitionStatus.CLOSED);
+                        if (!updateRequisitionResponse) return res.error('Unable to close the requisition', null, 'AR-OS-3', 500)
+                    }
+                    return res.success('Successfully updated the application details', updateApplicationResponse, 200);
+                }
+            } else {
+                if (currentApplicationStatus === applicationStatus.OFFER_DISCUSSION && statusToBeUpdated === applicationStatus.OFFERED) {
+                    const updateApplicationResponse = await applicationService.updateApplication(applicationID, statusToBeUpdated, user.email);
+                    if (!updateApplicationResponse) return res.error('Unable to update application status', null, 'AR-OS-4', 500);
+                    return res.success('Successfully updated the application details', updateApplicationResponse, 200);
+                }
+            }
+        } catch (error) {
+            console.log({ error })
             next(error);
         }
     })
