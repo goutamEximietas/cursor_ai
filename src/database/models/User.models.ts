@@ -8,7 +8,7 @@ export interface UserAttributes {
   name: string;
   role: string;
   isUserValid: boolean;
-  token?: string[];
+  token?: string | null;
 }
 export interface UserToken {
   accessToken: string;
@@ -36,7 +36,7 @@ export const User = sequelize.define('User', {
     allowNull: false,
   },
   token:{
-    type: DataTypes.ARRAY(DataTypes.TEXT),
+    type: DataTypes.STRING,
     allowNull: true,
   }
 },{

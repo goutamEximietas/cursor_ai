@@ -8,7 +8,7 @@ import { envConfiguration } from '../configs/env.config';
 import passport from "passport";
 import { JwtPayload } from 'jsonwebtoken';
 import { DOMAIN_NAME, envMapper } from '../utils/constants.utils';
-const blackListedToken = require('../utils/revokedTokens.utils');
+import { IUser } from 'utils/interfaces';
 require('dotenv').config();
 
 const clientId = process.env.CLIENT_ID;
@@ -127,7 +127,7 @@ function user() {
               500,
             );
           }
-          userDetails?.token?.push(refreshTokenResponse?.data?.token ?? '');
+          userDetails.token = refreshTokenResponse?.data?.token ?? '';
           const response: Promise<UserAttributes | undefined> =
             service.updateUser(userDetails as any);
           if (!response) {
@@ -228,8 +228,7 @@ function user() {
         }
         //here user id check to be done
         if (
-          !(userDetails as any)?.email ||
-          !(userDetails as any)?.token?.includes(refreshToken)
+          !(userDetails as any)?.email || (userDetails as any)?.token !== refreshToken
         ) {
           return res.error('Invalid refresh token', null, 'UR-RT-3', 401);
         }
@@ -256,10 +255,7 @@ function user() {
         if (!refreshTokenResponse?.success??"") {
           return res.error('Unable to generate refresh token', null, 'UR-RT-5', 500);
         }
-        userDetails.token = userDetails?.token?.filter(
-          (token) => token != refreshToken,
-        );
-        userDetails?.token?.push(refreshTokenResponse?.data?.token??"");
+        userDetails["token"] = refreshTokenResponse?.data?.token ?? "";
         const response: UserAttributes | undefined =
           await service.updateUser(userDetails);
         if (!response) {
@@ -269,10 +265,9 @@ function user() {
           accessToken: accessTokenResponse?.data?.token??"",
           refreshToken: refreshTokenResponse?.data?.token??"",
         };
-        blackListedToken?.push(refreshToken);
         return res.success(
           'Successfully token get generated and logged in',
-          tokenData,
+          { ...tokenData },
           200,
         );
       } catch (error: any) {
@@ -284,20 +279,19 @@ function user() {
     '/logout',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const {accessToken,refreshToken} = req?.body??{accessToken:"",refreshToken:""};
-        if(accessToken && refreshToken){
-          if(!blackListedToken?.includes(refreshToken)){
-            blackListedToken?.push(accessToken);
-            blackListedToken?.push(refreshToken);
+        const { refreshToken } = req?.body ?? { accessToken: "", refreshToken: "" };
+        const { email } = req.user as IUser;
+        let userDetails = await service.readUser(email);
+        if (!userDetails) {
+          throw new Error('Error while Reading user!');
+        }
+        if (refreshToken !== userDetails.token) throw Error('Invalid refresh token')
+        userDetails.token = null;
+        const updateTokenResponse = await service.updateUser(userDetails);
+        if (!updateTokenResponse) return res.error('Unable to update the user token', null, 'UR-LO-1', 500)
             res.clearCookie('accessToken');
             res.clearCookie('refreshToken');
-            res.success("Token has been blacklisted and Yoy Logged out successfully",null,200);
-          }else{
-            return res.success("Already in black list",null,200);
-          }
-        } else {
-          return res.error('Missing Token', null, 'UR-LO-1', 500);
-        }
+        res.success("Token has been blacklisted and Yoy Logged out successfully", null, 200);
       } catch (error) {
         next(error);
       }
