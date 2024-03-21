@@ -52,7 +52,7 @@ class UserRepository implements Repository<UserAttributes, string> {
     const role = roles.PANELIST;
     const name = entity?.name;
     const isUserValid = true;
-    const token: string[] = [];
+    const token = null;
     const user = {
       email,
       role,
