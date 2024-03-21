@@ -36,7 +36,7 @@ export const User = sequelize.define('User', {
     allowNull: false,
   },
   token:{
-    type: DataTypes.STRING,
+    type: DataTypes.TEXT,
     allowNull: true,
   }
 },{
