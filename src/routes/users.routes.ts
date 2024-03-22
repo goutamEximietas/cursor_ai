@@ -280,14 +280,13 @@ function user() {
     '/logout', auth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const { refreshToken } = req?.body ?? { accessToken: "", refreshToken: "" };
-        console.log({ user: req.user })
+        // const { refreshToken } = req?.body ?? { accessToken: "", refreshToken: "" };
         const { email } = req.user as IUser;
         let userDetails = await service.readUser(email);
         if (!userDetails) {
           throw new Error('Error while Reading user!');
         }
-        if (refreshToken !== userDetails.token) throw Error('Invalid refresh token')
+        // if (refreshToken !== userDetails.token) throw Error('Invalid refresh token')
         userDetails.token = null;
         const updateTokenResponse = await service.updateUser(userDetails);
         if (!updateTokenResponse) return res.error('Unable to update the user token', null, 'UR-LO-1', 500)
