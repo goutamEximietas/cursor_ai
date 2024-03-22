@@ -142,7 +142,7 @@ function user() {
               {
                 // httpOnly: true,
                 // maxAge: 3600 * 1000 * 24 * 4, //4days
-                maxAge: 3600 * 1000 * 10, //4days
+                maxAge: 3600 * 1000 * 2, //4days
                 domain: domainName,
                 secure: true,
                 // sameSite: 'strict',
@@ -151,7 +151,7 @@ function user() {
             res.cookie('accessToken', accessTokenResponse?.data?.token ?? '', {
               // httpOnly: true,
               // maxAge: 3600 * 1000 * 24 * 4, //4 days
-              maxAge: 3600 * 1000 * 2, //4 days
+              maxAge: 3600 * 1000, //4dayss
               domain: domainName,
               secure: true,
               // sameSite: 'strict',
@@ -164,7 +164,7 @@ function user() {
               refreshTokenResponse?.data?.token ?? '',
               {
                 // httpOnly: true,
-                maxAge: 3600 * 1000 * 24 * 4, //4days
+                maxAge: 3600 * 1000 * 2, //4days/4days
                 domain: DOMAIN_NAME,
                 secure: true,
                 // sameSite: 'strict',
@@ -172,7 +172,7 @@ function user() {
             );
             res.cookie('accessToken', accessTokenResponse?.data?.token ?? '', {
               // httpOnly: true,
-              maxAge: 3600 * 1000 * 24 * 4, //4days
+              maxAge: 3600 * 1000, //4days
               domain: DOMAIN_NAME,
               secure: true,
               // sameSite: 'strict',
