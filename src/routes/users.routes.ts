@@ -9,6 +9,7 @@ import passport from "passport";
 import { JwtPayload } from 'jsonwebtoken';
 import { DOMAIN_NAME, envMapper } from '../utils/constants.utils';
 import { IUser } from 'utils/interfaces';
+import auth from './middleware/auth.middleware';
 require('dotenv').config();
 
 const clientId = process.env.CLIENT_ID;
@@ -276,10 +277,11 @@ function user() {
     },
   );
   router.post(
-    '/logout',
+    '/logout', auth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const { refreshToken } = req?.body ?? { accessToken: "", refreshToken: "" };
+        console.log({ user: req.user })
         const { email } = req.user as IUser;
         let userDetails = await service.readUser(email);
         if (!userDetails) {
