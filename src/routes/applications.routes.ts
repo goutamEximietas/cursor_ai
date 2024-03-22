@@ -55,7 +55,7 @@ function applications() {
       };
       const whereClause: FilterInterface = {};
       if (noticePeriod) {
-        whereClause.noticePeriod = { [Op.gte]: Number(noticePeriod) };
+        whereClause.noticePeriod = { [Op.gte]: noticePeriod };
       }
       if (minExperience || maxExperience) {
         whereClause.experience = {};

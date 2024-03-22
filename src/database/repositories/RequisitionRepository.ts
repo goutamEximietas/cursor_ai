@@ -17,7 +17,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     // const responseData = await Requisition.findByPk(requisitionID);
     const responseData = await Requisition.findOne({
       where: {
-        requisitionID: requisitionID,
+        requisitionID: Number(requisitionID),
         isRequisitionDeleted: false,
       },
     });

@@ -271,15 +271,14 @@ function requisition() {
     },
   );
 
-  router.put(
-    '/:requisitionID',
+  router.put('/',
     async (req: Request, res: Response, next: NextFunction) => {
       //to update te details of a requisition
       try {
         const user: any = req?.user ?? '';
         const email: string = user?.email ?? '';
         const role = user?.role ?? '';
-        const requisitionID: string = req?.params?.requisitionID ?? '';
+        const requisitionID: string = req?.body?.requisitionID ?? '';
         if (role !== roles.PANELIST) {
           const { error, value } = requisitionSchema.validate(req?.body); //joi validations for userInput
           if (error) {
@@ -303,6 +302,8 @@ function requisition() {
             location,
             minExperience,
             maxExperience,
+            hiringManager,
+            hrRecruiters,
           } = value ?? {
             jobDescriptionFileKey: { key: '', type: '' },
             band: '',
@@ -315,8 +316,9 @@ function requisition() {
             location: '',
             minExperience: 0,
             maxExperience: 0,
-          };
-
+              hiringManager: null,
+              hrRecruiters: null,
+            };
           const requisitionObject = {
             jobDescriptionFileKey,
             band,
@@ -329,8 +331,12 @@ function requisition() {
             location,
             minExperience,
             maxExperience,
+            hiringManager,
+            hrRecruiters,
             updatedBy: email,
           };
+          if (role === roles.HIRING_MANAGER)
+            requisitionObject.hiringManager = email
 
           const response: IRequisition | string = await service.updateByID(
             requisitionID,
@@ -345,23 +351,6 @@ function requisition() {
             response,
             200,
           );
-        }
-        else if (role === roles.HEAD_HR) {
-          const { error, value } = emailSchema.validate(req?.body); //joi validations for userInput
-          if (error) {
-            const errorData = error.details.map((detail) => detail.message)
-            return res.error("The request body is invalid or missing required fields", errorData, 'REQUISITIONS-HR-ASSIGN', 400);
-          }
-
-          const { hrRecruiters } = value ?? { hrRecruiters: null };
-
-          const response: IRequisition | string | undefined = await service.assignHrRecruiter(requisitionID, hrRecruiters, email);
-
-          if (typeof response === 'string') {
-            return res.error(response, undefined, 'REQUISITIONS-PATCH-HR', 500)
-          }
-          return res.success("HR-Recruiter assigned successfully", response)
-
         }
         else {
           return res.error(
