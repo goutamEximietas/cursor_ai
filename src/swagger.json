@@ -415,6 +415,137 @@
       }
     },
     "/requisition": {
+      "put": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Update the fields of requisition details",
+        "description": "Every one can update the requisition details except panelist",
+        "requestBody": {
+          "description": "For HR recruiter skills ,panelists, interviewRounds is required. For HEAD HR hrRecruiter is only required.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/requisition_body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Job requisition updated succesfully",
+                  "data": {
+                    "requisitionID": 1,
+                    "jobDescriptionFileKey": {
+                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                      "type": "application/pdf"
+                    },
+                    "band": "Band 5",
+                    "grade": "G10",
+                    "title": "Chief Architect",
+                    "skills": [
+                      "Java",
+                      "Spring Boot"
+                    ],
+                    "businessUnit": "IT",
+                    "panelists": [
+                      "John Doe",
+                      "Jane Smith",
+                      "Alex Johnson",
+                      "Emily Brown"
+                    ],
+                    "minExperience": 5,
+                    "maxExperience": 8,
+                    "interviewRounds": [
+                      "Round 1",
+                      "Round 2"
+                    ],
+                    "location": "Bhubaneswar",
+                    "requisitionStatus": "PENDING",
+                    "hrApprovalStatus": "PENDING",
+                    "buApprovalStatus": "PENDING",
+                    "financeApprovalStatus": "PENDING",
+                    "hrRecruiter": "null",
+                    "rejectionMessage": "null",
+                    "isRequisitionDeleted": false,
+                    "createdAt": "2024-01-30T10:00:00Z",
+                    "updatedAt": "2024-01-30T10:00:00Z",
+                    "createdBy": "admin@abc.com",
+                    "updatedBy": "admin@abc.com"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "The request body is invalid or missing required fields"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "success": false,
+                      "message": "Unauthorized - Token not provided",
+                      "code": "AM-A-1"
+                    }
+                  },
+                  "tokenExpired": {
+                    "value": {
+                      "success": false,
+                      "message": "Invalid Token",
+                      "code": "AM-A-2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "You donot have access to update requisition"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error || Not found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      },
       "post": {
         "tags": [
           "requisitions"
@@ -425,7 +556,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/requisition_body_1"
+                "$ref": "#/components/schemas/requisition_body"
               }
             }
           },
@@ -449,7 +580,6 @@
                     "buApprovalStatus": "PENDING",
                     "financeApprovalStatus": "PENDING",
                     "isRequisitionDeleted": false,
-                    "rejectionMessage": null,
                     "requisitionID": 17,
                     "band": "string",
                     "grade": "string",
@@ -470,8 +600,7 @@
                     "createdBy": "ayusman.parida@eximietas.design",
                     "updatedBy": "ayusman.parida@eximietas.design",
                     "updatedAt": "2024-03-11T08:33:10.609Z",
-                    "createdAt": "2024-03-11T08:33:10.609Z",
-                    "hrRecruiter": null
+                    "createdAt": "2024-03-11T08:33:10.609Z"
                   }
                 }
               }
@@ -723,13 +852,11 @@
                         "string"
                       ],
                       "location": "{\"ds\",\"sds\"}",
-                      "hrRecruiter": null,
                       "requisitionStatus": "PENDING",
                       "hrApprovalStatus": "PENDING",
                       "buApprovalStatus": "PENDING",
                       "financeApprovalStatus": "PENDING",
                       "isRequisitionDeleted": false,
-                      "rejectionMessage": null,
                       "createdBy": "ayusman.parida@eximietas.design",
                       "updatedBy": "ayusman.parida@eximietas.design",
                       "createdAt": "2024-03-08T05:56:16.903Z",
@@ -757,13 +884,11 @@
                         "string"
                       ],
                       "location": "{\"ds\",\"sds\"}",
-                      "hrRecruiter": null,
                       "requisitionStatus": "PENDING",
                       "hrApprovalStatus": "PENDING",
                       "buApprovalStatus": "PENDING",
                       "financeApprovalStatus": "PENDING",
                       "isRequisitionDeleted": false,
-                      "rejectionMessage": null,
                       "createdBy": "ayusman.parida@eximietas.design",
                       "updatedBy": "ayusman.parida@eximietas.design",
                       "createdAt": "2024-03-08T05:58:48.885Z",
@@ -867,13 +992,11 @@
                       "string"
                     ],
                     "location": "{\"ds\",\"sds\"}",
-                    "hrRecruiter": null,
                     "requisitionStatus": "PENDING",
                     "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "PENDING",
                     "financeApprovalStatus": "PENDING",
                     "isRequisitionDeleted": false,
-                    "rejectionMessage": null,
                     "createdBy": "ayusman.parida@eximietas.design",
                     "updatedBy": "ayusman.parida@eximietas.design",
                     "createdAt": "2024-03-08T05:56:16.903Z",
@@ -909,149 +1032,6 @@
           },
           "500": {
             "description": "Internal Server Error || Job Requisition not found",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "Some error",
-                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "authorization": []
-          }
-        ]
-      },
-      "put": {
-        "tags": [
-          "requisitions"
-        ],
-        "summary": "Assign Hr_recruiter or Update the 3 fields of requisition details",
-        "description": "Hiring manager can update the requisition details. Head HR can add the HR recruiter to a requisition after the requisition status is active.",
-        "parameters": [
-          {
-            "name": "requisitionID",
-            "in": "path",
-            "required": true,
-            "style": "simple",
-            "explode": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "For HR recruiter skills ,panelists, interviewRounds is required. For HEAD HR hrRecruiter is only required.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/requisition_requisitionID_body_3"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful operation",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": true,
-                  "message": "Job requisition updated succesfully",
-                  "data": {
-                    "requisitionID": 1,
-                    "jobDescriptionFileKey": {
-                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
-                      "type": "application/pdf"
-                    },
-                    "band": "Band 5",
-                    "grade": "G10",
-                    "title": "Chief Architect",
-                    "skills": [
-                      "Java",
-                      "Spring Boot"
-                    ],
-                    "businessUnit": "IT",
-                    "panelists": [
-                      "John Doe",
-                      "Jane Smith",
-                      "Alex Johnson",
-                      "Emily Brown"
-                    ],
-                    "minExperience": 5,
-                    "maxExperience": 8,
-                    "interviewRounds": [
-                      "Round 1",
-                      "Round 2"
-                    ],
-                    "location": "Bhubaneswar",
-                    "requisitionStatus": "PENDING",
-                    "hrApprovalStatus": "PENDING",
-                    "buApprovalStatus": "PENDING",
-                    "financeApprovalStatus": "PENDING",
-                    "hrRecruiter": "null",
-                    "rejectionMessage": "null",
-                    "isRequisitionDeleted": false,
-                    "createdAt": "2024-01-30T10:00:00Z",
-                    "updatedAt": "2024-01-30T10:00:00Z",
-                    "createdBy": "admin@abc.com",
-                    "updatedBy": "admin@abc.com"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request body",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "The request body is invalid or missing required fields"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "examples": {
-                  "unauthorized": {
-                    "value": {
-                      "success": false,
-                      "message": "Unauthorized - Token not provided",
-                      "code": "AM-A-1"
-                    }
-                  },
-                  "tokenExpired": {
-                    "value": {
-                      "success": false,
-                      "message": "Invalid Token",
-                      "code": "AM-A-2"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "example": {
-                  "success": false,
-                  "message": "You donot have access to update requisition"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error || Not found",
             "content": {
               "application/json": {
                 "example": {
@@ -1342,7 +1322,162 @@
         ]
       }
     },
-    "/requisition/all/{requisitionID}":{
+    "/requisition/{requisitionID}/hr-assignments": {
+      "patch": {
+        "tags": [
+          "requisitions"
+        ],
+        "summary": "Assign the Hr Recruiters",
+        "description": "This Assignment can be done by HR Head",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The status here can be APPROVED/ REJECTED. Message is required only in rejected case.",
+          "content": {
+            "application/json": {
+              "example": {
+                "hrRecruiters": [
+                  "email@eximietas.design"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Requisition status updated successfully",
+                  "data": {
+                    "requisitionID": 1,
+                    "jobDescription": {
+                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                      "type": "application/pdf"
+                    },
+                    "band": "Band 5",
+                    "grade": "G10",
+                    "title": "Chief Architect",
+                    "skills": [
+                      "Java",
+                      "Spring Boot"
+                    ],
+                    "businessUnit": "IT",
+                    "panelists": [
+                      "John Doe",
+                      "Jane Smith",
+                      "Alex Johnson",
+                      "Emily Brown"
+                    ],
+                    "minExperience": 5,
+                    "maxExperience": 8,
+                    "interviewRounds": [
+                      "Round 1",
+                      "Round 2"
+                    ],
+                    "location": "Bhubaneswar",
+                    "requisitionStatus": "ACTIVE",
+                    "hrApprovalStatus": "APPROVED",
+                    "buApprovalStatus": "APPROVED",
+                    "financeApprovalStatus": "APPROVED",
+                    "hrRecruiters": [
+                      "email@eximietas.design"
+                    ],
+                    "rejectionMessage": "null",
+                    "isRequisitionDeleted": false,
+                    "createdAt": "2024-01-30T10:00:00Z",
+                    "updatedAt": "2024-01-30T10:00:00Z",
+                    "createdBy": "admin@abc.com",
+                    "updatedBy": "admin@abc.com"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. Invalid or missing information in the request body.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Please enter a correct verification status",
+                  "data": [
+                    "\"status\" must be one of [APPROVED, REJECTED]"
+                  ],
+                  "code": "REQUISITION-PATCHJOI"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "success": false,
+                      "message": "Unauthorized - Token not provided",
+                      "code": "AM-A-1"
+                    }
+                  },
+                  "tokenExpired": {
+                    "value": {
+                      "success": false,
+                      "message": "Invalid Token",
+                      "code": "AM-A-2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "FINANCE has already updated the requisition",
+                  "code": "REQUISITION-ALREADYVERIFIED"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error || No requisitions found",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/requisition/all/{requisitionID}": {
       "put": {
         "tags": [
           "requisitions"
@@ -2560,7 +2695,8 @@
                       "applicationID": 3,
                       "requisitionID": 2,
                       "interviewRounds": [
-                        {}
+                        "L1",
+                        "L2"
                       ],
                       "candidateID": 3,
                       "name": "John doe",
@@ -2654,10 +2790,7 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "updated successfully",
-                  "data": [
-                    1
-                  ]
+                  "message": "updated successfully"
                 }
               }
             }
@@ -2882,124 +3015,43 @@
                   "message": "All interviews fetched succesfully for the pannelist",
                   "data": [
                     {
-                      "dataValues": {
-                        "interviewID": 1,
-                        "requisitionID": 3,
-                        "applicationID": 1,
-                        "roundName": "first",
-                        "roundNumber": 1,
-                        "interviewStartTime": "15:00:00",
-                        "interviewEndTime": "16:00:00",
-                        "date": "2024-05-01T00:00:00.000Z",
-                        "interviewLink": "http//abc",
-                        "interviewer": "aspruha.sahoo@eximietas.design",
-                        "createdBy": "aspruha.sahoo@eximietas.design",
-                        "updatedBy": "aspruha.sahoo@eximietas.design",
-                        "createdAt": "2024-03-06T08:19:44.356Z",
-                        "updatedAt": "2024-03-06T08:19:44.356Z"
-                      },
-                      "_previousDataValues": {
-                        "interviewID": 1,
-                        "requisitionID": 3,
-                        "applicationID": 1,
-                        "roundName": "first",
-                        "roundNumber": 1,
-                        "interviewStartTime": "15:00:00",
-                        "interviewEndTime": "16:00:00",
-                        "date": "2024-05-01T00:00:00.000Z",
-                        "interviewLink": "http//abc",
-                        "interviewer": "aspruha.sahoo@eximietas.design",
-                        "createdBy": "aspruha.sahoo@eximietas.design",
-                        "updatedBy": "aspruha.sahoo@eximietas.design",
-                        "createdAt": "2024-03-06T08:19:44.356Z",
-                        "updatedAt": "2024-03-06T08:19:44.356Z"
-                      },
-                      "uniqno": 1,
-                      "_changed": {},
-                      "_options": {
-                        "isNewRecord": false,
-                        "_schemaDelimiter": "",
-                        "raw": true,
-                        "attributes": [
-                          "interviewID",
-                          "requisitionID",
-                          "applicationID",
-                          "roundName",
-                          "roundNumber",
-                          "interviewStartTime",
-                          "interviewEndTime",
-                          "date",
-                          "interviewLink",
-                          "interviewer",
-                          "createdBy",
-                          "updatedBy",
-                          "createdAt",
-                          "updatedAt"
-                        ]
-                      },
-                      "isNewRecord": false,
-                      "name": "JoHJGHJGh Doe",
-                      "feedbackStatus":"APPROVED"
+                      "interviewID": 1,
+                      "requisitionID": 3,
+                      "applicationID": 1,
+                      "roundName": "first",
+                      "roundNumber": 1,
+                      "interviewStartTime": "15:00:00",
+                      "interviewEndTime": "16:00:00",
+                      "date": "2024-05-01T00:00:00.000Z",
+                      "interviewLink": "http//abc",
+                      "interviewer": "aspruha.sahoo@eximietas.design",
+                      "createdBy": "aspruha.sahoo@eximietas.design",
+                      "updatedBy": "aspruha.sahoo@eximietas.design",
+                      "createdAt": "2024-03-06T08:19:44.356Z",
+                      "updatedAt": "2024-03-06T08:19:44.356Z",
+                      "name": "user",
+                      "feedbackStatus": "APPROVED",
+                      "feedbackUpdatedBy": "email@gmail.com",
+                      "resumeFileKey": {
+                        "key": "string",
+                        "type": "string"
+                      }
                     },
                     {
-                      "dataValues": {
-                        "interviewID": 2,
-                        "requisitionID": 3,
-                        "applicationID": 1,
-                        "roundName": "second",
-                        "roundNumber": 2,
-                        "interviewStartTime": "15:00:00",
-                        "interviewEndTime": "16:00:00",
-                        "date": "2024-05-01T00:00:00.000Z",
-                        "interviewLink": "http//abc",
-                        "interviewer": "aspruha.sahoo@eximietas.design",
-                        "createdBy": "aspruha.sahoo@eximietas.design",
-                        "updatedBy": "aspruha.sahoo@eximietas.design",
-                        "createdAt": "2024-03-06T08:22:30.668Z",
-                        "updatedAt": "2024-03-06T08:22:30.668Z"
-                      },
-                      "_previousDataValues": {
-                        "interviewID": 2,
-                        "requisitionID": 3,
-                        "applicationID": 1,
-                        "roundName": "second",
-                        "roundNumber": 2,
-                        "interviewStartTime": "15:00:00",
-                        "interviewEndTime": "16:00:00",
-                        "date": "2024-05-01T00:00:00.000Z",
-                        "interviewLink": "http//abc",
-                        "interviewer": "aspruha.sahoo@eximietas.design",
-                        "createdBy": "aspruha.sahoo@eximietas.design",
-                        "updatedBy": "aspruha.sahoo@eximietas.design",
-                        "createdAt": "2024-03-06T08:22:30.668Z",
-                        "updatedAt": "2024-03-06T08:22:30.668Z"
-                      },
-                      "uniqno": 1,
-                      "_changed": {},
-                      "_options": {
-                        "isNewRecord": false,
-                        "_schemaDelimiter": "",
-                        "raw": true,
-                        "attributes": [
-                          "interviewID",
-                          "requisitionID",
-                          "applicationID",
-                          "roundName",
-                          "roundNumber",
-                          "interviewStartTime",
-                          "interviewEndTime",
-                          "date",
-                          "interviewLink",
-                          "interviewer",
-                          "createdBy",
-                          "updatedBy",
-                          "createdAt",
-                          "updatedAt"
-                        ]
-                      },
-                      "isNewRecord": false,
-                      "name": "JoHn Doe",
-                      "feedbackStatus":"APPROVED"
+                      "interviewID": 2,
+                      "requisitionID": 3,
+                      "applicationID": 1,
+                      "roundName": "second",
+                      "roundNumber": 2,
+                      "interviewStartTime": "15:00:00",
+                      "interviewEndTime": "16:00:00",
+                      "date": "2024-05-01T00:00:00.000Z",
+                      "interviewLink": "http//abc",
+                      "interviewer": "aspruha.sahoo@eximietas.design",
+                      "createdBy": "aspruha.sahoo@eximietas.design",
+                      "updatedBy": "aspruha.sahoo@eximietas.design",
+                      "createdAt": "2024-03-06T08:22:30.668Z",
+                      "updatedAt": "2024-03-06T08:22:30.668Z"
                     }
                   ]
                 }
@@ -3056,7 +3108,9 @@
                 "interviewEndTime": "16:00:00",
                 "date": "2024-05-01",
                 "interviewLink": "link_to_interview",
-                "panelist": "email_of_the_panelist"
+                "panelists": [
+                  "email@gmail.com"
+                ]
               }
             }
           },
@@ -3257,7 +3311,7 @@
                   },
                   "overallRemarks": "string",
                   "feedbackStatus": "ACCEPTED",
-                  "feedbackID":1
+                  "feedbackID": 1
                 }
               }
             }
@@ -3468,10 +3522,7 @@
             "type": "boolean"
           },
           "token": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "type": "string"
           }
         }
       },
@@ -3625,11 +3676,20 @@
           "interviewRounds": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/requisition_interviewRounds"
+              "type": "string"
             }
           },
           "location": {
             "type": "string"
+          },
+          "hiringManager": {
+            "type": "string"
+          },
+          "hrRecruiters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -3743,7 +3803,7 @@
           "interviewRounds": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/requisition_interviewRounds"
+              "type": "string"
             }
           },
           "location": {
@@ -3828,20 +3888,6 @@
           }
         }
       },
-      "requisition_interviewRounds": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "interviewers": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
       "candidate_body_phone": {
         "type": "object",
         "properties": {
@@ -3913,6 +3959,15 @@
           },
           "location": {
             "type": "string"
+          },
+          "hiringManager": {
+            "type": "string"
+          },
+          "hrRecruiters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
