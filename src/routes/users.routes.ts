@@ -291,7 +291,22 @@ function user() {
         userDetails.token = null;
         const updateTokenResponse = await service.updateUser(userDetails);
         if (!updateTokenResponse) return res.error('Unable to update the user token', null, 'UR-LO-1', 500)
-            res.clearCookie('accessToken');
+        res.cookie('accessToken',
+          'deleted', {
+          // httpOnly: true,
+          maxAge: 0,
+          domain: DOMAIN_NAME,
+          secure: true,
+          // sameSite: 'strict',
+        });
+        res.cookie('refreshToken',
+          'deleted', {
+          // httpOnly: true,
+          maxAge: 0,
+          domain: DOMAIN_NAME,
+          secure: true,
+          // sameSite: 'strict',
+        });
             res.clearCookie('refreshToken');
         res.success("Token has been blacklisted and Yoy Logged out successfully", null, 200);
       } catch (error) {
