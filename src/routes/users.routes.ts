@@ -293,23 +293,18 @@ function user() {
         if (!updateTokenResponse) return res.error('Unable to update the user token', null, 'UR-LO-1', 500)
         res.clearCookie('accessToken',
           {
-          // httpOnly: true,
             expires: new Date(1),
           domain: DOMAIN_NAME,
           secure: true,
             path: "/" 
-          // sameSite: 'strict',
         });
         res.clearCookie('refreshToken', {
-          // httpOnly: true,
           path: '/',
           expires: new Date(1),
           domain: DOMAIN_NAME,
           secure: true,
-          // sameSite: 'strict',
         });
-            res.clearCookie('refreshToken');
-        res.success("Token has been blacklisted and Yoy Logged out successfully", null, 200);
+        res.success("Logged out successfully", null, 200);
       } catch (error) {
         next(error);
       }
