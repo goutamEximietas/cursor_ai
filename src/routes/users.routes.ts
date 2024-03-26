@@ -294,16 +294,16 @@ function user() {
         res.clearCookie('accessToken',
           {
           // httpOnly: true,
-            expires: new Date(Date.now()),
+            expires: new Date(1),
           domain: DOMAIN_NAME,
           secure: true,
-            path: "/"
+            path: "/" 
           // sameSite: 'strict',
         });
         res.clearCookie('refreshToken', {
           // httpOnly: true,
           path: '/',
-          expires: new Date(Date.now()),
+          expires: new Date(1),
           domain: DOMAIN_NAME,
           secure: true,
           // sameSite: 'strict',
