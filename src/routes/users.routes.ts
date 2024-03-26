@@ -291,18 +291,19 @@ function user() {
         userDetails.token = null;
         const updateTokenResponse = await service.updateUser(userDetails);
         if (!updateTokenResponse) return res.error('Unable to update the user token', null, 'UR-LO-1', 500)
-        res.cookie('accessToken',
-          'deleted', {
+        res.clearCookie('accessToken',
+          {
           // httpOnly: true,
-          maxAge: 0,
+            expires: new Date(Date.now()),
           domain: DOMAIN_NAME,
           secure: true,
+            path: "/"
           // sameSite: 'strict',
         });
-        res.cookie('refreshToken',
-          'deleted', {
+        res.clearCookie('refreshToken', {
           // httpOnly: true,
-          maxAge: 0,
+          path: '/',
+          expires: new Date(Date.now()),
           domain: DOMAIN_NAME,
           secure: true,
           // sameSite: 'strict',
