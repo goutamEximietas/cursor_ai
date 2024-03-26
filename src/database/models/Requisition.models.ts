@@ -30,6 +30,7 @@ export interface IRequisition {
   maxExperience?:Number;
   panelists?: string[];
   interviewRounds?: string[];
+  requisitionStory?: string;
   location?: string[];
   hrRecruiters?: string[];
   requisitionStatus?:'PENDING'
@@ -139,6 +140,10 @@ export const Requisition = sequelize.define(
       allowNull: false,
       defaultValue: approvalStatus.PENDING
 
+    },
+    requisitionStory: {
+      type: DataTypes.TEXT,
+      allowNull: true,
     },
     financeApprovalStatus: {
       type: DataTypes.ENUM(...approvalStatusEnumValues),

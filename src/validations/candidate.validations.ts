@@ -11,7 +11,8 @@ export const candidateSchema = Joi.object({
       .pattern(/^[0-9]{10}$/)
       .required(),
   }).required(),
-  location: Joi.string().required(),
+  currentLocation: Joi.string().required(),
+  permanentLocation: Joi.string().required(),
   skills: Joi.array().items(Joi.string()).required(),
   currentCTC: Joi.number().required(),
   expectedCTC: Joi.number().required(),

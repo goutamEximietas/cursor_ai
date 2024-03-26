@@ -147,9 +147,11 @@ function requisition() {
         location,
         minExperience,
         maxExperience,
+        requisitionStory,
       } = value ?? {
         jobDescriptionFileKey: { key: '', type: '' },
         band: '',
+          requisitionStory: null,
         grade: '',
         title: '',
         skills: [],
@@ -190,6 +192,7 @@ function requisition() {
         financeApprovalStatus: 'PENDING',
         createdBy: email,
         updatedBy: email,
+        requisitionStory,
       };
 
       if (role === roles.BU_OWNER) {
@@ -304,6 +307,7 @@ function requisition() {
             maxExperience,
             hiringManager,
             hrRecruiters,
+            requisitionStory
           } = value ?? {
             jobDescriptionFileKey: { key: '', type: '' },
             band: '',
@@ -318,6 +322,7 @@ function requisition() {
             maxExperience: 0,
               hiringManager: null,
               hrRecruiters: null,
+              requisitionStory: null,
             };
           const requisitionObject = {
             jobDescriptionFileKey,
@@ -334,6 +339,7 @@ function requisition() {
             hiringManager,
             hrRecruiters,
             updatedBy: email,
+            requisitionStory
           };
           if (role === roles.HIRING_MANAGER)
             requisitionObject.hiringManager = email
@@ -386,7 +392,7 @@ function requisition() {
           400,
         );
       }
-      const { jobDescriptionFileKey, band, grade, title, skills, panelists, interviewRounds, location, minExperience, maxExperience } = value ?? { jobDescriptionFileKey: { key: "", type: "" }, band: "", grade: "", title: "", skills: [], businessUnit: "", panelists: [], interviewRounds: [], location: "", minExperience: 0, maxExperience: 0 };
+      const { jobDescriptionFileKey, band, grade, title, skills, panelists, interviewRounds, location, minExperience, maxExperience, requisitionStory } = value ?? { jobDescriptionFileKey: { key: "", type: "" }, band: "", grade: "", title: "", skills: [], businessUnit: "", panelists: [], interviewRounds: [], location: "", minExperience: 0, maxExperience: 0, requisitionStory: "" };
       const requisitionObject = {
         jobDescriptionFileKey,
         band,
@@ -399,6 +405,7 @@ function requisition() {
         minExperience,
         maxExperience,
         updatedBy: email,
+        requisitionStory,
       };
       const response: IRequisition | string = await service.updateAllByID(requisitionID, requisitionObject)
       if (typeof response === 'string') {

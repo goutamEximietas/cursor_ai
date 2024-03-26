@@ -15,7 +15,8 @@ export interface ICandidates {
   name?: string;
   email?: string;
   phone?: PhoneAttributes;
-  location?: string;
+  permanentLocation?: string;
+  currentLocation?: string;
   skills?: string[];
   currentCTC?: number;
   expectedCTC?: number;
@@ -58,7 +59,11 @@ export const Candidates = sequelize.define(
         this.setDataValue('phone', JSON.stringify(value));
       },
     },
-    location: {
+    permanentLocation: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    currentLocation: {
       type: DataTypes.STRING,
       allowNull: true,
     },
