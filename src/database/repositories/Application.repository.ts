@@ -149,7 +149,7 @@ class ApplicationRepository
   }
   async readAllApplicationsAndFeedbacksByRequisitionID(requisitionID: string): Promise<any> {
     const data = await ApplicationModel.findAll({
-      where: { requisitionID }, 
+      where: { requisitionID: Number(requisitionID) }, 
       attributes: ['applicationID', 'name', 'applicationStatus'], 
       include: [{
           model: Feedback,
@@ -160,6 +160,7 @@ class ApplicationRepository
           }
       }]
   });
+    console.log({ data })
     return data;
   }
 }
