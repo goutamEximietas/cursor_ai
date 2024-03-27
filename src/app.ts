@@ -25,6 +25,7 @@ import cookieParser from 'cookie-parser';
 import { DOMAIN_NAME } from './utils/constants.utils';
 import logger from './logger';
 import { fetchPanelistEmails } from './utils/functions.utils';
+import reportRoute from './routes/reports.routes';
 
 
 interface IApp {
@@ -63,6 +64,7 @@ function App(params: IApp): Express {
   app.use('/interview', interviewRoute());
   app.use('/interviews',interviewsRoute());
   app.use('/interview/feedback',feedbackRoute());
+  app.use("/reports",auth,reportRoute())
 
   app.use('/candidates',candidatesRoute());
   app.use('/master',masterRoutes());

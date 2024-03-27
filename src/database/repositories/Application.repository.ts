@@ -1,5 +1,7 @@
+// import { Interview } from '../models/Interview.models';
 import { ApplicationAttributes,ApplicationModel, FilterInterface } from '../models/Application.models';
 import Repository from '../repository';
+import { Feedback } from '../models/Feedback.models';
 
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string>
@@ -144,6 +146,21 @@ class ApplicationRepository
       where: { requisitionID },
     });
     return numberOfApplications;
+  }
+  async readAllApplicationsAndFeedbacksByRequisitionID(requisitionID: string): Promise<any> {
+    const data = await ApplicationModel.findAll({
+      where: { requisitionID }, 
+      attributes: ['applicationID', 'name', 'applicationStatus'], 
+      include: [{
+          model: Feedback,
+          attributes: ['roundName', 'overallRemarks', 'feedbackStatus'], 
+          required: true, 
+          where: {
+              // can add additional conditiosn if needed
+          }
+      }]
+  });
+    return data;
   }
 }
 

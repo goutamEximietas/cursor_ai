@@ -51,3 +51,19 @@ export const envMapper: { [key: string]: string } = {
 };
 
 export const DOMAIN_NAME = "stovl.co.in";
+
+export const STATUS_VIEW: Record<string, string> = {
+  SCREENING: "Screening in progress",
+  SCREEN_SELECT: "Screening Selected",
+  SCREEN_REJECT: "Screening Rejected",
+  OFFERED: "Offered",
+  DID_NOT_JOIN: "Did not join",
+  JOINED: "Joined",
+  CANCELLED: "Cancelled",
+  OFFER_DECLINED: "Offer Declined",
+  REJECTED: "Rejected",
+  REJECT: "Interview Rejected",
+  OFFER_DISCUSSION: "Offer discussion",
+  PENDING: 'Pending',
+  APPROVED: 'Approved',
+};
