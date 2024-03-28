@@ -3,7 +3,7 @@ import * as Jwt from 'jsonwebtoken';
 import { envConfiguration } from '../configs/env.config';
 const accessTokenExpiryTime =
   envConfiguration.ENVIRONMENT === envConfiguration.DEV_ENVIROMENT_NAME
-    ? '30m'
+    ? '2m'
     : '1h';
 const refreshTokenExpiryTime =
   envConfiguration.ENVIRONMENT === envConfiguration.DEV_ENVIROMENT_NAME
