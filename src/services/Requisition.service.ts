@@ -7,6 +7,7 @@ import {
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { Op } from 'sequelize';
 import UserRepository from '../database/repositories/UserRepository';
+import { UserAttributes } from 'database/models/User.models';
 class RequisitionService {
   private repository: RequisitionRepository = new RequisitionRepository();
   private userRepository: UserRepository = new UserRepository();
@@ -24,6 +25,9 @@ class RequisitionService {
     message: string,
   ): Promise<string | IRequisition | undefined> {
     const requisitionToUpdate = await this.repository.readById(requisitionID);
+    const businessUnit = requisitionToUpdate?.businessUnit ?? '';
+    const buDetails = await this.getEmailAndNameOfBU(businessUnit);
+    const { email: buEmail } = buDetails as UserAttributes;
     if (!requisitionToUpdate) {
       return undefined;
     }
@@ -54,6 +58,9 @@ class RequisitionService {
     if (role === roles.HEAD_HR) {
       if (requisitionToUpdate.hrApprovalStatus === approvalStatus.PENDING) {
         requisitionToUpdate.hrApprovalStatus = status;
+        if (buEmail === email) {
+          requisitionToUpdate.buApprovalStatus = status;
+        }
       } else {
         return Promise.resolve('HR has already updated the status');
       }
@@ -68,6 +75,9 @@ class RequisitionService {
         requisitionToUpdate.financeApprovalStatus === approvalStatus.PENDING
       ) {
         requisitionToUpdate.financeApprovalStatus = status;
+        if (buEmail === email) {
+          requisitionToUpdate.buApprovalStatus = status;
+        }
       } else {
         return Promise.resolve('FINANCE has already updated the status');
       }
@@ -150,7 +160,6 @@ class RequisitionService {
       },
     };
     if (searchQuery) {
-      where
       if (searchQuery) {
         where = {
           [Op.and]: [

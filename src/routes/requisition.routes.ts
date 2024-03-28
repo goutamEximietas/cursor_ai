@@ -164,6 +164,8 @@ function requisition() {
       };
       let { hiringManager } = value ?? { hiringManager: '' };
 
+      const buDetails = await service.getEmailAndNameOfBU(businessUnit);
+      const { email: buEmail } = buDetails as UserAttributes;
 
       if (role === roles.HIRING_MANAGER) {
         hiringManager = email;
@@ -200,16 +202,21 @@ function requisition() {
       }
       if (role === roles.HEAD_HR) {
         requisitionObject.hrApprovalStatus = 'APPROVED';
+        if (buEmail === user.email) {
+          requisitionObject.buApprovalStatus = 'APPROVED';
+        }
       }
       if (role === roles.FINANCE) {
         requisitionObject.financeApprovalStatus = 'APPROVED';
+        if (buEmail === user.email) {
+          requisitionObject.buApprovalStatus = 'APPROVED';
+        }
       }
       // console.log(requisitionObject)
       const response: IRequisition = await service.create(requisitionObject);
 
       // send Mail to the HR,BU,Finance
       const HiringManagerDetails = await service.getDetailsOfHiringManager(hiringManager);
-      const buDetails = await service.getEmailAndNameOfBU(businessUnit);
       const HEAD_HRDetails = await service.getDetails(roles.HEAD_HR);
       const FINANCEDetails = await service.getDetails(roles.FINANCE);
 
@@ -220,12 +227,21 @@ function requisition() {
         FINANCEDetails,
       ] as UserAttributes[];
 
+      let defaultMailForRoleFinance = [userDetails[0], userDetails[1], userDetails[2]];
+      let defaultMailForRoleHRHead = [userDetails[0], userDetails[1], userDetails[3]];
+      if (buEmail === user.email && role === roles.FINANCE) {
+        defaultMailForRoleFinance = [userDetails[0], userDetails[2]];
+      }
+      if (buEmail === user.email && role === roles.HEAD_HR) {
+        defaultMailForRoleFinance = [userDetails[0], userDetails[3]];
+      }
+
       const emailDetailsMap = {
         [roles.HIRING_MANAGER]: [userDetails[1], userDetails[2], userDetails[3]],
         [roles.HR_RECRUITER]: [userDetails[0], userDetails[1], userDetails[2], userDetails[3]],
         [roles.BU_OWNER]: [userDetails[0], userDetails[2], userDetails[3]],
-        [roles.HEAD_HR]: [userDetails[0], userDetails[1], userDetails[3]],
-        [roles.FINANCE]: [userDetails[0], userDetails[1], userDetails[2]],
+        [roles.HEAD_HR]: defaultMailForRoleHRHead,
+        [roles.FINANCE]: defaultMailForRoleFinance,
       };
 
       const emailDetails = emailDetailsMap[role];
