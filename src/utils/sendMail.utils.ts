@@ -56,7 +56,15 @@ export const sendEmails = (
   recipients: UserAttributes[],
   response: IRequisition ,
 ) => {
-  recipients.forEach(({ email, name, role }) => {
+  let uniqueEmailObject = {};
+  recipients.forEach((user: any) => {
+    uniqueEmailObject = {
+      ...uniqueEmailObject,
+      [user.email]: { ...user },
+    }
+  });
+
+  [...Object.values(uniqueEmailObject)].forEach(({ email, name, role }: any) => {
 
     const {subject, body} = getEmailBodyAndSubject(response,name,role);
 
