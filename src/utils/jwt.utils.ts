@@ -3,12 +3,12 @@ import * as Jwt from 'jsonwebtoken';
 import { envConfiguration } from '../configs/env.config';
 const accessTokenExpiryTime =
   envConfiguration.ENVIRONMENT === envConfiguration.DEV_ENVIROMENT_NAME
-    ? '2d'
-    : '30m';
+    ? '30m'
+    : '1h';
 const refreshTokenExpiryTime =
   envConfiguration.ENVIRONMENT === envConfiguration.DEV_ENVIROMENT_NAME
     ? '2h'
-    : '7d';
+    : '2d';
 interface IGenerateJWTToken {
   payload: string | object | Buffer;
   secret: string;
