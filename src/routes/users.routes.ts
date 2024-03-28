@@ -304,6 +304,7 @@ function user() {
           domain: DOMAIN_NAME,
           secure: true,
         });
+        res.clearCookie('connect.sid', { path: '/', domain: DOMAIN_NAME })
         res.success("Logged out successfully", null, 200);
       } catch (error) {
         next(error);
