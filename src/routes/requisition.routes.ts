@@ -233,7 +233,7 @@ function requisition() {
         defaultMailForRoleFinance = [userDetails[0], userDetails[2]];
       }
       if (buEmail === user.email && role === roles.HEAD_HR) {
-        defaultMailForRoleFinance = [userDetails[0], userDetails[3]];
+        defaultMailForRoleHRHead = [userDetails[0], userDetails[3]];
       }
 
       const emailDetailsMap = {
