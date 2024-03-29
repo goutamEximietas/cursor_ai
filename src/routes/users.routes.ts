@@ -53,7 +53,7 @@ function user() {
 
   router.get(
     '/auth/google',
-    passport.authenticate('google', { scope: ['profile', 'email'], keepSessionInfo: false, }),
+    passport.authenticate('google', { scope: ['profile', 'email'], keepSessionInfo: false, prompt: 'select_account' }),
   );
 
   router.get(
