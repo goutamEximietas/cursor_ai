@@ -20,6 +20,7 @@ passport.use(
     {
       clientID: clientId,
       clientSecret: clientSecret,
+      session: false,
       callbackURL: '/auth/google/callback',
       scope: ['profile', 'email'],
     },
@@ -52,12 +53,14 @@ function user() {
 
   router.get(
     '/auth/google',
-    passport.authenticate('google', { scope: ['profile', 'email'] }),
+    passport.authenticate('google', { scope: ['profile', 'email'], keepSessionInfo: false, }),
   );
 
   router.get(
     '/auth/google/callback',
     passport.authenticate('google', {
+      session: false,
+      prompt: 'select_account',
       // successRedirect: `http://localhost:5000/user/authentication`,
       successRedirect: `https://xceedhire.${DOMAIN_NAME}/user/authentication`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
