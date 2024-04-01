@@ -26,7 +26,7 @@ export const sendEmail = async (
 ) => {
   try {
     const params = {
-      Source: 'ashis.dash+2@eximietas.design',
+      Source: process.env.SOURCEEMAIL ?? 'careers@eximietas.design',
       Destination: {
         ToAddresses: [recipientEmail],
       },
