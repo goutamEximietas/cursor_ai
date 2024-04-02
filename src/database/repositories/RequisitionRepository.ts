@@ -1,11 +1,20 @@
-import { ApplicationModel } from '../../database/models/Application.models';
-import { User, UserAttributes } from '../../database/models/User.models';
+// const ApplicationModel = require('../models/application')
+// import { DataTypes } from 'sequelize';
+// const abc  = require("../../../models/index")
+// const sequelize = abc.sequelize
+import { UserAttributes } from '../../database/models/User.models';
+// const User = require("../models/user")
 import {
   applicationStatus,
   requisitionStatus
 } from '../../utils/constants.utils';
-import { BusinessUnit, IBusinessUnit } from '../models/BusinessUnit.models';
-import { IRequisition, Requisition } from '../models/Requisition.models';
+import {  IBusinessUnit } from '../models/BusinessUnit.models';
+// const BusinessUnitModelDefinition = require("../models/businessunit")
+// const BusinessUnit = BusinessUnitModelDefinition(sequelize,DataTypes)
+const {BusinessUnit,User,Requisition,Application:ApplicationModel} = require("../modelDefinitions.js")
+
+import { IRequisition } from '../models/Requisition.models';
+// const Requisition =  require("../models/requisition")
 import Repository from '../repository';
 // import { string } from 'joi';
 

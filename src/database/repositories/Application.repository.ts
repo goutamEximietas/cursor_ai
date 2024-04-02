@@ -1,8 +1,15 @@
 // import { Interview } from '../models/Interview.models';
-import { ApplicationAttributes,ApplicationModel, FilterInterface } from '../models/Application.models';
+import {
+  ApplicationAttributes,
+  FilterInterface,
+} from '../models/Application.models';
+// const ApplicationModel =  require("../models/application")
+const {
+  Application: ApplicationModel,
+  Feedback,
+} = require('../modelDefinitions');
 import Repository from '../repository';
-import { Feedback } from '../models/Feedback.models';
-
+// const Feedback =  require("../models/feedback")
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string>
 {
@@ -23,15 +30,15 @@ class ApplicationRepository
     status: string,
     page: number,
     pageSize: number,
-    condition:FilterInterface
+    condition: FilterInterface,
   ): Promise<ApplicationAttributes | undefined> {
     let paginatedData = [];
-    const offset = (page) * pageSize;
+    const offset = page * pageSize;
     paginatedData = await ApplicationModel.findAll({
       limit: pageSize,
       offset: offset,
       where: { applicationStatus: status, ...condition },
-      order: [["createdAt", "ASC"]],
+      order: [['createdAt', 'ASC']],
     });
     if (paginatedData) {
       return paginatedData as any;
@@ -42,10 +49,15 @@ class ApplicationRepository
   async create(
     entity: ApplicationAttributes,
   ): Promise<ApplicationAttributes | undefined> {
-    const response = await ApplicationModel.create(entity as any);
-    if (response) {
-      return response.toJSON() as ApplicationAttributes;
-    } else {
+    try {
+      const response = await ApplicationModel.create(entity as any);
+      if (response) {
+        return response.toJSON() as ApplicationAttributes;
+      } else {
+        return undefined;
+      }
+    } catch (err) {
+      console.log({ err });
       return undefined;
     }
   }
@@ -75,12 +87,12 @@ class ApplicationRepository
     pageSize: number,
   ): Promise<ApplicationAttributes | undefined> {
     let paginatedData = [];
-    const offset = (page) * pageSize;
+    const offset = page * pageSize;
     paginatedData = await ApplicationModel.findAll({
       limit: pageSize,
       offset: offset,
       where: { requisitionID },
-      order: [["createdAt", "ASC"]],
+      order: [['createdAt', 'ASC']],
     });
     if (paginatedData) {
       return paginatedData as any;
@@ -88,23 +100,21 @@ class ApplicationRepository
       return undefined;
     }
   }
-
-
 
   async readByRequisitionIdAndFilter(
     page: number,
     pageSize: number,
-    condition: FilterInterface
+    condition: FilterInterface,
   ): Promise<ApplicationAttributes[] | undefined> {
     let paginatedData = [];
-    const offset = (page) * pageSize;
+    const offset = page * pageSize;
     paginatedData = await ApplicationModel.findAll({
       limit: pageSize,
       offset: offset,
       where: {
-        ...condition
+        ...condition,
       },
-      order: [["createdAt", "ASC"]],
+      order: [['createdAt', 'ASC']],
     });
     if (paginatedData) {
       return paginatedData as any;
@@ -113,19 +123,17 @@ class ApplicationRepository
     }
   }
 
-
   delete(entity: ApplicationAttributes): ApplicationAttributes {
     throw new Error('Method not implemented.');
   }
-  
 
   async getApplicantDetailsById(
     applicationID: number,
-  ): Promise<{ name: string | undefined, resumeFileKey: JSON | undefined }> {
+  ): Promise<{ name: string | undefined; resumeFileKey: JSON | undefined }> {
     const application = await ApplicationModel.findOne({
       where: { applicationID },
     });
-  
+
     if (application) {
       const appAttributes = application.toJSON() as ApplicationAttributes;
       return {
@@ -147,22 +155,34 @@ class ApplicationRepository
     });
     return numberOfApplications;
   }
-  async readAllApplicationsAndFeedbacksByRequisitionID(requisitionID: string): Promise<any> {
-    const data = await ApplicationModel.findAll({
-      where: { requisitionID: Number(requisitionID) }, 
-      attributes: ['applicationID', 'name', 'applicationStatus'], 
-      include: [{
-          model: Feedback,
-          attributes: ['roundName', 'overallRemarks', 'feedbackStatus'], 
-          required: true, 
-          where: {
+  async readAllApplicationsAndFeedbacksByRequisitionID(
+    requisitionID: string,
+  ): Promise<any> {
+    try {
+      const data = await ApplicationModel.findAll({
+        where: { requisitionID: Number(requisitionID) },
+        attributes: ['applicationID', 'name', 'applicationStatus'],
+        include: [
+          
+          {
+            model: Feedback,  
+            attributes: ['roundName', 'overallRemarks', 'feedbackStatus'],
+            required: true,
+            as:'Feedback',
+            all:true,
+            where: {
               // can add additional conditiosn if needed
-          }
-      }]
-  });
-    console.log({ data })
-    return data;
+            },
+          },
+        ],
+      });
+      console.log({ data:data[0].dataValues });
+      return data;
+    } catch (err) {
+      console.log({ err });
+      return '';
+    }
   }
 }
 
-export default ApplicationRepository
+export default ApplicationRepository;
