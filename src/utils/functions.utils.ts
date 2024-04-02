@@ -1,7 +1,7 @@
 //functions
 import ExcelJS, { Worksheet } from 'exceljs';
 import { IRequisition } from 'database/models/Requisition.models';
-import { User } from '../database/models/User.models';
+const User =require('../database/models/User.models');
 import { roles,STATUS_VIEW } from './constants.utils';
 
 export let panelistEmails: any;
@@ -13,7 +13,7 @@ export async function fetchPanelistEmails() {
       },
       attributes: ['email'],
     });
-    panelistEmails = panelists.map((user) => user.getDataValue('email'));
+    panelistEmails = panelists.map((user:any) => user.getDataValue('email'));
   } catch (error) {
     panelistEmails = [];
   }

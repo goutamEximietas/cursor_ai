@@ -1,6 +1,9 @@
 
 import { roles } from '../../utils/constants.utils';
-import { User, UserAttributes } from '../models/User.models';
+import {  UserAttributes } from '../models/User.models';
+// const  User = require('../models/user')
+const {User} = require("../modelDefinitions")
+
 
 import Repository from '../repository';
 
