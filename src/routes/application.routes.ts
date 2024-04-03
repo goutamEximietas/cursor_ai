@@ -96,7 +96,6 @@ function application() {
                 return res.error("Unable to read hiring manager", null, 'AP-RO-8', 500);
             }
             const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? [];
-            console.log({ hrRecruiterEmailArray })
             if (!hrRecruiterEmailArray || hrRecruiterEmailArray?.length == 0) {
                 return res.error("Unable to read HR recruiter or HR recruiter may not be assigned", null, 'AP-RO-9', 500);
             }
@@ -104,8 +103,7 @@ function application() {
             if(!email || !role){
                 return res.error("Unable to read email and role", null, 'AP-RO-10', 500);
             }
-            if(role===roles?.HIRING_MANAGER && email===hiringManagerEmail){
-                console.log({ applicationStatus: application?.applicationStatus, status, role })
+            if (role === roles?.HIRING_MANAGER && email === hiringManagerEmail) {
                 if ([applicationStatus?.SCREEN_SELECT, applicationStatus.SCREEN_REJECT].includes(status) && application?.applicationStatus === applicationStatus?.SCREENING) {                    
                     const updatedApplicationStatus =
                       await applicationService.updateApplication(
@@ -142,7 +140,6 @@ function application() {
                     return res.error("Invalid Status", null, 'AP-RO-21 ', 400);
                 }
             } else if (role === roles?.HEAD_HR) {
-                console.log({ applicationStatus: application?.applicationStatus ?? '' })
                 if (status === applicationStatus.OFFERED && application?.applicationStatus === applicationStatus.OFFER_DISCUSSION) {
                     const updatedApplication = await applicationService.updateApplication(applicationID, status, email);
                     if (!updatedApplication) return res.error("Error in updating Application", null, 'AP-RO-16', 500);
@@ -343,7 +340,6 @@ function application() {
                 }
             }
         } catch (error) {
-            console.log({ error })
             next(error);
         }
     })

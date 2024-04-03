@@ -190,7 +190,6 @@ function user() {
           res.error('Unauthorized by Google', null, 'UR_AUTH-2', 401);
         }
       } catch (err: any) {
-        console.log({ 'Login Error': err });
         next(err);
       }
     },
@@ -282,7 +281,6 @@ function user() {
     '/logout', auth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        console.log({ req })
         // const { refreshToken } = req?.body ?? { accessToken: "", refreshToken: "" };
         const { email } = req.user as IUser;
         let userDetails = await service.readUser(email);

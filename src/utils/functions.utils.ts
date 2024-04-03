@@ -162,9 +162,9 @@ export async function createExcelSheet(applications: any[]) {
 
     // Define headers for application data
     const feedbackHeaders = getFeedbackHeaders(applications);
-    const updatedFeedbbackHeaders = feedbackHeaders.map(str => str + ' Status');
+    const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
     const feedbackRemarkHeaders = getFeedbackRemarkHeaders(applications);
-    const row1Values = ['ApplicationID', 'Name', 'Application Status', ...updatedFeedbbackHeaders, ...feedbackRemarkHeaders];
+    const row1Values = ['ApplicationID', 'Name', 'Application Status', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
     ws.getRow(1).values = row1Values;
 
     // Set background color of all headers to purple
@@ -193,7 +193,7 @@ export async function createExcelSheet(applications: any[]) {
 
     // Iterate through each application
     applications.forEach((application, rowIndex) => {
-        const { applicationID, name, applicationStatus } = application.dataValues;
+        const { applicationID, name, applicationStatus } = application;
         const feedbackValues = getFeedbackValues(application, feedbackHeaders);
         ws.addRow([applicationID, name, STATUS_VIEW?.[applicationStatus]??"Interview in Progress", ...feedbackValues]);
     });
@@ -207,7 +207,7 @@ export async function createExcelSheet(applications: any[]) {
 function getFeedbackHeaders(applications: any[]): string[] {
     const feedbackHeaders = new Set<string>();
     applications.forEach(application => {
-        application.dataValues.Feedbacks.forEach((feedback: any) => {
+        application.Feedbacks.forEach((feedback: any) => {
             feedbackHeaders.add(feedback.dataValues.roundName);
         });
     });
@@ -215,19 +215,19 @@ function getFeedbackHeaders(applications: any[]): string[] {
 }
 //Function to get the Feedback Remark Headers
 function getFeedbackRemarkHeaders(applications: any[]): string[] {
-    const feedbacRemarkHeaders = new Set<string>();
+    const feedbackRemarkHeaders = new Set<string>();
     applications.forEach(application => {
-        application.dataValues.Feedbacks.forEach((feedback: any) => {
-            feedbacRemarkHeaders.add(feedback.dataValues.roundName + " Remark");
+        application.Feedbacks.forEach((feedback: any) => {
+            feedbackRemarkHeaders.add(feedback.dataValues.roundName + " Remark");
         });
     });
-    return [...feedbacRemarkHeaders];
+    return [...feedbackRemarkHeaders];
 }
 
 // Helper function to get feedback values for an application
 function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
     const feedbackValues: any[] = [];
-    const feedbacks = application.dataValues.Feedbacks;
+    const feedbacks = application.Feedbacks;
     const feedbackMap = new Map<string, any>();
 
     // Map feedbacks by roundName

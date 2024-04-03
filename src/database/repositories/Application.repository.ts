@@ -57,7 +57,6 @@ class ApplicationRepository
         return undefined;
       }
     } catch (err) {
-      console.log({ err });
       return undefined;
     }
   }
@@ -162,25 +161,34 @@ class ApplicationRepository
       const data = await ApplicationModel.findAll({
         where: { requisitionID: Number(requisitionID) },
         attributes: ['applicationID', 'name', 'applicationStatus'],
-        include: [
-          
-          {
-            model: Feedback,  
-            attributes: ['roundName', 'overallRemarks', 'feedbackStatus'],
-            required: true,
-            as:'Feedback',
-            all:true,
-            where: {
-              // can add additional conditiosn if needed
-            },
-          },
-        ],
+        // include: [
+        //   {
+        //     model: Feedback,  
+        //     attributes: ['roundName', 'overallRemarks', 'feedbackStatus'],
+        //     required: true,
+        //     // all:true,
+        //     where: {
+        //       // can add additional condition if needed
+        //     },
+        //   },
+        // ],
       });
-      console.log({ data:data[0].dataValues });
-      return data;
+      const applicationIds: any = data.map((app: any) => app?.dataValues?.applicationID);
+      const feedbacks = await Feedback.findAll({
+        where: { applicationID: applicationIds },
+        attributes: ['applicationID', 'roundName', 'overallRemarks', 'feedbackStatus'],
+      });
+      const applicationsWithFeedbacks = data.map((application: any) => {
+        const applicationID = application.dataValues.applicationID;
+        const applicationFeedbacks = feedbacks.filter((feedback: any) => feedback.dataValues.applicationID === applicationID);
+        return {
+          ...application.dataValues,
+          Feedbacks: applicationFeedbacks,
+        };
+      });
+      return applicationsWithFeedbacks
     } catch (err) {
-      console.log({ err });
-      return '';
+      return [];
     }
   }
 }
