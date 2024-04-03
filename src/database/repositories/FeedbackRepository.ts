@@ -1,0 +1,65 @@
+import Repository from '../repository';
+import { Feedback, FeedbackAttributes} from '../models/Feedback.models';
+
+
+export class FeedbackRepository implements Repository<FeedbackAttributes,string>{
+    update(entity: FeedbackAttributes): Promise<FeedbackAttributes | undefined> {
+      throw new Error('Method not implemented.');
+    }
+    delete(entity: FeedbackAttributes): FeedbackAttributes {
+      throw new Error('Method not implemented.');
+    }
+
+    async read(): Promise<FeedbackAttributes[]> {
+      const allFeedback=await Feedback.findAll();
+      return allFeedback as any;
+    }
+  
+    async readById(feedbackID: any):Promise<FeedbackAttributes|undefined> {
+      const feedbackDetails = await Feedback.findOne({
+        where: {
+          feedbackID: feedbackID
+        }
+      });
+      return feedbackDetails as any;
+    }
+    async findByInterviewId(id: any):Promise<FeedbackAttributes>{
+      const feedback = await Feedback.findOne({
+        where: {
+          interviewID: id
+        }
+      });
+      return feedback as any;
+    }
+  
+    async create(data: any):Promise<FeedbackAttributes> {
+      const newFeedback =await Feedback.create(data);
+      return newFeedback as FeedbackAttributes;
+    }
+  
+    async updateById(FeedbackID: any, data: any):Promise<FeedbackAttributes|undefined> {
+      const feedback = await Feedback.findOne({
+        where: {
+          feedbackID: FeedbackID
+        }
+      });
+  
+      Object.assign(feedback??{}, data);
+      const updatedFeedback=await feedback?.save();
+      return updatedFeedback as FeedbackAttributes;
+    }
+    async findByApplicationID(applicationID: string):Promise<FeedbackAttributes|undefined> {
+      const feedbackDetails = await Feedback.findAll({
+        where: {
+          applicationID: applicationID,
+        },
+      });
+      return feedbackDetails as any;
+  }
+  
+    async deleteById(FeedbackID: any) {
+      return Feedback.destroy({
+        where: { FeedbackID }
+      });
+    }
+}  

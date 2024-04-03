@@ -1,0 +1,271 @@
+import { NextFunction, Request, Response, Router } from 'express';
+import { InterviewAttributes } from '../database/models/Interview.models'
+import InterviewService from '../services/Interview.service';
+import { interviewSchema } from '../validations/interview.validation';
+import auth from './middleware/auth.middleware';
+import ApplicationRepository from '../database/repositories/Application.repository';
+import { roles } from '../utils/constants.utils';
+import { sendEmail } from '../utils/sendMail.utils';
+import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
+import { compareTimes } from '../utils/functions.utils';
+import { getApplicantMailTemplate, getRescheduleInterviewTemplate, getScheduleInterviewTemplate } from '../utils/mailTemplates';
+
+function interview() {
+  const router = Router();
+  const service = new InterviewService();
+  const applicationRepository: ApplicationRepository =
+    new ApplicationRepository();
+  const feedbackRepository: FeedbackRepository = new FeedbackRepository();
+
+  router.post(
+    '/',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const role = (req as any)?.user?.role;
+        const createdBy = (req as any)?.user?.email ?? '';
+        const updatedBy = (req as any)?.user?.email ?? '';
+        if (role !== roles.HR_RECRUITER) {
+          return res.error(
+            'You are not authorized to schedule Interview',
+            null,
+            'Unauthorized',
+            401,
+          );
+        }
+        const {
+          requisitionID,
+          applicationID,
+          roundNumber,
+          roundName,
+          startTime,
+          endTime,
+          date,
+          interviewLink,
+          panelists,
+        } = req.body;
+        const errorValidation = interviewSchema?.validate(req.body, {
+          allowUnknown: true,
+        });
+        if (errorValidation?.error) {
+          return res.error(
+            'Invalid Input or missing required fields',
+            null,
+            'IN-PO-1',
+            400,
+          );
+        }
+        
+        const newInterview: InterviewAttributes = {
+          requisitionID,
+          applicationID,
+          roundNumber,
+          roundName,
+          interviewStartTime: startTime,
+          interviewEndTime: endTime,
+          date,
+          interviewLink,
+          interviewers: panelists,
+          createdBy: createdBy,
+          updatedBy: updatedBy,
+        };
+        const getApplicationDetails = await applicationRepository.readById(applicationID);
+        console.log({ getApplicationDetails });
+        if (!getApplicationDetails) return res.error('Unable to get the application details', null, 'IN-PO-5', 500)
+        const applicantEmail = getApplicationDetails?.email ?? '';
+        const applicantName = getApplicationDetails?.name ?? '';
+        const response = await service.createInterview(newInterview);
+        if (!response) {
+          return res.error(
+            'Error while creating Interview',
+            null,
+            'IN-PO-3',
+            500,
+          );
+        }
+        const createFeedbackResponse = await feedbackRepository.create({
+          interviewID: response?.interviewID ?? '',
+          applicationID,
+          roundName,
+          roundNumber,
+          feedback: {
+            questionAsked: '',
+            answers: '',
+            skillScores: {},
+          },
+          overallRemarks: '',
+          feedbackStatus: 'PENDING',
+          createdBy,
+          updatedBy,
+        });
+        if (!createFeedbackResponse) {
+          return res.error(
+            'Error while creating Feedback',
+            null,
+            'IN-PO-4',
+            500,
+          );
+        }
+        const emailSubject = 'Interview Schedule';
+        const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date });
+        panelists.forEach((panelist: string) => {
+          const panelistEmail = panelist;
+          const panelistEmailParts = panelist.split('@');
+          const panelistName =
+            panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+          const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
+
+          //Don't use async in the below function as it should be async function
+          sendEmail(panelistEmail, emailSubject, emailBody);
+        })
+        //Send email to applicant
+        sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
+        return res.success(
+          'Interview created successfully and email has been send to panelist',
+          response,
+          200,
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  router.get(
+    '/:interviewID',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const role = (req as any)?.user?.role;
+        if (role !== roles.HR_RECRUITER && role !== roles.PANELIST) {
+          return res.error('Unauthorized Access', null, 'Unauthorized', 401);
+        }
+        const interviewId: string = req?.params?.interviewID ?? '';
+        const interviewDetailsResponse =
+          await service.getInterviewDetails(interviewId);
+        const interviewDetails =
+          interviewDetailsResponse?.interviewDetails ?? {};
+        const feedbackDetails = interviewDetailsResponse?.feedbackDetails ?? {};
+        const applicationID = interviewDetails.applicationID;
+        const applicationDetails =
+          await applicationRepository.readById(applicationID);
+        const skillsArray = applicationDetails?.skills ?? [];
+        const skillRating: any = {};
+
+        skillsArray.forEach((skill) => {
+          skillRating[skill] = 0;
+        });
+        const response = {
+          ...(interviewDetails?.dataValues ?? {}),
+          ...(feedbackDetails?.dataValues ?? {
+            feedbackStatus: 'PENDING',
+          }),
+          skillRating,
+          candidateName: applicationDetails?.name ?? '',
+          skills: skillsArray,
+        };
+        return res.success(
+          'Interview details fetched successfully',
+          response,
+          200,
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  router.put(
+    '/',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const role = (req as any)?.user?.role;
+        const createdBy = (req as any)?.user?.email ?? '';
+        const updatedBy = (req as any)?.user?.email ?? '';
+        if (role !== roles.HR_RECRUITER) {
+          return res.error(
+            'You are not authorized to schedule Interview',
+            null,
+            'Unauthorized',
+            401,
+          );
+        }
+        const {
+          requisitionID,
+          applicationID,
+          roundNumber,
+          roundName,
+          startTime,
+          endTime,
+          date,
+          interviewLink,
+          panelists,
+          interviewID,
+        } = req.body;
+        const errorValidation = interviewSchema?.validate(req.body, {
+          allowUnknown: true,
+        });
+        if (errorValidation?.error) {
+          return res.error(
+            'Invalid Input or missing required fields',
+            null,
+            'IN-PATCH-1',
+            400,
+          );
+        }
+
+        const newInterview: InterviewAttributes = {
+          requisitionID,
+          applicationID,
+          interviewID,
+          roundNumber,
+          roundName,
+          interviewStartTime: startTime,
+          interviewEndTime: endTime,
+          date,
+          interviewLink,
+          interviewers: panelists,
+          createdBy: createdBy,
+          updatedBy: updatedBy,
+        };
+        const interviewDetailsPriorToUpdate = await service.getInterviewById(interviewID);
+        if (!interviewDetailsPriorToUpdate) {
+          return res.error('Unable to find interview details', null, 'IN-PATCH-22', 500)
+        }
+        const { interviewEndTime: oldInterviewEndTime, interviewStartTime: oldInterviewStartTime, date: oldInterviewDate, interviewLink: oldInterviewLink } = interviewDetailsPriorToUpdate ?? {};
+        const response = await service.updateInterview(newInterview);
+        if (!response) {
+          return res.error(
+            'Error while creating Interview',
+            null,
+            'IN-PATCH-3',
+            500,
+          );
+        }
+        if (new Date(date).getDate() !== new Date(oldInterviewDate as Date).getDate() ||
+          compareTimes(oldInterviewEndTime as string, endTime) ||
+          compareTimes(oldInterviewStartTime as string, startTime) || interviewLink !== oldInterviewLink) {
+          panelists.forEach((panelist: string) => {
+            const panelistEmail = panelist;
+            const emailSubject = 'Interview Schedule';
+            const panelistEmailParts = panelist.split('@');
+            const panelistName =
+              panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+            const emailBody = getRescheduleInterviewTemplate({ interviewLink, startTime, endTime, date, panelistName })
+            //Don't use async in the below function as it should be async function
+            sendEmail(panelistEmail, emailSubject, emailBody);
+          });
+        }
+        return res.success(
+          'Interview details updated successfully',
+          response,
+          200,
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  return router;
+}
+
+export default interview;

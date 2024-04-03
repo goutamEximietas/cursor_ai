@@ -1,0 +1,28 @@
+import Joi from 'joi';
+
+const allowedMimeTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+export const candidateSchema = Joi.object({
+  name: Joi.string().required(),
+  email: Joi.string().email().required(),
+  phone: Joi.object({
+    countryCode: Joi.string().required(),
+    number: Joi.string()
+      .pattern(/^[0-9]{10}$/)
+      .required(),
+  }).required(),
+  currentLocation: Joi.string().required(),
+  permanentLocation: Joi.string().required(),
+  skills: Joi.array().items(Joi.string()).required(),
+  currentCTC: Joi.number().required(),
+  expectedCTC: Joi.number().required(),
+  noticePeriod: Joi.number().required(),
+  experience: Joi.number().required(),
+  resumeFileKey: Joi.object({
+    key: Joi.string().required(),
+    type: Joi.string()
+      .valid(...allowedMimeTypes)
+      .required(),
+  }).required(),
+});
+

@@ -1,0 +1,255 @@
+import { ApplicationModel } from '../../database/models/Application.models';
+import { User, UserAttributes } from '../../database/models/User.models';
+import {
+  applicationStatus,
+  requisitionStatus
+} from '../../utils/constants.utils';
+import { BusinessUnit, IBusinessUnit } from '../models/BusinessUnit.models';
+import { IRequisition, Requisition } from '../models/Requisition.models';
+import Repository from '../repository';
+// import { string } from 'joi';
+
+class RequisitionRepository implements Repository<IRequisition, string> {
+  read(): Promise<IRequisition[] | undefined> {
+    throw new Error('Method not implemented.');
+  }
+  async readById(requisitionID: string): Promise<IRequisition | undefined> {
+    // const responseData = await Requisition.findByPk(requisitionID);
+    const responseData = await Requisition.findOne({
+      where: {
+        requisitionID: Number(requisitionID),
+        isRequisitionDeleted: false,
+      },
+    });
+    return responseData as IRequisition;
+
+    // return data[0]; //change it to get responses from database
+  }
+  async create(entity: IRequisition): Promise<IRequisition> {
+    const responseData = await Requisition.create(entity as Omit<any, string>);
+    return responseData as IRequisition;
+  }
+  async update(entity: IRequisition): Promise<IRequisition> {
+    await (entity as any).save();
+    return entity as IRequisition;
+  }
+  delete(entity: IRequisition): IRequisition {
+    throw new Error('Method not implemented.');
+  }
+  async deleteByID(
+    requisitionID: string,
+    email: string,
+  ): Promise<IRequisition | string> {
+    const [affectedRowCount, affectedRows] = await Requisition.update(
+      { isRequisitionDeleted: true },
+      {
+        where: {
+          requisitionID: requisitionID,
+          isRequisitionDeleted: false,
+          createdBy: email,
+        },
+        returning: true, // include this option to return the updated rows
+      },
+    );
+    await ApplicationModel.update(
+      { applicationStatus: applicationStatus.CANCELLED },
+      {
+        where: {
+          requisitionID: requisitionID,
+        },
+      },
+    );
+    if (affectedRowCount == 0) {
+      return Promise.resolve('Requisition with this ID not found');
+    }
+    return affectedRows as IRequisition;
+  }
+
+  async findRequisitionWithWhereClause(
+    pageSize: number = 1,
+    offset: number = 1,
+    where: any,
+  ) {
+    return Requisition.findAll({
+      limit: pageSize,
+      offset: offset,
+      where: {
+        ...where,
+      },
+      order: [['createdAt', 'ASC']],
+    });
+  }
+  async findAllWithoutPagination(where: any) {
+    return Requisition.findAll({
+      where: {
+        ...where,
+      }
+    });
+  }
+  async findAll() {
+    return Requisition.findAll({
+      attributes: ['title','requisitionID']
+    });
+  }
+
+  async closedStatus(
+    requisitionID: string,
+    status: string,
+  ): Promise<IRequisition | undefined | string> {
+    return Requisition.update(
+      { requisitionStatus: status },
+      { where: { requisitionID } },
+    );
+  }
+
+  async updateByID(
+    requisitionID: string,
+    requisitionObject: {
+      skills?: string[];
+      panelists?: string[];
+      interviewRounds?: string[];
+    },
+    email: string,
+  ): Promise<IRequisition | string> {
+    try {
+      const existingRequisition: IRequisition | null =
+        await Requisition.findOne({
+          where: {
+            requisitionID: requisitionID,
+            isRequisitionDeleted: false,
+            createdBy: email,
+          },
+        });
+
+      if (!existingRequisition) {
+        return Promise.resolve('Requisition with this ID not found');
+      }
+
+      // Update the fields based on requisitionObject
+      if (requisitionObject.skills) {
+        existingRequisition.skills = requisitionObject.skills;
+      }
+
+      if (requisitionObject.panelists) {
+        existingRequisition.panelists = requisitionObject.panelists;
+      }
+
+      if (requisitionObject.interviewRounds) {
+        existingRequisition.interviewRounds = requisitionObject.interviewRounds;
+      }
+
+      // Save the changes
+      await existingRequisition.save();
+
+      return existingRequisition as IRequisition;
+    } catch (error) {
+      return Promise.resolve('Error updating requisition');
+    }
+  }
+
+  async updateAllByID(
+    requisitionID: string,
+    requisitionObject: IRequisition,
+    //email: string,
+  ): Promise<IRequisition | string> {
+    try {
+      let existingRequisition: IRequisition | null =
+        (await Requisition.findOne({
+          where: {
+            requisitionID: requisitionID,
+            isRequisitionDeleted: false,
+            //createdBy: email,
+          },
+        })) as IRequisition | null;
+      if (!existingRequisition) {
+        return Promise.resolve('Requisition with this ID not found');
+      }
+      // Update the fields based on requisitionObject
+      if (requisitionObject) {
+        existingRequisition = {...existingRequisition.dataValues, ...requisitionObject};
+      }
+      //await existingRequisition.save();
+      return existingRequisition as IRequisition;
+    } catch (error) {
+      return Promise.resolve('Error updating requisition');
+    }
+  }
+  //to assign an HR recruiter to a requisition
+  async assignHrRecruiter(
+    requisitionToUpdate: IRequisition,
+    hrRecruiters: string[],
+    email: string
+  ): Promise<IRequisition | string | undefined> {  
+    if (requisitionToUpdate.requisitionStatus === requisitionStatus.APPROVED) {
+      requisitionToUpdate.requisitionStatus = requisitionStatus.ACTIVE as any;
+      requisitionToUpdate.hrRecruiters = hrRecruiters;
+    } else if (
+      requisitionToUpdate.requisitionStatus === requisitionStatus.ACTIVE
+    ) {
+      return Promise.resolve('HR recruiter already assigned');
+    } else {
+      return Promise.resolve('Requisition is not yet approved');
+    }
+    requisitionToUpdate.updatedBy = email;
+    await (requisitionToUpdate as any).save();
+
+    return requisitionToUpdate as IRequisition;
+  }
+
+  async getEmailAndNameOfBU(bu: string): Promise<UserAttributes | string> {
+    const data = (await BusinessUnit.findOne({
+      where: { businessUnit: bu },
+    })) as IBusinessUnit;
+
+    const email = data.email;
+
+    const user = (await User.findOne({
+      where: {
+        email: email,
+      },
+    })) as UserAttributes | null;
+
+    if (user === null) {
+      return Promise.resolve('User with this role not found');
+    }
+    const userDetails = { name: user.name, email: user.email, role:user.role };
+    return userDetails as UserAttributes;
+  }
+
+  async getDetailsOfHiringManager(email: string): Promise<UserAttributes | string> {
+    const user = (await User.findOne({
+      where: {
+        email: email,
+      },
+    })) as UserAttributes | null;
+
+    if (user === null) {
+      return Promise.resolve('User with this role not found');
+    }
+    const userDetails = { name: user.name, email: user.email, role:user.role };
+    return userDetails as UserAttributes;
+  }
+
+  // Master table table
+  async getBusinessUnitEmail(
+    businessUnit: string,
+  ): Promise<UserAttributes | string> {
+    const businessUnitDetails = await BusinessUnit.findOne({
+      where: { businessUnit: businessUnit },
+    });
+    if (businessUnitDetails) {
+      return (businessUnitDetails as any).email as string;
+    } else {
+      return '';
+    }
+  }
+
+  async getBusinessUnits(email: string) {
+    return (await BusinessUnit.findAll({
+      //getting the business units of BU_OWNER
+      where: { email: email },
+    })) as IBusinessUnit[];
+  }
+}
+
+export default RequisitionRepository;
