@@ -157,6 +157,7 @@ export async function convertJsonArrayToExcel(jsonArray: any): Promise<any> {
 
 
 export async function createExcelSheet(applications: any[]) {
+    try {
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Applications');
 
@@ -200,7 +201,18 @@ export async function createExcelSheet(applications: any[]) {
 
     // Save the workbook to a buffer
     const buffer = await wb.xlsx.writeBuffer();
-    return buffer;
+        return {
+            success: true,
+            data: buffer,
+            message: 'Successfully generated report'
+        }
+    } catch (err) {
+        return {
+            success: false,
+            data: null,
+            message: 'Error while generating report'
+        }
+    }
 }
 
 // Function to get feedback headers
