@@ -14,7 +14,7 @@ class CandidateService {
       const newCandidate: ICandidates = {
         name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy
       };
-      const userDetails=await this.userRepository.readById((newCandidate as any).createdBy);
+      const userDetails = await this.userRepository.readById((newCandidate as any).createdBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
         throw { statusCode: 401, message: "You are not authorized to create an applicant profile" };
       }

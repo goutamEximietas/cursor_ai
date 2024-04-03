@@ -1,15 +1,21 @@
-import { JobDetails } from '../database/models/JobDetails.models';
-import { Skills } from '../database/models/Skills.models';
-import { Router, Request, Response } from 'express';
-import { BusinessUnit,IBusinessUnit } from '../database/models/BusinessUnit.models';
-import { ILocation, Location } from '../database/models/Location.models';
-import { User } from '../database/models/User.models';
+// import { JobDetails } from '../database/models/JobDetails.models';
+// import { Skills } from '../database/models/Skills.models';
+import { Router, Request, Response, NextFunction } from 'express';
+import {IBusinessUnit } from '../database/models/BusinessUnit.models';
+import { ILocation} from '../database/models/Location.models';
+// const Location = require("../database/models/location")
+// const JobDetails = require("../database/models/jobdetails")
+// const BusinessUnit = require("../database/models/businessunit")
+const {Skills,JobDetails,BusinessUnit,Location,User} = require('../database/modelDefinitions')
+
+
+// const User = require('../database/models/user');
 // import { roles } from '../utils/constants.utils';
 
 function masterRoutes(){
     const router = Router();
 
-    router.get('/skills', async (req: Request, res: Response) => {
+    router.get('/skills', async (req: Request, res: Response,next:NextFunction) => {
         try {
             const skills  = await Skills.findAll() as any[];
             const skillData = skills.map((skillIndex)=>skillIndex.skill)
@@ -20,7 +26,7 @@ function masterRoutes(){
             });
 
         } catch (error) {
-            res.status(500).json({ error: 'Internal Server Error' });
+            next(error)
         }
     });
 

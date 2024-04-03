@@ -1,7 +1,7 @@
 //functions
 import ExcelJS, { Worksheet } from 'exceljs';
 import { IRequisition } from 'database/models/Requisition.models';
-import { User } from '../database/models/User.models';
+const User =require('../database/models/User.models');
 import { roles,STATUS_VIEW } from './constants.utils';
 
 export let panelistEmails: any;
@@ -13,7 +13,7 @@ export async function fetchPanelistEmails() {
       },
       attributes: ['email'],
     });
-    panelistEmails = panelists.map((user) => user.getDataValue('email'));
+    panelistEmails = panelists.map((user:any) => user.getDataValue('email'));
   } catch (error) {
     panelistEmails = [];
   }
@@ -157,14 +157,15 @@ export async function convertJsonArrayToExcel(jsonArray: any): Promise<any> {
 
 
 export async function createExcelSheet(applications: any[]) {
+    try {
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Applications');
 
     // Define headers for application data
     const feedbackHeaders = getFeedbackHeaders(applications);
-    const updatedFeedbbackHeaders = feedbackHeaders.map(str => str + ' Status');
+    const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
     const feedbackRemarkHeaders = getFeedbackRemarkHeaders(applications);
-    const row1Values = ['ApplicationID', 'Name', 'Application Status', ...updatedFeedbbackHeaders, ...feedbackRemarkHeaders];
+    const row1Values = ['ApplicationID', 'Name', 'Application Status', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
     ws.getRow(1).values = row1Values;
 
     // Set background color of all headers to purple
@@ -193,21 +194,32 @@ export async function createExcelSheet(applications: any[]) {
 
     // Iterate through each application
     applications.forEach((application, rowIndex) => {
-        const { applicationID, name, applicationStatus } = application.dataValues;
+        const { applicationID, name, applicationStatus } = application;
         const feedbackValues = getFeedbackValues(application, feedbackHeaders);
         ws.addRow([applicationID, name, STATUS_VIEW?.[applicationStatus]??"Interview in Progress", ...feedbackValues]);
     });
 
     // Save the workbook to a buffer
     const buffer = await wb.xlsx.writeBuffer();
-    return buffer;
+        return {
+            success: true,
+            data: buffer,
+            message: 'Successfully generated report'
+        }
+    } catch (err) {
+        return {
+            success: false,
+            data: null,
+            message: 'Error while generating report'
+        }
+    }
 }
 
 // Function to get feedback headers
 function getFeedbackHeaders(applications: any[]): string[] {
     const feedbackHeaders = new Set<string>();
     applications.forEach(application => {
-        application.dataValues.Feedbacks.forEach((feedback: any) => {
+        application.Feedbacks.forEach((feedback: any) => {
             feedbackHeaders.add(feedback.dataValues.roundName);
         });
     });
@@ -215,19 +227,19 @@ function getFeedbackHeaders(applications: any[]): string[] {
 }
 //Function to get the Feedback Remark Headers
 function getFeedbackRemarkHeaders(applications: any[]): string[] {
-    const feedbacRemarkHeaders = new Set<string>();
+    const feedbackRemarkHeaders = new Set<string>();
     applications.forEach(application => {
-        application.dataValues.Feedbacks.forEach((feedback: any) => {
-            feedbacRemarkHeaders.add(feedback.dataValues.roundName + " Remark");
+        application.Feedbacks.forEach((feedback: any) => {
+            feedbackRemarkHeaders.add(feedback.dataValues.roundName + " Remark");
         });
     });
-    return [...feedbacRemarkHeaders];
+    return [...feedbackRemarkHeaders];
 }
 
 // Helper function to get feedback values for an application
 function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
     const feedbackValues: any[] = [];
-    const feedbacks = application.dataValues.Feedbacks;
+    const feedbacks = application.Feedbacks;
     const feedbackMap = new Map<string, any>();
 
     // Map feedbacks by roundName

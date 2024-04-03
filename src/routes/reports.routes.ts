@@ -12,7 +12,7 @@ function reports() {
         const user: any = req?.user ?? "";
         const role: string = user?.role ?? "";
         if (role === roles.PANELIST){
-          return errorResponse(res,403,"You donot have sufficient access");
+          return errorResponse(res,403,"You do not have sufficient access");
         }
         const excelBuffer = await service.getReportsByRequisitionID(requisitionID);
         

@@ -6,7 +6,7 @@ import auth from './middleware/auth.middleware';
 import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
 import { applicationStatus } from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
-import { sequelize } from "../database/connection.database";
+const { sequelize } = require ("../../models/index");
 import RequisitionService from '../services/Requisition.service';
 
 function candidate() {
@@ -179,7 +179,7 @@ function candidate() {
 
           const applicationResponse =
             await applicationService.createApplication(applicationData as any);
-
+          
           if (!applicationResponse) {
             throw Error('Error in creating the application');
           }

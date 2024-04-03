@@ -1,0 +1,112 @@
+'use strict';
+const { Model } = require('sequelize');
+const User = require('./user');
+const Requisition = require('./requisition');
+const Candidates = require('./candidates');
+module.exports = (sequelize, DataTypes) => {
+  class Application extends Model {
+    /**
+     * Helper method for defining associations.
+     * This method is not a part of Sequelize lifecycle.
+     * The `models/index` file will call this method automatically.
+     */
+    static associate(models) {
+      // define association here
+    }
+  }
+  Application.init(
+    {
+      applicationID: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        allowNull: false,
+        autoIncrement: true,
+      },
+      requisitionID: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      interviewRounds: {
+        type: DataTypes.ARRAY(DataTypes.STRING),
+        allowNull: true,
+      },
+      candidateID: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      email: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true,
+      },
+      phone: {
+        type: DataTypes.JSONB,
+        allowNull: false,
+        unique: true,
+      },
+      currentLocation: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      permanentLocation: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      skills: {
+        type: DataTypes.ARRAY(DataTypes.STRING),
+        allowNull: false,
+      },
+      currentCTC: {
+        type: DataTypes.FLOAT,
+        allowNull: false,
+      },
+      expectedCTC: {
+        type: DataTypes.FLOAT,
+        allowNull: false,
+      },
+      noticePeriod: {
+        type: DataTypes.DECIMAL,
+        allowNull: false,
+      },
+      experience: {
+        type: DataTypes.FLOAT,
+        allowNull: false,
+      },
+      resumeFileKey: {
+        type: DataTypes.JSONB,
+        allowNull: false,
+        get: function () {
+          const value = this.getDataValue('resumeFileKey');
+          return typeof value !== 'undefined'
+            ? JSON.parse(value)
+            : { default: 'Undefined' };
+        },
+        set: function (value) {
+          this.setDataValue('resumeFileKey', JSON.stringify(value));
+        },
+      },
+      applicationStatus: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      createdBy: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      updatedBy: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+    },
+    {
+      sequelize,
+      modelName: 'Application',
+    },
+  );
+  
+  return Application;
+};

@@ -1,4 +1,5 @@
-//contants file
+//constants file
+require('dotenv').config();
 export const roles = {
     HR_RECRUITER: "HR_RECRUITER",
     HIRING_MANAGER: "HIRING_MANAGER",
@@ -47,10 +48,10 @@ export const feedbackStatus = {
 export const envMapper: { [key: string]: string } = {
   development: 'dev',
   staging: 'stage',
-  production: '', //To be changed later as per production URL
+  production: 'xceedhire', //To be changed later as per production URL
 };
 
-export const DOMAIN_NAME = "stovl.co.in";
+export const DOMAIN_NAME = process?.env?.DOMAIN_NAME ?? "stovl.co.in";
 
 export const STATUS_VIEW: Record<string, string> = {
   SCREENING: "Screening in progress",
