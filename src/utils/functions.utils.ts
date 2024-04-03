@@ -1,8 +1,8 @@
 //functions
 import ExcelJS, { Worksheet } from 'exceljs';
-import { IRequisition } from 'database/models/Requisition.models';
-const User =require('../database/models/User.models');
+import { IRequisition } from '../database/models/Requisition.models';
 import { roles,STATUS_VIEW } from './constants.utils';
+import { User } from '../database/models/User.models';
 
 export let panelistEmails: any;
 export async function fetchPanelistEmails() {

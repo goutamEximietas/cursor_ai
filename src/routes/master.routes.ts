@@ -1,16 +1,10 @@
-// import { JobDetails } from '../database/models/JobDetails.models';
-// import { Skills } from '../database/models/Skills.models';
+import { JobDetails } from '../database/models/JobDetails.models';
+import { Skills } from '../database/models/Skills.models';
+import { User } from '../database/models/User.models';
 import { Router, Request, Response, NextFunction } from 'express';
-import {IBusinessUnit } from '../database/models/BusinessUnit.models';
-import { ILocation} from '../database/models/Location.models';
-// const Location = require("../database/models/location")
-// const JobDetails = require("../database/models/jobdetails")
-// const BusinessUnit = require("../database/models/businessunit")
-const {Skills,JobDetails,BusinessUnit,Location,User} = require('../database/modelDefinitions')
+import {BusinessUnit,IBusinessUnit } from '../database/models/BusinessUnit.models';
+import { Location,ILocation} from '../database/models/Location.models';
 
-
-// const User = require('../database/models/user');
-// import { roles } from '../utils/constants.utils';
 
 function masterRoutes(){
     const router = Router();

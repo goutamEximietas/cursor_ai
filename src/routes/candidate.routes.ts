@@ -6,8 +6,8 @@ import auth from './middleware/auth.middleware';
 import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
 import { applicationStatus } from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
-const { sequelize } = require ("../../models/index");
 import RequisitionService from '../services/Requisition.service';
+import { sequelize } from '../database/connection.database';
 
 function candidate() {
   const router = Router();

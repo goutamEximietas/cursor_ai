@@ -1,15 +1,11 @@
-// import { Interview } from '../models/Interview.models';
+import { Feedback } from '../models/Feedback.models';
 import {
   ApplicationAttributes,
+  ApplicationModel,
   FilterInterface,
 } from '../models/Application.models';
-// const ApplicationModel =  require("../models/application")
-const {
-  Application: ApplicationModel,
-  Feedback,
-} = require('../modelDefinitions.js');
 import Repository from '../repository';
-// const Feedback =  require("../models/feedback")
+
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string>
 {

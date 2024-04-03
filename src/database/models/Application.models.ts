@@ -1,6 +1,6 @@
-// import { DataTypes } from 'sequelize';
+import { DataTypes } from 'sequelize';
 import {Op} from 'sequelize';
-// import {sequelize} from '../connection.database';
+import {sequelize} from '../connection.database';
 
 export interface PhoneAttributes {
   countryCode: string;
@@ -47,94 +47,94 @@ export interface ApplicationAttributes {
   updatedBy: string;
 }
 
-// export const ApplicationModel = sequelize.define(
-//   'Application',
-//   {
-//     applicationID: {
-//       type: DataTypes.INTEGER,
-//       primaryKey: true,
-//       allowNull: false,
-//       autoIncrement: true,
-//     },
-//     requisitionID: {
-//       type: DataTypes.INTEGER,
-//       allowNull: false,
-//     },
-//     interviewRounds: {
-//       type: DataTypes.ARRAY(DataTypes.JSON),
-//       allowNull: true,
-//     },
-//     candidateID: {
-//       type: DataTypes.INTEGER,
-//       allowNull: false,
-//     },
-//     name: {
-//       type: DataTypes.STRING,
-//       allowNull: false,
-//     },
-//     email: {
-//       type: DataTypes.STRING,
-//       allowNull: false,
-//       unique: true,
-//     },
-//     phone: {
-//       type: DataTypes.JSONB,
-//       allowNull: false,
-//       unique: true,
-//     },
-//     currentLocation: {
-//       type: DataTypes.STRING,
-//       allowNull: false,
-//     },
-//     permanentLocation: {
-//       type: DataTypes.STRING,
-//       allowNull: false,
-//     },
-//     skills: {
-//       type: DataTypes.ARRAY(DataTypes.STRING),
-//       allowNull: false,
-//     },
-//     currentCTC: {
-//       type: DataTypes.FLOAT,
-//       allowNull: false,
-//     },
-//     expectedCTC: {
-//       type: DataTypes.FLOAT,
-//       allowNull: false,
-//     },
-//     noticePeriod: {
-//       type: DataTypes.DECIMAL,
-//       allowNull: false,
-//     },
-//     experience: {
-//       type: DataTypes.FLOAT,
-//       allowNull: false,
-//     },
-//     resumeFileKey: {
-//       type: DataTypes.JSONB,
-//       allowNull: false,
-//       get: function () {
-//         const value = this.getDataValue('resumeFileKey');
-//         return typeof value !== 'undefined'
-//           ? JSON.parse(value as string)
-//           : { default: 'Undefined' };
-//       },
-//       set: function (value: any) {
-//         this.setDataValue('resumeFileKey', JSON.stringify(value));
-//       },
-//     },
-//     applicationStatus: {
-//       type: DataTypes.STRING,
-//       allowNull: false,
-//     },
-//     createdBy: {
-//       type: DataTypes.STRING,
-//       allowNull: false,
-//     },
-//     updatedBy: {
-//       type: DataTypes.STRING,
-//       allowNull: false,
-//     },
-//   },
-//   {},
-// );
+export const ApplicationModel = sequelize.define(
+  'Application',
+  {
+    applicationID: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      allowNull: false,
+      autoIncrement: true,
+    },
+    requisitionID: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    interviewRounds: {
+      type: DataTypes.ARRAY(DataTypes.JSON),
+      allowNull: true,
+    },
+    candidateID: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    name: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    email: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+    },
+    phone: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      unique: true,
+    },
+    currentLocation: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    permanentLocation: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    skills: {
+      type: DataTypes.ARRAY(DataTypes.STRING),
+      allowNull: false,
+    },
+    currentCTC: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+    },
+    expectedCTC: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+    },
+    noticePeriod: {
+      type: DataTypes.DECIMAL,
+      allowNull: false,
+    },
+    experience: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+    },
+    resumeFileKey: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      get: function () {
+        const value = this.getDataValue('resumeFileKey');
+        return typeof value !== 'undefined'
+          ? JSON.parse(value as string)
+          : { default: 'Undefined' };
+      },
+      set: function (value: any) {
+        this.setDataValue('resumeFileKey', JSON.stringify(value));
+      },
+    },
+    applicationStatus: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    createdBy: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    updatedBy: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+  },
+  {},
+);

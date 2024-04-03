@@ -1,5 +1,5 @@
-// import { DataTypes } from 'sequelize';
-// import {sequelize} from '../connection.database';
+import { DataTypes } from 'sequelize';
+import {sequelize} from '../connection.database';
 // // import {User} from '../models/User.models'
 
 interface PhoneAttributes {
@@ -30,89 +30,89 @@ export interface ICandidates {
   updatedBy?: string;
 }
 
-// export const Candidates = sequelize.define(
-//   'Candidates',
-//   {
-//     candidateID: {
-//       type: DataTypes.INTEGER,
-//       allowNull: false,
-//       primaryKey: true,
-//       autoIncrement: true,
-//     },
-//     name: {
-//       type: DataTypes.STRING,
-//       allowNull: false,
-//     },
-//     email: {
-//       type: DataTypes.STRING,
-//       allowNull: false,
-//       unique: true,
-//     },
-//     phone: {
-//       type: DataTypes.JSONB,
-//       allowNull: false,
-//       unique: true,
-//       get: function () {
-//         return JSON.parse(this.getDataValue('phone') as string);
-//       },
-//       set: function (value: any) {
-//         this.setDataValue('phone', JSON.stringify(value));
-//       },
-//     },
-//     permanentLocation: {
-//       type: DataTypes.STRING,
-//       allowNull: true,
-//     },
-//     currentLocation: {
-//       type: DataTypes.STRING,
-//       allowNull: true,
-//     },
-//     skills: {
-//       type: DataTypes.ARRAY(DataTypes.STRING),
-//       allowNull: false,
-//     },
-//     currentCTC: {
-//       type: DataTypes.FLOAT,
-//       allowNull: false,
-//     },
-//     expectedCTC: {
-//       type: DataTypes.FLOAT,
-//       allowNull: false,
-//     },
-//     noticePeriod: {
-//       type: DataTypes.INTEGER,
-//       allowNull: false,
-//     },
-//     experience: {
-//       type: DataTypes.FLOAT,
-//       allowNull: false,
-//     },
-//     resumeFileKey: {
-//       type: DataTypes.JSONB,
-//       allowNull: false,
-//       get: function () {
-//         return JSON.parse(this.getDataValue('resumeFileKey') as string);
-//       },
-//       set: function (value: any) {
-//         this.setDataValue('resumeFileKey', JSON.stringify(value));
-//       },
-//     },
-//     isCandidateValid: {
-//       type: DataTypes.BOOLEAN,
-//       defaultValue: true,
-//       allowNull: false,
-//     },
-//     createdBy: {
-//       type: DataTypes.STRING,
-//       allowNull: false,
-//     },
-//     updatedBy: {
-//       type: DataTypes.STRING,
-//       allowNull: false,
-//     },
-//   },
-//   {
-//     timestamps: true,
-//   },
-// );
+export const Candidates = sequelize.define(
+  'Candidates',
+  {
+    candidateID: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      primaryKey: true,
+      autoIncrement: true,
+    },
+    name: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    email: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+    },
+    phone: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      unique: true,
+      get: function () {
+        return JSON.parse(this.getDataValue('phone') as string);
+      },
+      set: function (value: any) {
+        this.setDataValue('phone', JSON.stringify(value));
+      },
+    },
+    permanentLocation: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    currentLocation: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    skills: {
+      type: DataTypes.ARRAY(DataTypes.STRING),
+      allowNull: false,
+    },
+    currentCTC: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+    },
+    expectedCTC: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+    },
+    noticePeriod: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    experience: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+    },
+    resumeFileKey: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      get: function () {
+        return JSON.parse(this.getDataValue('resumeFileKey') as string);
+      },
+      set: function (value: any) {
+        this.setDataValue('resumeFileKey', JSON.stringify(value));
+      },
+    },
+    isCandidateValid: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: true,
+      allowNull: false,
+    },
+    createdBy: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    updatedBy: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+  },
+  {
+    timestamps: true,
+  },
+);
 
