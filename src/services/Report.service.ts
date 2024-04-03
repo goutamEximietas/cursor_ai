@@ -10,7 +10,6 @@ class ReportService {
         await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(
           requisitionID,
         );
-      console.log({ applications });
       if (!applications || applications.length === 0) {
         throw {
           message: 'Applications for requisitionID not found',

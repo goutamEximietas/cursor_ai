@@ -119,8 +119,7 @@ class RequisitionService {
   public async getRequisitionsByRole(role: string, email: string, page: number, pageSize: number, filter: Record<string, any> = {},searchQuery: string): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
     // return this.repository.readByRole(role, email, page, pageSize);
     try {
-    let paginatedData: IRequisition[] = [];
-      console.log({ page, pageSize })
+      let paginatedData: IRequisition[] = [];
       if ((!page || !pageSize)) {
   // let allData: IRequisition[] = [];
   let where={}
@@ -285,7 +284,6 @@ else{
       // }
       return paginatedData;
     } catch (err) {
-      console.log({ err });
       return [];
     }
   }

@@ -70,7 +70,6 @@ function interview() {
           updatedBy: updatedBy,
         };
         const getApplicationDetails = await applicationRepository.readById(applicationID);
-        console.log({ getApplicationDetails });
         if (!getApplicationDetails) return res.error('Unable to get the application details', null, 'IN-PO-5', 500)
         const applicantEmail = getApplicationDetails?.email ?? '';
         const applicantName = getApplicationDetails?.name ?? '';
