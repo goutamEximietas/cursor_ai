@@ -2,7 +2,7 @@ import { Op } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 // const Candidates = require("../models/candidates")
-const {Candidate:Candidates} = require("../modelDefinitions")
+const { Candidate: Candidates } = require("../modelDefinitions.js")
 
 export class CandidateRepository implements Repository<ICandidates, string>{
 

@@ -1,7 +1,7 @@
 import Repository from '../repository';
 import {  FeedbackAttributes} from '../models/Feedback.models';
 // const Feedback = require("../models/feedback")
-const {Feedback} = require("../modelDefinitions")
+const { Feedback } = require("../modelDefinitions.js")
 
 
 export class FeedbackRepository implements Repository<FeedbackAttributes,string>{

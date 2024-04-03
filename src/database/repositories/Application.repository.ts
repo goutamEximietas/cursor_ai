@@ -7,7 +7,7 @@ import {
 const {
   Application: ApplicationModel,
   Feedback,
-} = require('../modelDefinitions');
+} = require('../modelDefinitions.js');
 import Repository from '../repository';
 // const Feedback =  require("../models/feedback")
 class ApplicationRepository

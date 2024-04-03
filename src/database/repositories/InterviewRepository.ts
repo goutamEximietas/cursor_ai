@@ -5,7 +5,7 @@ import { feedbackStatus } from '../../utils/constants.utils';
 import { Op } from 'sequelize';
 // const Interview = require("../models/interview");
 // const Feedback = require("../models/feedback")
-const {Interview,Feedback} = require("../modelDefinitions")
+const { Interview, Feedback } = require("../modelDefinitions.js")
 
 
 export class InteviewRepository
