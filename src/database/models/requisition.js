@@ -1,6 +1,6 @@
 'use strict';
 const { Model } = require('sequelize');
-const BusinessUnit = require('./BusinessUnit');
+const BusinessUnit = require('./businessunitModel');
 const User = require('./user');
 // const {
 //   approvalStatus,

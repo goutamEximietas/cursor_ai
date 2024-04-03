@@ -4,7 +4,7 @@ const abc = require('../../models/index');
 const sequelize = abc.sequelize;
 
 const ApplicationModelDefinition = require('./models/application');
-const BusinessUnitModelDefinition = require('./models/businessunit');
+const BusinessUnitModelDefinition = require('./models/businessunitModel.js');
 const CandidateModelDefinition = require('./models/candidates');
 const FeedbackModelDefinition = require('./models/feedback');
 const InterviewModelDefinition = require('./models/interview');
