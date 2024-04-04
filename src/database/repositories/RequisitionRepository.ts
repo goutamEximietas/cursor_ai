@@ -106,11 +106,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
   async updateByID(
     requisitionID: string,
-    requisitionObject: {
-      skills?: string[];
-      panelists?: string[];
-      interviewRounds?: string[];
-    },
+    requisitionObject: Record<any, any>,
     email: string,
   ): Promise<IRequisition | string> {
     try {
@@ -127,10 +123,13 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         return Promise.resolve('Requisition with this ID not found');
       }
 
+      Object.keys(requisitionObject).forEach((keys: any) => existingRequisition[keys] = requisitionObject[keys])
+
       // Update the fields based on requisitionObject
       if (requisitionObject.skills) {
         existingRequisition.skills = requisitionObject.skills;
       }
+
 
       if (requisitionObject.panelists) {
         existingRequisition.panelists = requisitionObject.panelists;
@@ -139,12 +138,12 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       if (requisitionObject.interviewRounds) {
         existingRequisition.interviewRounds = requisitionObject.interviewRounds;
       }
-
       // Save the changes
       await existingRequisition.save();
 
       return existingRequisition as IRequisition;
     } catch (error) {
+      console.log({ error })
       return Promise.resolve('Error updating requisition');
     }
   }
@@ -173,7 +172,8 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       //await existingRequisition.save();
       return existingRequisition as IRequisition;
     } catch (error) {
-      return Promise.resolve('Error updating requisition');
+      console.log({ error })
+      return Promise.resolve('Error updating requisition details');
     }
   }
   //to assign an HR recruiter to a requisition
