@@ -3,7 +3,7 @@ import { IRequisition } from '../database/models/Requisition.models';
 import RequisitionService from '../services/Requisition.service';
 import { statusSchema } from '../validations/requisition.validations';
 import {
-  requisitionSchema, emailSchema,
+  requisitionSchema, emailSchema, requisitionSchemaUpdate,
 } from '../validations/requisitions.validations';
 import { roles } from '../utils/constants.utils';
 import { sendEmails } from '../utils/sendMail.utils';
@@ -299,7 +299,7 @@ function requisition() {
         const role = user?.role ?? '';
         const requisitionID: string = req?.body?.requisitionID ?? '';
         if (role !== roles.PANELIST) {
-          const { error, value } = requisitionSchema.validate(req?.body); //joi validations for userInput
+          const { error, value } = requisitionSchemaUpdate.validate(req?.body); //joi validations for userInput
           if (error) {
             const errorData = error.details.map((detail) => detail.message);
             return res.error(
