@@ -67,8 +67,8 @@ export function getEmailBodyAndSubject(
     </tr>
 </table>
 ${envConfiguration.ENVIRONMENT === 'development' ?
-             `<div><p>Please click < a href = "https://dev.stovl.co.in/ApprovalFlow/${response.requisitionID}" > here < /a> to approve / reject.< /p>    <p>-- XceedHire</p ></div>` :
-             `<div> <p>Please click < a href = "https://xceedhire.eximietasdesign.online/ApprovalFlow/${response.requisitionID}" > here < /a> to approve / reject.< /p>    <p>-- XceedHire</p > </div>`}
+         `<p>Please click < a href = "https://dev.stovl.co.in/ApprovalFlow/${response.requisitionID}" > here </a> to approve / reject.</p><p>-- XceedHire</p>` :
+         `<p>Please click < a href = "https://xceedhire.eximietasdesign.online/ApprovalFlow/${response.requisitionID}" > here </a> to approve / reject.</p><p>-- XceedHire</p>`}
 </html>
 `;
   } else {
