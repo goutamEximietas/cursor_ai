@@ -61,7 +61,8 @@ function user() {
     passport.authenticate('google', {
       prompt: 'select_account',
       // successRedirect: `http://localhost:5000/user/authentication`,
-      successRedirect: `https://xceedhire.${DOMAIN_NAME}/user/authentication`,
+      successRedirect: (envConfiguration?.ENVIRONMENT ?? 'development') ?
+        `https://xceedhire.${DOMAIN_NAME}/user/authentication` : `https://xceedhireprod.${DOMAIN_NAME}/user/authentication`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
     }),
   );
