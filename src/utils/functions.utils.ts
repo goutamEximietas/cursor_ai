@@ -67,8 +67,8 @@ export function getEmailBodyAndSubject(
     </tr>
 </table>
 ${envConfiguration.ENVIRONMENT === 'development' ?
-         `<p>Please click < a href = "https://dev.stovl.co.in/ApprovalFlow/${response.requisitionID}" > here </a> to approve / reject.</p><p>-- XceedHire</p>` :
-         `<p>Please click < a href = "https://xceedhire.eximietasdesign.online/ApprovalFlow/${response.requisitionID}" > here </a> to approve / reject.</p><p>-- XceedHire</p>`}
+         `<p>Please click <a href="https://dev.stovl.co.in/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>` :
+         `<p>Please click <a href="https://xceedhire.eximietasdesign.online/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>`}
 </html>
 `;
   } else {
@@ -112,8 +112,8 @@ ${envConfiguration.ENVIRONMENT === 'development' ?
     </tr>
 </table>
 ${envConfiguration.ENVIRONMENT === 'development' ?
-             `<p>Please click <a href="https://dev.stovl.co.in/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p>    <p>-- XceedHire</p>` :
-             `<p> Please click < a href = "https://xceedhire.eximietasdesign.online/requisitionDetails/${response.requisitionID}" > here < /a> to see full details.</p > <p>--XceedHire </p>`}
+         `<p>Please click <a href="https://dev.stovl.co.in/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>` :
+         `<p>Please click <a href="https://xceedhire.eximietasdesign.online/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>`}
 </html>
 `;
   }
