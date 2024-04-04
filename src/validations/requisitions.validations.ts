@@ -28,7 +28,7 @@ export const requisitionSchemaUpdate = Joi.object({ //validating the request fie
   }).required(),
   hiringManager: Joi.string().email({ tlds: { allow: false } }).optional(),
   band: Joi.string().required(),
-  requisitionID: Joi.string().required(),
+  requisitionID: Joi.number().required(),
   grade: Joi.string().required(),
   title: Joi.string().required(),
   skills: Joi.array().items(Joi.string()),
