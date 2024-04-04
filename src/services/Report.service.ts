@@ -5,7 +5,6 @@ class ReportService {
     new ApplicationRepository();
 
   public async getReportsByRequisitionID(requisitionID: string) {
-    try {
       const applications =
         await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(
           requisitionID,
@@ -17,10 +16,7 @@ class ReportService {
       }
 
       // Applications is an array of objects representing application data
-      return createExcelSheet(applications);
-    } catch (error) {
-      throw { message: 'Error' };
-    }
+    return createExcelSheet(applications);
   }
 }
 

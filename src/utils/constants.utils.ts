@@ -51,6 +51,9 @@ export const envMapper: { [key: string]: string } = {
   production: 'xceedhire', //To be changed later as per production URL
 };
 
+export const PROD_FRONTEND_URL = 'xceedhire.eximietasdesign.online';
+export const DEV_FRONTEND_URL = 'dev.stovl.co.in';
+
 export const DOMAIN_NAME = process?.env?.DOMAIN_NAME ?? "stovl.co.in";
 
 export const STATUS_VIEW: Record<string, string> = {

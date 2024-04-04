@@ -3,6 +3,7 @@ import ExcelJS, { Worksheet } from 'exceljs';
 import { IRequisition } from '../database/models/Requisition.models';
 import { roles,STATUS_VIEW } from './constants.utils';
 import { User } from '../database/models/User.models';
+import { envConfiguration } from '../configs/env.config';
 
 export let panelistEmails: any;
 export async function fetchPanelistEmails() {
@@ -65,7 +66,9 @@ export function getEmailBodyAndSubject(
         <td>${response.createdAt}</td>
     </tr>
 </table>
-<p>Please click <a href="https://dev.stovl.co.in/ApprovalFlow/${response.requisitionID}">here</a> to approve / reject.</p>    <p>-- XceedHire</p>
+${envConfiguration.ENVIRONMENT === 'development' ?
+             `<div><p>Please click < a href = "https://dev.stovl.co.in/ApprovalFlow/${response.requisitionID}" > here < /a> to approve / reject.< /p>    <p>-- XceedHire</p ></div>` :
+             `<div> <p>Please click < a href = "https://xceedhire.eximietasdesign.online/ApprovalFlow/${response.requisitionID}" > here < /a> to approve / reject.< /p>    <p>-- XceedHire</p > </div>`}
 </html>
 `;
   } else {
@@ -108,7 +111,9 @@ export function getEmailBodyAndSubject(
         <td>${response.createdAt}</td>
     </tr>
 </table>
-<p>Please click <a href="https://dev.stovl.co.in/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p>    <p>-- XceedHire</p>
+${envConfiguration.ENVIRONMENT === 'development' ?
+             `<p>Please click <a href="https://dev.stovl.co.in/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p>    <p>-- XceedHire</p>` :
+             `<p> Please click < a href = "https://xceedhire.eximietasdesign.online/requisitionDetails/${response.requisitionID}" > here < /a> to see full details.</p > <p>--XceedHire </p>`}
 </html>
 `;
   }
@@ -127,7 +132,6 @@ export function compareTimes(time1: string, time2: string) {
         return seconds1 < seconds2;
     }
 }
-
 
 
 export async function convertJsonArrayToExcel(jsonArray: any): Promise<any> {
@@ -157,7 +161,6 @@ export async function convertJsonArrayToExcel(jsonArray: any): Promise<any> {
 
 
 export async function createExcelSheet(applications: any[]) {
-    try {
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Applications');
 
@@ -194,42 +197,31 @@ export async function createExcelSheet(applications: any[]) {
 
     // Iterate through each application
     applications.forEach((application, rowIndex) => {
-        const { applicationID, name, applicationStatus } = application;
+        const { applicationID, name, applicationStatus } = application.dataValues;
         const feedbackValues = getFeedbackValues(application, feedbackHeaders);
         ws.addRow([applicationID, name, STATUS_VIEW?.[applicationStatus]??"Interview in Progress", ...feedbackValues]);
     });
 
     // Save the workbook to a buffer
     const buffer = await wb.xlsx.writeBuffer();
-        return {
-            success: true,
-            data: buffer,
-            message: 'Successfully generated report'
-        }
-    } catch (err) {
-        return {
-            success: false,
-            data: null,
-            message: 'Error while generating report'
-        }
-    }
+    return buffer;
 }
 
 // Function to get feedback headers
 function getFeedbackHeaders(applications: any[]): string[] {
     const feedbackHeaders = new Set<string>();
     applications.forEach(application => {
-        application.Feedbacks.forEach((feedback: any) => {
+        application.dataValues.Feedbacks.forEach((feedback: any) => {
             feedbackHeaders.add(feedback.dataValues.roundName);
         });
     });
     return [...feedbackHeaders];
 }
-//Function to get the Feedback Remark Headers
+
 function getFeedbackRemarkHeaders(applications: any[]): string[] {
     const feedbackRemarkHeaders = new Set<string>();
     applications.forEach(application => {
-        application.Feedbacks.forEach((feedback: any) => {
+        application.dataValues.Feedbacks.forEach((feedback: any) => {
             feedbackRemarkHeaders.add(feedback.dataValues.roundName + " Remark");
         });
     });
@@ -239,7 +231,7 @@ function getFeedbackRemarkHeaders(applications: any[]): string[] {
 // Helper function to get feedback values for an application
 function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
     const feedbackValues: any[] = [];
-    const feedbacks = application.Feedbacks;
+    const feedbacks = application.dataValues.Feedbacks;
     const feedbackMap = new Map<string, any>();
 
     // Map feedbacks by roundName
