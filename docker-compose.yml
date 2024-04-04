@@ -11,3 +11,4 @@ services:
     expose: [5000]
     env_file:
       - ${ENV_FILE:-./.env}
+    restart: unless-stopped
