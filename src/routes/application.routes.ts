@@ -132,6 +132,10 @@ function application() {
                         if (!updateRequisition) {
                             return res.error("Error in updating Requisition", null, 'AP-RO-15', 500);
                         }
+                        const updateOtherApplicantStatus = await applicationService.updateStatusToCloseForRemainingApplicant(requisitionId.toString());
+
+                        if (!updateOtherApplicantStatus) return res.error('Unable to cancel the remaining applicant', null, 'AR-OS-4', 500);
+
                     }
                     res.success("Updated successfully",updatedApplication,200);
 
@@ -328,7 +332,9 @@ function application() {
                     if (currentApplicationStatus === applicationStatus.JOINED) {
                         //update requisition status
                         const updateRequisitionResponse = await requisitionService.closedStatus(requisitionID, requisitionStatus.CLOSED);
-                        if (!updateRequisitionResponse) return res.error('Unable to close the requisition', null, 'AR-OS-3', 500)
+                        if (!updateRequisitionResponse) return res.error('Unable to close the requisition', null, 'AR-OS-3', 500);
+                        const updateOtherApplicantStatus = await applicationService.updateStatusToCloseForRemainingApplicant(requisitionID.toString());
+                        if (!updateOtherApplicantStatus) return res.error('Unable to cancel the remaining applicant', null, 'AR-OS-4', 500);
                     }
                     return res.success('Successfully updated the application details', updateApplicationResponse, 200);
                 }

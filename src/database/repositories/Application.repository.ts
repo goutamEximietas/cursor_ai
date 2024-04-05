@@ -5,6 +5,7 @@ import {
   FilterInterface,
 } from '../models/Application.models';
 import Repository from '../repository';
+import { applicationStatus } from 'utils/constants.utils';
 
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string>
@@ -41,6 +42,12 @@ class ApplicationRepository
     } else {
       return undefined;
     }
+  }
+  async closeApplications(requisitionID: string) {
+    return await ApplicationModel.update(
+      { applicationStatus: applicationStatus.CANCELLED, },
+      { where: { requisitionId: Number(requisitionID) } },
+    );
   }
   async create(
     entity: ApplicationAttributes,
