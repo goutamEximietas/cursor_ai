@@ -48,6 +48,7 @@ function App(params: IApp): Express {
       'http://localhost:3000',
       `https://dev.${process.env.DOMAIN_NAME}`,
       `https://xceedhire.${process.env.DOMAIN_NAME}`,
+      `https://xceedhire.eximietasdesign.online`,
     ],
     methods:"GET,POST,PUT,DELETE,PATCH",
     credentials:true
