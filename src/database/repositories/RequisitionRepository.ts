@@ -46,7 +46,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       { isRequisitionDeleted: true },
       {
         where: {
-          requisitionID: requisitionID,
+          requisitionID: Number(requisitionID),
           isRequisitionDeleted: false,
           createdBy: email,
         },
