@@ -5,7 +5,7 @@ import {
   FilterInterface,
 } from '../models/Application.models';
 import Repository from '../repository';
-import { applicationStatus } from 'utils/constants.utils';
+import { applicationStatus } from '../../utils/constants.utils';
 
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string>
