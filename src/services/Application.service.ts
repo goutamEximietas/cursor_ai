@@ -35,9 +35,10 @@ class ApplicationService {
       requisitionID,
     );
   }
-  public updateStatusToCloseForRemainingApplicant(requisitionID: string) {
+  public updateStatusToCloseForRemainingApplicant(requisitionID: string, applicationID: string) {
     return this.repository.closeApplications(
       requisitionID,
+      applicationID,
     );
   }
 }
