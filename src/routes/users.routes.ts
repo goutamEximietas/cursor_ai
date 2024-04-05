@@ -187,7 +187,7 @@ function user() {
             //   );
             // } else if (process.env.NODE_ENV === 'production') {
               res.redirect(
-                `https://xceedhire.${DOMAIN_NAME}/home`,
+                `https://xceedhire.${process.env.DOMAIN_NAME}/home`,
               );
             // }
           } else {
