@@ -183,7 +183,7 @@ function user() {
               // sameSite: 'strict',
             });
             res.redirect(
-              `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'production']}.${process.env.DOMAIN_NAME}/home`,
+              `https://${envMapper[process.env.NODE_ENV ?? 'production']}.${process.env.DOMAIN_NAME}/home`,
             );
           } else {
             res.error('Login Failed', null, 'UR-AUTH-1', 401);
