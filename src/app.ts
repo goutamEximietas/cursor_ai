@@ -42,11 +42,12 @@ function App(params: IApp): Express {
   
   app.use(cors({
     origin: [
-      `https://dev.${DOMAIN_NAME}`,
-      `https://stage.${DOMAIN_NAME}`,
+      '*',
+      `https://dev.${process.env.DOMAIN_NAME}`,
+      `https://stage.${process.env.DOMAIN_NAME}`,
       'http://localhost:3000',
-      `https://dev.${DOMAIN_NAME}`,
-      `https://xceedhire.${DOMAIN_NAME}`,
+      `https://dev.${process.env.DOMAIN_NAME}`,
+      `https://xceedhire.${process.env.DOMAIN_NAME}`,
     ],
     methods:"GET,POST,PUT,DELETE,PATCH",
     credentials:true

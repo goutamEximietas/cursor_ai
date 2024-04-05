@@ -62,9 +62,9 @@ function user() {
       prompt: 'select_account',
       // successRedirect: `http://localhost:5000/user/authentication`,
       successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
-        `https://xceedhireprod.${DOMAIN_NAME}/user/authentication` : `https://xceedhire.${DOMAIN_NAME}/user/authentication`
+        `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
       ,
-      failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
+      failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
     }),
   );
 
@@ -170,7 +170,7 @@ function user() {
               {
                 // httpOnly: true,
                 maxAge: 3600 * 1000 * 24 * 4, //4days
-                domain: DOMAIN_NAME,
+                domain: process.env.DOMAIN_NAME,
                 secure: true,
                 // sameSite: 'strict',
               },
@@ -178,12 +178,12 @@ function user() {
             res.cookie('accessToken', accessTokenResponse?.data?.token ?? '', {
               // httpOnly: true,
               maxAge: 3600 * 1000 * 24 * 4, //4days
-              domain: DOMAIN_NAME,
+              domain: process.env.DOMAIN_NAME,
               secure: true,
               // sameSite: 'strict',
             });
             res.redirect(
-              `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}/home`,
+              `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}/home`,
             );
           } else {
             res.error('Login Failed', null, 'UR-AUTH-1', 401);
