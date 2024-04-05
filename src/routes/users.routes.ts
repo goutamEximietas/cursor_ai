@@ -62,7 +62,8 @@ function user() {
       prompt: 'select_account',
       // successRedirect: `http://localhost:5000/user/authentication`,
       successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
-        `https://xceedhire.${DOMAIN_NAME}/user/authentication` : `https://xceedhireprod.${DOMAIN_NAME}/user/authentication`,
+        `https://xceedhireprod.${DOMAIN_NAME}/user/authentication` : `https://xceedhire.${DOMAIN_NAME}/user/authentication`
+      ,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
     }),
   );
