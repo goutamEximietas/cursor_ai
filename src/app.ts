@@ -44,15 +44,16 @@ function App(params: IApp): Express {
 
     origin: [
       '*',
-      // `https://dev.${process.env.DOMAIN_NAME}`,
-      // `https://stage.${process.env.DOMAIN_NAME}`,
-      // 'http://localhost:3000',
-      // `https://dev.${process.env.DOMAIN_NAME}`,
-      // `https://xceedhire.${process.env.DOMAIN_NAME}`,
-      // `https://xceedhire.eximietasdesign.online`,
+      `https://dev.${process.env.DOMAIN_NAME}`,
+      `https://stage.${process.env.DOMAIN_NAME}`,
+      'http://localhost:3000',
+      `https://dev.${process.env.DOMAIN_NAME}`,
+      `https://xceedhire.${process.env.DOMAIN_NAME}`,
+      `https://xceedhire.eximietasdesign.online`,
+      `https://www.xceedhire.eximietasdesign.online`,
     ],
-    methods:"GET,POST,PUT,DELETE,PATCH",
-    credentials:true
+    methods: "GET,POST,PUT,DELETE,PATCH",
+    credentials: true
   }))
   app.use(cookieParser())
   app.use(session({
