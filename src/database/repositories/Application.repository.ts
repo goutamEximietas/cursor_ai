@@ -6,6 +6,7 @@ import {
 } from '../models/Application.models';
 import Repository from '../repository';
 import { applicationStatus } from '../../utils/constants.utils';
+import { Op } from 'sequelize';
 
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string>
@@ -43,10 +44,17 @@ class ApplicationRepository
       return undefined;
     }
   }
-  async closeApplications(requisitionID: string) {
+  async closeApplications(requisitionID: string, applicationID: string) {
     return await ApplicationModel.update(
-      { applicationStatus: applicationStatus.CANCELLED, },
-      { where: { requisitionId: Number(requisitionID) } },
+      { applicationStatus: applicationStatus.CANCELLED },
+      {
+        where: {
+          requisitionID: Number(requisitionID),
+          applicationID: {
+            [Op.ne]: Number(applicationID),
+          },
+        },
+      },
     );
   }
   async create(
