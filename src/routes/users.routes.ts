@@ -61,7 +61,7 @@ function user() {
     passport.authenticate('google', {
       prompt: 'select_account',
       // successRedirect: `http://localhost:5000/user/authentication`,
-      successRedirect: (envConfiguration?.ENVIRONMENT ?? 'development') === 'development' ?
+      successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
         `https://xceedhire.${DOMAIN_NAME}/user/authentication` : `https://xceedhireprod.${DOMAIN_NAME}/user/authentication`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}`,
     }),
@@ -181,9 +181,14 @@ function user() {
               secure: true,
               // sameSite: 'strict',
             });
-            res.redirect(
-              `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}/home`,
-            );
+            if (process.env.NODE_ENV === 'development') {
+              res.redirect(
+                `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}/home`,
+              );
+            } else if (process.env.NODE_ENV === 'development') {
+              res.redirect(
+                `https://xceedhire.${DOMAIN_NAME}/home`,
+              );
           } else {
             res.error('Login Failed', null, 'UR-AUTH-1', 401);
           }
