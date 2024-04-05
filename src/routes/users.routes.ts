@@ -181,15 +181,9 @@ function user() {
               secure: true,
               // sameSite: 'strict',
             });
-            // if (process.env.NODE_ENV === 'development') {
-            //   res.redirect(
-            //     `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}/home`,
-            //   );
-            // } else if (process.env.NODE_ENV === 'production') {
-              res.redirect(
-                `https://xceedhire.eximietasdesign.online/home`,
-              );
-            // }
+            res.redirect(
+              `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${DOMAIN_NAME}/home`,
+            );
           } else {
             res.error('Login Failed', null, 'UR-AUTH-1', 401);
           }
