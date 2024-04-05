@@ -40,7 +40,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   }
   async deleteByID(
     requisitionID: string,
-    email: string,
+    email: string, 
   ): Promise<IRequisition | string> {
     const [affectedRowCount, affectedRows] = await Requisition.update(
       { isRequisitionDeleted: true },
@@ -53,6 +53,9 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         returning: true, // include this option to return the updated rows
       },
     );
+    if (affectedRowCount == 0) {
+      return Promise.resolve('Requisition with this ID not found');
+    }  
     await ApplicationModel.update(
       { applicationStatus: applicationStatus.CANCELLED },
       {
