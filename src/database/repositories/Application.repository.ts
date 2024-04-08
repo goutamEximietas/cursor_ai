@@ -1,9 +1,13 @@
-import { Feedback } from '../models/Feedback.models';
+// import { Feedback } from '../models/Feedback.models';
 import {
   ApplicationAttributes,
-  ApplicationModel,
   FilterInterface,
 } from '../models/Application.models';
+// const ApplicationModel =  require("../models/application")
+const {
+  Application: ApplicationModel,
+  Feedback,
+} = require('../modelDefinitions');
 import Repository from '../repository';
 import { applicationStatus } from '../../utils/constants.utils';
 import { Op } from 'sequelize';
@@ -166,23 +170,43 @@ class ApplicationRepository
     return numberOfApplications;
   }
 
-  async readAllApplicationsAndFeedbacksByRequisitionID(requisitionID: string): Promise<any> {
-    const data = await ApplicationModel.findAll({
-      where: { requisitionID: Number(requisitionID) },
-      attributes: ['applicationID', 'name', 'applicationStatus'], 
-      include: [{
-        model: Feedback,
-        attributes: ['roundName', 'overallRemarks', 'feedbackStatus'],
-        required: true,
-        where: {
-          // can add additional conditiosn if needed
-        }
-      }]
-    });
-    console.log({ data })
-    return data;
+  async readAllApplicationsAndFeedbacksByRequisitionID(
+    requisitionID: string,
+  ): Promise<any> {
+    try {
+      const data = await ApplicationModel.findAll({
+        where: { requisitionID: Number(requisitionID) },
+        attributes: ['applicationID', 'name', 'applicationStatus'],
+        // include: [
+        //   {
+        //     model: Feedback,  
+        //     attributes: ['roundName', 'overallRemarks', 'feedbackStatus'],
+        //     required: true,
+        //     // all:true,
+        //     where: {
+        //       // can add additional condition if needed
+        //     },
+        //   },
+        // ],
+      });
+      const applicationIds: any = data.map((app: any) => app?.dataValues?.applicationID);
+      const feedbacks = await Feedback.findAll({
+        where: { applicationID: applicationIds },
+        attributes: ['applicationID', 'roundName', 'overallRemarks', 'feedbackStatus'],
+      });
+      const applicationsWithFeedbacks = data.map((application: any) => {
+        const applicationID = application.dataValues.applicationID;
+        const applicationFeedbacks = feedbacks.filter((feedback: any) => feedback.dataValues.applicationID === applicationID);
+        return {
+          ...application.dataValues,
+          Feedbacks: applicationFeedbacks,
+        };
+      });
+      return applicationsWithFeedbacks
+    } catch (err) {
+      return [];
+    }
   }
-
 }
 
 export default ApplicationRepository;

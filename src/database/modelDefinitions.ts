@@ -1,0 +1,26 @@
+const { DataTypes } = require('sequelize');
+const abc = require('../../models/index');
+
+const sequelize = abc.sequelize;
+
+const ApplicationModelDefinition = require('./models/application');
+const BusinessUnitModelDefinition = require('./models/businessunitModel');
+const CandidateModelDefinition = require('./models/candidates');
+const FeedbackModelDefinition = require('./models/feedback');
+const InterviewModelDefinition = require('./models/interview');
+const JobDetailsModelDefinition = require('./models/jobdetails');
+const LocationModelDefinition = require('./models/location');
+const RequisitionModelDefinition = require('./models/requisition');
+const SkillsModelDefinition = require('./models/skills');
+const UsersModelDefinition = require('./models/user');
+
+exports.Application = ApplicationModelDefinition(sequelize, DataTypes);
+exports.BusinessUnit = BusinessUnitModelDefinition(sequelize, DataTypes);
+exports.Candidate = CandidateModelDefinition(sequelize, DataTypes);
+exports.Feedback = FeedbackModelDefinition(sequelize, DataTypes);
+exports.Interview = InterviewModelDefinition(sequelize, DataTypes);
+exports.JobDetails = JobDetailsModelDefinition(sequelize, DataTypes);
+exports.Location = LocationModelDefinition(sequelize, DataTypes);
+exports.Requisition = RequisitionModelDefinition(sequelize, DataTypes);
+exports.Skills = SkillsModelDefinition(sequelize, DataTypes);
+exports.User = UsersModelDefinition(sequelize, DataTypes);

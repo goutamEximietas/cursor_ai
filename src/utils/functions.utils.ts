@@ -2,7 +2,8 @@
 import ExcelJS, { Worksheet } from 'exceljs';
 import { IRequisition } from '../database/models/Requisition.models';
 import { roles,STATUS_VIEW } from './constants.utils';
-import { User } from '../database/models/User.models';
+// import { User } from '../database/models/User.models';
+const User = require("../database/models/User.models")
 import { envConfiguration } from '../configs/env.config';
 
 export let panelistEmails: any;
@@ -161,67 +162,76 @@ export async function convertJsonArrayToExcel(jsonArray: any): Promise<any> {
 
 
 export async function createExcelSheet(applications: any[]) {
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet('Applications');
+    try{
+        const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet('Applications');
 
-    // Define headers for application data
-    const feedbackHeaders = getFeedbackHeaders(applications);
-    const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
-    const feedbackRemarkHeaders = getFeedbackRemarkHeaders(applications);
-    const row1Values = ['ApplicationID', 'Name', 'Application Status', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
-    ws.getRow(1).values = row1Values;
+        // Define headers for application data
+        const feedbackHeaders = getFeedbackHeaders(applications);
+        const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
+        const feedbackRemarkHeaders = getFeedbackRemarkHeaders(applications);
+        const row1Values = ['ApplicationID', 'Name', 'Application Status', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
+        ws.getRow(1).values = row1Values;
 
-    // Set background color of all headers to purple
-    ws.getRow(1).fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: 'D3D3D3' } // Light Grey color
-    };
-    const allColumns = row1Values; 
-    allColumns.forEach((col, index) => {
-        if(col==='Name')
-            ws.getColumn(index+ 1).width =20; // Adjust width as needed
-        else{
-            ws.getColumn(index + 1).width =col.length+5; // Adjust width as needed
+        // Set background color of all headers to purple
+        ws.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'D3D3D3' } // Light Grey color
+        };
+        const allColumns = row1Values; 
+        allColumns.forEach((col, index) => {
+            if(col==='Name')
+                ws.getColumn(index+ 1).width =20; // Adjust width as needed
+            else{
+                ws.getColumn(index + 1).width =col.length+5; // Adjust width as needed
+            }
+        });
+        ws.views = [
+            {
+                state: 'frozen',
+                xSplit: 0,
+                ySplit: 1, // Freeze the first row
+                topLeftCell: 'A2' // Cell below the frozen row
+            }
+        ];
+
+
+        // Iterate through each application
+        applications.forEach((application, rowIndex) => {
+            const { applicationID, name, applicationStatus } = application;
+            const feedbackValues = getFeedbackValues(application, feedbackHeaders);
+            ws.addRow([applicationID, name, STATUS_VIEW?.[applicationStatus]??"Interview in Progress", ...feedbackValues]);
+        });
+
+        // Save the workbook to a buffer
+        const buffer = await wb.xlsx.writeBuffer();
+        return buffer
+        
+    } catch (err) {
+        return {
+            success: false,
+            data: null,
+            message: 'Error while generating report'
         }
-    });
-    ws.views = [
-        {
-            state: 'frozen',
-            xSplit: 0,
-            ySplit: 1, // Freeze the first row
-            topLeftCell: 'A2' // Cell below the frozen row
-        }
-    ];
-
-
-    // Iterate through each application
-    applications.forEach((application, rowIndex) => {
-        const { applicationID, name, applicationStatus } = application.dataValues;
-        const feedbackValues = getFeedbackValues(application, feedbackHeaders);
-        ws.addRow([applicationID, name, STATUS_VIEW?.[applicationStatus]??"Interview in Progress", ...feedbackValues]);
-    });
-
-    // Save the workbook to a buffer
-    const buffer = await wb.xlsx.writeBuffer();
-    return buffer;
+    }
 }
 
 // Function to get feedback headers
 function getFeedbackHeaders(applications: any[]): string[] {
     const feedbackHeaders = new Set<string>();
     applications.forEach(application => {
-        application.dataValues.Feedbacks.forEach((feedback: any) => {
+        application.Feedbacks.forEach((feedback: any) => {
             feedbackHeaders.add(feedback.dataValues.roundName);
         });
     });
     return [...feedbackHeaders];
 }
-
+//Function to get the Feedback Remark Headers
 function getFeedbackRemarkHeaders(applications: any[]): string[] {
     const feedbackRemarkHeaders = new Set<string>();
     applications.forEach(application => {
-        application.dataValues.Feedbacks.forEach((feedback: any) => {
+        application.Feedbacks.forEach((feedback: any) => {
             feedbackRemarkHeaders.add(feedback.dataValues.roundName + " Remark");
         });
     });
@@ -231,7 +241,7 @@ function getFeedbackRemarkHeaders(applications: any[]): string[] {
 // Helper function to get feedback values for an application
 function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
     const feedbackValues: any[] = [];
-    const feedbacks = application.dataValues.Feedbacks;
+    const feedbacks = application.Feedbacks;
     const feedbackMap = new Map<string, any>();
 
     // Map feedbacks by roundName
@@ -256,5 +266,3 @@ function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
 
     return feedbackValues;
 }
-
-
