@@ -3,7 +3,7 @@ import { NextFunction, Request, Response, Router } from 'express';
 import { UserAttributes } from '../database/models/User.models';
 import UserService from '../services/User.service';
 const OAuth2Strategy = require("passport-google-oauth2").Strategy
-import {generateJWTToken,verifyJWTToken} from '../utils/jwt.utils'
+import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils'
 import { envConfiguration } from '../configs/env.config';
 import passport from "passport";
 import { JwtPayload } from 'jsonwebtoken';
@@ -185,7 +185,7 @@ function user() {
               // sameSite: 'strict',
             });
             res.redirect(
-              `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}/home`,
+              `https://${envMapper[process.env.NODE_ENV ?? 'production']}.${process.env.DOMAIN_NAME}/home`,
             );
           } else {
             res.error('Login Failed', null, 'UR-AUTH-1', 401);
@@ -203,7 +203,7 @@ function user() {
     '/token/refresh',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const { refreshToken } = req?.body??{refreshToken:""};
+        const { refreshToken } = req?.body ?? { refreshToken: "" };
         if (!refreshToken) {
           return res.error(
             'No refresh token found in body',
@@ -218,14 +218,14 @@ function user() {
           data: string | JwtPayload | null;
         } | null = verifyJWTToken(
           refreshToken,
-          envConfiguration?.REFRESH_TOKEN_SECRET??"",
+          envConfiguration?.REFRESH_TOKEN_SECRET ?? "",
         );
         if (!decodedToken || !decodedToken?.success) {
           return res.error('Refresh token Expired', null, 'UR-RT-2', 401);
         }
         const payload = decodedToken?.data as JwtPayload;
-        const { email="", role="", isUserValid="", name="" } = payload;
-        if(!email||!role||!isUserValid||!name){
+        const { email = "", role = "", isUserValid = "", name = "" } = payload;
+        if (!email || !role || !isUserValid || !name) {
           return res.error("Something is missing from payload", null, 'INTERNAL_SERVER_ERROR', 500)
         }
         let userDetails = await service.readUser(email);
@@ -247,18 +247,18 @@ function user() {
         };
         const accessTokenResponse = generateJWTToken({
           payload: newPayload,
-          secret: envConfiguration?.JWT_SECRET??"",
+          secret: envConfiguration?.JWT_SECRET ?? "",
           type: 'access',
         });
-        if (!accessTokenResponse?.success??"") {
+        if (!accessTokenResponse?.success ?? "") {
           return res.error('Unable to generate access token', null, 'UR-RT-4', 500);
         }
         const refreshTokenResponse = generateJWTToken({
           payload: newPayload,
-          secret: envConfiguration?.REFRESH_TOKEN_SECRET??"",
+          secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? "",
           type: 'refresh',
         });
-        if (!refreshTokenResponse?.success??"") {
+        if (!refreshTokenResponse?.success ?? "") {
           return res.error('Unable to generate refresh token', null, 'UR-RT-5', 500);
         }
         userDetails["token"] = refreshTokenResponse?.data?.token ?? "";
@@ -268,8 +268,8 @@ function user() {
           throw new Error('Error while updating user!');
         }
         const tokenData = {
-          accessToken: accessTokenResponse?.data?.token??"",
-          refreshToken: refreshTokenResponse?.data?.token??"",
+          accessToken: accessTokenResponse?.data?.token ?? "",
+          refreshToken: refreshTokenResponse?.data?.token ?? "",
         };
         return res.success(
           'Successfully token get generated and logged in',
@@ -298,10 +298,10 @@ function user() {
         res.clearCookie('accessToken',
           {
             expires: new Date(1),
-          domain: DOMAIN_NAME,
-          secure: true,
-            path: "/" 
-        });
+            domain: DOMAIN_NAME,
+            secure: true,
+            path: "/"
+          });
         res.clearCookie('refreshToken', {
           path: '/',
           expires: new Date(1),

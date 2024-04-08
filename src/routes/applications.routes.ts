@@ -84,12 +84,17 @@ function applications() {
             );
           }
           if (!requisitionDetails?.hrRecruiters || (requisitionDetails?.hrRecruiters ?? []).length === 0) {
-            return res.error(
-              'Hr recruiter is not assigned yet',
-              null,
-              'AP-ROS-3',
-              500,
-            );
+            // return res.error(
+            //   'Hr recruiter is not assigned yet',
+            //   null,
+            //   'AP-ROS-3',
+            //   500,
+            // );
+            return res.success(
+              'Data fetched successfully',
+              [],
+              200
+            )
           }
           whereClause.requisitionID = requisitionID;
           if ([...requisitionDetails?.hrRecruiters ?? []].includes(email)) {
