@@ -1,6 +1,6 @@
 import logger from "../logger";
-// import abc from "../../models/index.js";
-const abc = require("../../models/index.js")
+// import dbDetails from "../../models/index.js";
+const dbDetails = require("../../models/index.js")
 // const ApplicationModel = require("./models/Application.models").ApplicationModel;
 // const BusinessUnit = require("./models/BusinessUnit.models").BusinessUnit;
 // const Candidates = require("./models/Candidates.models").Candidates;
@@ -9,7 +9,7 @@ const abc = require("../../models/index.js")
 // const Requisition = require("./models/Requisition.models").Requisition;
 // const User = require("./models/User.models").User;
 
-const sequelize = abc.sequelize;
+const sequelize = dbDetails.sequelize;
 const dbConnection = () => {
 
   // Candidates.belongsTo(User, { foreignKey: 'createdBy', targetKey: 'email',onDelete: 'CASCADE' });

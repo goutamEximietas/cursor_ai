@@ -1,7 +1,7 @@
 const { DataTypes } = require('sequelize');
-const abc = require('../../models/index');
+const dbDetails = require('../../models/index');
 
-const sequelize = abc.sequelize;
+const sequelize = dbDetails.sequelize;
 
 const ApplicationModelDefinition = require('./models/application');
 const BusinessUnitModelDefinition = require('./models/businessunitModel');
