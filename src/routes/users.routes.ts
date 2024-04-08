@@ -61,9 +61,11 @@ function user() {
     passport.authenticate('google', {
       prompt: 'select_account',
       // successRedirect: `http://localhost:5000/user/authentication`,
-      successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
-        `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
+      // successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
+      // `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
+      successRedirect: `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`//This is for production
       ,
+      // failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
     }),
   );
