@@ -14,6 +14,7 @@ class ReportService {
           message: 'Applications for requisitionID not found',
         };
       }
+      // console.log(applications)
 
       // Applications is an array of objects representing application data
     return createExcelSheet(applications);

@@ -1,5 +1,8 @@
 import Repository from '../repository';
-import { Feedback, FeedbackAttributes} from '../models/Feedback.models';
+import {  FeedbackAttributes} from '../models/Feedback.models';
+// const Feedback = require("../models/feedback")
+const { Feedback } = require("../modelDefinitions")
+
 
 export class FeedbackRepository implements Repository<FeedbackAttributes,string>{
     update(entity: FeedbackAttributes): Promise<FeedbackAttributes | undefined> {

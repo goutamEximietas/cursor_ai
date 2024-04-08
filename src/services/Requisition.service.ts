@@ -293,12 +293,12 @@ else{
     
   }
   public async getRequisitionsByName(): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
-    const where = {
-      // hrRecruiter: email,
-      isRequisitionDeleted: false,
-    };
+   const where={
+    isRequisitionDeleted:false
+   };
     return this.repository.findAllWithoutPagination(where);
-  }
+      
+    }
 
   public async create(requisitionObject: IRequisition): Promise<IRequisition> {
     return this.repository.create(requisitionObject);

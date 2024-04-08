@@ -7,7 +7,7 @@ import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
 import { applicationStatus } from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
 import RequisitionService from '../services/Requisition.service';
-import { sequelize } from '../database/connection.database';
+const { sequelize } =require('../../models/index');
 
 function candidate() {
   const router = Router();
