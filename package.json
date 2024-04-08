@@ -12,6 +12,7 @@
     "prettier": "prettier --write \"src/**/*.ts\"",
     "prettier:check": "prettier --check \"src/**/*.ts\"",
     "migrate:up": "npx sequelize-cli db:migrate",
+    "execute": "npm run migrate:up && npm run start",
     "migrate:undo": "npx sequelize-cli db:migrate:undo",
     "clear:db": "npx sequelize-cli db:migrate:undo:all"
   },
