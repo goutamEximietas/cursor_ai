@@ -12,6 +12,7 @@ RUN npm install
 RUN npm run build
 
 # Starting our application
+CMD ["npm","run","migrate:up"]
 CMD [ "npm", "start" ]
 
 # Exposing server port
