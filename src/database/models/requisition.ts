@@ -83,11 +83,11 @@ module.exports = (sequelize: Sequelize, DataTypes:any) => {
         allowNull: true,
       },
       minExperience: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.FLOAT,
         allowNull: false,
       },
       maxExperience: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.FLOAT,
         allowNull: false,
       },
       panelists: {
