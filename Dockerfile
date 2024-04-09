@@ -13,5 +13,6 @@ RUN npm run build
 
 # Starting our application
 CMD [ "npm" , "run" , "execute" ]
+
 # Exposing server port
 EXPOSE 5000
