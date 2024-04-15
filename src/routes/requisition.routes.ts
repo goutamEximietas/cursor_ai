@@ -260,7 +260,7 @@ function requisition() {
   router.delete(
     '/:requisitionID',
     async (req: Request, res: Response, next: NextFunction) => {
-      //to delete a requisition. This can be done by HIRING_MANAGER only
+      //to delete a requisition. This can be done by the person who created the requisition
       try {
         const user: any = req?.user ?? '';
         const email: string = user?.email ?? '';
