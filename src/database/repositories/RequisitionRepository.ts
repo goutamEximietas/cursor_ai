@@ -121,7 +121,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       const existingRequisition: IRequisition | null =
         await Requisition.findOne({
           where: {
-            requisitionID: requisitionID,
+            requisitionID: Number(requisitionID),
             isRequisitionDeleted: false,
             createdBy: email,
           },
@@ -165,7 +165,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       let existingRequisition: IRequisition | null =
         (await Requisition.findOne({
           where: {
-            requisitionID: requisitionID,
+            requisitionID: Number(requisitionID),
             isRequisitionDeleted: false,
             //createdBy: email,
           },
