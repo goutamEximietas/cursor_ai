@@ -64,7 +64,7 @@ export function getEmailBodyAndSubject(
     </tr>
     <tr>
         <td><strong>Submitted Date</strong></td>
-        <td>${response.createdAt}</td>
+        <td>${new Date(response.createdAt as any).toLocaleString(undefined, {timeZone: 'Asia/Kolkata'})}</td>
     </tr>
 </table>
 ${envConfiguration.ENVIRONMENT === 'development' ?
@@ -109,7 +109,7 @@ ${envConfiguration.ENVIRONMENT === 'development' ?
     </tr>
     <tr>
         <td><strong>Submitted Date</strong></td>
-        <td>${response.createdAt}</td>
+        <td>${new Date(response.createdAt as any).toLocaleString(undefined, {timeZone: 'Asia/Kolkata'})}</td>
     </tr>
 </table>
 ${envConfiguration.ENVIRONMENT === 'development' ?
