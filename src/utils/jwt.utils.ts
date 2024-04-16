@@ -7,8 +7,8 @@ const accessTokenExpiryTime =
     : '2d';
 const refreshTokenExpiryTime =
   envConfiguration.ENVIRONMENT === envConfiguration.DEV_ENVIROMENT_NAME
-    ? '7d'
-    : '7d';
+    ? '2d'
+    : '2d';
 
 interface IGenerateJWTToken {
   payload: string | object | Buffer;
