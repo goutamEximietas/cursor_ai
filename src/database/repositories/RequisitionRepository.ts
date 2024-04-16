@@ -123,7 +123,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           where: {
             requisitionID: Number(requisitionID),
             isRequisitionDeleted: false,
-            createdBy: email,
+            // createdBy: email,
           },
         });
 
