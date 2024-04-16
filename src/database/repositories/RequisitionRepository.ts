@@ -260,6 +260,50 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: { email: email },
     })) as IBusinessUnit[];
   }
+
+  async getNumberOfRequisitionsForHiringManager(email:string){
+    const requisitionCount = await Requisition.count({
+      where: {
+        hiringManager:email,
+        isRequisitionDeleted:false
+      }
+    });
+
+    return requisitionCount
+  }
+  async getNumberOfRequsitions(){
+    const requisitionCount = await Requisition.count({
+      where: {
+        isRequisitionDeleted:false
+      }
+    });
+
+    return requisitionCount;
+  }
+
+  // async getBusinessUnit(email:string){
+  //   const businessUnit = await BusinessUnit.findOne({
+  //     where:{
+  //       email
+  //     }
+  //   })
+  //   return businessUnit;
+  // }
+  async getNumberOfRequisitionsForBusinessUnit(where:any){
+    const requisitionCount = await Requisition.count({
+      where: {
+        ...where,
+      }});
+
+    return requisitionCount;
+  }
+  async getNumberOfRequisitionsForHrRecruiter(where:any){
+    const requisitionCount = await Requisition.count({
+      where: {
+        ...where,
+      }});
+      return requisitionCount;
+  }
 }
 
 export default RequisitionRepository;
