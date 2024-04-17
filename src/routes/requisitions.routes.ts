@@ -57,9 +57,12 @@ function requisitions() {
         // const email: string = "john@example.com"??""; //email from auth token
         try {
             const data: IRequisition[] | undefined = await service.getRequisitionsByRole(role, email, page!, pageSize!,filter,searchQuery!)
+            const totalNumberOfRequisitions= await service.getNumberOfRequisitions(email,role);
+            // console.log(numberOfRequisitions)
             if (!data?.length)
-                return res.success("No requisitions found", []);
-            return res.success('Requisitions fetched successfully', data);
+              return res.success("No requisitions found", { data: [], totalNumberOfRequisitions });
+            // return res.success('Requisitions fetched successfully',data);
+            return res.success('Requisitions fetched successfully', {data,totalNumberOfRequisitions}); //use this to get the total number of requisitions
         } catch (err) {
             next(err)
         }

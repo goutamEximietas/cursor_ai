@@ -176,7 +176,7 @@ class ApplicationRepository
     try {
       const data = await ApplicationModel.findAll({
         where: { requisitionID: Number(requisitionID) },
-        attributes: ['applicationID', 'name', 'applicationStatus'],
+        attributes: ['applicationID', 'name', 'applicationStatus','candidateID','email','phone','skills','currentCTC','expectedCTC','noticePeriod','experience','requisitionID','interviewRounds'],
         // include: [
         //   {
         //     model: Feedback,  

@@ -365,6 +365,41 @@ else{
   public async getBusinessUnitEmail(businessUnit: string) {
     return this.repository.getBusinessUnitEmail(businessUnit);
   }
+
+  public async getNumberOfRequisitions(email:string,role:string){
+
+    if(role===roles.HIRING_MANAGER)
+      return this.repository.getNumberOfRequisitionsForHiringManager(email);
+    else if(role===roles.HEAD_HR || role===roles.FINANCE){
+      return this.repository.getNumberOfRequsitions()
+    }
+    else if(role===roles.BU_OWNER){
+      // const businessUnit:string = await this.repository.getBusinessUnit(email);
+      // return this.repository.getNumberOfRequisitionsForBusinessUnit(businessUnit);
+      const data: IBusinessUnit[] =
+      await this.repository.getBusinessUnits(email);
+      const businessUnits = data.map((item) => item.businessUnit);
+
+      const where = {
+        isRequisitionDeleted: false,
+        businessUnit: {
+          [Op.in]: businessUnits,
+        },
+      };
+      return this.repository.getNumberOfRequisitionsForBusinessUnit(where);
+
+    }
+    else if(role===roles.HR_RECRUITER){
+      const where={
+        [Op.or]: [
+          { createdBy: email },
+          { hrRecruiters: { [Op.contains]: [email] } }
+        ],
+        isRequisitionDeleted: false,
+      }     
+      return this.repository.getNumberOfRequisitionsForHrRecruiter(where) 
+    }
+  }
 }
 
 export default RequisitionService;

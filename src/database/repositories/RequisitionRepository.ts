@@ -121,9 +121,9 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       const existingRequisition: IRequisition | null =
         await Requisition.findOne({
           where: {
-            requisitionID: requisitionID,
+            requisitionID: Number(requisitionID),
             isRequisitionDeleted: false,
-            createdBy: email,
+            // createdBy: email,
           },
         });
 
@@ -165,7 +165,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       let existingRequisition: IRequisition | null =
         (await Requisition.findOne({
           where: {
-            requisitionID: requisitionID,
+            requisitionID: Number(requisitionID),
             isRequisitionDeleted: false,
             //createdBy: email,
           },
@@ -259,6 +259,56 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       //getting the business units of BU_OWNER
       where: { email: email },
     })) as IBusinessUnit[];
+  }
+
+  async getNumberOfRequisitionsForHiringManager(email:string){
+    const requisitionCount = await Requisition.count({
+      where: {
+        hiringManager:email,
+        isRequisitionDeleted:false
+      }
+    });
+
+    return requisitionCount
+  }
+  async getNumberOfRequsitions(){
+    const requisitionCount = await Requisition.count({
+      where: {
+        isRequisitionDeleted:false
+      }
+    });
+
+    return requisitionCount;
+  }
+
+  // async getBusinessUnit(email:string){
+  //   const businessUnit = await BusinessUnit.findOne({
+  //     where:{
+  //       email
+  //     }
+  //   })
+  //   return businessUnit;
+  // }
+  async getNumberOfRequisitionsForBusinessUnit(where:any){
+    const requisitionCount = await Requisition.count({
+      where: {
+        ...where,
+      }});
+
+    return requisitionCount;
+  }
+  async getNumberOfRequisitionsForHrRecruiter(where:any){
+    const requisitionCount = await Requisition.count({
+      where: {
+        ...where,
+      }});
+      return requisitionCount;
+  }
+  async getRequisitionByBusinessUnits(businessUnit:string){
+    return (await Requisition.findAll({
+      where: {businessUnit,isRequisitionDeleted: false,},
+      attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]
+    })) as IRequisition;
   }
 }
 
