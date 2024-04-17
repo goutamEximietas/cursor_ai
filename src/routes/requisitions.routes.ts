@@ -60,7 +60,7 @@ function requisitions() {
             const totalNumberOfRequisitions= await service.getNumberOfRequisitions(email,role);
             // console.log(numberOfRequisitions)
             if (!data?.length)
-                return res.success("No requisitions found", []);
+              return res.success("No requisitions found", { data: [], totalNumberOfRequisitions: 0 });
             // return res.success('Requisitions fetched successfully',data);
             return res.success('Requisitions fetched successfully', {data,totalNumberOfRequisitions}); //use this to get the total number of requisitions
         } catch (err) {
