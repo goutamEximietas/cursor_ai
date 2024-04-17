@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import ReportService from '../services/Report.service';
 import { roles } from '../utils/constants.utils';
-import { errorResponse } from '../utils/response.utils';
+import { errorResponse, successResponse } from '../utils/response.utils';
 function reports() {
   const router = Router();
   const service = new ReportService();
@@ -29,7 +29,27 @@ function reports() {
         next(err);
     }
 })
-  return router;
+
+// router.get('/', async (req: Request, res: Response, next: NextFunction) => {
+//   //to get the reports of a single businessunit
+//   try {
+//     const businessUnit = req?.query?.businessUnit ??"";
+//     const excelBuffer = await service.getReportsbyBusinessUnit(businessUnit as string);
+//     // return successResponse(res, 200, 'Fetched succesfully', excelBuffer);
+//     res.set({
+//       'Content-Type':
+//         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+//       'Content-Disposition': 'attachment; filename="report.xlsx"',
+//       // 'Content-Length': excelBuffer.length.toString() // Convert to string
+//     });
+
+//     // Send the Excel buffer as response
+//     res.send(excelBuffer);
+//   } catch (error) {
+//     next(error);
+//   }
+// });
+return router;
 }
 
 export default reports;

@@ -170,7 +170,7 @@ export async function createExcelSheet(applications: any[]) {
         const feedbackHeaders = getFeedbackHeaders(applications);
         const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
         const feedbackRemarkHeaders = getFeedbackRemarkHeaders(applications);
-        const row1Values = ['ApplicationID', 'Name', 'Application Status', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
+        const row1Values = ['Requisition ID','Candidate ID','ApplicationID', 'Name','Email','Phone','Application Status','Skills','Current CTC','Expected CTC','Notice Period','Experience', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
         ws.getRow(1).values = row1Values;
 
         // Set background color of all headers to purple
@@ -181,11 +181,12 @@ export async function createExcelSheet(applications: any[]) {
         };
         const allColumns = row1Values; 
         allColumns.forEach((col, index) => {
-            if(col==='Name')
-                ws.getColumn(index+ 1).width =20; // Adjust width as needed
-            else{
-                ws.getColumn(index + 1).width =col.length+5; // Adjust width as needed
-            }
+            if(col==='Name' || 'Phone' )
+                ws.getColumn(index+ 1).width =col.length+10; // Adjust width as needed
+            else if(col==='Interview Rounds' || 'Email' || 'Skills')
+                ws.getColumn(index+ 1).width =col.length+20;
+            else
+                ws.getColumn(index+ 1).width =col.length; // Adjust width as needed
         });
         ws.views = [
             {
@@ -196,12 +197,12 @@ export async function createExcelSheet(applications: any[]) {
             }
         ];
 
-
+        
         // Iterate through each application
         applications.forEach((application, rowIndex) => {
-            const { applicationID, name, applicationStatus } = application;
+            const { applicationID, name, applicationStatus,candidateID,email,phone,skills,currentCTC,expectedCTC,noticePeriod,experience,requisitionID } = application;
             const feedbackValues = getFeedbackValues(application, feedbackHeaders);
-            ws.addRow([applicationID, name, STATUS_VIEW?.[applicationStatus]??"Interview in Progress", ...feedbackValues]);
+            ws.addRow([requisitionID,candidateID,applicationID, name,email,phone.countryCode+phone.number,    STATUS_VIEW?.[applicationStatus] ?? `Round ${applicationStatus.split("-")[0].replace("IIP", "")}-${applicationStatus.split("-")[1].toLowerCase()}`,skills.join(", "),currentCTC,expectedCTC,Number(noticePeriod),experience,...feedbackValues]);
         });
 
         // Save the workbook to a buffer
@@ -266,3 +267,60 @@ function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
 
     return feedbackValues;
 }
+
+
+// export async function createExcelSheetForBU(requisitions: any[]) {
+//     // console.log(requisitions)
+//     try{
+//         const wb = new ExcelJS.Workbook();
+//         const ws = wb.addWorksheet('Requisitions');
+
+//         // Define headers for application data
+//         // const feedbackHeaders = getFeedbackHeaders(applications);
+//         // const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
+//         // const feedbackRemarkHeaders = getFeedbackRemarkHeaders(applications);
+//         const row1Values = ['Requisition ID', 'Title', 'Created On','Created By','Requisition Status','Number Of Applications','Requisition Age (in days)'];
+//         ws.getRow(1).values = row1Values;
+
+//         // Set background color of all headers to purple
+//         ws.getRow(1).fill = {
+//             type: 'pattern',
+//             pattern: 'solid',
+//             fgColor: { argb: 'D3D3D3' } // Light Grey color
+//         };
+//         const allColumns = row1Values; 
+//         allColumns.forEach((col, index) => {
+//             if(col==='Title')
+//                 ws.getColumn(index+ 1).width =20; // Adjust width as needed
+//             else{
+//                 ws.getColumn(index + 1).width =col.length+5; // Adjust width as needed
+//             }
+//         });
+//         ws.views = [
+//             {
+//                 state: 'frozen',
+//                 xSplit: 0,
+//                 ySplit: 1, // Freeze the first row
+//                 topLeftCell: 'A2' // Cell below the frozen row
+//             }
+//         ];
+
+
+//         // Iterate through each application
+//         requisitions.forEach((requisition, rowIndex) => {
+//             const { requisitionID, title, createdAt,createdBy,requisitionStatus,numberOfApplications,numberOfDaysOpen } = requisition.dataValues;
+//             ws.addRow([requisitionID, title, createdAt,createdBy,requisitionStatus,numberOfApplications,Number(numberOfDaysOpen)]);
+//         });
+
+//         // Save the workbook to a buffer
+//         const buffer = await wb.xlsx.writeBuffer();
+//         return buffer
+        
+//     } catch (err) {
+//         return {
+//             success: false,
+//             data: null,
+//             message: 'Error while generating report'
+//         }
+//     }
+// }

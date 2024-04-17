@@ -304,6 +304,12 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       }});
       return requisitionCount;
   }
+  async getRequisitionByBusinessUnits(businessUnit:string){
+    return (await Requisition.findAll({
+      where: {businessUnit,isRequisitionDeleted: false,},
+      attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]
+    })) as IRequisition;
+  }
 }
 
 export default RequisitionRepository;
