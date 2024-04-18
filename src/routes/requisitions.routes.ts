@@ -16,15 +16,17 @@ function requisitions() {
             grade,
             businessUnit,
           hrRecruiters,
-            searchQuery
-        }: { page?: number; pageSize?: number; requisitionID?: string | number; title?: string | number; band?: string; grade?: string; businessUnit?: string; hrRecruiters?: string[], searchQuery?: string | undefined } = req?.query ?? {
+            searchQuery,requisitionStatus,createdAt
+        }: { page?: number; pageSize?: number; requisitionID?: string | number; title?: string | number; band?: string; grade?: string; businessUnit?: string; hrRecruiters?: string[], searchQuery?: string | undefined,requisitionStatus?:string,createdAt?:string } = req?.query ?? {
           page: null, pageSize: null, requisitionID: null,
             title:null,
             band:null,
             grade:null,
             businessUnit:null,
             hrRecruiters: null,
-          searchQuery:null};
+          searchQuery:null,
+          requisitionStatus:null,
+          createdAt:null};
 
             
       const filter: Record<string, any> = {};
@@ -49,6 +51,13 @@ function requisitions() {
       if (hrRecruiters) {
         filter.hrRecruiters = hrRecruiters;
       }
+      if(requisitionStatus){
+        filter.requisitionStatus=requisitionStatus;
+      }
+      if(createdAt){
+        filter.createdAt=createdAt;
+      }
+
     
         const user: any = req?.user ??"";
         const role: string = user?.role ?? "";
