@@ -60,10 +60,10 @@ function user() {
     '/auth/google/callback',
     passport.authenticate('google', {
       prompt: 'select_account',
-      // successRedirect: `http://localhost:5000/user/authentication`,
-      successRedirect: (process?.env.NODE_ENV ?? 'production' === 'production') ?
-        `https://bifrost.${process.env.DOMAIN_NAME}/xccedhire/user/authentication` : `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`
-      ,
+      successRedirect: `https://bifrost.stovl.co.in/xccedhire/user/authentication`,
+      // successRedirect: (process?.env.NODE_ENV ?? 'production' === 'production') ?
+      // `https://bifrost.${process.env.DOMAIN_NAME}/xccedhire/user/authentication` : `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`
+      // ,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'production']}.${process.env.DOMAIN_NAME}`,
     }),
   );
