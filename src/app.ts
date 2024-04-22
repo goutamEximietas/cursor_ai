@@ -66,15 +66,15 @@ function App(params: IApp): Express {
 
   // route-middlewares
   app.use('/xceedhire', userRoute())
-  app.use('/xccedhire/application', auth, applicationRoute())
-  app.use('/xccedhire/applications', auth, applicationsroute())
-  app.use('/xccedhire/requisition', auth, requisitionRoute());
-  app.use('/xccedhire/requisitions', auth, requisitionsRoute())
-  app.use('/xccedhire/candidate', candidateRoute());
-  app.use('/xccedhire/interview', interviewRoute());
-  app.use('/xccedhire/interviews', interviewsRoute());
-  app.use('/xccedhire/interview/feedback', feedbackRoute());
-  app.use("/xccedhire/reports", auth, reportRoute())
+  app.use('/xceedhire/application', auth, applicationRoute())
+  app.use('/xceedhire/applications', auth, applicationsroute())
+  app.use('/xceedhire/requisition', auth, requisitionRoute());
+  app.use('/xceedhire/requisitions', auth, requisitionsRoute())
+  app.use('/xceedhire/candidate', candidateRoute());
+  app.use('/xceedhire/interview', interviewRoute());
+  app.use('/xceedhire/interviews', interviewsRoute());
+  app.use('/xceedhire/interview/feedback', feedbackRoute());
+  app.use("/xceedhire/reports", auth, reportRoute())
 
   app.use('/xceedhire/candidates', candidatesRoute());
   app.use('/xceedhire/master', masterRoutes());
