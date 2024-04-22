@@ -43,6 +43,10 @@ function application() {
                 const candidateEmail = (candidateDetails as any)?.email??"";
                 if(!candidateEmail){
                     return res.error("Unable to fetch Candidate email", null, 'AP-RO-4', 500);
+                }   
+                const duplicateApplicaiton= await applicationService.readApplicationsByRequisitionIDAndCandidateID(requisitionID,candidateID)
+                if(duplicateApplicaiton){
+                    return res.error("Application already exist with the requisitionID and CandidateID",null,'AP-RO-4-1')
                 }
                 const application = {
                     requisitionID:requisitionID,

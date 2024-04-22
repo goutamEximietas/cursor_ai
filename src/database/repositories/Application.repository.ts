@@ -207,6 +207,13 @@ class ApplicationRepository
       return [];
     }
   }
+  async readApplicationsByRequisitionIDAndCandidateID(requisitionID:string,candidateID:string){
+    const data = await ApplicationModel.findAll({
+      where: { requisitionID: Number(requisitionID),candidateID:Number(candidateID) }
+    })
+    // console.log(data)
+    return data;
+  }
 }
 
 export default ApplicationRepository;
