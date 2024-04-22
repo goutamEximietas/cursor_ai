@@ -60,7 +60,7 @@ function user() {
     '/auth/google/callback',
     passport.authenticate('google', {
       prompt: 'select_account',
-      successRedirect: `https://bifrost.stovl.co.in/xccedhire/user/authentication`,
+      successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
       // successRedirect: (process?.env.NODE_ENV ?? 'production' === 'production') ?
       // `https://bifrost.${process.env.DOMAIN_NAME}/xccedhire/user/authentication` : `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`
       // ,
