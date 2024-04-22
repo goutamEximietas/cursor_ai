@@ -36,8 +36,8 @@ function application() {
                 if(!candidateDetails){
                     return res.error("Error in reading candidate details", null, 'AP-RO-3', 500);
                 }
-                const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, location = "", skills = "", experience = "", permanentLocation = "", currentLocation = "" } = (candidateDetails as any)
-                if (!name || !phone || !currentCTC || !expectedCTC || !noticePeriod || !resumeFileKey || !location || !skills || !experience || !permanentLocation || !currentLocation) {
+            const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, skills = "", experience = "", permanentLocation = "", currentLocation = "" } = (candidateDetails as any)
+                if (!name || !phone || !currentCTC || !expectedCTC || !noticePeriod || !resumeFileKey || !skills || !experience || !permanentLocation || !currentLocation) {
                     return res.error("Something is not able to be fetched from user details", null, 'INTERNAL_SERVER_ERROR', 500);
                 }
                 const candidateEmail = (candidateDetails as any)?.email??"";

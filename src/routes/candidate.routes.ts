@@ -239,8 +239,8 @@ function candidate() {
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const candidateID: string = req?.params?.candidateID ?? '';
-        const getCandidateDetails =
-          await candidateService.getCandidateDetails(candidateID);
+        // const getCandidateDetails =await candidateService.getCandidateDetails(candidateID);
+        const getCandidateDetails =await candidateService.getCandidateAndApplications(candidateID);
         return res.success(
           'Candidate details fetched successfully',
           getCandidateDetails ?? {},

@@ -61,7 +61,7 @@ class CandidateService {
       const candidateArray = await this.repository.read();
 
       if (!candidateArray || candidateArray.length === 0) {
-        return [];
+        return {data:[],totalNumberOfCandidates:0};
       }
       // console.log(filters)
 
@@ -77,10 +77,10 @@ class CandidateService {
           }
         });
       });
+      const totalNumberOfCandidates = candidateArray.length
+      const data = filteredCandidates.slice(startIndex, endIndex);
 
-      const paginatedCandidates = filteredCandidates.slice(startIndex, endIndex);
-
-      return paginatedCandidates;
+      return {data,totalNumberOfCandidates};
     } catch (error: any) {
       throw error; 
     }
@@ -119,6 +119,17 @@ async deleteCandidate(candidateID: string,updatedBy: string) {
         throw error;
       }
     }
+
+    async getCandidateAndApplications(candidateID: string) {
+      try {
+        const candidateDetails = await this.repository.getCandidatesAndApplications(candidateID);
+        return candidateDetails;
+      } catch (error: any) {
+        throw error; // Rethrow the custom error
+      }
+    }
+  
+
   }
 
 

@@ -2,7 +2,8 @@ import { Op } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 // const Candidates = require("../models/candidates")
-const { Candidate: Candidates } = require("../modelDefinitions")
+const { Candidate: Candidates ,  Application,
+} = require("../modelDefinitions")
 
 export class CandidateRepository implements Repository<ICandidates, string>{
 
@@ -85,6 +86,15 @@ export class CandidateRepository implements Repository<ICandidates, string>{
     await candidate.save();
     // return isDeleted as ICandidates;
 
+  }
+  async getCandidatesAndApplications(candidateID: any): Promise<ICandidates | undefined> {
+    const candidateDetails = await Candidates.findByPk(candidateID);
+    const applications = await Application.findAll({
+      where: {
+          candidateID: candidateID
+      }
+  });    
+    return {...candidateDetails.dataValues,applications} as any;
   }
 
 }
