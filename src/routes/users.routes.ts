@@ -21,7 +21,7 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      callbackURL: '/auth/google/callback',
+      callbackURL: '/xceedhire/auth/google/callback',
       scope: ['profile', 'email'],
     },
     async (
