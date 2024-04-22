@@ -54,12 +54,13 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           requisitionID: Number(requisitionID),
           isRequisitionDeleted: false,
           createdBy: email,
+          requisitionStatus:requisitionStatus.PENDING
         },
         returning: true, // include this option to return the updated rows
       },
     );
     if (affectedRowCount == 0) {
-      return Promise.resolve('Requisition with this ID not found');
+      return Promise.resolve('Requisition with this ID not found/ Unable to delete requisition');
     }  
     await ApplicationModel.update(
       { applicationStatus: applicationStatus.CANCELLED },
