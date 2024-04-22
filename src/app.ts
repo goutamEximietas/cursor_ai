@@ -84,7 +84,7 @@ function App(params: IApp): Express {
   // 404 Error handling
   app.use((req, res, next) => {
     if (req.originalUrl === '/') {
-      res.redirect('/api-docs');
+      res.redirect('xceedhire/api-docs');
     }else{
       res.status(404).send("404 Page Not Found");
     }
