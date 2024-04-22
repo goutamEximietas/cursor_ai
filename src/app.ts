@@ -65,22 +65,22 @@ function App(params: IApp): Express {
   app.use(passport.session())
 
   // route-middlewares
-  app.use('/xceedhire', userRoute())
-  app.use('/xceedhire/application', auth, applicationRoute())
-  app.use('/xceedhire/applications', auth, applicationsroute())
-  app.use('/xceedhire/requisition', auth, requisitionRoute());
-  app.use('/xceedhire/requisitions', auth, requisitionsRoute())
-  app.use('/xceedhire/candidate', candidateRoute());
-  app.use('/xceedhire/interview', interviewRoute());
-  app.use('/xceedhire/interviews', interviewsRoute());
-  app.use('/xceedhire/interview/feedback', feedbackRoute());
-  app.use("/xceedhire/reports", auth, reportRoute())
+  app.use('xceedhire', userRoute())
+  app.use('xceedhire/application', auth, applicationRoute())
+  app.use('xceedhire/applications', auth, applicationsroute())
+  app.use('xceedhire/requisition', auth, requisitionRoute());
+  app.use('xceedhire/requisitions', auth, requisitionsRoute())
+  app.use('xceedhire/candidate', candidateRoute());
+  app.use('xceedhire/interview', interviewRoute());
+  app.use('xceedhire/interviews', interviewsRoute());
+  app.use('xceedhire/interview/feedback', feedbackRoute());
+  app.use("xceedhire/reports", auth, reportRoute())
 
-  app.use('/xceedhire/candidates', candidatesRoute());
-  app.use('/xceedhire/master', masterRoutes());
+  app.use('xceedhire/candidates', candidatesRoute());
+  app.use('xceedhire/master', masterRoutes());
 
   // Swagger documentation route
-  app.use('/xceedhire/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+  app.use('xceedhire/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
   // 404 Error handling
   app.use((req, res, next) => {
     if (req.originalUrl === '/') {
