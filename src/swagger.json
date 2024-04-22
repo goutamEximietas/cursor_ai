@@ -7,20 +7,16 @@
   },
   "servers": [
     {
-      "url": "https://virtserver.swaggerhub.com/Debasis Das/xceedHire/1.0.0",
-      "description": "SwaggerHub API Auto Mocking"
-    },
-    {
-      "url": "https://bifrost.stovl.co.in/xceedhire",
+      "url": "https://bifrost.stovl.co.in/xceedhire/",
       "description": "Development server"
     },
     {
-      "url": "localhost:5000",
+      "url": "http://localhost:5000/xceedhire/",
       "description": "local server"
     }
   ],
   "paths": {
-    "/master/skils": {
+    "/master/skills": {
       "get": {
         "tags": [
           "master"
@@ -2320,120 +2316,295 @@
                 "example": {
                   "success": true,
                   "message": "Candidates fetched successfully",
-                  "data": [
-                    {
-                      "phone": {
-                        "countryCode": "+91",
-                        "number": "8310983381"
+                  "data": {
+                    "data": [
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "8319100000"
+                        },
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 7,
+                        "name": "GB",
+                        "email": "debasis1@testemail2.com",
+                        "permanentLocation": "Bbbsr",
+                        "currentLocation": "Bbbsr",
+                        "skills": [
+                          "NodeJS",
+                          "ReactJS"
+                        ],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-04-16T10:14:49.734Z",
+                        "updatedAt": "2024-04-16T10:14:49.734Z"
                       },
-                      "resumeFileKey": {
-                        "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-                        "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "8117044788"
+                        },
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 10,
+                        "name": "Debasis Das",
+                        "email": "dasdebasis2432@gmail.com",
+                        "permanentLocation": "Bhubaneswar",
+                        "currentLocation": "Bhubaneswar",
+                        "skills": [
+                          "NodeJS",
+                          "ReactJS"
+                        ],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-04-16T11:58:08.881Z",
+                        "updatedAt": "2024-04-16T11:58:08.881Z"
                       },
-                      "candidateID": 1,
-                      "name": "Ayusman parida",
-                      "email": "ayusa@example.com",
-                      "permanentLocation": "Bbbsr",
-                      "currentLocation": "Bbbsr",
-                      "skills": [
-                        "ghgf",
-                        "ytytf"
-                      ],
-                      "currentCTC": 100000,
-                      "expectedCTC": 120000,
-                      "noticePeriod": 2,
-                      "experience": 8.9,
-                      "isCandidateValid": true,
-                      "createdBy": "debasis.das@eximietas.design",
-                      "updatedBy": "debasis.das@eximietas.design",
-                      "createdAt": "2024-04-09T05:05:05.516Z",
-                      "updatedAt": "2024-04-09T05:05:05.516Z"
-                    },
-                    {
-                      "phone": {
-                        "countryCode": "+91",
-                        "number": "8310983381"
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "8909090909"
+                        },
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 11,
+                        "name": "ayusman parida",
+                        "email": "ayusmanparida@gmail99.com",
+                        "permanentLocation": "Bangalore",
+                        "currentLocation": "Bhubaneswar",
+                        "skills": [
+                          "NodeJS",
+                          "ReactJS",
+                          "Typescript"
+                        ],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-04-16T11:58:59.519Z",
+                        "updatedAt": "2024-04-16T11:58:59.519Z"
                       },
-                      "resumeFileKey": {
-                        "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-                        "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "8909090901"
+                        },
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 13,
+                        "name": "ayusman parida",
+                        "email": "ayusmanparida@gail99.com",
+                        "permanentLocation": "Bangalore",
+                        "currentLocation": "Bhubaneswar",
+                        "skills": [
+                          "NodeJS",
+                          "ReactJS",
+                          "Typescript"
+                        ],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-04-17T05:12:20.685Z",
+                        "updatedAt": "2024-04-17T05:12:20.685Z"
                       },
-                      "candidateID": 2,
-                      "name": "GB",
-                      "email": "ganesh.behera@stovl.io",
-                      "permanentLocation": "Bbbsr",
-                      "currentLocation": "Bbbsr",
-                      "skills": [
-                        "ghgf",
-                        "ytytf"
-                      ],
-                      "currentCTC": 100000,
-                      "expectedCTC": 120000,
-                      "noticePeriod": 2,
-                      "experience": 8.9,
-                      "isCandidateValid": true,
-                      "createdBy": "debasis.das@eximietas.design",
-                      "updatedBy": "debasis.das@eximietas.design",
-                      "createdAt": "2024-04-12T05:38:39.278Z",
-                      "updatedAt": "2024-04-12T05:38:39.278Z"
-                    },
-                    {
-                      "phone": {
-                        "countryCode": "+91",
-                        "number": "8310983381"
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "1111111111"
+                        },
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 16,
+                        "name": "ayusman parida",
+                        "email": "ayusman.parida@eximietas.design",
+                        "permanentLocation": "Bangalore",
+                        "currentLocation": "Bhubaneswar",
+                        "skills": [
+                          "NodeJS",
+                          "ReactJS",
+                          "Typescript"
+                        ],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-04-17T05:17:43.769Z",
+                        "updatedAt": "2024-04-17T05:17:43.769Z"
                       },
-                      "resumeFileKey": {
-                        "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-                        "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "2222222222"
+                        },
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 17,
+                        "name": "debasis das",
+                        "email": "ganesh.behera@eximietas.design",
+                        "permanentLocation": "Bangalore",
+                        "currentLocation": "Bhubaneswar",
+                        "skills": [
+                          "NodeJS",
+                          "ReactJS",
+                          "Typescript"
+                        ],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-04-17T05:18:22.900Z",
+                        "updatedAt": "2024-04-17T05:18:22.900Z"
                       },
-                      "candidateID": 3,
-                      "name": "GB",
-                      "email": "ganesh.behera@stovl.io",
-                      "permanentLocation": "Bbbsr",
-                      "currentLocation": "Bbbsr",
-                      "skills": [
-                        "ghgf",
-                        "ytytf"
-                      ],
-                      "currentCTC": 100000,
-                      "expectedCTC": 120000,
-                      "noticePeriod": 2,
-                      "experience": 8.9,
-                      "isCandidateValid": true,
-                      "createdBy": "debasis.das@eximietas.design",
-                      "updatedBy": "debasis.das@eximietas.design",
-                      "createdAt": "2024-04-12T05:39:28.984Z",
-                      "updatedAt": "2024-04-12T05:39:28.984Z"
-                    },
-                    {
-                      "phone": {
-                        "countryCode": "+91",
-                        "number": "8310983381"
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "5080999937"
+                        },
+                        "resumeFileKey": {
+                          "key": "asdajsd-saduki",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 4,
+                        "name": "John Doe",
+                        "email": "g1ppphis8ip.behiera@stoov.io",
+                        "permanentLocation": "blr",
+                        "currentLocation": "Bbbsr",
+                        "skills": [
+                          "ghgf",
+                          "ytytf"
+                        ],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 9,
+                        "isCandidateValid": true,
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-04-16T07:14:22.411Z",
+                        "updatedAt": "2024-04-22T09:29:13.548Z"
                       },
-                      "resumeFileKey": {
-                        "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-                        "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "5080999917"
+                        },
+                        "resumeFileKey": {
+                          "key": "asdajsd-saduki",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 1,
+                        "name": "John Doe",
+                        "email": "g1ppphis8ip.behiera@stoosv.io",
+                        "permanentLocation": "blr",
+                        "currentLocation": "Bbbsr",
+                        "skills": [
+                          "ghgf",
+                          "ytytf"
+                        ],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 9,
+                        "isCandidateValid": true,
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-04-16T05:17:02.924Z",
+                        "updatedAt": "2024-04-22T09:29:51.313Z"
                       },
-                      "candidateID": 4,
-                      "name": "GB",
-                      "email": "ganesh.behera@stovl.io",
-                      "permanentLocation": "Bbbsr",
-                      "currentLocation": "Bbbsr",
-                      "skills": [
-                        "ghgf",
-                        "ytytf"
-                      ],
-                      "currentCTC": 100000,
-                      "expectedCTC": 120000,
-                      "noticePeriod": 2,
-                      "experience": 8.9,
-                      "isCandidateValid": true,
-                      "createdBy": "debasis.das@eximietas.design",
-                      "updatedBy": "debasis.das@eximietas.design",
-                      "createdAt": "2024-04-12T05:40:14.591Z",
-                      "updatedAt": "2024-04-12T05:40:14.591Z"
-                    }
-                  ]
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "8310983381"
+                        },
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 18,
+                        "name": "Ayusman parida",
+                        "email": "ayusa@example.com",
+                        "permanentLocation": "Bbbsr",
+                        "currentLocation": "Bbbsr",
+                        "skills": [
+                          "ghgf",
+                          "ytytf"
+                        ],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-04-22T07:20:22.726Z",
+                        "updatedAt": "2024-04-22T07:20:22.726Z"
+                      },
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "8311983381"
+                        },
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 20,
+                        "name": "Ayusman parida",
+                        "email": "ayusas@example.com",
+                        "permanentLocation": "Bbbsr",
+                        "currentLocation": "Bbbsr",
+                        "skills": [
+                          "ghgf",
+                          "ytytf"
+                        ],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-04-22T07:21:16.679Z",
+                        "updatedAt": "2024-04-22T07:21:16.679Z"
+                      }
+                    ],
+                    "totalNumberOfCandidates": 11
+                  }
                 }
               }
             }
@@ -2486,18 +2657,11 @@
                   "success": true,
                   "message": "Candidate details fetched successfully",
                   "data": {
-                    "phone": {
-                      "countryCode": "+91",
-                      "number": "8310983381"
-                    },
-                    "resumeFileKey": {
-                      "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-                      "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    },
-                    "candidateID": 1,
-                    "name": "Ayusman parida",
-                    "email": "ayusa@example.com",
-                    "permanentLocation": "Bbbsr",
+                    "candidateID": 4,
+                    "name": "John Doe",
+                    "email": "ganesh.behera@abc.com",
+                    "phone": "{\"countryCode\":\"+91\",\"number\":\"5080999937\"}",
+                    "permanentLocation": "blr",
                     "currentLocation": "Bbbsr",
                     "skills": [
                       "ghgf",
@@ -2506,12 +2670,50 @@
                     "currentCTC": 100000,
                     "expectedCTC": 120000,
                     "noticePeriod": 2,
-                    "experience": 8.9,
+                    "experience": 9,
+                    "resumeFileKey": "{\"key\":\"asdajsd-saduki\",\"type\":\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"}",
                     "isCandidateValid": true,
                     "createdBy": "debasis.das@eximietas.design",
                     "updatedBy": "debasis.das@eximietas.design",
-                    "createdAt": "2024-04-09T05:05:05.516Z",
-                    "updatedAt": "2024-04-09T05:05:05.516Z"
+                    "createdAt": "2024-04-16T07:14:22.411Z",
+                    "updatedAt": "2024-04-22T09:29:13.548Z",
+                    "applications": [
+                      {
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "applicationID": 2,
+                        "requisitionID": 1,
+                        "interviewRounds": [
+                          "L1 Techical",
+                          "L2 Technical",
+                          "HR"
+                        ],
+                        "candidateID": 4,
+                        "name": "GB",
+                        "email": "debasis@testemail.com",
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "8319100001"
+                        },
+                        "currentLocation": "Bbbsr",
+                        "permanentLocation": "Bbbsr",
+                        "skills": [
+                          "NodeJS",
+                          "ReactJS"
+                        ],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": "2",
+                        "experience": 8.9,
+                        "applicationStatus": "CANCELLED",
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-04-16T07:14:22.489Z",
+                        "updatedAt": "2024-04-19T11:39:03.253Z"
+                      }
+                    ]
                   }
                 }
               }
