@@ -88,13 +88,21 @@ export class CandidateRepository implements Repository<ICandidates, string>{
 
   }
   async getCandidatesAndApplications(candidateID: any): Promise<ICandidates | undefined> {
-    const candidateDetails = await Candidates.findByPk(candidateID);
+    const candidateDetails =await Candidates.findOne({
+      where: {
+        candidateID,
+        isCandidateValid: true
+      }
+    });
+    if (!candidateDetails) {
+      throw { statusCode: 500, message: 'Candidate with this candidate ID does not exist' };
+    }
     const applications = await Application.findAll({
       where: {
           candidateID: candidateID
       }
   });    
-    return {...candidateDetails.dataValues,applications} as any;
+    return {...candidateDetails?.dataValues,applications} as any;
   }
 
 }

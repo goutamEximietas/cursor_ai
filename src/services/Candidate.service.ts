@@ -72,6 +72,9 @@ class CandidateService {
             return candidate.experience as any >= value;
           } else if (key === 'maxExperience') {
             return candidate.experience as any <= value;
+          } else if (key === 'skills') {
+            const skillsArray = JSON.parse(value);
+            return skillsArray.every((skill: string) => (candidate.skills as string[]).includes(skill));
           } else {
             return candidate[key as keyof typeof candidate] === value;
           }
@@ -123,7 +126,12 @@ async deleteCandidate(candidateID: string,updatedBy: string) {
     async getCandidateAndApplications(candidateID: string) {
       try {
         const candidateDetails = await this.repository.getCandidatesAndApplications(candidateID);
-        return candidateDetails;
+        if(candidateDetails){
+          candidateDetails.phone = JSON.parse(candidateDetails?.phone as any);
+          candidateDetails.resumeFileKey = JSON.parse(candidateDetails?.resumeFileKey as any);
+          return candidateDetails;
+        }
+
       } catch (error: any) {
         throw error; // Rethrow the custom error
       }

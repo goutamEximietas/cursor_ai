@@ -17,8 +17,9 @@ function candidates() {
         minExperience,
         maxExperience,
         currentLocation,
-        permanentLocation
-      }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number;currentLocation?:string; permanentLocation?: string } = req?.query??{page:1,pageSize:10,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,currentLocation:"",permanentLocation:""};
+        permanentLocation,
+        skills,
+      }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number;currentLocation?:string; permanentLocation?: string,skills?:[] } = req?.query??{page:1,pageSize:10,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,currentLocation:"",permanentLocation:"",skills:[]};
 
       const filter: Record<string, any> = {};
       
@@ -41,6 +42,9 @@ function candidates() {
       }
       if (permanentLocation) {
         filter.permanentLocation = permanentLocation;
+      }
+      if(skills){
+        filter.skills=skills;
       }
       const getCandidates = await candidateService.getCandidates(Number(page), Number(pageSize), filter);
 
