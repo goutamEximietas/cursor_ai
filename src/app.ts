@@ -83,7 +83,7 @@ function App(params: IApp): Express {
   app.use('/xceedhire/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
   // 404 Error handling
   app.use((req, res, next) => {
-    if (req.originalUrl === '/') {
+    if (req.originalUrl === '/xceedhire') {
       res.redirect('/xceedhire/api-docs');
     }else{
       res.status(404).send("404 Page Not Found");
