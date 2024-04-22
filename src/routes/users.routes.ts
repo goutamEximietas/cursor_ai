@@ -21,7 +21,7 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      callbackURL: 'xceedhire/auth/google/callback',
+      callbackURL: 'https://bifrost.stovl.co.in/xceedhire/auth/google/callback',
       scope: ['profile', 'email'],
     },
     async (
