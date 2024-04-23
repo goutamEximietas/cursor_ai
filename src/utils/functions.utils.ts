@@ -1,35 +1,35 @@
 //functions
 import ExcelJS, { Worksheet } from 'exceljs';
 import { IRequisition } from '../database/models/Requisition.models';
-import { roles,STATUS_VIEW } from './constants.utils';
+import { applicationStatus, roles, STATUS_VIEW } from './constants.utils';
 // import { User } from '../database/models/User.models';
 const User = require("../database/models/User.models")
 import { envConfiguration } from '../configs/env.config';
 
 export let panelistEmails: any;
 export async function fetchPanelistEmails() {
-  try {
-    const panelists = await User.findAll({
-      where: {
-        role: 'PANELIST',
-      },
-      attributes: ['email'],
-    });
-    panelistEmails = panelists.map((user:any) => user.getDataValue('email'));
-  } catch (error) {
-    panelistEmails = [];
-  }
+    try {
+        const panelists = await User.findAll({
+            where: {
+                role: 'PANELIST',
+            },
+            attributes: ['email'],
+        });
+        panelistEmails = panelists.map((user: any) => user.getDataValue('email'));
+    } catch (error) {
+        panelistEmails = [];
+    }
 }
 
 export function getEmailBodyAndSubject(
-  response: IRequisition,
-  name: String,
-  role: string,
+    response: IRequisition,
+    name: String,
+    role: string,
 ) {
-    let subject,body;
-  if (role !== roles.HIRING_MANAGER) {
-     subject = `Review New Requisition - ${response.requisitionID}`;
-     body = `
+    let subject, body;
+    if (role !== roles.HIRING_MANAGER) {
+        subject = `Review New Requisition - ${response.requisitionID}`;
+        body = `
 <html>
 <style>
     table {
@@ -64,17 +64,17 @@ export function getEmailBodyAndSubject(
     </tr>
     <tr>
         <td><strong>Submitted Date</strong></td>
-        <td>${new Date(response.createdAt as any).toLocaleString(undefined, {timeZone: 'Asia/Kolkata'})}</td>
+        <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
 ${envConfiguration.ENVIRONMENT === 'development' ?
-         `<p>Please click <a href="https://dev.stovl.co.in/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>` :
-         `<p>Please click <a href="https://xceedhire.eximietasdesign.online/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>`}
+                `<p>Please click <a href="https://dev.stovl.co.in/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>` :
+                `<p>Please click <a href="https://xceedhire.eximietasdesign.online/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>`}
 </html>
 `;
-  } else {
-     subject = `Assigned to New Requisition - ${response.requisitionID}`;
-     body = `
+    } else {
+        subject = `Assigned to New Requisition - ${response.requisitionID}`;
+        body = `
 <html>
 <style>
     table {
@@ -109,17 +109,17 @@ ${envConfiguration.ENVIRONMENT === 'development' ?
     </tr>
     <tr>
         <td><strong>Submitted Date</strong></td>
-        <td>${new Date(response.createdAt as any).toLocaleString(undefined, {timeZone: 'Asia/Kolkata'})}</td>
+        <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
 ${envConfiguration.ENVIRONMENT === 'development' ?
-         `<p>Please click <a href="https://dev.stovl.co.in/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>` :
-         `<p>Please click <a href="https://xceedhire.eximietasdesign.online/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>`}
+                `<p>Please click <a href="https://dev.stovl.co.in/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>` :
+                `<p>Please click <a href="https://xceedhire.eximietasdesign.online/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>`}
 </html>
 `;
-  }
+    }
 
-  return { subject, body };
+    return { subject, body };
 }
 export function compareTimes(time1: string, time2: string) {
     const [hours1, minutes1, seconds1] = time1.split(':').map(Number);
@@ -162,7 +162,7 @@ export async function convertJsonArrayToExcel(jsonArray: any): Promise<any> {
 
 
 export async function createExcelSheet(applications: any[]) {
-    try{
+    try {
         const wb = new ExcelJS.Workbook();
         const ws = wb.addWorksheet('Applications');
 
@@ -179,7 +179,7 @@ export async function createExcelSheet(applications: any[]) {
             pattern: 'solid',
             fgColor: { argb: 'D3D3D3' } // Light Grey color
         };
-        const allColumns = row1Values; 
+        const allColumns = row1Values;
         allColumns.forEach((col, index) => {
             if(col==='Name' || 'Phone' )
                 ws.getColumn(index+ 1).width =col.length+10; // Adjust width as needed
@@ -208,7 +208,7 @@ export async function createExcelSheet(applications: any[]) {
         // Save the workbook to a buffer
         const buffer = await wb.xlsx.writeBuffer();
         return buffer
-        
+
     } catch (err) {
         return {
             success: false,
@@ -324,3 +324,98 @@ function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
 //         }
 //     }
 // }
+export async function createRequisitionExcelSheet(requisitions: any[]) {
+    try {
+        requisitions.sort((a, b) => a.dataValues.requisitionID - b.dataValues.requisitionID);
+        const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet('Requisitions');
+        let maxRounds = 0;
+        requisitions.forEach(requisition => {
+            if (requisition.dataValues.interviewRounds.length > maxRounds) {
+                maxRounds = requisition.dataValues.interviewRounds.length;
+            }
+        });
+
+        // Define headers for requisition data
+        const row1Values = ['RequisitionID', 'Title', 'Requisition Status', 'createdAt', 'Active days', 'No of applications', 'Number of screen_selected', 'No of interview rounds'];
+        for (let i = 1; i <= maxRounds; i++) {
+            row1Values.push(`Round ${i} cleared`);
+        }
+        row1Values.push('Offered','Join status');
+        ws.getRow(1).values = row1Values;
+
+        ws.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'D3D3D3' }
+        };
+
+        // Adjust column widths
+        const allColumns = row1Values;
+        allColumns.forEach((col, index) => {
+            if (col === 'Title') {
+                ws.getColumn(index + 1).width = 40; // Adjust width as needed
+            } else {
+                ws.getColumn(index + 1).width = col.length + 5; // Adjust width as needed
+            }
+        });
+        ws.views = [
+            {
+                state: 'frozen',
+                xSplit: 0,
+                ySplit: 1,
+                topLeftCell: 'A2'
+            }
+        ];
+        // Iterate through each requisition
+        requisitions.forEach(async(requisition, rowIndex) => {
+            const { requisitionID, title, requisitionStatus, createdAt, numberOfApplications, noOfSelected, interviewRounds,applicationData,offered } = requisition.dataValues;
+            const days = getDaysDifference(createdAt);
+            const roundNumber = interviewRounds.length
+            const lowerRequisitionStatus=requisitionStatus.toLowerCase();
+            const rowData = [requisitionID, title, lowerRequisitionStatus, createdAt, days, numberOfApplications, noOfSelected, roundNumber];
+
+            // Fill in interview round data dynamically
+            for (let i = 1; i <= maxRounds; i++) {
+                if (i <= roundNumber) {
+                    let selectedApplicationsCount = 0;
+                    applicationData.forEach((application: any) => {
+                        if (application.applicationStatus === `IIP${i}-SELECTED`) {
+                            selectedApplicationsCount++;
+                        }
+                    });
+                    rowData.push(selectedApplicationsCount);
+                }
+                else
+                    rowData.push("N/A")
+            }
+            let joinStatus="No"
+            applicationData.forEach((application:any)=>{
+                if(application.applicationStatus===applicationStatus.JOINED)
+                    joinStatus="yes"
+            })
+            rowData.push(offered,joinStatus)
+
+            ws.addRow(rowData);
+        });
+
+        // Save the workbook to a buffer
+        const buffer = await wb.xlsx.writeBuffer();
+        return buffer;
+    } catch (err) {
+        return {
+            success: false,
+            data: null,
+            message: 'Error while generating requisition report'
+        };
+    }
+}
+
+function getDaysDifference(createdAt: any) {
+    const createdAtDate = new Date(createdAt);
+    const currentDate = new Date();
+    const timeDifference = currentDate.getTime() - createdAtDate.getTime();
+    const daysDifference = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+
+    return daysDifference;
+}

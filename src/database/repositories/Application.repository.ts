@@ -13,8 +13,7 @@ import { applicationStatus } from '../../utils/constants.utils';
 import { Op } from 'sequelize';
 
 class ApplicationRepository
-  implements Repository<ApplicationAttributes, string>
-{
+  implements Repository<ApplicationAttributes, string> {
   read(): Promise<ApplicationAttributes[] | undefined> {
     throw new Error('Method not implemented.');
   }
@@ -170,6 +169,7 @@ class ApplicationRepository
     return numberOfApplications;
   }
 
+  //for reports
   async readAllApplicationsAndFeedbacksByRequisitionID(
     requisitionID: string,
   ): Promise<any> {
@@ -213,6 +213,14 @@ class ApplicationRepository
     })
     // console.log(data)
     return data;
+  }
+
+  async readApplicationByRequisitionId(requisitionID: any) {
+    let applicationData = [];
+    applicationData = await ApplicationModel.findAll({
+      where: { requisitionID },
+    });
+    return applicationData;
   }
 }
 

@@ -262,6 +262,12 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     })) as IBusinessUnit[];
   }
 
+
+  //for reports
+  async readAllRequisition(){
+    const allRequisitionDetails=await Requisition.findAll({where:{isRequisitionDeleted:false}});
+    return allRequisitionDetails;
+  }
   async getNumberOfRequisitionsForHiringManager(email:string){
     const requisitionCount = await Requisition.count({
       where: {
@@ -311,6 +317,9 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]
     })) as IRequisition;
   }
+
+
+  
 }
 
 export default RequisitionRepository;
