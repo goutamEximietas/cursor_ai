@@ -3,15 +3,17 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import {IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { ILocation} from '../database/models/Location.models';
+import auth from './middleware/auth.middleware';
 // const Location = require("../database/models/location")
 // const JobDetails = require("../database/models/jobdetails")
 // const BusinessUnit = require("../database/models/businessunit")
 const {Skills,JobDetails,BusinessUnit,Location,User} = require('../database/modelDefinitions')
+import UserService from '../services/User.service';
 
 
 function masterRoutes(){
     const router = Router();
-
+    const userService = new UserService()
     router.get('/skills', async (req: Request, res: Response,next:NextFunction) => {
         try {
             const skills  = await Skills.findAll() as any[];
@@ -97,6 +99,15 @@ function masterRoutes(){
         }
     });
 
+    router.get('/buDetails',auth,async (req:Request,res:Response,next:NextFunction)=>{ //to get the name,email and businessunits of BU_OWNER
+        try{
+            const buDetails = await userService.getAllBusinessUnitDetails();
+            // console.log(buDetails)
+            return res.success("Business Unit details fetched succesfully",buDetails)
+        }catch(error){
+            next(error)
+        }
+    })
     
     return router;
 

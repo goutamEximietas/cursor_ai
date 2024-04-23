@@ -1,11 +1,14 @@
 
+import { userInfo } from 'os';
 import { roles } from '../../utils/constants.utils';
 import {  UserAttributes } from '../models/User.models';
 // const  User = require('../models/user')
 const { User } = require("../modelDefinitions")
 
+const {BusinessUnit} = require("../modelDefinitions")
 
 import Repository from '../repository';
+import { datacatalog } from 'googleapis/build/src/apis/datacatalog';
 
 class UserRepository implements Repository<UserAttributes, string> {
   read(): Promise<UserAttributes[]|undefined> {
@@ -82,6 +85,30 @@ class UserRepository implements Repository<UserAttributes, string> {
   }
   delete(entity: UserAttributes): UserAttributes {
     throw new Error('Method not implemented.');
+  }
+
+  async getAllBusinessUnitDetails(): Promise<{ name: string, email: string, businessUnit: string }[] | string> {
+    try {
+      const businessUnitDetails = await BusinessUnit.findAll({ attributes: ['email', 'businessUnit'] });
+      const buEmails = businessUnitDetails.map((bu: any) => bu.email);
+  
+      const userDataPromises = buEmails.map(async (email: string) => {
+        const user = await User.findOne({ where: { email, role: roles.BU_OWNER }, attributes: ['name', 'email'] });
+        return user ? { name: user.name, email: user.email } : null; 
+      });
+  
+      const userDetails = await Promise.all(userDataPromises);
+  
+      const combinedData = businessUnitDetails.map((bu: any, index: number) => {
+        const userDetail = userDetails[index];
+        return userDetail ? { name: userDetail.name, email: userDetail.email, businessUnit: bu.businessUnit } : null;
+      }).filter((data:any) => data !== null); 
+  
+      return combinedData;
+    } catch (error) {
+      console.error('Error:', error);
+      return ''; 
+    }
   }
 }
 
