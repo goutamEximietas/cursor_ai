@@ -72,6 +72,8 @@ class CandidateService {
             return candidate.experience as any >= value;
           } else if (key === 'maxExperience') {
             return candidate.experience as any <= value;
+          } else if(key === 'noticePeriod'){
+            return candidate.noticePeriod as any >= value;  //to show the candidates having notice period greater than the inputted value
           } else if (key === 'skills') {
             const skillsArray = JSON.parse(value);
             return skillsArray.every((skill: string) => (candidate.skills as string[]).includes(skill));
