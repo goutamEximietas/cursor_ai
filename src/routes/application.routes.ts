@@ -198,7 +198,8 @@ function application() {
                 if(userDetails?.email===email){
                     return res.success("Application fetched Successfully",application,200);
                 }
-            } else if (role === roles?.HR_RECRUITER && (requisition?.hrRecruiters ?? []).includes(email)) {
+            } else if (role === roles?.HR_RECRUITER ) {
+                // && (requisition?.hrRecruiters ?? []).includes(email)
                 return res.success("Application fetched successfully",application,200);
             } else if (role === roles?.HIRING_MANAGER && email === requisition?.hiringManager) {
                 const requisitionDetails = await requisitionService.getRequisitionById((application as any)?.requisitionID??"");
@@ -264,7 +265,8 @@ function application() {
             if(!requisitionDetails){
                 return res.error("Unable to fetch the requisition details", null, 'AP-RO-30', 500);
             }
-            if ((role === roles?.HIRING_MANAGER) || (role === roles?.HR_RECRUITER && (requisitionDetails?.hrRecruiters ?? []).includes(email)) || role === roles.HEAD_HR || role === roles.FINANCE) {
+            // && (requisitionDetails?.hrRecruiters ?? []).includes(email)
+            if ((role === roles?.HIRING_MANAGER) || (role === roles?.HR_RECRUITER ) || role === roles.HEAD_HR || role === roles.FINANCE) {
                 const interviews = await interviewService.readApplicationById(applicationId);
                 if(!interviews){
                     return res.error("Unable to read interview", null, 'AP-RO-31', 500);
