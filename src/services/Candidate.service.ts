@@ -99,6 +99,10 @@ class CandidateService {
       if (userDetails?.role !== roles.HR_RECRUITER) {
         throw { statusCode: 401, message: "You are not authorized to update an applicant profile" };
       }
+      const candidate = await this.repository.readById(candidateID)
+      if (!candidate) {
+        throw { statusCode: 500, message: 'Candidate with this candidateID doesnot exist' }
+      }
       const updatedCandidate = await this.repository.updateById(candidateID, updatedFields);
       return updatedCandidate;
 
