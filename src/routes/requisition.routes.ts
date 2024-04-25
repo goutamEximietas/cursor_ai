@@ -1,11 +1,11 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import { IRequisition } from '../database/models/Requisition.models';
 import RequisitionService from '../services/Requisition.service';
-import { statusSchema } from '../validations/requisition.validations';
+import { headHRApprovalSchema, statusSchema } from '../validations/requisition.validations';
 import {
   requisitionSchema, emailSchema, requisitionSchemaUpdate,
 } from '../validations/requisitions.validations';
-import { roles } from '../utils/constants.utils';
+import { approvalStatus, roles } from '../utils/constants.utils';
 import { sendEmails } from '../utils/sendMail.utils';
 import { UserAttributes } from '../database/models/User.models';
 import {
@@ -71,7 +71,15 @@ function requisition() {
         const role: string = user?.role ?? '';
         const email: string = user?.email ?? '';
         const requisitionID: string = req?.params?.requisitionID ?? '';
-        const { error, value } = statusSchema.validate(req?.body);
+        let error, value;
+
+        if (role === roles.HEAD_HR) {
+            ({ error, value } = headHRApprovalSchema.validate(req?.body));
+        } else {
+            const validationResult = statusSchema.validate(req?.body); 
+            error = validationResult.error;
+            value = validationResult.value;
+        }
 
         if (error) {
           const errorData = error.details.map((detail) => detail.message);
@@ -82,7 +90,7 @@ function requisition() {
             400,
           );
         }
-        const { status, message } = value ?? { status: '', message: '' };
+        const { status, message,hrRecruiters } = value ?? { status: '', message: '',hrRecruiters: null };
         const response: IRequisition | undefined | string =
           await service.updateStatus(
             requisitionID,
@@ -91,6 +99,19 @@ function requisition() {
             email,
             message,
           );
+          if (role === roles.HEAD_HR && status===approvalStatus.APPROVED) {
+            const requisitionUpdatedBy=email
+            const assignHrRecruiterResponse: IRequisition | string | undefined = await service.assignHrRecruiterOnApprovingRequisition(requisitionID, hrRecruiters, requisitionUpdatedBy);
+            // console.log(assignHrRecruiterResponse)
+            if (typeof assignHrRecruiterResponse === 'string') {
+              return res.error(assignHrRecruiterResponse, undefined, 'RR-HR-ASSIGN-3-1', 500)
+            }
+            if (typeof assignHrRecruiterResponse === 'undefined') {
+              return res.error("Requisition with this ID not found", undefined, 'RR-HR-ASSIGN-4-1', 404)
+            }
+            return res.success("HR-Recruiter assigned successfully", assignHrRecruiterResponse)
+        }  
+
         if (response === undefined) {
           //when no requisition present and we are updating
           return res.error(

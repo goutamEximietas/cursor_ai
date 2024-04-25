@@ -210,6 +210,21 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return requisitionToUpdate as IRequisition;
   }
 
+  async assignHrRecruiterOnApprovingRequisition(
+    requisitionToUpdate: IRequisition,
+    hrRecruiters: string[],
+    email: string
+  ): Promise<IRequisition | string | undefined> {  
+    if (requisitionToUpdate.requisitionStatus===requisitionStatus.REJECTED || requisitionToUpdate.requisitionStatus===requisitionStatus.CLOSED){
+      return Promise.resolve('HR recruiter cannot be assigned')
+    }
+    requisitionToUpdate.hrRecruiters = hrRecruiters;
+    requisitionToUpdate.updatedBy = email;
+    await (requisitionToUpdate as any).save();
+
+    return requisitionToUpdate as IRequisition;
+  }
+
   async getEmailAndNameOfBU(bu: string): Promise<UserAttributes | string> {
     const data = (await BusinessUnit.findOne({
       where: { businessUnit: bu },

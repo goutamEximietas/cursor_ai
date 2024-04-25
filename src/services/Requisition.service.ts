@@ -2,6 +2,7 @@ import RequisitionRepository from '../database/repositories/RequisitionRepositor
 import { IRequisition } from '../database/models/Requisition.models';
 import {
   approvalStatus,
+  requisitionStatus,
   roles,
 } from '../utils/constants.utils';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
@@ -104,7 +105,8 @@ class RequisitionService {
     } else if (statusArray.includes('PENDING')) {
       return this.repository.update(requisitionToUpdate);
     } else {
-      requisitionToUpdate.requisitionStatus = approvalStatus.APPROVED as any;
+      // requisitionToUpdate.requisitionStatus = approvalStatus.APPROVED as any;
+      requisitionToUpdate.requisitionStatus = requisitionStatus.ACTIVE as any;
     }
     return this.repository.update(requisitionToUpdate);
   }
@@ -369,6 +371,19 @@ else{
       return undefined;
     }
     return this.repository.assignHrRecruiter(requisitionToUpdate, hrRecruiters, email);
+  }
+  public async assignHrRecruiterOnApprovingRequisition(
+    requisitionID: string,
+    hrRecruiters: string[],
+    email: string
+  ): Promise<IRequisition | string | undefined> {
+    const requisitionToUpdate: IRequisition | undefined =
+      await this.repository.readById(requisitionID);
+
+    if (!requisitionToUpdate) {
+      return undefined;
+    }
+    return this.repository.assignHrRecruiterOnApprovingRequisition(requisitionToUpdate, hrRecruiters, email);
   }
   public getDetails(role: string) {
     return this.userRepository.getEmailAndName(role);
