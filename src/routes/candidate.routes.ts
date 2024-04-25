@@ -37,10 +37,11 @@ function candidate() {
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map((detail) => detail.message);
           return res.error(
             'Invalid Input or missing required fields',
-            null,
-            'CR-POST-1',
+            errorData,
+            'CR-POST-1-1',
             400,
           );
         }
@@ -115,7 +116,13 @@ function candidate() {
           resumeFileKey,
         });
         if (errorValidation?.error) {
-          throw Error('Invalid Input or missing required fields');
+          const errorData = errorValidation?.error.details.map((detail) => detail.message);
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'CR-PUT-1',
+            400,
+          );
         }
 
         const candidateData: ICandidates = {
@@ -275,10 +282,11 @@ function candidate() {
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map((detail) => detail.message);
           return res.error(
             'Invalid Input or missing required fields',
-            null,
-            'CR-PUT-1',
+            errorData,
+            'CR-PUT-1-2',
             400,
           );
         }

@@ -109,7 +109,7 @@ function requisition() {
             if (typeof assignHrRecruiterResponse === 'undefined') {
               return res.error("Requisition with this ID not found", undefined, 'RR-HR-ASSIGN-4-1', 404)
             }
-            return res.success("HR-Recruiter assigned successfully", assignHrRecruiterResponse)
+            return res.success("Requisition status updated and HR-Recruiter assigned successfully", assignHrRecruiterResponse)
         }  
 
         if (response === undefined) {

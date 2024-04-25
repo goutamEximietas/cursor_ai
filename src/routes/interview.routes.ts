@@ -48,9 +48,10 @@ function interview() {
           allowUnknown: true,
         });
         if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map((detail) => detail.message);
           return res.error(
             'Invalid Input or missing required fields',
-            null,
+            errorData,
             'IN-PO-1',
             400,
           );
