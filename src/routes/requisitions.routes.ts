@@ -16,8 +16,8 @@ function requisitions() {
             grade,
             businessUnit,
           hrRecruiters,
-            searchQuery,requisitionStatus,createdAt
-        }: { page?: number; pageSize?: number; requisitionID?: string | number; title?: string | number; band?: string; grade?: string; businessUnit?: string; hrRecruiters?: string[], searchQuery?: string | undefined,requisitionStatus?:string,createdAt?:string } = req?.query ?? {
+            searchQuery,requisitionStatus,createdAt,hiringManager
+        }: { page?: number; pageSize?: number; requisitionID?: string | number; title?: string | number; band?: string; grade?: string; businessUnit?: string; hrRecruiters?: string[], searchQuery?: string | undefined,requisitionStatus?:string,createdAt?:string ,hiringManager?:string} = req?.query ?? {
           page: null, pageSize: null, requisitionID: null,
             title:null,
             band:null,
@@ -26,7 +26,7 @@ function requisitions() {
             hrRecruiters: null,
           searchQuery:null,
           requisitionStatus:null,
-          createdAt:null};
+          createdAt:null,hiringManager:null};
 
             
       const filter: Record<string, any> = {};
@@ -56,6 +56,9 @@ function requisitions() {
       }
       if(createdAt){
         filter.createdAt=createdAt;
+      }
+      if(hiringManager){
+        filter.hiringManager=hiringManager;
       }
 
     

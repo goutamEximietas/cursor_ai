@@ -54,7 +54,10 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           requisitionID: Number(requisitionID),
           isRequisitionDeleted: false,
           createdBy: email,
-          requisitionStatus:requisitionStatus.PENDING
+          requisitionStatus:requisitionStatus.PENDING,
+          hrApprovalStatus:requisitionStatus.PENDING,
+          buApprovalStatus:requisitionStatus.PENDING,
+          financeApprovalStatus:requisitionStatus.PENDING
         },
         returning: true, // include this option to return the updated rows
       },
