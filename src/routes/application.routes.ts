@@ -31,7 +31,8 @@ function application() {
             if(!requisitionDetails){
                 return res.error("Error in fetching requisition details", null, 'AP-RO-2', 500);
             }
-            if (role === roles?.HR_RECRUITER && [...requisitionDetails?.hrRecruiters ?? []].includes(email) && requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.financeApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED) {
+            // && [...requisitionDetails?.hrRecruiters ?? []].includes(email) 
+            if (role === roles?.HR_RECRUITER&& requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.financeApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED) {
                 let candidateDetails = await candidateService.getCandidateDetails(candidateID);               
                 if(!candidateDetails){
                     return res.error("Error in reading candidate details", null, 'AP-RO-3', 500);
