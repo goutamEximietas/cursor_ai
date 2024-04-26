@@ -28,49 +28,43 @@ function reports() {
     } catch (err) {
       next(err);
     }
-})
-
-// router.get('/', async (req: Request, res: Response, next: NextFunction) => {
-//   //to get the reports of a single businessunit
-//   try {
-//     const businessUnit = req?.query?.businessUnit ??"";
-//     const excelBuffer = await service.getReportsbyBusinessUnit(businessUnit as string);
-//     // return successResponse(res, 200, 'Fetched succesfully', excelBuffer);
-//     res.set({
-//       'Content-Type':
-//         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-//       'Content-Disposition': 'attachment; filename="report.xlsx"',
-//       // 'Content-Length': excelBuffer.length.toString() // Convert to string
-//     });
-
-//     // Send the Excel buffer as response
-//     res.send(excelBuffer);
-//   } catch (error) {
-//     next(error);
-//   }
-// });
-
-
-  //for fetching all details of requisition for finance and head_hr
-  router.get('/',async(req:Request,res:Response, next:NextFunction)=>{
+  })
+  //for fetching all details of requisition for finance and head_hr and for bu_owner using query
+  router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const user: any = req?.user ?? "";
       const role: string = user?.role ?? "";
-      if (role !== roles.FINANCE&&role!==roles.HEAD_HR) {
-        return errorResponse(res, 403, "You do not have sufficient access");
+      const businessUnit = req?.query?.businessUnit ?? "";
+      let excelBuffer;
+      if (!businessUnit||businessUnit==="") {
+        if (role !== roles.FINANCE && role !== roles.HEAD_HR) {
+          return errorResponse(res, 403, "You do not have sufficient access");
+        }
+        excelBuffer = await service.getReportsAllRequisition("");
+        res.set({
+          'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'Content-Disposition': 'attachment; filename="overall-report.xlsx"',
+        });
       }
-      const excelBuffer = await service.getReportsAllRequisition();      
-       res.set({
-        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'Content-Disposition': 'attachment; filename="report.xlsx"',
-      });
-
+      else{
+        if (role !== roles.BU_OWNER) {
+          return errorResponse(res, 403, "You do not have sufficient access");
+        }
+        excelBuffer = await service.getReportsAllRequisition(businessUnit as string);
+  
+        res.set({
+          'Content-Type':
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'Content-Disposition': 'attachment; filename="BU-report.xlsx"',
+        });
+      }
       res.send(excelBuffer);
-      
+
     } catch (error) {
       next(error);
     }
   })
+
   return router;
 }
 

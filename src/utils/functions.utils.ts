@@ -269,61 +269,6 @@ function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
 }
 
 
-// export async function createExcelSheetForBU(requisitions: any[]) {
-//     // console.log(requisitions)
-//     try{
-//         const wb = new ExcelJS.Workbook();
-//         const ws = wb.addWorksheet('Requisitions');
-
-//         // Define headers for application data
-//         // const feedbackHeaders = getFeedbackHeaders(applications);
-//         // const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
-//         // const feedbackRemarkHeaders = getFeedbackRemarkHeaders(applications);
-//         const row1Values = ['Requisition ID', 'Title', 'Created On','Created By','Requisition Status','Number Of Applications','Requisition Age (in days)'];
-//         ws.getRow(1).values = row1Values;
-
-//         // Set background color of all headers to purple
-//         ws.getRow(1).fill = {
-//             type: 'pattern',
-//             pattern: 'solid',
-//             fgColor: { argb: 'D3D3D3' } // Light Grey color
-//         };
-//         const allColumns = row1Values; 
-//         allColumns.forEach((col, index) => {
-//             if(col==='Title')
-//                 ws.getColumn(index+ 1).width =20; // Adjust width as needed
-//             else{
-//                 ws.getColumn(index + 1).width =col.length+5; // Adjust width as needed
-//             }
-//         });
-//         ws.views = [
-//             {
-//                 state: 'frozen',
-//                 xSplit: 0,
-//                 ySplit: 1, // Freeze the first row
-//                 topLeftCell: 'A2' // Cell below the frozen row
-//             }
-//         ];
-
-
-//         // Iterate through each application
-//         requisitions.forEach((requisition, rowIndex) => {
-//             const { requisitionID, title, createdAt,createdBy,requisitionStatus,numberOfApplications,numberOfDaysOpen } = requisition.dataValues;
-//             ws.addRow([requisitionID, title, createdAt,createdBy,requisitionStatus,numberOfApplications,Number(numberOfDaysOpen)]);
-//         });
-
-//         // Save the workbook to a buffer
-//         const buffer = await wb.xlsx.writeBuffer();
-//         return buffer
-        
-//     } catch (err) {
-//         return {
-//             success: false,
-//             data: null,
-//             message: 'Error while generating report'
-//         }
-//     }
-// }
 export async function createRequisitionExcelSheet(requisitions: any[]) {
     try {
         requisitions.sort((a, b) => a.dataValues.requisitionID - b.dataValues.requisitionID);
@@ -337,7 +282,7 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
         });
 
         // Define headers for requisition data
-        const row1Values = ['RequisitionID', 'Title', 'Requisition Status', 'createdAt', 'Active days', 'No of applications', 'Number of screen_selected', 'No of interview rounds'];
+        const row1Values = ['RequisitionID', 'Title', 'Requisition Status', 'creation date', 'Active days', 'No of applications', 'Number of screen-selected', 'No of interview rounds'];
         for (let i = 1; i <= maxRounds; i++) {
             row1Values.push(`Round ${i} cleared`);
         }

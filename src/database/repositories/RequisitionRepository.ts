@@ -330,10 +330,11 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       return requisitionCount;
   }
   async getRequisitionByBusinessUnits(businessUnit:string){
-    return (await Requisition.findAll({
+    const requisitionDetailsOfBu=await Requisition.findAll({
       where: {businessUnit,isRequisitionDeleted: false,},
-      attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]
-    })) as IRequisition;
+      // attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]
+    });
+    return requisitionDetailsOfBu
   }
 
 

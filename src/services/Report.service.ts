@@ -5,7 +5,7 @@ import { IRequisition } from '../database/models/Requisition.models';
 import { ApplicationAttributes } from '../database/models/Application.models';
 import { applicationStatus } from '../utils/constants.utils';
 class ReportService {
-  private applicationRepository: ApplicationRepository=
+  private applicationRepository: ApplicationRepository =
     new ApplicationRepository();
   private requisitionRepository: RequisitionRepository = new RequisitionRepository();
 
@@ -25,37 +25,25 @@ class ReportService {
     return createExcelSheet(applications);
   }
 
-  // public async getReportsbyBusinessUnit(businessUnit: string) {
-  //   const requistionsOfBusinessUnit =
-  //     await this.requisitionRepository.getRequisitionByBusinessUnits(
-  //       businessUnit,
-  //     );
 
-  //   if (requistionsOfBusinessUnit.length === 0 || !requistionsOfBusinessUnit) {
-  //     throw {
-  //       message: 'Invalid business unit or no applications found',
-  //     };
-  //   }
 
-  //   const currentDate: Date = new Date();
+  public async getReportsAllRequisition(businessUnit: string) {
+    let requisitions: IRequisition[];
+    if (!businessUnit || businessUnit === "") {
+      requisitions = await this.requisitionRepository.readAllRequisition();
+    }
+    else {
+      requisitions = await this.requisitionRepository.getRequisitionByBusinessUnits(
+        businessUnit,
+      );
 
-  //   for (const requisition of requistionsOfBusinessUnit as any) {
-  //     const givenTimestamp: Date = new Date(requisition.dataValues.createdAt);
-
-  //     const differenceInDays: number =
-  //       (currentDate.getTime() - givenTimestamp.getTime()) /
-  //       (1000 * 60 * 60 * 24);
-
-  //     requisition.dataValues.numberOfDaysOpen = differenceInDays.toFixed(0); // format the difference in days to two decimal places
-  //     const numberOfApplications= await this.applicationRepository.readNumberOfApplicationsByRequisitionID(requisition.requisitionID);
-  //     // console.log(numberOfApplications)
-  //     requisition.dataValues.numberOfApplications = numberOfApplications;
-  //   }
-  //   // console.log(requistionsOfBusinessUnit);
-  //   return createExcelSheetForBU(requistionsOfBusinessUnit as any[]);
-  // }
-  public async getReportsAllRequisition() {
-    const requisitions: IRequisition[] = await this.requisitionRepository.readAllRequisition();
+      if (requisitions.length === 0 || !requisitions) {
+        return {
+          message: 'Invalid business unit or no applications found',
+          data: []
+        };
+      }
+    }
     const requisitionIds = requisitions.map((requisition) => requisition.requisitionID);
 
     await Promise.all(
@@ -63,17 +51,17 @@ class ReportService {
         const noOfApplications = await this.applicationRepository.readNumberOfApplicationsByRequisitionID(requisitionId as any);
         requisitions[index].dataValues.numberOfApplications = noOfApplications;
 
-        const applicationData=await this.applicationRepository.readApplicationByRequisitionId(requisitionId as any);
+        const applicationData = await this.applicationRepository.readApplicationByRequisitionId(requisitionId as any);
         requisitions[index].dataValues.applicationData = applicationData;
         //reading other features
-        let noOfSelected=0;
-        let offered=0;
-        const applicationDatas: ApplicationAttributes[]=await this.applicationRepository.readApplicationByRequisitionId(requisitionId);
-        applicationDatas.map((application)=>{          
-          if(application.applicationStatus===applicationStatus.SCREEN_SELECT){
+        let noOfSelected = 0;
+        let offered = 0;
+        const applicationDatas: ApplicationAttributes[] = await this.applicationRepository.readApplicationByRequisitionId(requisitionId);
+        applicationDatas.map((application) => {
+          if (application.applicationStatus === applicationStatus.SCREEN_SELECT) {
             noOfSelected++;
           }
-          if(application.applicationStatus===applicationStatus.OFFERED){
+          if (application.applicationStatus === applicationStatus.OFFERED) {
             offered++;
           }
         })
