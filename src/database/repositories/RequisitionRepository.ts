@@ -1,5 +1,6 @@
 // import { DataTypes } from 'sequelize';
 // import { ApplicationModel } from '../../database/models/Application.models';
+import { Op } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
 import {
   applicationStatus,
@@ -337,6 +338,18 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return requisitionDetailsOfBu
   }
 
+  async readRequisitionsByEmails(email:string){
+    const requisitionsByEmail=await Requisition.findAll({
+      where: {
+        [Op.or]: [
+          { hiringManager: email },
+          { createdBy: email },
+          { hrRecruiters: { [Op.contains]: [email] } } 
+      ]
+      }
+    })
+    return requisitionsByEmail;
+  }
 
   
 }

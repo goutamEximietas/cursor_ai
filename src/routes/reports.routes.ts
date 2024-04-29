@@ -34,24 +34,35 @@ function reports() {
     try {
       const user: any = req?.user ?? "";
       const role: string = user?.role ?? "";
+      const email: string = user?.email ?? "";
       const businessUnit = req?.query?.businessUnit ?? "";
       let excelBuffer;
-      if (!businessUnit||businessUnit==="") {
-        if (role !== roles.FINANCE && role !== roles.HEAD_HR) {
+      if (!businessUnit || businessUnit === "") {
+        if (role === roles.HIRING_MANAGER|| role===roles.HR_RECRUITER) {
+         //reports need to be written here
+         excelBuffer = await service.getReportsAllRequisition("",email);
+         res.set({
+           'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+           'Content-Disposition': 'attachment; filename="overall-HR-HM-report.xlsx"',
+         });
+        }
+        else if (role === roles.FINANCE || role === roles.HEAD_HR) {
+          excelBuffer = await service.getReportsAllRequisition("","");
+          res.set({
+            'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition': 'attachment; filename="overall-FIN-HEAD-report.xlsx"',
+          });
+        }
+        else{
           return errorResponse(res, 403, "You do not have sufficient access");
         }
-        excelBuffer = await service.getReportsAllRequisition("");
-        res.set({
-          'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          'Content-Disposition': 'attachment; filename="overall-report.xlsx"',
-        });
       }
-      else{
+      else {
         if (role !== roles.BU_OWNER) {
           return errorResponse(res, 403, "You do not have sufficient access");
         }
-        excelBuffer = await service.getReportsAllRequisition(businessUnit as string);
-  
+        excelBuffer = await service.getReportsAllRequisition(businessUnit as string,"");
+
         res.set({
           'Content-Type':
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

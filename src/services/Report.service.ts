@@ -27,10 +27,16 @@ class ReportService {
 
 
 
-  public async getReportsAllRequisition(businessUnit: string) {
+  public async getReportsAllRequisition(businessUnit: string,email:string) {
     let requisitions: IRequisition[];
     if (!businessUnit || businessUnit === "") {
-      requisitions = await this.requisitionRepository.readAllRequisition();
+      if(!email||email==="")
+      {
+        requisitions = await this.requisitionRepository.readAllRequisition();
+      }
+      else{
+        requisitions = await this.requisitionRepository.readRequisitionsByEmails(email);
+      }
     }
     else {
       requisitions = await this.requisitionRepository.getRequisitionByBusinessUnits(
