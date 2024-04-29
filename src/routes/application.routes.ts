@@ -37,11 +37,7 @@ function application() {
                 if(!candidateDetails){
                     return res.error("Error in reading candidate details", null, 'AP-RO-3', 500);
                 }
-                console.log({ candidateDetails })
-            const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, skills = "", experience = "", permanentLocation = "", currentLocation = "" } = (candidateDetails as any)
-                if (!name || !phone || !currentCTC || !expectedCTC || !noticePeriod || !resumeFileKey || !skills || !experience || !permanentLocation || !currentLocation) {
-                    return res.error("Unable to fetch from candidate details", null, 'AP-RO-11', 500);
-                }
+                const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, skills = "", experience = "", permanentLocation = "", currentLocation = "" } = (candidateDetails as any)
                 const candidateEmail = (candidateDetails as any)?.email??"";
                 if(!candidateEmail){
                     return res.error("Unable to fetch Candidate email", null, 'AP-RO-4', 500);
