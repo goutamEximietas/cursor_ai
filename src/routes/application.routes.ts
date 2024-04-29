@@ -37,9 +37,10 @@ function application() {
                 if(!candidateDetails){
                     return res.error("Error in reading candidate details", null, 'AP-RO-3', 500);
                 }
+                console.log({ candidateDetails })
             const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, skills = "", experience = "", permanentLocation = "", currentLocation = "" } = (candidateDetails as any)
                 if (!name || !phone || !currentCTC || !expectedCTC || !noticePeriod || !resumeFileKey || !skills || !experience || !permanentLocation || !currentLocation) {
-                    return res.error("Something is not able to be fetched from user details", null, 'INTERNAL_SERVER_ERROR', 500);
+                    return res.error("Unable to fetch from candidate details", null, 'AP-RO-11', 500);
                 }
                 const candidateEmail = (candidateDetails as any)?.email??"";
                 if(!candidateEmail){
@@ -47,7 +48,7 @@ function application() {
                 }   
                 const duplicateApplication= await applicationService.readApplicationsByRequisitionIDAndCandidateID(requisitionID,candidateID)
                 if(duplicateApplication.length!==0){
-                    return res.error("Application already exist with the requisitionID and CandidateID",null,'AP-RO-4-1')
+                    return res.error("Application already exist with the requisitionID and CandidateID", null, 'AP-RO-41')
                 }
                 const application = {
                     requisitionID:requisitionID,
@@ -74,7 +75,7 @@ function application() {
                 }
                 return res.success("Application created successfully",response,200);
             }else{
-                return res.error("You are not a Authenticate User to access things", null, 'INTERNAL_SERVER_ERROR', 401);
+                return res.error("Unauthorized user or requisition not yet approved", null, 'AP-RO-10', 401);
             }
         } catch (error) {
             next(error)
