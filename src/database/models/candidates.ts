@@ -37,7 +37,10 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
         unique: true,
         get() {
           const thisReference:any=this;
-          return JSON.parse(thisReference.getDataValue('phone') as any);
+          const value=(thisReference.getDataValue('phone') as any);
+          return typeof value !== 'undefined'
+            ? JSON.parse(value)
+            : { default: 'Undefined' };
         },
         set(value: any) {
           const thisReference:any=this;
@@ -100,6 +103,15 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
       updatedBy: {
         type: DataTypes.STRING,
         allowNull: false,
+      },
+      candidateStatus: {
+        type: DataTypes.ENUM('PENDING', 'ACTIVE'),
+        allowNull: false,
+        defaultValue: 'PENDING'
+      },
+      requisitions: {
+        type: DataTypes.ARRAY(DataTypes.INTEGER),
+        allowNull:true
       },
     },
     {

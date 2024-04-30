@@ -1,7 +1,10 @@
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { ApplicationAttributes, FilterInterface } from '../database/models/Application.models';
+import { CandidateRepository } from '../database/repositories/Candidate.repository';
 class ApplicationService {
   private repository: ApplicationRepository = new ApplicationRepository();
+  private candidateRepository: CandidateRepository = new CandidateRepository();
+
 
   // methods
   public createApplication(
@@ -35,11 +38,18 @@ class ApplicationService {
       requisitionID,
     );
   }
-  public updateStatusToCloseForRemainingApplicant(requisitionID: string, applicationID: string) {
-    return this.repository.closeApplications(
+  public async updateStatusToCloseForRemainingApplicant(requisitionID: string, applicationID: string,email:string) {
+    try{
+    const {updatedRows} = await this.repository.closeApplications(
       requisitionID,
       applicationID,
     );
+    const candidateIds:Array<number> = updatedRows?.map((row:any) =>row?.dataValues?.candidateID);
+    await this.candidateRepository.updateCandidateStatus(candidateIds,email);
+    return updatedRows;
+  }catch(error){
+    throw error;
+  }
   }
 
   public readApplicationsByRequisitionIDAndCandidateID(requisitionID:string,candidateID:string){

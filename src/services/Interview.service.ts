@@ -5,6 +5,7 @@ import { FeedbackAttributes } from '../database/models/Feedback.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { applicationStatus } from '../utils/constants.utils';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
+import CandidateService from './Candidate.service';
 // import { feedbackStatus } from '../utils/constants.utils';
 // import RequisitionRepository from '../database/repositories/RequisitionRepository';
 
@@ -24,6 +25,7 @@ class InterviewService {
   private feedbackRepository: FeedbackRepository = new FeedbackRepository();
   private applicationRepository: ApplicationRepository =
     new ApplicationRepository();
+  private candidateService = new CandidateService();
 
   // methods
   async createInterview({
@@ -223,6 +225,9 @@ class InterviewService {
       const feedbackData = { ...newFeedback };
       let updatedApplicationStatus = '';
       const application = await this.applicationRepository.readById(applicationID as any);
+      if(application===undefined){
+        throw { statusCode: 400, message: 'Application not found' };
+      }
       const requisitionId = application?.requisitionID;
       const interviewRounds = await this.requisitionRepository.readById(
         requisitionId as any,
@@ -242,6 +247,10 @@ class InterviewService {
             }
       }
       if (updatedApplicationStatus) {
+        if(updatedApplicationStatus===applicationStatus.REJECT){
+          const email=updatedBy
+          await this.candidateService.updateRequisitionStatusOfCandidateAsPending(application.candidateID,email as string);
+        }
         await this.applicationRepository.updateStatus(
           applicationID as any,
           updatedApplicationStatus,

@@ -9,10 +9,10 @@ class CandidateService {
   private userRepository: UserRepository=new UserRepository();
 
   //Create candidate
-  async createCandidate({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy }: ICandidates) {
+  async createCandidate({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus }: ICandidates) {
     try {    
       const newCandidate: ICandidates = {
-        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy
+        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions
       };
       const userDetails = await this.userRepository.readById((newCandidate as any).createdBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
@@ -140,6 +140,31 @@ async deleteCandidate(candidateID: string,updatedBy: string) {
 
       } catch (error: any) {
         throw error; // Rethrow the custom error
+      }
+    }
+
+    async updateRequisitionsOfCandidate(candidateID:number,requisitionID:number,email:string){ //to add requisitionID in candidate and update status
+      try{
+        const candidateDetails = await this.repository.readById(candidateID);
+        // console.log(candidateDetails)
+        if(!candidateDetails)
+            throw('Candidate with this ID does not exist');
+        const updatedCandidateDetails = await this.repository.updateStatusAndRequisitionsInCandidate(candidateID,requisitionID as any,email)
+        return updatedCandidateDetails
+      }catch(error){
+        throw error;
+      }
+    }
+    async updateRequisitionStatusOfCandidateAsPending(candidateID:number,email:string){ 
+      try{
+        const candidateDetails = await this.repository.readById(candidateID);
+        // console.log(candidateDetails)
+        if(!candidateDetails)
+            throw('Candidate with this ID does not exist');
+        const updatedCandidateDetails = await this.repository.updateRequisitionStatusOfCandidateAsPending(candidateID,email)
+        return updatedCandidateDetails
+      }catch(error){
+        throw error;
       }
     }
   

@@ -4,7 +4,7 @@ import { ICandidates } from '../database/models/Candidates.models';
 import { candidateSchema } from '../validations/candidate.validations';
 import auth from './middleware/auth.middleware';
 import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
-import { applicationStatus } from '../utils/constants.utils';
+import { applicationStatus, candidateStatus } from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
 import RequisitionService from '../services/Requisition.service';
 const { sequelize } =require('../../models/index');
@@ -124,7 +124,7 @@ function candidate() {
             400,
           );
         }
-
+        console.log(requisitionID)
         const candidateData: ICandidates = {
           name,
           email,
@@ -139,6 +139,8 @@ function candidate() {
           resumeFileKey,
           createdBy,
           updatedBy,
+          candidateStatus: requisitionID ? candidateStatus.ACTIVE : candidateStatus.PENDING,
+          requisitions:requisitionID?[Number(requisitionID)]:undefined
         };
 
         const candidateResponse =
@@ -184,13 +186,13 @@ function candidate() {
             updatedBy: createdBy,
           };
 
-          const applicationResponse =
-            await applicationService.createApplication(applicationData as any);
+          const applicationResponse = await applicationService.createApplication(applicationData as any);
           
           if (!applicationResponse) {
             throw Error('Error in creating the application');
           }
-
+          // const updatedCandidateDetails = await candidateService.updateRequisitionsOfCandidate(candidateID as any,requisitionID)
+          // console.log(updatedCandidateDetails)
           await t.commit(); // Commit the transaction if everything is successful
 
           return res.success(

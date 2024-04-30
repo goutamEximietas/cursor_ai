@@ -48,7 +48,18 @@ class ApplicationRepository
     }
   }
   async closeApplications(requisitionID: string, applicationID: string) {
-    return await ApplicationModel.update(
+    // return await ApplicationModel.update(
+    //   { applicationStatus: applicationStatus.CANCELLED },
+    //   {
+    //     where: {
+    //       requisitionID: Number(requisitionID),
+    //       applicationID: {
+    //         [Op.ne]: Number(applicationID),
+    //       },
+    //     },
+    //   },
+    // );
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
       { applicationStatus: applicationStatus.CANCELLED },
       {
         where: {
@@ -57,8 +68,11 @@ class ApplicationRepository
             [Op.ne]: Number(applicationID),
           },
         },
+        returning: true, // This ensures that the updated rows are returned
       },
     );
+    return { updatedRowCount, updatedRows };
+
   }
   async create(
     entity: ApplicationAttributes,

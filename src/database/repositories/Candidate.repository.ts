@@ -1,7 +1,7 @@
-import { Op } from 'sequelize';
+import { Op, Sequelize } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
-// const Candidates = require("../models/candidates")
+import {candidateStatus} from '../../utils/constants.utils';// const Candidates = require("../models/candidates")
 const { Candidate: Candidates ,  Application,
 } = require("../modelDefinitions")
 
@@ -74,12 +74,13 @@ export class CandidateRepository implements Repository<ICandidates, string>{
     const candidate = await Candidates.findOne({
       where: {
         candidateID,
-        isCandidateValid: true
+        isCandidateValid: true,
+        candidateStatus:candidateStatus.PENDING
       }
     });
 
     if (!candidate) {
-      throw { statusCode: 500, message: 'Candidate with this candidate ID does not exist' };
+      throw { statusCode: 500, message: 'Candidate ID does not exist/Candidate is in a requisition' };
     }
 
     (candidate as any).isCandidateValid = false;
@@ -105,9 +106,88 @@ export class CandidateRepository implements Repository<ICandidates, string>{
     return {...candidateDetails?.dataValues,applications} as any;
   }
 
+  async updateStatusAndRequisitionsInCandidate(
+    candidateID: number,
+    requisitionID: number,email:string
+  ) {
+    try{
+    // console.log({ candidateID, requisitionID });
+    const res=await Candidates.update(
+      {
+        candidateStatus:candidateStatus.ACTIVE, 
+        updatedBy:email,
+        requisitions: Sequelize.literal(
+          `array_append("requisitions", ${Number(requisitionID)})`,
+        ),
+      },
+      {
+        where: {
+          candidateID:Number(candidateID),
+        },
+      },
+    );
+    // console.log(res)
+    if (!res) {
+      return Promise.resolve('Candidate with this ID not found');
+    }
+    else{
+      return res as ICandidates
+    }
+  }catch(error){
+    throw error
+    }
 }
 
+async updateRequisitionStatusOfCandidateAsPending(candidateID: number,email:string) {
+  try{
+  const res=await Candidates.update(
+    {
+      candidateStatus:candidateStatus.PENDING,
+      updatedBy:email
+    },
+    {
+      where: {
+        candidateID:Number(candidateID),
+      },
+    },
+  );
+  // console.log(res)
+  if (!res) {
+    return Promise.resolve('Candidate with this ID not found');
+  }
+  else{
+    return res as ICandidates
+  }
+}catch(error){
+  throw error
+  }
+}
 
+async updateCandidateStatus(candidateIDs:Array<number>, email:string) {
+  try {
+    // console.log({candidateIDs});
+    const res = await Candidates.update(
+      {
+        candidateStatus: candidateStatus.PENDING,
+        updatedBy: email
+      },
+      {
+        where: {
+          candidateID: {
+            [Op.in]: candidateIDs.map((id:any) => Number(id))
+          }
+        }
+      }
+    );
+    return res;
+  } catch (error) {
+    // Handle error
+    console.error("Error occurred while updating candidate status:", error);
+    throw error;
+  }
+}
+
+}
 
 // export default  CandidateRepository();
 
