@@ -136,9 +136,9 @@ function interview() {
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const role = (req as any)?.user?.role;
-        if (role !== roles.HR_RECRUITER && role !== roles.PANELIST) {
-          return res.error('Unauthorized Access', null, 'Unauthorized', 401);
-        }
+        // if (role !== roles.HR_RECRUITER && role !== roles.PANELIST) {
+        //   return res.error('Unauthorized Access', null, 'Unauthorized', 401);
+        // }
         const interviewId: string = req?.params?.interviewID ?? '';
         const interviewDetailsResponse =
           await service.getInterviewDetails(interviewId);
