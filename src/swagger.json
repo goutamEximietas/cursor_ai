@@ -2808,7 +2808,7 @@
             }
           },
           "409": {
-            "description": "Candidate with the provided email or phone already exists || Candidate with this candidate ID does not exist",
+            "description": "Candidate with the provided email or phone already exists",
             "content": {
               "application/json": {
                 "example": {
