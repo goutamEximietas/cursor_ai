@@ -9,7 +9,7 @@ import { sendEmail } from '../utils/sendMail.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import { compareTimes } from '../utils/functions.utils';
 import { getApplicantMailTemplate, getRescheduleInterviewTemplate, getScheduleInterviewTemplate } from '../utils/mailTemplates';
-import { envConfiguration } from 'configs/env.config';
+import { envConfiguration } from '../configs/env.config';
 
 function interview() {
   const router = Router();
