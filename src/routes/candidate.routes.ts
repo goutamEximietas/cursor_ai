@@ -7,6 +7,9 @@ import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
 import { applicationStatus } from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
 import RequisitionService from '../services/Requisition.service';
+import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
+import { sendEmail } from '../utils/sendMail.utils';
+import { envConfiguration } from '../configs/env.config';
 const { sequelize } =require('../../models/index');
 
 function candidate() {
@@ -82,9 +85,11 @@ function candidate() {
     async (req: Request, res: Response, next: NextFunction) => {
       const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
 
+
       try {
         const createdBy = (req as any)?.user?.email ?? '';
         const updatedBy = createdBy;
+
 
         const { requisitionID } = req.body;
         const {
@@ -101,6 +106,7 @@ function candidate() {
           resumeFileKey,
         } = req.body;
 
+
         const errorValidation = candidateSchema?.validate({
           name,
           email,
@@ -115,9 +121,14 @@ function candidate() {
           resumeFileKey,
         });
         if (errorValidation?.error) {
-          throw Error('Invalid Input or missing required fields');
+          const errorData = errorValidation?.error.details.map((detail) => detail.message);
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'CR-PUT-1',
+            400,
+          );
         }
-
         const candidateData: ICandidates = {
           name,
           email,
@@ -133,7 +144,6 @@ function candidate() {
           createdBy,
           updatedBy,
         };
-
         const candidateResponse =
           await candidateService.createCandidate(candidateData);
 
@@ -153,6 +163,8 @@ function candidate() {
 
           const getInterviewRoundsDetails =
             await requisitionService.getRequisitionById(requisitionID);
+          const hiringManagerEmail = getInterviewRoundsDetails?.hiringManager ?? '';
+          const requisitionTitle = getInterviewRoundsDetails?.title ?? '';
           const interviewRounds =
             getInterviewRoundsDetails?.interviewRounds ?? [];
           // const candidateEmail = candidateDetails.email;
@@ -177,15 +189,21 @@ function candidate() {
             updatedBy: createdBy,
           };
 
-          const applicationResponse =
-            await applicationService.createApplication(applicationData as any);
-          
+
+          const applicationResponse = await applicationService.createApplication(applicationData as any);
+
           if (!applicationResponse) {
             throw Error('Error in creating the application');
           }
-
+          // const updatedCandidateDetails = await candidateService.updateRequisitionsOfCandidate(candidateID as any,requisitionID)
+          // console.log(updatedCandidateDetails)
           await t.commit(); // Commit the transaction if everything is successful
-
+          const getHiringMangerName = await requisitionService.getDetailsOfHiringManager(hiringManagerEmail);
+          const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: applicationResponse, requisitionTitle, hiringMangerName: getHiringMangerName })
+          const emailSubject = 'New application screening details'
+          if (envConfiguration.ENVIRONMENT !== 'development') {
+            sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
+          }
           return res.success(
             'Candidate and Application created successfully!',
             {
@@ -201,6 +219,7 @@ function candidate() {
       }
     },
   );
+
 
   //Creating presigned url
   router.get(
