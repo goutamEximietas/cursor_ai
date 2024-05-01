@@ -201,9 +201,9 @@ function candidate() {
           const getHiringMangerName = await requisitionService.getDetailsOfHiringManager(hiringManagerEmail);
           const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: applicationResponse, requisitionTitle, hiringMangerName: getHiringMangerName })
           const emailSubject = 'New application screening details'
-          if (envConfiguration.ENVIRONMENT !== 'development') {
+          // if (envConfiguration.ENVIRONMENT !== 'development') {
           sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
-          }
+          // }
           return res.success(
             'Candidate and Application created successfully!',
             {
