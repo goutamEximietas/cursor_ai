@@ -13,6 +13,7 @@ import {
   getS3DocumentURL,
 } from '../utils/aws.utils';
 import ApplicationService from '../services/Application.service';
+import { envConfiguration } from '../configs/env.config';
 
 function requisition() {
   const router = Router();
@@ -266,8 +267,9 @@ function requisition() {
       };
 
       const emailDetails = emailDetailsMap[role];
-
+      if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
       sendEmails(emailDetails, response); //and this too
+      }
       return res.success(
         'Job requisition created successfully.',
         response,

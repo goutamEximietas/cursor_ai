@@ -9,6 +9,7 @@ import { sendEmail } from '../utils/sendMail.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import { compareTimes } from '../utils/functions.utils';
 import { getApplicantMailTemplate, getRescheduleInterviewTemplate, getScheduleInterviewTemplate } from '../utils/mailTemplates';
+import { envConfiguration } from 'configs/env.config';
 
 function interview() {
   const router = Router();
@@ -116,10 +117,14 @@ function interview() {
           const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
 
           //Don't use async in the below function as it should be async function
-          sendEmail(panelistEmail, emailSubject, emailBody);
+          if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+            sendEmail(panelistEmail, emailSubject, emailBody);
+          }
         })
         //Send email to applicant
-        sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
+        if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+          sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
+        }
         return res.success(
           'Interview created successfully and email has been send to panelist',
           response,
@@ -252,7 +257,9 @@ function interview() {
               panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
             const emailBody = getRescheduleInterviewTemplate({ interviewLink, startTime, endTime, date, panelistName })
             //Don't use async in the below function as it should be async function
+            if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
             sendEmail(panelistEmail, emailSubject, emailBody);
+            }
           });
         }
         return res.success(
