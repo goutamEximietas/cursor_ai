@@ -7,6 +7,9 @@ import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
 import { applicationStatus, candidateStatus } from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
 import RequisitionService from '../services/Requisition.service';
+import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
+import { sendEmail } from '../utils/sendMail.utils';
+import { envConfiguration } from '../configs/env.config';
 const { sequelize } =require('../../models/index');
 
 function candidate() {
@@ -124,7 +127,6 @@ function candidate() {
             400,
           );
         }
-        console.log(requisitionID)
         const candidateData: ICandidates = {
           name,
           email,
@@ -162,6 +164,8 @@ function candidate() {
 
           const getInterviewRoundsDetails =
             await requisitionService.getRequisitionById(requisitionID);
+          const hiringManagerEmail = getInterviewRoundsDetails?.hiringManager ?? '';
+          const requisitionTitle = getInterviewRoundsDetails?.title ?? '';
           const interviewRounds =
             getInterviewRoundsDetails?.interviewRounds ?? [];
           // const candidateEmail = candidateDetails.email;
@@ -194,7 +198,12 @@ function candidate() {
           // const updatedCandidateDetails = await candidateService.updateRequisitionsOfCandidate(candidateID as any,requisitionID)
           // console.log(updatedCandidateDetails)
           await t.commit(); // Commit the transaction if everything is successful
-
+          const getHiringMangerName = await requisitionService.getDetailsOfHiringManager(hiringManagerEmail);
+          const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: applicationResponse, requisitionTitle, hiringMangerName: getHiringMangerName })
+          const emailSubject = 'New application screening details'
+          if (envConfiguration.ENVIRONMENT !== 'development') {
+          sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
+          }
           return res.success(
             'Candidate and Application created successfully!',
             {
