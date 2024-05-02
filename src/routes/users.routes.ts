@@ -269,6 +269,24 @@ function user() {
           accessToken: accessTokenResponse?.data?.token??"",
           refreshToken: refreshTokenResponse?.data?.token??"",
         };
+        res.cookie(
+          'refreshToken',
+          refreshTokenResponse?.data?.token ?? '',
+          {
+            // httpOnly: true,
+            maxAge: 3600 * 1000 * 24 * 4, //4days
+            domain: process.env.DOMAIN_NAME,
+            secure: true,
+            // sameSite: 'strict',
+          },
+        );
+        res.cookie('accessToken', accessTokenResponse?.data?.token ?? '', {
+          // httpOnly: true,
+          maxAge: 3600 * 1000 * 24 * 4, //4days
+          domain: process.env.DOMAIN_NAME,
+          secure: true,
+          // sameSite: 'strict',
+        });
         return res.success(
           'Successfully token get generated and logged in',
           { ...tokenData },
