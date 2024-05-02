@@ -41,7 +41,7 @@ function App(params: IApp): Express {
   app.use(customResponseMiddleware);
   
   app.use(cors({
-
+    origin: true,
     // origin: [
     //   '*',
     //   `https://dev.${process.env.DOMAIN_NAME}`,
