@@ -6,7 +6,10 @@ import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
 import UserService from '../services/User.service';
 import { InterviewAttributes } from '../database/models/Interview.models';
-import { IUser } from 'utils/interfaces';
+import { IUser } from '../utils/interfaces';
+import { sendEmail } from '../utils/sendMail.utils';
+import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
+import { envConfiguration } from '../configs/env.config';
 
 function application() {
     const router = Router();  
@@ -72,6 +75,13 @@ function application() {
                 if(response){
                     await candidateService.updateRequisitionsOfCandidate(candidateID,requisitionID,email) 
                     // console.log({updatedCandidateDetails})
+                }
+                const hiringManagerEmail = requisitionDetails?.hiringManager as string;
+                const getHiringMangerName = await requisitionService.getDetailsOfHiringManager(hiringManagerEmail as string);
+                const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: response, requisitionTitle:requisitionDetails?.title as string, hiringMangerName: getHiringMangerName })
+                const emailSubject = 'New application screening details'
+                if (envConfiguration.ENVIRONMENT !== 'development') {
+                    sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
                 }
                 return res.success("Application created successfully",response,200);
             }else{
