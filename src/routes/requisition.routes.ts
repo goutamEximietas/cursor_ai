@@ -486,7 +486,7 @@ function requisition() {
     },
   );
 
-  router.patch("/:requisitionID/hr-assignments", async (req: Request, res: Response, next: NextFunction) => {
+  router.patch("/:requisitionID/hr-assignments", async (req: Request, res: Response, next: NextFunction) => { //now this route will be used by HEAD_HR to assign Hr-recruiter to a requisiiton after he/she has created it 
     try {
       const requisitionID = req?.params?.requisitionID ?? "";
       const user: any = req?.user ?? "";

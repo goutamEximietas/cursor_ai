@@ -370,6 +370,14 @@ else{
     if (!requisitionToUpdate) {
       return undefined;
     }
+    if(requisitionToUpdate?.hrApprovalStatus!==approvalStatus.APPROVED){
+      return "Requisition is not yet approved by Head HR"
+    }
+    // console.log(requisitionToUpdate.dataValues)
+    if(requisitionToUpdate?.hrRecruiters){
+      // console.log(requisitionToUpdate.hrRecruiters)
+      return "HR Recruiters already assigned"
+    }
     return this.repository.assignHrRecruiter(requisitionToUpdate, hrRecruiters, email);
   }
   public async assignHrRecruiterOnApprovingRequisition(
