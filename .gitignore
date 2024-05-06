@@ -8,3 +8,4 @@ pid.txt
 counter.txt
 log.json
 coverage
+revokedTokens.json

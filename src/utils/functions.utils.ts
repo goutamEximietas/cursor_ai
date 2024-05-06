@@ -2,6 +2,8 @@
 import ExcelJS, { Worksheet } from 'exceljs';
 import { IRequisition } from '../database/models/Requisition.models';
 import { applicationStatus, roles, STATUS_VIEW } from './constants.utils';
+import * as crypto from 'crypto';
+
 // import { User } from '../database/models/User.models';
 const User = require("../database/models/User.models")
 import { envConfiguration } from '../configs/env.config';
@@ -19,6 +21,12 @@ export async function fetchPanelistEmails() {
     } catch (error) {
         panelistEmails = [];
     }
+}
+
+export function generateEncryptedHash(JWTToken: string): string {
+    const hash = crypto.createHmac('sha256', envConfiguration.JWT_SECRET);
+    hash.update(JWTToken);
+    return hash.digest('hex');
 }
 
 export function getEmailBodyAndSubject(
