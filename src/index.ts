@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import express from 'express';
 import App from './app';
 import { envConfiguration } from './configs/env.config';
+import { clearExpiredToken } from './services/cronJobs.service';
 
 import './configs/global.config';
 import logger from './logger';
@@ -28,3 +29,6 @@ app.use(express.json())
 app.listen(port, () => {
   logger.info(`[server]: Server is running at http://localhost:${port}`);
 });
+
+//cronjobs
+clearExpiredToken();

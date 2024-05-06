@@ -10,6 +10,7 @@ import { JwtPayload } from 'jsonwebtoken';
 import { DOMAIN_NAME, envMapper } from '../utils/constants.utils';
 import { IUser } from 'utils/interfaces';
 import auth from './middleware/auth.middleware';
+import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
 require('dotenv').config();
 
 const clientId = process.env.CLIENT_ID;
@@ -22,6 +23,7 @@ passport.use(
       clientSecret: clientSecret,
       session: false,
       callbackURL: 'https://bifrost.stovl.co.in/xceedhire/auth/google/callback',
+      // callbackURL: '/auth/google/callback',
       scope: ['profile', 'email'],
     },
     async (
@@ -61,6 +63,7 @@ function user() {
     passport.authenticate('google', {
       prompt: 'select_account',
       successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
+      // successRedirect: `http://localhost:5000/user/authentication`,
       // successRedirect: (process?.env.NODE_ENV ?? 'production' === 'production') ?
       // `https://bifrost.${process.env.DOMAIN_NAME}/xccedhire/user/authentication` : `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`
       // ,
@@ -306,6 +309,11 @@ function user() {
         let userDetails = await service.readUser(email);
         if (!userDetails) {
           throw new Error('Error while Reading user!');
+        }
+        const currentAccessToken = req?.headers?.authorization ?? '';
+        if (currentAccessToken !== '') {
+          const allTokens = getAllTokens();
+          addToken(currentAccessToken, allTokens);
         }
         // if (refreshToken !== userDetails.token) throw Error('Invalid refresh token')
         userDetails.token = null;
