@@ -1,7 +1,7 @@
 import { generateEncryptedHash } from "./functions.utils";
 
 import * as  fs from "fs";
-import logger from "logger";
+import logger from "../logger";
 import * as  path from 'path';
 let revokedTokenList: Map<string, boolean> = new Map();
 
