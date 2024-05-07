@@ -1,5 +1,6 @@
 import * as cron from "node-cron";
 import { getAllTokens, replaceDetailsAfterCronJob } from "../utils/revokedTokens.utils";
+import { envConfiguration } from "../configs/env.config";
 
 export function removeExpiredTokens() {
     try {
@@ -24,8 +25,13 @@ export function removeExpiredTokens() {
 }
 
 export function clearExpiredToken() {
-    cron.schedule('30 3 * * *', () => {
-        console.log('Remove expired access token cronjob executed');
+    const envToCronTimeMapper: Record<string, string> = {
+        development: "30 20 * * *",
+        production: "30 3 * * *",
+    }
+    const environment = envConfiguration?.ENVIRONMENT ?? 'development';
+    cron.schedule(envToCronTimeMapper[environment], () => {
+        console.log(`Remove expired access token cronjob executed in ${environment} server`);
         removeExpiredTokens()
     }).start()
 };
