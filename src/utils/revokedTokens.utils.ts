@@ -12,7 +12,7 @@ export const getAllTokens = () => {
         revokedTokenList = new Map(Object.entries(JSON.parse(fileData ?? {})));
         return revokedTokenList;
     } catch (err) {
-        logger.info('Error while reading file')
+        logger.info('Error while reading file', err)
         return new Map();
     }
 }
