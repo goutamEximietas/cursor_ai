@@ -167,8 +167,9 @@ class InterviewService {
         const feedbackUpdatedBy = feedbacks?.updatedBy ?? ''
         paginatedInterviews.push({ ...interview, name, feedbackStatus, feedbackUpdatedBy, resumeFileKey });
       }
+      const numberOfInterviews = paginatedInterviews.length
       const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
-      return paginatedResult;
+      return {data:paginatedResult,numberOfInterviews};
     } catch (error) {
       throw new Error('Failed to fetch interview details: ');
     }
