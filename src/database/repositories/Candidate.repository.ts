@@ -2,7 +2,7 @@ import { Op, Sequelize } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import {candidateStatus} from '../../utils/constants.utils';// const Candidates = require("../models/candidates")
-const { Candidate: Candidates ,  Application,
+const { Candidate: Candidates ,  Application,Feedback
 } = require("../modelDefinitions")
 
 export class CandidateRepository implements Repository<ICandidates, string>{
@@ -102,7 +102,18 @@ export class CandidateRepository implements Repository<ICandidates, string>{
       where: {
           candidateID: candidateID
       }
-  });    
+    });    
+    // const applicationIDs:Array<number> =applications?.map((application:any) =>application?.dataValues?.candidateID);
+
+    for (const application of applications) {
+      const feedbacks = await Feedback.findAll({
+        where: {
+          applicationID: application.applicationID
+        }
+      });
+      application.dataValues.feedbacks = feedbacks;
+    }
+
     return {...candidateDetails?.dataValues,applications} as any;
   }
 
