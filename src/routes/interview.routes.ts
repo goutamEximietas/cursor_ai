@@ -7,7 +7,7 @@ import ApplicationRepository from '../database/repositories/Application.reposito
 import { roles } from '../utils/constants.utils';
 import { sendEmail } from '../utils/sendMail.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
-import { compareTimes } from '../utils/functions.utils';
+import { compareTimes, isCurrentDateGreaterThanPastDate } from '../utils/functions.utils';
 import { getApplicantMailTemplate, getRescheduleInterviewTemplate, getScheduleInterviewTemplate } from '../utils/mailTemplates';
 
 function interview() {
@@ -105,6 +105,8 @@ function interview() {
             500,
           );
         }
+        const currentDate = new Date();
+        const givenDate = new Date(date);
         const emailSubject = 'Interview Schedule';
         const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date });
         panelists.forEach((panelist: string) => {
@@ -113,12 +115,16 @@ function interview() {
           const panelistName =
             panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
           const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
-
-          //Don't use async in the below function as it should be async function
-          sendEmail(panelistEmail, emailSubject, emailBody);
+          if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
+            //Don't use async in the below function as it should be async function
+            sendEmail(panelistEmail, emailSubject, emailBody);
+          }
         })
         //Send email to applicant
-        sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
+        if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
+        //Don't use async in the below function as it should be async function
+          sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
+        }
         return res.success(
           'Interview created successfully and email has been send to panelist',
           response,
