@@ -29,6 +29,32 @@ export function generateEncryptedHash(JWTToken: string): string {
     return hash.digest('hex');
 }
 
+export function isCurrentDateGreaterThanPastDate(currentDate: Date, dateToCompare: Date) {
+    try {
+
+        const currentYear = currentDate.getFullYear();
+        const currentMonth = currentDate.getMonth();
+        const currentDay = currentDate.getDate();
+
+        const givenYear = dateToCompare.getFullYear();
+        const givenMonth = dateToCompare.getMonth();
+        const givenDay = dateToCompare.getDate();
+
+        if (currentYear > givenYear ||
+            (currentYear === givenYear && currentMonth > givenMonth) ||
+            (currentYear === givenYear && currentMonth === givenMonth && currentDay > givenDay)) {
+            return false;
+        } else if (currentYear < givenYear ||
+            (currentYear === givenYear && currentMonth < givenMonth) ||
+            (currentYear === givenYear && currentMonth === givenMonth && currentDay < givenDay)) {
+            return true;
+        } else {
+            return true;
+        }
+    } catch (err) {
+        return false;
+    }
+}
 export function getEmailBodyAndSubject(
     response: IRequisition,
     name: String,
