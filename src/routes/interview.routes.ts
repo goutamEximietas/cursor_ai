@@ -107,6 +107,8 @@ function interview() {
             500,
           );
         }
+        const currentDate = new Date();
+        const givenDate = new Date(date);
         const emailSubject = 'Interview Schedule';
         const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date });
         panelists.forEach((panelist: string) => {
@@ -115,16 +117,19 @@ function interview() {
           const panelistName =
             panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
           const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
-          const currentDate = new Date();
-          const givenDate = new Date(date);
           //Don't use async in the below function as it should be async function
           if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
             if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
               sendEmail(panelistEmail, emailSubject, emailBody);
-              sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
             }
           }
         })
+        if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+          if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
+            sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
+          }
+        }
+
         return res.success(
           'Interview created successfully and email has been send to panelist',
           response,
