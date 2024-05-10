@@ -4,13 +4,13 @@ import { ICandidates } from '../database/models/Candidates.models';
 import { candidateSchema } from '../validations/candidate.validations';
 import auth from './middleware/auth.middleware';
 import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
-import { applicationStatus } from '../utils/constants.utils';
+import { applicationStatus, candidateStatus } from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
 import RequisitionService from '../services/Requisition.service';
 import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
 import { sendEmail } from '../utils/sendMail.utils';
 import { envConfiguration } from '../configs/env.config';
-const { sequelize } =require('../../models/index');
+const { sequelize } = require('../../models/index');
 
 function candidate() {
   const router = Router();
@@ -40,10 +40,11 @@ function candidate() {
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map((detail) => detail.message);
           return res.error(
             'Invalid Input or missing required fields',
-            null,
-            'CR-POST-1',
+            errorData,
+            'CR-POST-1-1',
             400,
           );
         }
@@ -143,6 +144,8 @@ function candidate() {
           resumeFileKey,
           createdBy,
           updatedBy,
+          candidateStatus: requisitionID ? candidateStatus.ACTIVE : candidateStatus.PENDING,
+          requisitions: requisitionID ? [Number(requisitionID)] : undefined
         };
         const candidateResponse =
           await candidateService.createCandidate(candidateData);
@@ -188,10 +191,7 @@ function candidate() {
             createdBy,
             updatedBy: createdBy,
           };
-
-
           const applicationResponse = await applicationService.createApplication(applicationData as any);
-
           if (!applicationResponse) {
             throw Error('Error in creating the application');
           }
@@ -244,11 +244,11 @@ function candidate() {
     if (!getDetails) {
       return res.error('Candidate Does not exist', {
         status: false
-      },'CA-RO-1', 500);
+      }, 'CA-RO-1', 500);
     }
     return res.success("Candidate exists with this input!", {
       status: true
-    },  200);
+    }, 200);
   })
 
   //get api for individual candidates
@@ -258,8 +258,8 @@ function candidate() {
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const candidateID: string = req?.params?.candidateID ?? '';
-        const getCandidateDetails =
-          await candidateService.getCandidateDetails(candidateID);
+        // const getCandidateDetails =await candidateService.getCandidateDetails(candidateID);
+        const getCandidateDetails = await candidateService.getCandidateAndApplications(candidateID);
         return res.success(
           'Candidate details fetched successfully',
           getCandidateDetails ?? {},
@@ -294,10 +294,11 @@ function candidate() {
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map((detail) => detail.message);
           return res.error(
             'Invalid Input or missing required fields',
-            null,
-            'CR-PUT-1',
+            errorData,
+            'CR-PUT-1-2',
             400,
           );
         }

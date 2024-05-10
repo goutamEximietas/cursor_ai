@@ -9,10 +9,10 @@ class CandidateService {
   private userRepository: UserRepository=new UserRepository();
 
   //Create candidate
-  async createCandidate({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy }: ICandidates) {
+  async createCandidate({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus }: ICandidates) {
     try {    
       const newCandidate: ICandidates = {
-        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy
+        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions
       };
       const userDetails = await this.userRepository.readById((newCandidate as any).createdBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
@@ -61,7 +61,7 @@ class CandidateService {
       const candidateArray = await this.repository.read();
 
       if (!candidateArray || candidateArray.length === 0) {
-        return [];
+        return {data:[],totalNumberOfCandidates:0};
       }
       // console.log(filters)
 
@@ -72,15 +72,20 @@ class CandidateService {
             return candidate.experience as any >= value;
           } else if (key === 'maxExperience') {
             return candidate.experience as any <= value;
+          } else if(key === 'noticePeriod'){
+            return candidate.noticePeriod as any >= value;  //to show the candidates having notice period greater than the inputted value
+          } else if (key === 'skills') {
+            const skillsArray = JSON.parse(value);
+            return skillsArray.every((skill: string) => (candidate.skills as string[]).includes(skill));
           } else {
             return candidate[key as keyof typeof candidate] === value;
           }
         });
       });
+      const totalNumberOfCandidates = candidateArray.length
+      const data = filteredCandidates.slice(startIndex, endIndex);
 
-      const paginatedCandidates = filteredCandidates.slice(startIndex, endIndex);
-
-      return paginatedCandidates;
+      return {data,totalNumberOfCandidates};
     } catch (error: any) {
       throw error; 
     }
@@ -93,6 +98,10 @@ class CandidateService {
       const userDetails=await this.userRepository.readById((updatedFields as any).updatedBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
         throw { statusCode: 401, message: "You are not authorized to update an applicant profile" };
+      }
+      const candidate = await this.repository.readById(candidateID)
+      if (!candidate) {
+        throw { statusCode: 500, message: 'Candidate with this candidateID doesnot exist' }
       }
       const updatedCandidate = await this.repository.updateById(candidateID, updatedFields);
       return updatedCandidate;
@@ -119,6 +128,47 @@ async deleteCandidate(candidateID: string,updatedBy: string) {
         throw error;
       }
     }
+
+    async getCandidateAndApplications(candidateID: string) {
+      try {
+        const candidateDetails = await this.repository.getCandidatesAndApplications(candidateID);
+        if(candidateDetails){
+          candidateDetails.phone = JSON.parse(candidateDetails?.phone as any);
+          candidateDetails.resumeFileKey = JSON.parse(candidateDetails?.resumeFileKey as any);
+          return candidateDetails;
+        }
+
+      } catch (error: any) {
+        throw error; // Rethrow the custom error
+      }
+    }
+
+    async updateRequisitionsOfCandidate(candidateID:number,requisitionID:number,email:string){ //to add requisitionID in candidate and update status
+      try{
+        const candidateDetails = await this.repository.readById(candidateID);
+        // console.log(candidateDetails)
+        if(!candidateDetails)
+            throw('Candidate with this ID does not exist');
+        const updatedCandidateDetails = await this.repository.updateStatusAndRequisitionsInCandidate(candidateID,requisitionID as any,email)
+        return updatedCandidateDetails
+      }catch(error){
+        throw error;
+      }
+    }
+    async updateRequisitionStatusOfCandidateAsPending(candidateID:number,email:string){ 
+      try{
+        const candidateDetails = await this.repository.readById(candidateID);
+        // console.log(candidateDetails)
+        if(!candidateDetails)
+            throw('Candidate with this ID does not exist');
+        const updatedCandidateDetails = await this.repository.updateRequisitionStatusOfCandidateAsPending(candidateID,email)
+        return updatedCandidateDetails
+      }catch(error){
+        throw error;
+      }
+    }
+  
+
   }
 
 

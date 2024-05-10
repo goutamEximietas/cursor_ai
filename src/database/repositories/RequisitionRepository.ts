@@ -1,5 +1,6 @@
 // import { DataTypes } from 'sequelize';
 // import { ApplicationModel } from '../../database/models/Application.models';
+import { Op } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
 import {
   applicationStatus,
@@ -54,12 +55,16 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           requisitionID: Number(requisitionID),
           isRequisitionDeleted: false,
           createdBy: email,
+          requisitionStatus:requisitionStatus.PENDING,
+          hrApprovalStatus:requisitionStatus.PENDING,
+          buApprovalStatus:requisitionStatus.PENDING,
+          financeApprovalStatus:requisitionStatus.PENDING
         },
         returning: true, // include this option to return the updated rows
       },
     );
     if (affectedRowCount == 0) {
-      return Promise.resolve('Requisition with this ID not found');
+      return Promise.resolve('Requisition with this ID not found/ Unable to delete requisition');
     }  
     await ApplicationModel.update(
       { applicationStatus: applicationStatus.CANCELLED },
@@ -190,16 +195,33 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     hrRecruiters: string[],
     email: string
   ): Promise<IRequisition | string | undefined> {  
-    if (requisitionToUpdate.requisitionStatus === requisitionStatus.APPROVED) {
-      requisitionToUpdate.requisitionStatus = requisitionStatus.ACTIVE as any;
-      requisitionToUpdate.hrRecruiters = hrRecruiters;
-    } else if (
-      requisitionToUpdate.requisitionStatus === requisitionStatus.ACTIVE
-    ) {
-      return Promise.resolve('HR recruiter already assigned');
-    } else {
-      return Promise.resolve('Requisition is not yet approved');
+    // if (requisitionToUpdate.requisitionStatus === requisitionStatus.APPROVED) {
+    //   requisitionToUpdate.requisitionStatus = requisitionStatus.ACTIVE as any;
+    //   requisitionToUpdate.hrRecruiters = hrRecruiters;
+    // } else if (
+    //   requisitionToUpdate.requisitionStatus === requisitionStatus.ACTIVE
+    // ) {
+    //   return Promise.resolve('HR recruiter already assigned');
+    // } else {
+    //   return Promise.resolve('Requisition is not yet approved');
+    // }
+    
+    requisitionToUpdate.hrRecruiters = hrRecruiters;
+    requisitionToUpdate.updatedBy = email;
+    await (requisitionToUpdate as any).save();
+
+    return requisitionToUpdate as IRequisition;
+  }
+
+  async assignHrRecruiterOnApprovingRequisition(
+    requisitionToUpdate: IRequisition,
+    hrRecruiters: string[],
+    email: string
+  ): Promise<IRequisition | string | undefined> {  
+    if (requisitionToUpdate.requisitionStatus===requisitionStatus.REJECTED || requisitionToUpdate.requisitionStatus===requisitionStatus.CLOSED){
+      return Promise.resolve('HR recruiter cannot be assigned')
     }
+    requisitionToUpdate.hrRecruiters = hrRecruiters;
     requisitionToUpdate.updatedBy = email;
     await (requisitionToUpdate as any).save();
 
@@ -261,6 +283,12 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     })) as IBusinessUnit[];
   }
 
+
+  //for reports
+  async readAllRequisition(){
+    const allRequisitionDetails=await Requisition.findAll({where:{isRequisitionDeleted:false}});
+    return allRequisitionDetails;
+  }
   async getNumberOfRequisitionsForHiringManager(email:string){
     const requisitionCount = await Requisition.count({
       where: {
@@ -305,11 +333,27 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       return requisitionCount;
   }
   async getRequisitionByBusinessUnits(businessUnit:string){
-    return (await Requisition.findAll({
+    const requisitionDetailsOfBu=await Requisition.findAll({
       where: {businessUnit,isRequisitionDeleted: false,},
-      attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]
-    })) as IRequisition;
+      // attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]
+    });
+    return requisitionDetailsOfBu
   }
+
+  async readRequisitionsByEmails(email:string){
+    const requisitionsByEmail=await Requisition.findAll({
+      where: {
+        [Op.or]: [
+          { hiringManager: email },
+          { createdBy: email },
+          { hrRecruiters: { [Op.contains]: [email] } } 
+      ]
+      }
+    })
+    return requisitionsByEmail;
+  }
+
+  
 }
 
 export default RequisitionRepository;

@@ -9,6 +9,7 @@ import { sendEmail } from '../utils/sendMail.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import { compareTimes, isCurrentDateGreaterThanPastDate } from '../utils/functions.utils';
 import { getApplicantMailTemplate, getRescheduleInterviewTemplate, getScheduleInterviewTemplate } from '../utils/mailTemplates';
+import { envConfiguration } from '../configs/env.config';
 
 function interview() {
   const router = Router();
@@ -48,14 +49,15 @@ function interview() {
           allowUnknown: true,
         });
         if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map((detail) => detail.message);
           return res.error(
             'Invalid Input or missing required fields',
-            null,
+            errorData,
             'IN-PO-1',
             400,
           );
         }
-        
+
         const newInterview: InterviewAttributes = {
           requisitionID,
           applicationID,
@@ -115,16 +117,19 @@ function interview() {
           const panelistName =
             panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
           const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
-          if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
-            //Don't use async in the below function as it should be async function
-            sendEmail(panelistEmail, emailSubject, emailBody);
+          //Don't use async in the below function as it should be async function
+          if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+            if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
+              sendEmail(panelistEmail, emailSubject, emailBody);
+            }
           }
         })
-        //Send email to applicant
-        if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
-        //Don't use async in the below function as it should be async function
-          sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
+        if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+          if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
+            sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
+          }
         }
+
         return res.success(
           'Interview created successfully and email has been send to panelist',
           response,
@@ -141,9 +146,9 @@ function interview() {
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const role = (req as any)?.user?.role;
-        if (role !== roles.HR_RECRUITER && role !== roles.PANELIST) {
-          return res.error('Unauthorized Access', null, 'Unauthorized', 401);
-        }
+        // if (role !== roles.HR_RECRUITER && role !== roles.PANELIST) {
+        //   return res.error('Unauthorized Access', null, 'Unauthorized', 401);
+        // }
         const interviewId: string = req?.params?.interviewID ?? '';
         const interviewDetailsResponse =
           await service.getInterviewDetails(interviewId);
@@ -257,7 +262,9 @@ function interview() {
               panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
             const emailBody = getRescheduleInterviewTemplate({ interviewLink, startTime, endTime, date, panelistName })
             //Don't use async in the below function as it should be async function
-            sendEmail(panelistEmail, emailSubject, emailBody);
+            if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+              sendEmail(panelistEmail, emailSubject, emailBody);
+            }
           });
         }
         return res.success(

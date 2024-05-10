@@ -30,9 +30,10 @@ function feedback() {
           allowUnknown: true,
         });
         if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map((detail) => detail.message);
           return res.error(
             'Invalid Input or missing required fields',
-            errorValidation?.error,
+            errorData,
             'FB-FIELDS-1',
             400,
           );

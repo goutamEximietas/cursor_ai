@@ -66,18 +66,18 @@ function App(params: IApp): Express {
 
   // route-middlewares
   app.use(userRoute())
-  app.use('/application',auth,applicationRoute())
-  app.use('/applications',auth,applicationsroute())
-  app.use('/requisition',auth, requisitionRoute());
-  app.use('/requisitions',auth,requisitionsRoute())
+  app.use('/application', auth, applicationRoute())
+  app.use('/applications', auth, applicationsroute())
+  app.use('/requisition', auth, requisitionRoute());
+  app.use('/requisitions', auth, requisitionsRoute())
   app.use('/candidate', candidateRoute());
   app.use('/interview', interviewRoute());
-  app.use('/interviews',interviewsRoute());
-  app.use('/interview/feedback',feedbackRoute());
-  app.use("/reports",auth,reportRoute())
+  app.use('/interviews', interviewsRoute());
+  app.use('/interview/feedback', feedbackRoute());
+  app.use("/reports", auth, reportRoute())
 
-  app.use('/candidates',candidatesRoute());
-  app.use('/master',masterRoutes());
+  app.use('/candidates', candidatesRoute());
+  app.use('/master', masterRoutes());
 
   // Swagger documentation route
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));

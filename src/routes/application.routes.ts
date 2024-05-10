@@ -1,12 +1,15 @@
 import { Router,Request, Response, NextFunction } from 'express';
 import ApplicationService from '../services/Application.service';
-import { applicationStatus, roles, requisitionStatus, feedbackStatus } from '../utils/constants.utils';
+import { applicationStatus, roles, requisitionStatus, feedbackStatus, candidateStatus } from '../utils/constants.utils';
 import CandidateService from '../services/Candidate.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
 import UserService from '../services/User.service';
 import { InterviewAttributes } from '../database/models/Interview.models';
-import { IUser } from 'utils/interfaces';
+import { IUser } from '../utils/interfaces';
+import { sendEmail } from '../utils/sendMail.utils';
+import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
+import { envConfiguration } from '../configs/env.config';
 
 function application() {
     const router = Router();  
@@ -31,18 +34,20 @@ function application() {
             if(!requisitionDetails){
                 return res.error("Error in fetching requisition details", null, 'AP-RO-2', 500);
             }
-            if (role === roles?.HR_RECRUITER && [...requisitionDetails?.hrRecruiters ?? []].includes(email) && requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.financeApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED) {
+            // && [...requisitionDetails?.hrRecruiters ?? []].includes(email) 
+            if (role === roles?.HR_RECRUITER&& requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.financeApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED) {
                 let candidateDetails = await candidateService.getCandidateDetails(candidateID);               
-                if(!candidateDetails){
-                    return res.error("Error in reading candidate details", null, 'AP-RO-3', 500);
+                if(!candidateDetails ||candidateDetails.candidateStatus===candidateStatus.ACTIVE){
+                    return res.error("No candidate details/Candidate is already assigned to a requisition", null, 'AP-RO-3', 500);
                 }
-                const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, location = "", skills = "", experience = "", permanentLocation = "", currentLocation = "" } = (candidateDetails as any)
-                if (!name || !phone || !currentCTC || !expectedCTC || !noticePeriod || !resumeFileKey || !location || !skills || !experience || !permanentLocation || !currentLocation) {
-                    return res.error("Something is not able to be fetched from user details", null, 'INTERNAL_SERVER_ERROR', 500);
-                }
+                const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, skills = "", experience = "", permanentLocation = "", currentLocation = "" } = (candidateDetails as any)
                 const candidateEmail = (candidateDetails as any)?.email??"";
                 if(!candidateEmail){
                     return res.error("Unable to fetch Candidate email", null, 'AP-RO-4', 500);
+                }   
+                const duplicateApplication= await applicationService.readApplicationsByRequisitionIDAndCandidateID(requisitionID,candidateID)
+                if(duplicateApplication.length!==0){
+                    return res.error("Application already exist with the requisitionID and CandidateID", null, 'AP-RO-41')
                 }
                 const application = {
                     requisitionID:requisitionID,
@@ -67,9 +72,20 @@ function application() {
                 if(!response){
                     return res.error("Error in creating the application", null, 'AP-RO-5', 500);
                 }
+                if(response){
+                    await candidateService.updateRequisitionsOfCandidate(candidateID,requisitionID,email) 
+                    // console.log({updatedCandidateDetails})
+                }
+                const hiringManagerEmail = requisitionDetails?.hiringManager as string;
+                const getHiringMangerName = await requisitionService.getDetailsOfHiringManager(hiringManagerEmail as string);
+                const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: response, requisitionTitle:requisitionDetails?.title as string, hiringMangerName: getHiringMangerName })
+                const emailSubject = 'New application screening details'
+                if (envConfiguration.ENVIRONMENT !== 'development') {
+                    sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
+                }
                 return res.success("Application created successfully",response,200);
             }else{
-                return res.error("You are not a Authenticate User to access things", null, 'INTERNAL_SERVER_ERROR', 401);
+                return res.error("Unauthorized user or requisition not yet approved", null, 'AP-RO-10', 401);
             }
         } catch (error) {
             next(error)
@@ -96,6 +112,7 @@ function application() {
                 return res.error("Unable to read hiring manager", null, 'AP-RO-8', 500);
             }
             const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? [];
+            // console.log(hrRecruiterEmailArray)
             if (!hrRecruiterEmailArray || hrRecruiterEmailArray?.length == 0) {
                 return res.error("Unable to read HR recruiter or HR recruiter may not be assigned", null, 'AP-RO-9', 500);
             }
@@ -113,6 +130,9 @@ function application() {
                       );
                     if (!updatedApplicationStatus)
                         return res.error("Error in updating application", null, 'AP-RO-11', 500);
+                    if(updatedApplicationStatus && status===applicationStatus.SCREEN_REJECT){
+                        await candidateService.updateRequisitionStatusOfCandidateAsPending(application.candidateID,email);
+                    }
                     res.success("Updated successfully", null, 200);
                 }else{
                     return res.error("Invalid Status", null, 'AP-RO-12', 400);
@@ -122,6 +142,9 @@ function application() {
                     && application?.applicationStatus === applicationStatus?.OFFERED) ||
                     (status === applicationStatus.OFFER_DECLINED && application?.applicationStatus === applicationStatus.OFFER_DISCUSSION)) {
                     const updatedApplication = await applicationService.updateApplication(applicationID,status,email);
+                    if(updatedApplication && status===applicationStatus.DID_NOT_JOIN){
+                        await candidateService.updateRequisitionStatusOfCandidateAsPending(application.candidateID,email);
+                    }
                     if (!updatedApplication) return res.error("Error in updating Application", null, 'AP-RO-13', 500);
                     if (status === applicationStatus.JOINED) {
                         const requisitionId = application?.requisitionID ?? "";
@@ -132,7 +155,7 @@ function application() {
                         if (!updateRequisition) {
                             return res.error("Error in updating Requisition", null, 'AP-RO-15', 500);
                         }
-                        const updateOtherApplicantStatus = await applicationService.updateStatusToCloseForRemainingApplicant(requisitionId.toString(), applicationID);
+                        const updateOtherApplicantStatus = await applicationService.updateStatusToCloseForRemainingApplicant(requisitionId.toString(), applicationID,email);
 
                         if (!updateOtherApplicantStatus) return res.error('Unable to cancel the remaining applicant', null, 'AR-OS-4', 500);
 
@@ -194,7 +217,8 @@ function application() {
                 if(userDetails?.email===email){
                     return res.success("Application fetched Successfully",application,200);
                 }
-            } else if (role === roles?.HR_RECRUITER && (requisition?.hrRecruiters ?? []).includes(email)) {
+            } else if (role === roles?.HR_RECRUITER ) {
+                // && (requisition?.hrRecruiters ?? []).includes(email)
                 return res.success("Application fetched successfully",application,200);
             } else if (role === roles?.HIRING_MANAGER && email === requisition?.hiringManager) {
                 const requisitionDetails = await requisitionService.getRequisitionById((application as any)?.requisitionID??"");
@@ -260,7 +284,8 @@ function application() {
             if(!requisitionDetails){
                 return res.error("Unable to fetch the requisition details", null, 'AP-RO-30', 500);
             }
-            if ((role === roles?.HIRING_MANAGER) || (role === roles?.HR_RECRUITER && (requisitionDetails?.hrRecruiters ?? []).includes(email)) || role === roles.HEAD_HR || role === roles.FINANCE) {
+            // && (requisitionDetails?.hrRecruiters ?? []).includes(email)
+            if ((role === roles?.HIRING_MANAGER) || (role === roles?.HR_RECRUITER ) || role === roles.HEAD_HR || role === roles.FINANCE) {
                 const interviews = await interviewService.readApplicationById(applicationId);
                 if(!interviews){
                     return res.error("Unable to read interview", null, 'AP-RO-31', 500);
@@ -333,8 +358,9 @@ function application() {
                         //update requisition status
                         const updateRequisitionResponse = await requisitionService.closedStatus(requisitionID, requisitionStatus.CLOSED);
                         if (!updateRequisitionResponse) return res.error('Unable to close the requisition', null, 'AR-OS-3', 500);
-                        const updateOtherApplicantStatus = await applicationService.updateStatusToCloseForRemainingApplicant(requisitionID.toString(), applicationID);
+                        const updateOtherApplicantStatus = await applicationService.updateStatusToCloseForRemainingApplicant(requisitionID.toString(), applicationID,user.email);
                         if (!updateOtherApplicantStatus) return res.error('Unable to cancel the remaining applicant', null, 'AR-OS-4', 500);
+
                     }
                     return res.success('Successfully updated the application details', updateApplicationResponse, 200);
                 }

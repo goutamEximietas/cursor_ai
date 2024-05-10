@@ -71,3 +71,8 @@ export const STATUS_VIEW: Record<string, string> = {
   PENDING: 'Pending',
   APPROVED: 'Approved',
 };
+
+export const candidateStatus = {
+  PENDING: 'PENDING',
+  ACTIVE:'ACTIVE'
+}

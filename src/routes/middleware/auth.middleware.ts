@@ -2,7 +2,7 @@
 import { Request, Response, NextFunction } from 'express';
 import {verifyJWTToken} from '../../utils/jwt.utils'
 import { envConfiguration } from '../../configs/env.config';
-const blackListedToken = require('../../utils/revokedTokens.utils');
+import { isTokenInvalid } from '../../utils/revokedTokens.utils';
 
 const auth = (req:Request,res:Response,next:NextFunction)=>{
     try {
@@ -10,7 +10,8 @@ const auth = (req:Request,res:Response,next:NextFunction)=>{
         if (!token) {
             return res.error('Unauthorized - Token not provided',null,'AM-A-1',401);
         }
-        if (blackListedToken.includes(token)) {
+
+        if (isTokenInvalid(token)) {
             //to check if the users are logged out. If they are, then they cannot proceed
             return res.error("Invalid Token, Already Revoked", null, 'INVALID TOKEN', 401);
         }

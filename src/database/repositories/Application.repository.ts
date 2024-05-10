@@ -13,8 +13,7 @@ import { applicationStatus } from '../../utils/constants.utils';
 import { Op } from 'sequelize';
 
 class ApplicationRepository
-  implements Repository<ApplicationAttributes, string>
-{
+  implements Repository<ApplicationAttributes, string> {
   read(): Promise<ApplicationAttributes[] | undefined> {
     throw new Error('Method not implemented.');
   }
@@ -49,7 +48,18 @@ class ApplicationRepository
     }
   }
   async closeApplications(requisitionID: string, applicationID: string) {
-    return await ApplicationModel.update(
+    // return await ApplicationModel.update(
+    //   { applicationStatus: applicationStatus.CANCELLED },
+    //   {
+    //     where: {
+    //       requisitionID: Number(requisitionID),
+    //       applicationID: {
+    //         [Op.ne]: Number(applicationID),
+    //       },
+    //     },
+    //   },
+    // );
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
       { applicationStatus: applicationStatus.CANCELLED },
       {
         where: {
@@ -58,8 +68,11 @@ class ApplicationRepository
             [Op.ne]: Number(applicationID),
           },
         },
+        returning: true, // This ensures that the updated rows are returned
       },
     );
+    return { updatedRowCount, updatedRows };
+
   }
   async create(
     entity: ApplicationAttributes,
@@ -170,6 +183,7 @@ class ApplicationRepository
     return numberOfApplications;
   }
 
+  //for reports
   async readAllApplicationsAndFeedbacksByRequisitionID(
     requisitionID: string,
   ): Promise<any> {
@@ -206,6 +220,21 @@ class ApplicationRepository
     } catch (err) {
       return [];
     }
+  }
+  async readApplicationsByRequisitionIDAndCandidateID(requisitionID:string,candidateID:string){
+    const data = await ApplicationModel.findAll({
+      where: { requisitionID: Number(requisitionID),candidateID:Number(candidateID) }
+    })
+    // console.log(data)
+    return data;
+  }
+
+  async readApplicationByRequisitionId(requisitionID: any) {
+    let applicationData = [];
+    applicationData = await ApplicationModel.findAll({
+      where: { requisitionID },
+    });
+    return applicationData;
   }
 }
 

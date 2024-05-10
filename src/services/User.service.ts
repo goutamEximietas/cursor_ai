@@ -13,6 +13,10 @@ class UserService {
   public updateUser(user:UserAttributes){
     return this.repository.update(user);
   }
+  public getAllBusinessUnitDetails(){
+    return this.repository.getAllBusinessUnitDetails();
+  }
+
 }
 
 export default UserService;

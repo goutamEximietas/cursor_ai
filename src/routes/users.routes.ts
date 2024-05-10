@@ -10,6 +10,7 @@ import { JwtPayload } from 'jsonwebtoken';
 import { DOMAIN_NAME, envMapper } from '../utils/constants.utils';
 import { IUser } from 'utils/interfaces';
 import auth from './middleware/auth.middleware';
+import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
 require('dotenv').config();
 
 const clientId = process.env.CLIENT_ID;
@@ -21,7 +22,8 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      callbackURL: '/auth/google/callback',
+      callbackURL: 'https://bifrost.stovl.co.in/xceedhire/auth/google/callback',
+      // callbackURL: '/auth/google/callback',
       scope: ['profile', 'email'],
     },
     async (
@@ -60,6 +62,7 @@ function user() {
     '/auth/google/callback',
     passport.authenticate('google', {
       prompt: 'select_account',
+      // successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
       // successRedirect: `http://localhost:5000/user/authentication`,
       // successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
       // `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
@@ -271,6 +274,24 @@ function user() {
           accessToken: accessTokenResponse?.data?.token ?? "",
           refreshToken: refreshTokenResponse?.data?.token ?? "",
         };
+        res.cookie(
+          'refreshToken',
+          refreshTokenResponse?.data?.token ?? '',
+          {
+            // httpOnly: true,
+            maxAge: 3600 * 1000 * 24 * 4, //4days
+            domain: process.env.DOMAIN_NAME,
+            secure: true,
+            // sameSite: 'strict',
+          },
+        );
+        res.cookie('accessToken', accessTokenResponse?.data?.token ?? '', {
+          // httpOnly: true,
+          maxAge: 3600 * 1000 * 24 * 4, //4days
+          domain: process.env.DOMAIN_NAME,
+          secure: true,
+          // sameSite: 'strict',
+        });
         return res.success(
           'Successfully token get generated and logged in',
           { ...tokenData },
@@ -290,6 +311,11 @@ function user() {
         let userDetails = await service.readUser(email);
         if (!userDetails) {
           throw new Error('Error while Reading user!');
+        }
+        const currentAccessToken = req?.headers?.authorization ?? '';
+        if (currentAccessToken !== '') {
+          const allTokens = getAllTokens();
+          addToken(currentAccessToken, allTokens);
         }
         // if (refreshToken !== userDetails.token) throw Error('Invalid refresh token')
         userDetails.token = null;
