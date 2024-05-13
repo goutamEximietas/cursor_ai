@@ -12,6 +12,11 @@ class ApplicationService {
   ): Promise<ApplicationAttributes | undefined> {
     return this.repository.create(entity);
   }
+  public createApplicationWithTransaction(
+    entity: ApplicationAttributes,t:any
+  ): Promise<ApplicationAttributes | undefined> {
+    return this.repository.createWithTransaction(entity,t);
+  }
   public readApplication(id: string) {
     return this.repository.readById(id);
   }

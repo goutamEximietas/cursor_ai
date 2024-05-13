@@ -11,6 +11,7 @@ const {
 import Repository from '../repository';
 import { applicationStatus } from '../../utils/constants.utils';
 import { Op } from 'sequelize';
+import { AnyPtrRecord } from 'dns';
 
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string> {
@@ -79,6 +80,20 @@ class ApplicationRepository
   ): Promise<ApplicationAttributes | undefined> {
     try {
       const response = await ApplicationModel.create(entity as any);
+      if (response) {
+        return response.toJSON() as ApplicationAttributes;
+      } else {
+        return undefined;
+      }
+    } catch (err) {
+      return undefined;
+    }
+  }
+  async createWithTransaction(
+    entity: ApplicationAttributes,t:any
+  ): Promise<ApplicationAttributes | undefined> {
+    try {
+      const response = await ApplicationModel.create(entity as any,{ transaction: t });
       if (response) {
         return response.toJSON() as ApplicationAttributes;
       } else {
@@ -235,6 +250,21 @@ class ApplicationRepository
       where: { requisitionID },
     });
     return applicationData;
+  }
+  async closeAllApplications(requisitionID: string,email:string,t:any) { //to close all the applications when requisition is cancelled
+
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { applicationStatus: applicationStatus.CANCELLED,updatedBy:email },
+      {
+        where: {
+          requisitionID: Number(requisitionID),
+        },
+        returning: true, // This ensures that the updated rows are returned
+        transaction:t,
+      },
+    );
+    return { updatedRowCount, updatedRows };
+
   }
 }
 

@@ -112,7 +112,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     status: string,
   ): Promise<IRequisition | undefined | string> {
     return Requisition.update(
-      { requisitionStatus: status },
+      { requisitionStatus: status,terminationReason:"A candidate has been selected" },
       { where: { requisitionID } },
     );
   }
@@ -218,7 +218,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     hrRecruiters: string[],
     email: string
   ): Promise<IRequisition | string | undefined> {  
-    if (requisitionToUpdate.requisitionStatus===requisitionStatus.REJECTED || requisitionToUpdate.requisitionStatus===requisitionStatus.CLOSED){
+    if (requisitionToUpdate.requisitionStatus===requisitionStatus.REJECTED || requisitionToUpdate.requisitionStatus===requisitionStatus.CLOSED || requisitionToUpdate.requisitionStatus===requisitionStatus.CANCELLED){
       return Promise.resolve('HR recruiter cannot be assigned')
     }
     requisitionToUpdate.hrRecruiters = hrRecruiters;
@@ -335,7 +335,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async getRequisitionByBusinessUnits(businessUnit:string){
     const requisitionDetailsOfBu=await Requisition.findAll({
       where: {businessUnit,isRequisitionDeleted: false,},
-      // attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]
+      // attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]fffff
     });
     return requisitionDetailsOfBu
   }
@@ -353,6 +353,21 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return requisitionsByEmail;
   }
 
+  async cancelRequisition(
+    requisitionID: string,
+    reason: string,email:string,t:any
+  ): Promise<IRequisition | undefined | string> {
+    console.log({requisitionID,reason})
+    const [affectedRowCount, affectedRows] = await Requisition.update(
+      { requisitionStatus:"CANCELLED",terminationReason:reason,updatedBy:email },
+      { where: { requisitionID:Number(requisitionID) } ,
+      returning: true, transaction: t,},
+    );
+    if (affectedRowCount == 0) {
+      return Promise.resolve('Unable to cancel requisition');
+    }
+    return affectedRows;
+  }
   
 }
 

@@ -9,9 +9,14 @@ import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { Op } from 'sequelize';
 import UserRepository from '../database/repositories/UserRepository';
 import { UserAttributes } from 'database/models/User.models';
+import ApplicationRepository from '../database/repositories/Application.repository';
+import { CandidateRepository } from '../database/repositories/Candidate.repository';
+import { statusSchema } from 'validations/requisition.validations';
 class RequisitionService {
   private repository: RequisitionRepository = new RequisitionRepository();
   private userRepository: UserRepository = new UserRepository();
+  private applicationRepository: ApplicationRepository = new ApplicationRepository();
+  private candidateRepository:CandidateRepository = new CandidateRepository();
 
   public getRequisitionById(
     requisitionID: string,
@@ -26,11 +31,16 @@ class RequisitionService {
     message: string,
   ): Promise<string | IRequisition | undefined> {
     const requisitionToUpdate = await this.repository.readById(requisitionID);
+    if (!requisitionToUpdate) {
+      return undefined;
+    }
     const businessUnit = requisitionToUpdate?.businessUnit ?? '';
     const buDetails = await this.getEmailAndNameOfBU(businessUnit);
     const { email: buEmail } = buDetails as UserAttributes;
-    if (!requisitionToUpdate) {
-      return undefined;
+
+    // console.log({requisitionToUpdate})
+    if(requisitionToUpdate.requisitionStatus===requisitionStatus.CANCELLED){
+      return Promise.resolve('Requisition is already cancelled');
     }
     if (status === approvalStatus.REJECTED) {
       if (role === roles.HEAD_HR) {
@@ -391,6 +401,10 @@ else{
     if (!requisitionToUpdate) {
       return undefined;
     }
+    if(requisitionToUpdate?.hrRecruiters){
+      // console.log(requisitionToUpdate.hrRecruiters)
+      return "HR Recruiters already assigned"
+    }
     return this.repository.assignHrRecruiterOnApprovingRequisition(requisitionToUpdate, hrRecruiters, email);
   }
   public getDetails(role: string) {
@@ -446,6 +460,43 @@ else{
         isRequisitionDeleted: false,
       }     
       return this.repository.getNumberOfRequisitionsForHrRecruiter(where) 
+    }
+  }
+
+  public async cancelRequisition(requisitionID:string,reason:string,email:string,role:string,t:any){
+    try{
+      const response = await this.repository.readById(requisitionID);
+      // console.log(response)
+      if(response){
+      
+        if(role===roles?.HIRING_MANAGER && response?.hiringManager!==email){
+          throw { statusCode: 403, message: 'Unauthorized' };
+        }
+        // if(role===roles?.HR_RECRUITER && !([...response?.hrRecruiters ?? []].includes(email))){
+        //   throw { statusCode: 403, message: 'Unauthorized' };
+        // }
+        if(response.requisitionStatus===requisitionStatus.CANCELLED){
+          throw {statusCode: 409, message: 'Requisition has already been cancelled'}
+        }
+      }
+      else{
+        throw { statusCode: 500, message: 'Requisition with this id not found' };
+      }
+
+      const cancelledRequisition = await this.repository.cancelRequisition(requisitionID,reason,email,t);
+
+      // if(1===1){
+      // throw {statusCode:200,message:"something"}
+      // }
+      const {updatedRows} =await this.applicationRepository.closeAllApplications(requisitionID,email,t);
+      // console.log({updatedRows})
+      const candidateIds:Array<number> = updatedRows?.map((row:any) =>row?.dataValues?.candidateID);
+      // console.log({candidateIds})
+      const res = await this.candidateRepository.updateCandidateStatusWithTransaction(candidateIds,email,t);
+      // console.log({res})
+      return cancelledRequisition;
+    }catch(error){
+      throw error;
     }
   }
 }

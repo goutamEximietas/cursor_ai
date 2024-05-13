@@ -21,7 +21,7 @@ export const requisitionStatus = {
   ACTIVE: 'ACTIVE',
   CLOSED: 'CLOSED',
   REJECTED: 'REJECTED',
-  // CANCELLED: 'CANCELLED'
+  CANCELLED: 'CANCELLED',
 };
 
 

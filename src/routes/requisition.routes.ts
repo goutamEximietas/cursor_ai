@@ -4,6 +4,7 @@ import RequisitionService from '../services/Requisition.service';
 import { headHRApprovalSchema, statusSchema } from '../validations/requisition.validations';
 import {
   requisitionSchema, emailSchema, requisitionSchemaUpdate,
+  closeSchema,
 } from '../validations/requisitions.validations';
 import { approvalStatus, roles } from '../utils/constants.utils';
 import { sendEmails } from '../utils/sendMail.utils';
@@ -14,6 +15,7 @@ import {
 } from '../utils/aws.utils';
 import ApplicationService from '../services/Application.service';
 import { envConfiguration } from '../configs/env.config';
+const { sequelize } =require('../../models/index');
 
 function requisition() {
   const router = Router();
@@ -170,6 +172,7 @@ function requisition() {
         minExperience,
         maxExperience,
         requisitionStory,
+        designation,
       } = value ?? {
         jobDescriptionFileKey: { key: '', type: '' },
         band: '',
@@ -183,6 +186,7 @@ function requisition() {
         location: '',
         minExperience: 0,
         maxExperience: 0,
+        designation:"",
       };
       let { hiringManager } = value ?? { hiringManager: '' };
 
@@ -203,7 +207,7 @@ function requisition() {
         hiringManager,
         band,
         grade,
-        title,
+        title:title??designation,
         skills,
         businessUnit,
         panelists,
@@ -217,6 +221,7 @@ function requisition() {
         createdBy: email,
         updatedBy: email,
         requisitionStory,
+        designation,
       };
 
       if (role === roles.BU_OWNER) {
@@ -346,7 +351,8 @@ function requisition() {
             maxExperience,
             hiringManager,
             hrRecruiters,
-            requisitionStory
+            requisitionStory,
+            designation
           } = value ?? {
             jobDescriptionFileKey: { key: '', type: '' },
             band: '',
@@ -362,6 +368,7 @@ function requisition() {
               hiringManager: null,
               hrRecruiters: null,
               requisitionStory: null,
+              designation:""
             };
           const requisitionObject = {
             jobDescriptionFileKey,
@@ -378,7 +385,8 @@ function requisition() {
             hiringManager,
             hrRecruiters,
             updatedBy: email,
-            requisitionStory
+            requisitionStory,
+            designation,
           };
           if (role === roles.HIRING_MANAGER)
             requisitionObject.hiringManager = email
@@ -427,11 +435,11 @@ function requisition() {
         return res.error(
           'The request body is invalid or missing required fields',
           errorData,
-          'REQUISITION-PUT',
-          400,
+          'REQUISITION-PUT',   
+          400,  
         );
       }
-      const { jobDescriptionFileKey, band, grade, title, skills, panelists, interviewRounds, location, minExperience, maxExperience, requisitionStory } = value ?? { jobDescriptionFileKey: { key: "", type: "" }, band: "", grade: "", title: "", skills: [], businessUnit: "", panelists: [], interviewRounds: [], location: "", minExperience: 0, maxExperience: 0, requisitionStory: "" };
+      const { jobDescriptionFileKey, band, grade, title, skills, panelists, interviewRounds, location, minExperience, maxExperience, requisitionStory,designation } = value ?? { jobDescriptionFileKey: { key: "", type: "" }, band: "", grade: "", title: "", skills: [], businessUnit: "", panelists: [], interviewRounds: [], location: "", minExperience: 0, maxExperience: 0, requisitionStory: "" ,designation:""};
       const requisitionObject = {
         jobDescriptionFileKey,
         band,
@@ -445,6 +453,7 @@ function requisition() {
         maxExperience,
         updatedBy: email,
         requisitionStory,
+        designation,
       };
       const response: IRequisition | string = await service.updateAllByID(requisitionID, requisitionObject)
       if (typeof response === 'string') {
@@ -516,7 +525,36 @@ function requisition() {
       next(err)
     }
   })
-
+  router.patch("/:requisitionID/cancel",async (req:Request,res:Response,next:NextFunction)=>{ //to close a requisition with reason
+    const t = await sequelize.transaction();
+    try{
+      const user: any = req?.user ?? '';
+      const email: string = user?.email ?? '';
+      const role = user?.role ?? '';
+      if(role===roles.PANELIST || role===roles.HR_RECRUITER){
+        throw { statusCode: 403, message: 'Forbidden to access this route' };
+      }
+      const requisitionID:string = req?.params?.requisitionID??"";
+      const { error, value } = closeSchema.validate(req?.body); //joi validations for userInput
+      if (error) {
+        const errorData = error.details.map((detail) => detail.message);
+        return res.error(
+          'The request body is invalid or missing required fields',
+          errorData,
+          'REQUISITION-CLOSE-1',
+          400,
+        );
+      } 
+      const {reason} = value?? {reason:''}
+      const response = await service.cancelRequisition(requisitionID,reason,email,role,t);
+      // console.log(response);
+      await t.commit();
+      return res.success("Requisition cancelled succesfully",response)
+    }catch(error){
+      await t.rollback();
+      next(error)
+    }
+  })
   return router;
 }
 

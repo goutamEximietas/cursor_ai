@@ -27,6 +27,8 @@ interface RequisitionAttributes {
   rejectionMessage: any | null;
   createdBy: string;
   updatedBy: string;
+  designation:string;
+  terminationReason:string;
 }
 
 module.exports = (sequelize: Sequelize, DataTypes:any) => {
@@ -113,6 +115,7 @@ module.exports = (sequelize: Sequelize, DataTypes:any) => {
           'ACTIVE',
           'CLOSED',
           'REJECTED',
+          'CANCELLED',
         ),
         allowNull: false,
         defaultValue: 'PENDING',
@@ -145,6 +148,15 @@ module.exports = (sequelize: Sequelize, DataTypes:any) => {
         type: DataTypes.JSON,
         allowNull: true,
         defaultValue: null,
+      },
+      designation:{
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      terminationReason:{
+        type:DataTypes.STRING,
+        allowNull:true,
+        defaultValue:null,
       },
       createdBy: {
         type: DataTypes.STRING,

@@ -4,7 +4,7 @@ import { ICandidates } from '../database/models/Candidates.models';
 import { candidateSchema } from '../validations/candidate.validations';
 import auth from './middleware/auth.middleware';
 import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
-import { applicationStatus, candidateStatus } from '../utils/constants.utils';
+import { applicationStatus, candidateStatus, requisitionStatus } from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
 import RequisitionService from '../services/Requisition.service';
 import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
@@ -84,9 +84,10 @@ function candidate() {
     '/orchestrate',
     auth,
     async (req: Request, res: Response, next: NextFunction) => {
-      const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      // const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
 
       try {
+        await sequelize.transaction( async(t:any)=>{
         const createdBy = (req as any)?.user?.email ?? '';
         const updatedBy = createdBy;
 
@@ -146,14 +147,14 @@ function candidate() {
         };
 
         const candidateResponse =
-          await candidateService.createCandidate(candidateData);
+          await candidateService.createCandidateWithTransaction(candidateData,t);
 
         if (!candidateResponse) {
           throw Error('Error while creating Candidate profile');
         }
         if (!requisitionID) {
           // If requisitionID is not provided, create only candidate
-          await t.commit(); // Commit the transaction if everything is successful
+          // await t.commit(); // Commit the transaction if everything is successful
           return res.success(
             'Candidate added successfully!',
             candidateResponse,
@@ -168,6 +169,9 @@ function candidate() {
           const requisitionTitle = getInterviewRoundsDetails?.title ?? '';
           const interviewRounds =
             getInterviewRoundsDetails?.interviewRounds ?? [];
+            if(getInterviewRoundsDetails?.requisitionStatus!==requisitionStatus.ACTIVE){
+              throw{statusCode:500,message:"Application cannot be created at this state"}
+            }
           // const candidateEmail = candidateDetails.email;
           const candidateID = candidateResponse.candidateID;
           const applicationData = {
@@ -190,14 +194,14 @@ function candidate() {
             updatedBy: createdBy,
           };
 
-          const applicationResponse = await applicationService.createApplication(applicationData as any);
+          const applicationResponse = await applicationService.createApplicationWithTransaction(applicationData as any,t);
           
           if (!applicationResponse) {
             throw Error('Error in creating the application');
           }
           // const updatedCandidateDetails = await candidateService.updateRequisitionsOfCandidate(candidateID as any,requisitionID)
           // console.log(updatedCandidateDetails)
-          await t.commit(); // Commit the transaction if everything is successful
+          // await t.commit(); // Commit the transaction if everything is successful
           const getHiringMangerName = await requisitionService.getDetailsOfHiringManager(hiringManagerEmail);
           const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: applicationResponse, requisitionTitle, hiringMangerName: getHiringMangerName })
           const emailSubject = 'New application screening details'
@@ -213,8 +217,8 @@ function candidate() {
             201,
           );
         }
-      } catch (error) {
-        await t.rollback(); // Rollback the transaction if there is an error
+      })} catch (error) {
+        // await t.rollback(); // Rollback the transaction if there is an error
         next(error);
       }
     },

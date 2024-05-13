@@ -9,7 +9,7 @@ export const requisitionSchema = Joi.object({ //validating the request fields of
   hiringManager: Joi.string().email({ tlds: { allow: false } }).optional(),
   band: Joi.string().required(),
   grade: Joi.string().required(),
-  title: Joi.string().required(),
+  title: Joi.string(),
   skills: Joi.array().items(Joi.string()),
   businessUnit: Joi.string().required(),
   minExperience:Joi.number().required(),
@@ -20,6 +20,7 @@ export const requisitionSchema = Joi.object({ //validating the request fields of
   ),
   interviewRounds: Joi.array().items(Joi.string()),
   location: Joi.array().items(Joi.string()),
+  designation:Joi.string().required(),
   });
 export const requisitionSchemaUpdate = Joi.object({ //validating the request fields of the requisition schema
   jobDescriptionFileKey: Joi.object({
@@ -54,3 +55,7 @@ export const emailSchema = Joi.object({
     Joi.string().email({ tlds: { allow: false } }).required()
   ),
   })
+
+export const closeSchema = Joi.object({
+  reason: Joi.string().required()
+})

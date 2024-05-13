@@ -51,6 +51,10 @@ export class CandidateRepository implements Repository<ICandidates, string>{
     const newCandidate = await Candidates.create(entity);
     return newCandidate as ICandidates;
   }
+  async createWithTransaction(entity: any,t:any): Promise<ICandidates> {
+    const newCandidate = await Candidates.create(entity,{ transaction: t });
+    return newCandidate as ICandidates;
+  }
   update(entity: ICandidates): Promise<ICandidates> {
     throw new Error('Method not implemented.');
   }
@@ -188,6 +192,30 @@ async updateCandidateStatus(candidateIDs:Array<number>, email:string) {
             [Op.in]: candidateIDs.map((id:any) => Number(id))
           }
         }
+      }
+    );
+    return res;
+  } catch (error) {
+    // Handle error
+    console.error("Error occurred while updating candidate status:", error);
+    throw error;
+  }
+}
+async updateCandidateStatusWithTransaction(candidateIDs:Array<number>, email:string,t:any) {
+  try {
+    // console.log({candidateIDs});
+    const res = await Candidates.update(
+      {
+        candidateStatus: candidateStatus.PENDING,
+        updatedBy: email
+      },
+      {
+        where: {
+          candidateID: {
+            [Op.in]: candidateIDs.map((id:any) => Number(id))
+          }
+        },
+        transaction: t
       }
     );
     return res;
