@@ -21,6 +21,8 @@ export const requisitionSchema = Joi.object({ //validating the request fields of
   interviewRounds: Joi.array().items(Joi.string()),
   location: Joi.array().items(Joi.string()),
   designation:Joi.string().required(),
+  client:Joi.string().required(),
+  project:Joi.string().required(),
   });
 export const requisitionSchemaUpdate = Joi.object({ //validating the request fields of the requisition schema
   jobDescriptionFileKey: Joi.object({
@@ -42,6 +44,9 @@ export const requisitionSchemaUpdate = Joi.object({ //validating the request fie
   ),
   interviewRounds: Joi.array().items(Joi.string()),
   location: Joi.array().items(Joi.string()),
+  designation:Joi.string().required(),
+  client:Joi.string().required(),
+  project:Joi.string().required(),
 });
 
   export const updateRequisitionSchema = Joi.object({ //validating the request fields of the requisition schema

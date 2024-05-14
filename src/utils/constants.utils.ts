@@ -44,6 +44,10 @@ export const feedbackStatus = {
   REJECTED: 'REJECTED',
 }
 
+export const clientStatus={
+  ACTIVE:"ACTIVE",
+  INACTIVE:"INACTIVE"
+}
 
 export const envMapper: { [key: string]: string } = {
   development: 'dev',

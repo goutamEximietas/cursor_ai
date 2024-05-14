@@ -11,7 +11,6 @@ const {
 import Repository from '../repository';
 import { applicationStatus } from '../../utils/constants.utils';
 import { Op } from 'sequelize';
-import { AnyPtrRecord } from 'dns';
 
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string> {

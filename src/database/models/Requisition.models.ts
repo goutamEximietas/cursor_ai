@@ -47,8 +47,10 @@ export interface IRequisition {
   numberOfApplications?:Number;
   designation?: string;
   terminationReason?: string;
+  client?:string;
+  project?:string;
   createdAt?: Date;
-  updatedAt?: Date
+  updatedAt?: Date;
   createdBy?: string;
   updatedBy?: string;
   

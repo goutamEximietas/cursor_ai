@@ -7,10 +7,6 @@
   },
   "servers": [
     {
-      "url": "https://virtserver.swaggerhub.com/Debasis Das/xceedHire/1.0.0",
-      "description": "SwaggerHub API Auto Mocking"
-    },
-    {
       "url": "https://bifrost.stovl.co.in/xceedhire/",
       "description": "Development server"
     },
@@ -551,6 +547,63 @@
         ]
       }
     },
+    "/master/clientDetails": {
+      "get": {
+        "tags": [
+          "master"
+        ],
+        "summary": "Fetch all the projects and clients",
+        "description": "this route is used to get all the projects and clients",
+        "responses": {
+          "200": {
+            "description": "Client details fetched succesfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Client details fetched succesfully",
+                  "data": [
+                    {
+                      "client": "abc company",
+                      "projects": [
+                        "xyz project"
+                      ],
+                      "clientStatus": "ACTIVE"
+                    },
+                    {
+                      "client": "xyz company",
+                      "projects": [
+                        "xyz project",
+                        "demo project",
+                        "demo project2"
+                      ],
+                      "clientStatus": "ACTIVE"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
     "/auth/google/callback": {
       "get": {
         "tags": [
@@ -746,45 +799,45 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Job requisition updated succesfully",
+                  "message": "Job requisition updated successfully",
                   "data": {
-                    "requisitionID": 1,
                     "jobDescriptionFileKey": {
-                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                      "key": "string",
                       "type": "application/pdf"
                     },
-                    "band": "Band 5",
-                    "grade": "G10",
-                    "title": "Chief Architect",
+                    "requisitionID": 65,
+                    "band": "st",
+                    "grade": "string",
+                    "title": "string",
                     "skills": [
-                      "Java",
-                      "Spring Boot"
+                      "string"
                     ],
-                    "businessUnit": "IT",
+                    "businessUnit": "Application Development",
+                    "minExperience": 0,
+                    "maxExperience": 0,
                     "panelists": [
-                      "John Doe",
-                      "Jane Smith",
-                      "Alex Johnson",
-                      "Emily Brown"
+                      "ayusman@gmail.com"
                     ],
-                    "minExperience": 5,
-                    "maxExperience": 8,
                     "interviewRounds": [
-                      "Round 1",
-                      "Round 2"
+                      "strig"
                     ],
-                    "location": "Bhubaneswar",
+                    "location": [
+                      "strng",
+                      "dsad"
+                    ],
                     "requisitionStatus": "PENDING",
                     "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "PENDING",
+                    "requisitionStory": "some story2",
                     "financeApprovalStatus": "PENDING",
-                    "hrRecruiter": "null",
-                    "rejectionMessage": "null",
                     "isRequisitionDeleted": false,
-                    "createdAt": "2024-01-30T10:00:00Z",
-                    "updatedAt": "2024-01-30T10:00:00Z",
-                    "createdBy": "admin@abc.com",
-                    "updatedBy": "admin@abc.com"
+                    "designation": "Some designation2",
+                    "client": "abc",
+                    "project": "xyz",
+                    "createdBy": "debasis.das@eximietas.design",
+                    "updatedBy": "debasis.das@eximietas.design",
+                    "createdAt": "2024-05-13T10:57:04.826Z",
+                    "updatedAt": "2024-05-13T11:07:36.607Z"
                   }
                 }
               }
@@ -877,47 +930,45 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Job requisitions created successfully",
+                  "message": "Job requisition created successfully.",
                   "data": {
-                    "success": true,
-                    "message": "Job requisition created successfully.",
-                    "data": {
-                      "jobDescriptionFileKey": {
-                        "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
-                        "type": "application/pdf"
-                      },
-                      "requisitionStatus": "PENDING",
-                      "isRequisitionDeleted": false,
-                      "requisitionID": 15,
-                      "hiringManager": "debasis.das@eximietas.design",
-                      "band": "Band 1",
-                      "grade": "G1",
-                      "title": "Software Engineer test",
-                      "skills": [
-                        "Java"
-                      ],
-                      "businessUnit": "Application Development",
-                      "panelists": [
-                        "rhitam.bhattacharya@stovl.io"
-                      ],
-                      "interviewRounds": [
-                        "L1 Technical"
-                      ],
-                      "location": [
-                        "Bhubaneswar"
-                      ],
-                      "minExperience": 1,
-                      "maxExperience": 3,
-                      "buApprovalStatus": "PENDING",
-                      "hrApprovalStatus": "PENDING",
-                      "financeApprovalStatus": "PENDING",
-                      "createdBy": "debasis.das@eximietas.design",
-                      "updatedBy": "debasis.das@eximietas.design",
-                      "requisitionStory": "Some message",
-                      "designation": "Test Leader",
-                      "updatedAt": "2024-05-08T17:22:43.159Z",
-                      "createdAt": "2024-05-08T17:22:43.159Z"
-                    }
+                    "jobDescriptionFileKey": {
+                      "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
+                      "type": "application/pdf"
+                    },
+                    "requisitionStatus": "PENDING",
+                    "isRequisitionDeleted": false,
+                    "requisitionID": 67,
+                    "hiringManager": "debasis.das@eximietas.design",
+                    "band": "Band 1",
+                    "grade": "G1",
+                    "title": "Software Engineer test",
+                    "skills": [
+                      "Java"
+                    ],
+                    "businessUnit": "Application Development",
+                    "panelists": [
+                      "rhitam.bhattacharya@stovl.io"
+                    ],
+                    "interviewRounds": [
+                      "L1 Technical"
+                    ],
+                    "location": [
+                      "Bhubaneswar"
+                    ],
+                    "minExperience": 1,
+                    "maxExperience": 3,
+                    "buApprovalStatus": "PENDING",
+                    "hrApprovalStatus": "PENDING",
+                    "financeApprovalStatus": "PENDING",
+                    "createdBy": "debasis.das@eximietas.design",
+                    "updatedBy": "debasis.das@eximietas.design",
+                    "requisitionStory": "Some message",
+                    "designation": "Test Leader",
+                    "client": "abc company",
+                    "project": "xyz project",
+                    "updatedAt": "2024-05-13T11:02:50.200Z",
+                    "createdAt": "2024-05-13T11:02:50.200Z"
                   }
                 }
               }
@@ -1120,7 +1171,7 @@
                           "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
                           "type": "application/pdf"
                         },
-                        "requisitionID": 6,
+                        "requisitionID": 65,
                         "hiringManager": "debasis.das@eximietas.design",
                         "band": "Band 1",
                         "grade": "G1",
@@ -1136,24 +1187,30 @@
                         ],
                         "interviewRounds": [
                           "L1 Technical"
+                        ],
+                        "location": [
+                          "Bhubaneswar"
                         ],
                         "requisitionStatus": "PENDING",
                         "hrApprovalStatus": "PENDING",
                         "buApprovalStatus": "PENDING",
+                        "requisitionStory": "Some message",
                         "financeApprovalStatus": "PENDING",
                         "isRequisitionDeleted": false,
-                        "designation": "some",
+                        "designation": "Test Leader",
+                        "client": "xyz company",
+                        "project": "demp project",
                         "createdBy": "debasis.das@eximietas.design",
                         "updatedBy": "debasis.das@eximietas.design",
-                        "createdAt": "2024-05-08T10:30:10.887Z",
-                        "updatedAt": "2024-05-08T10:30:10.887Z"
+                        "createdAt": "2024-05-13T10:57:04.826Z",
+                        "updatedAt": "2024-05-13T10:57:04.826Z"
                       },
                       {
                         "jobDescriptionFileKey": {
                           "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
                           "type": "application/pdf"
                         },
-                        "requisitionID": 7,
+                        "requisitionID": 66,
                         "hiringManager": "debasis.das@eximietas.design",
                         "band": "Band 1",
                         "grade": "G1",
@@ -1170,122 +1227,64 @@
                         "interviewRounds": [
                           "L1 Technical"
                         ],
-                        "requisitionStatus": "PENDING",
-                        "hrApprovalStatus": "APPROVED",
-                        "buApprovalStatus": "PENDING",
-                        "financeApprovalStatus": "PENDING",
-                        "isRequisitionDeleted": false,
-                        "designation": "some",
-                        "createdBy": "debasis.das@eximietas.design",
-                        "updatedBy": "debasis.das@eximietas.design",
-                        "createdAt": "2024-05-08T11:44:06.177Z",
-                        "updatedAt": "2024-05-08T11:50:35.488Z"
-                      },
-                      {
-                        "jobDescriptionFileKey": {
-                          "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
-                          "type": "application/pdf"
-                        },
-                        "requisitionID": 8,
-                        "hiringManager": "debasis.das@eximietas.design",
-                        "band": "Band 1",
-                        "grade": "G1",
-                        "title": "Software Engineer test",
-                        "skills": [
-                          "Java"
-                        ],
-                        "businessUnit": "Application Development",
-                        "minExperience": 1,
-                        "maxExperience": 3,
-                        "panelists": [
-                          "rhitam.bhattacharya@stovl.io"
-                        ],
-                        "interviewRounds": [
-                          "L1 Technical"
-                        ],
-                        "requisitionStatus": "ACTIVE",
-                        "hrApprovalStatus": "APPROVED",
-                        "buApprovalStatus": "APPROVED",
-                        "financeApprovalStatus": "APPROVED",
-                        "isRequisitionDeleted": false,
-                        "designation": "some",
-                        "createdBy": "debasis.das@eximietas.design",
-                        "updatedBy": "debasis.das@eximietas.design",
-                        "createdAt": "2024-05-08T11:44:07.376Z",
-                        "updatedAt": "2024-05-08T11:46:45.683Z"
-                      },
-                      {
-                        "jobDescriptionFileKey": {
-                          "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
-                          "type": "application/pdf"
-                        },
-                        "requisitionID": 9,
-                        "hiringManager": "debasis.das@eximietas.design",
-                        "band": "Band 1",
-                        "grade": "G1",
-                        "title": "Software Engineer test",
-                        "skills": [
-                          "Java"
-                        ],
-                        "businessUnit": "Application Development",
-                        "minExperience": 1,
-                        "maxExperience": 3,
-                        "panelists": [
-                          "rhitam.bhattacharya@stovl.io"
-                        ],
-                        "interviewRounds": [
-                          "L1 Technical"
-                        ],
-                        "hrRecruiters": [
-                          "debasis.das@eximietas.design"
-                        ],
-                        "requisitionStatus": "CANCELLED",
-                        "hrApprovalStatus": "APPROVED",
-                        "buApprovalStatus": "PENDING",
-                        "financeApprovalStatus": "PENDING",
-                        "isRequisitionDeleted": false,
-                        "designation": "some",
-                        "terminationReason": "some reason",
-                        "createdBy": "debasis.das@eximietas.design",
-                        "updatedBy": "debasis.das@eximietas.design",
-                        "createdAt": "2024-05-08T11:54:27.534Z",
-                        "updatedAt": "2024-05-08T11:58:58.640Z"
-                      },
-                      {
-                        "jobDescriptionFileKey": {
-                          "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
-                          "type": "application/pdf"
-                        },
-                        "requisitionID": 10,
-                        "hiringManager": "debasis.das@eximietas.design",
-                        "band": "Band 1",
-                        "grade": "G1",
-                        "title": "Software Engineer test",
-                        "skills": [
-                          "Java"
-                        ],
-                        "businessUnit": "Application Development",
-                        "minExperience": 1,
-                        "maxExperience": 3,
-                        "panelists": [
-                          "rhitam.bhattacharya@stovl.io"
-                        ],
-                        "interviewRounds": [
-                          "L1 Technical"
+                        "location": [
+                          "Bhubaneswar"
                         ],
                         "requisitionStatus": "PENDING",
                         "hrApprovalStatus": "PENDING",
                         "buApprovalStatus": "PENDING",
+                        "requisitionStory": "Some message",
                         "financeApprovalStatus": "PENDING",
                         "isRequisitionDeleted": false,
-                        "designation": "some",
+                        "designation": "Test Leader",
+                        "client": "xyz company",
+                        "project": "demo project",
                         "createdBy": "debasis.das@eximietas.design",
                         "updatedBy": "debasis.das@eximietas.design",
-                        "createdAt": "2024-05-08T11:54:29.649Z",
-                        "updatedAt": "2024-05-08T11:54:29.649Z"
+                        "createdAt": "2024-05-13T10:57:06.813Z",
+                        "updatedAt": "2024-05-13T10:57:06.813Z"
+                      },
+                      {
+                        "jobDescriptionFileKey": {
+                          "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
+                          "type": "application/pdf"
+                        },
+                        "requisitionID": 67,
+                        "hiringManager": "debasis.das@eximietas.design",
+                        "band": "Band 1",
+                        "grade": "G1",
+                        "title": "Software Engineer test",
+                        "skills": [
+                          "Java"
+                        ],
+                        "businessUnit": "Application Development",
+                        "minExperience": 1,
+                        "maxExperience": 3,
+                        "panelists": [
+                          "rhitam.bhattacharya@stovl.io"
+                        ],
+                        "interviewRounds": [
+                          "L1 Technical"
+                        ],
+                        "location": [
+                          "Bhubaneswar"
+                        ],
+                        "requisitionStatus": "PENDING",
+                        "hrApprovalStatus": "PENDING",
+                        "buApprovalStatus": "PENDING",
+                        "requisitionStory": "Some message",
+                        "financeApprovalStatus": "PENDING",
+                        "isRequisitionDeleted": false,
+                        "designation": "Test Leader",
+                        "client": "abc company",
+                        "project": "xyz project",
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-05-13T11:02:50.200Z",
+                        "updatedAt": "2024-05-13T11:02:50.200Z"
                       }
                     ],
-                    "totalNumberOfRequisitions": 15
+                    "totalNumberOfRequisitions": 30
                   }
                 }
               }
@@ -1367,7 +1366,7 @@
                       "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
                       "type": "application/pdf"
                     },
-                    "requisitionID": 10,
+                    "requisitionID": 63,
                     "hiringManager": "debasis.das@eximietas.design",
                     "band": "Band 1",
                     "grade": "G1",
@@ -1384,16 +1383,22 @@
                     "interviewRounds": [
                       "L1 Technical"
                     ],
+                    "location": [
+                      "Bhubaneswar"
+                    ],
                     "requisitionStatus": "PENDING",
                     "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "PENDING",
+                    "requisitionStory": "Some message",
                     "financeApprovalStatus": "PENDING",
                     "isRequisitionDeleted": false,
-                    "designation": "some",
+                    "designation": "Test Leader",
+                    "client": "abc company",
+                    "project": "xyz project",
                     "createdBy": "debasis.das@eximietas.design",
                     "updatedBy": "debasis.das@eximietas.design",
-                    "createdAt": "2024-05-08T11:54:29.649Z",
-                    "updatedAt": "2024-05-08T11:54:29.649Z",
+                    "createdAt": "2024-05-13T10:56:32.100Z",
+                    "updatedAt": "2024-05-13T10:56:32.100Z",
                     "numberOfApplications": 0
                   }
                 }
@@ -1471,36 +1476,43 @@
                   "data": [
                     {
                       "jobDescriptionFileKey": {
-                        "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
+                        "key": "string",
                         "type": "application/pdf"
                       },
-                      "requisitionID": 10,
+                      "requisitionID": 65,
                       "hiringManager": "debasis.das@eximietas.design",
-                      "band": "Band 1",
-                      "grade": "G1",
-                      "title": "Software Engineer test",
+                      "band": "st",
+                      "grade": "string",
+                      "title": "string",
                       "skills": [
-                        "Java"
+                        "string"
                       ],
                       "businessUnit": "Application Development",
-                      "minExperience": 1,
-                      "maxExperience": 3,
+                      "minExperience": 0,
+                      "maxExperience": 0,
                       "panelists": [
-                        "rhitam.bhattacharya@stovl.io"
+                        "ayusman@gmail.com"
                       ],
                       "interviewRounds": [
-                        "L1 Technical"
+                        "strig"
+                      ],
+                      "location": [
+                        "strng",
+                        "dsad"
                       ],
                       "requisitionStatus": "PENDING",
                       "hrApprovalStatus": "PENDING",
                       "buApprovalStatus": "PENDING",
+                      "requisitionStory": "some story2",
                       "financeApprovalStatus": "PENDING",
                       "isRequisitionDeleted": true,
-                      "designation": "some",
+                      "designation": "Some designation2",
+                      "client": "abc",
+                      "project": "xyz",
                       "createdBy": "debasis.das@eximietas.design",
                       "updatedBy": "debasis.das@eximietas.design",
-                      "createdAt": "2024-05-08T11:54:29.649Z",
-                      "updatedAt": "2024-05-08T17:36:55.186Z"
+                      "createdAt": "2024-05-13T10:57:04.826Z",
+                      "updatedAt": "2024-05-13T11:11:35.524Z"
                     }
                   ]
                 }
@@ -1603,11 +1615,11 @@
                       "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
                       "type": "application/pdf"
                     },
-                    "requisitionID": 16,
-                    "hiringManager": "ayusman.parida@eximietas.design",
+                    "requisitionID": 66,
+                    "hiringManager": "debasis.das@eximietas.design",
                     "band": "Band 1",
                     "grade": "G1",
-                    "title": "Software 2",
+                    "title": "Software Engineer test",
                     "skills": [
                       "Java"
                     ],
@@ -1615,22 +1627,27 @@
                     "minExperience": 1,
                     "maxExperience": 3,
                     "panelists": [
-                      "divyam.prakash@eximietas.design"
+                      "rhitam.bhattacharya@stovl.io"
                     ],
                     "interviewRounds": [
-                      "L1 Techical",
-                      "L2 Technical",
-                      "HR"
+                      "L1 Technical"
                     ],
-                    "requisitionStatus": "APPROVED",
-                    "hrApprovalStatus": "APPROVED",
+                    "location": [
+                      "Bhubaneswar"
+                    ],
+                    "requisitionStatus": "PENDING",
+                    "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "APPROVED",
-                    "financeApprovalStatus": "APPROVED",
+                    "requisitionStory": "Some message",
+                    "financeApprovalStatus": "PENDING",
                     "isRequisitionDeleted": false,
+                    "designation": "Test Leader",
+                    "client": "xyz company",
+                    "project": "demo project",
                     "createdBy": "debasis.das@eximietas.design",
                     "updatedBy": "debasis.das@eximietas.design",
-                    "createdAt": "2024-04-12T05:31:33.262Z",
-                    "updatedAt": "2024-04-12T05:35:38.392Z"
+                    "createdAt": "2024-05-13T10:57:06.813Z",
+                    "updatedAt": "2024-05-13T11:12:06.324Z"
                   }
                 }
               }
@@ -1745,44 +1762,48 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Requisition status updated successfully",
+                  "message": "HR-Recruiter assigned successfully",
                   "data": {
-                    "requisitionID": 1,
-                    "jobDescription": {
-                      "key": "jobDescription/66b6f1a2-7c79-4197-ba31-93aa3fc8f0ff-1709376002747-requisition",
+                    "jobDescriptionFileKey": {
+                      "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
                       "type": "application/pdf"
                     },
-                    "band": "Band 5",
-                    "grade": "G10",
-                    "title": "Chief Architect",
+                    "requisitionID": 69,
+                    "hiringManager": "debasis.das@eximietas.design",
+                    "band": "Band 1",
+                    "grade": "G1",
+                    "title": "Software Engineer test",
                     "skills": [
-                      "Java",
-                      "Spring Boot"
+                      "Java"
                     ],
-                    "businessUnit": "IT",
+                    "businessUnit": "Application Development",
+                    "minExperience": 1,
+                    "maxExperience": 3,
                     "panelists": [
-                      "divyam.prakash@eximietas.design"
+                      "rhitam.bhattacharya@stovl.io"
                     ],
-                    "minExperience": 5,
-                    "maxExperience": 8,
                     "interviewRounds": [
-                      "Round 1",
-                      "Round 2"
+                      "L1 Technical"
                     ],
-                    "location": "Bhubaneswar",
-                    "requisitionStatus": "ACTIVE",
-                    "hrApprovalStatus": "APPROVED",
-                    "buApprovalStatus": "APPROVED",
-                    "financeApprovalStatus": "APPROVED",
+                    "location": [
+                      "Bhubaneswar"
+                    ],
                     "hrRecruiters": [
-                      "email@eximietas.design"
+                      "debasis.das@eximietas.design"
                     ],
-                    "rejectionMessage": "null",
+                    "requisitionStatus": "PENDING",
+                    "hrApprovalStatus": "APPROVED",
+                    "buApprovalStatus": "PENDING",
+                    "requisitionStory": "Some message",
+                    "financeApprovalStatus": "PENDING",
                     "isRequisitionDeleted": false,
-                    "createdAt": "2024-01-30T10:00:00Z",
-                    "updatedAt": "2024-01-30T10:00:00Z",
-                    "createdBy": "admin@abc.com",
-                    "updatedBy": "admin@abc.com"
+                    "designation": "Test Leader",
+                    "client": "abc company",
+                    "project": "xyz project",
+                    "createdBy": "debasis.das@eximietas.design",
+                    "updatedBy": "debasis.das@eximietas.design",
+                    "createdAt": "2024-05-13T11:13:31.025Z",
+                    "updatedAt": "2024-05-13T11:13:33.665Z"
                   }
                 }
               }
@@ -2135,11 +2156,11 @@
                         "key": "jobDescription/9c624392-f449-4ee7-a176-007c8bd72ba7-1710677835728-requisition",
                         "type": "application/pdf"
                       },
-                      "requisitionID": 1,
+                      "requisitionID": 66,
                       "hiringManager": "debasis.das@eximietas.design",
                       "band": "Band 1",
                       "grade": "G1",
-                      "title": "Software Engineer",
+                      "title": "Software Engineer test",
                       "skills": [
                         "Java"
                       ],
@@ -2152,20 +2173,23 @@
                       "interviewRounds": [
                         "L1 Technical"
                       ],
-                      "hrRecruiters": [
-                        "debasis.das@eximietas.design"
+                      "location": [
+                        "Bhubaneswar"
                       ],
                       "requisitionStatus": "CANCELLED",
-                      "hrApprovalStatus": "APPROVED",
+                      "hrApprovalStatus": "PENDING",
                       "buApprovalStatus": "APPROVED",
-                      "financeApprovalStatus": "APPROVED",
+                      "requisitionStory": "Some message",
+                      "financeApprovalStatus": "PENDING",
                       "isRequisitionDeleted": false,
-                      "designation": "Software Engineer",
+                      "designation": "Test Leader",
                       "terminationReason": "some reason",
+                      "client": "xyz company",
+                      "project": "demo project",
                       "createdBy": "debasis.das@eximietas.design",
                       "updatedBy": "debasis.das@eximietas.design",
-                      "createdAt": "2024-05-08T05:32:45.539Z",
-                      "updatedAt": "2024-05-08T09:10:00.691Z"
+                      "createdAt": "2024-05-13T10:57:06.813Z",
+                      "updatedAt": "2024-05-13T11:16:24.936Z"
                     }
                   ]
                 }
@@ -2178,7 +2202,11 @@
               "application/json": {
                 "example": {
                   "success": false,
-                  "message": "The request body is invalid or missing required fields"
+                  "message": "The request body is invalid or missing required fields",
+                  "data": [
+                    "\"reason\" is required"
+                  ],
+                  "code": "REQUISITION-CLOSE-1"
                 }
               }
             }
@@ -4658,10 +4686,32 @@
         }
       },
       "requisition_body": {
+        "required": [
+          "band",
+          "businessUnit",
+          "client",
+          "designation",
+          "grade",
+          "interviewRounds",
+          "jobDescriptionFileKey",
+          "location",
+          "maxExperience",
+          "minExperience",
+          "panelists",
+          "project",
+          "requisitionID",
+          "requisitionStory",
+          "skills",
+          "title"
+        ],
         "type": "object",
         "properties": {
+          "requisitionID": {
+            "type": "integer",
+            "description": "The ID of the job requisition."
+          },
           "jobDescriptionFileKey": {
-            "type": "string"
+            "$ref": "#/components/schemas/requisition_body_jobDescriptionFileKey"
           },
           "band": {
             "type": "string"
@@ -4674,6 +4724,7 @@
           },
           "skills": {
             "type": "array",
+            "description": "Skills required for the job.",
             "items": {
               "type": "string"
             }
@@ -4682,36 +4733,52 @@
             "type": "string"
           },
           "minExperience": {
-            "type": "number"
+            "type": "integer",
+            "description": "Minimum experience required for the job."
           },
           "maxExperience": {
-            "type": "number"
+            "type": "integer",
+            "description": "Maximum experience required for the job."
           },
           "panelists": {
             "type": "array",
+            "description": "Email addresses of panelists involved in the interview process.",
             "items": {
               "type": "string"
             }
           },
           "interviewRounds": {
             "type": "array",
+            "description": "Types of interview rounds for the job.",
             "items": {
               "type": "string"
             }
           },
           "location": {
-            "type": "string"
-          },
-          "hiringManager": {
-            "type": "string"
-          },
-          "hrRecruiters": {
             "type": "array",
+            "description": "Locations associated with the job.",
             "items": {
               "type": "string"
             }
+          },
+          "requisitionStory": {
+            "type": "string",
+            "description": "The story behind the job requisition."
+          },
+          "designation": {
+            "type": "string",
+            "description": "The designation of the job."
+          },
+          "client": {
+            "type": "string",
+            "description": "The client associated with the job."
+          },
+          "project": {
+            "type": "string",
+            "description": "The project associated with the job."
           }
-        }
+        },
+        "description": "Request body for creating a job requisition."
       },
       "application_body": {
         "type": "object",
@@ -5159,6 +5226,14 @@
           "requisitionStory": {
             "type": "string",
             "example": "Some message"
+          },
+          "client": {
+            "type": "string",
+            "example": "ABC company"
+          },
+          "project": {
+            "type": "string",
+            "example": "XYZ project"
           }
         }
       },
@@ -5597,6 +5672,18 @@
             "example": "application/pdf"
           }
         }
+      },
+      "requisition_body_jobDescriptionFileKey": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "description": "Information about the job description file."
       }
     },
     "securitySchemes": {

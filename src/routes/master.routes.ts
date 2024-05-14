@@ -9,11 +9,14 @@ import auth from './middleware/auth.middleware';
 // const BusinessUnit = require("../database/models/businessunit")
 const {Skills,JobDetails,BusinessUnit,Location,User} = require('../database/modelDefinitions')
 import UserService from '../services/User.service';
+import ClientService from '../services/Client.service';
+import { cli } from 'winston/lib/winston/config';
 
 
 function masterRoutes(){
     const router = Router();
-    const userService = new UserService()
+    const userService = new UserService();
+    const clientService = new ClientService();
     router.get('/skills', async (req: Request, res: Response,next:NextFunction) => {
         try {
             const skills  = await Skills.findAll() as any[];
@@ -108,7 +111,16 @@ function masterRoutes(){
             next(error)
         }
     })
-    
+
+    router.get('/clientDetails',auth,async (req:Request,res:Response,next:NextFunction)=>{ //to get all the clients and projects
+        try{
+            const clientDetails = await clientService.getAllClientsAndProjects();
+            return res.success("Client details fetched succesfully",clientDetails)
+        }catch(error){
+            next(error)
+        }
+    })
+
     return router;
 
 

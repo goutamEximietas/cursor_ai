@@ -15,12 +15,15 @@ import {
 } from '../utils/aws.utils';
 import ApplicationService from '../services/Application.service';
 import { envConfiguration } from '../configs/env.config';
+import ClientService from '../services/Client.service';
+import { IClients } from '../database/models/client';
 const { sequelize } =require('../../models/index');
 
 function requisition() {
   const router = Router();
   const service = new RequisitionService();
   const applicationService = new ApplicationService();
+  const clientService =new ClientService();
 
   router.get(
     '/createPresignedURL',
@@ -136,12 +139,14 @@ function requisition() {
   );
   router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     //to create a requisition and store it in the database
+    const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
     try {
       const user: any = req?.user ?? '';
       const email: string = user?.email ?? '';
       const role = user?.role ?? '';
 
       if (role === roles.PANELIST) {
+        await t.rollback(); // Rollback the transaction if there is an error
         return res.error(
           "You don't have access to create requisition",
           undefined,
@@ -152,6 +157,7 @@ function requisition() {
       const { error, value } = requisitionSchema.validate(req?.body); //joi validations for userInput
       if (error) {
         const errorData = error.details.map((detail) => detail.message);
+        await t.rollback(); // Rollback the transaction if there is an error
         return res.error(
           'The request body is invalid or missing required fields',
           errorData,
@@ -188,7 +194,7 @@ function requisition() {
         maxExperience: 0,
         designation:"",
       };
-      let { hiringManager } = value ?? { hiringManager: '' };
+      let { hiringManager,client,project } = value ?? { hiringManager: '', client:"",project:"" };
 
       const buDetails = await service.getEmailAndNameOfBU(businessUnit);
       const { email: buEmail } = buDetails as UserAttributes;
@@ -196,12 +202,22 @@ function requisition() {
       if (role === roles.HIRING_MANAGER) {
         hiringManager = email;
       }
-      else if (!hiringManager) return res.error(
+      else if (!hiringManager) {
+        await t.rollback(); // Rollback the transaction if there is an error
+        return res.error(
         'Missing hiring manager field',
         null,
         'REQUISITION-POST-1',
         400,
       );
+    }
+      // console.log({client,project})
+      client = client.toLowerCase();
+      project = project.toLowerCase();
+      //to get all the clients from the clients table
+      // console.log({client,project})
+
+
       const requisitionObject: Partial<IRequisition> = {
         jobDescriptionFileKey,
         hiringManager,
@@ -222,9 +238,11 @@ function requisition() {
         updatedBy: email,
         requisitionStory,
         designation,
+        client,
+        project
       };
 
-      if (role === roles.BU_OWNER) {
+      if (role === roles.BU_OWNER && buEmail===email) {
         requisitionObject.buApprovalStatus = 'APPROVED';
       }
       if (role === roles.HEAD_HR) {
@@ -239,8 +257,22 @@ function requisition() {
           requisitionObject.buApprovalStatus = 'APPROVED';
         }
       }
+      
       // console.log(requisitionObject)
-      const response: IRequisition = await service.create(requisitionObject);
+      const existingClientDetails = await clientService.readByClient(client);
+      if(existingClientDetails){
+        const projects:string[] = existingClientDetails?.projects??[];
+        if(!projects.includes(project)){
+          await clientService.addProjectToExistingClient(client,project,t);
+        }
+        
+      }else{
+        const clientInput:IClients={client,projects:[project]};
+        // console.log({clientInput})
+        await clientService.create(clientInput,t);
+      }
+
+      const response: IRequisition = await service.create(requisitionObject,t);
 
       // send Mail to the HR,BU,Finance
       const HiringManagerDetails = await service.getDetailsOfHiringManager(hiringManager);
@@ -275,12 +307,14 @@ function requisition() {
       if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
       sendEmails(emailDetails, response); //and this too
       }
+      await t.commit(); // Commit the transaction if everything is successful
       return res.success(
         'Job requisition created successfully.',
         response,
         201,
       );
     } catch (err: any) {
+      await t.rollback(); // Rollback the transaction if there is an error
       next(err);
     }
   });
@@ -321,6 +355,7 @@ function requisition() {
   router.put('/',
     async (req: Request, res: Response, next: NextFunction) => {
       //to update te details of a requisition
+      const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
       try {
         const user: any = req?.user ?? '';
         const email: string = user?.email ?? '';
@@ -330,6 +365,7 @@ function requisition() {
           const { error, value } = requisitionSchemaUpdate.validate(req?.body); //joi validations for userInput
           if (error) {
             const errorData = error.details.map((detail) => detail.message);
+            await t.rollback(); // Rollback the transaction if there is an error
             return res.error(
               'The request body is invalid or missing required fields',
               errorData,
@@ -352,7 +388,7 @@ function requisition() {
             hiringManager,
             hrRecruiters,
             requisitionStory,
-            designation
+            designation,
           } = value ?? {
             jobDescriptionFileKey: { key: '', type: '' },
             band: '',
@@ -370,6 +406,27 @@ function requisition() {
               requisitionStory: null,
               designation:""
             };
+
+            let {client,project} = value??{client:"",project:""};
+
+            client = client.toLowerCase();
+            project = project.toLowerCase();
+            // console.log({client,project})
+      
+            const existingClientDetails = await clientService.readByClient(client);
+            if(existingClientDetails){
+              const projects:string[] = existingClientDetails?.projects??[];
+              if(!projects.includes(project)){
+                await clientService.addProjectToExistingClient(client,project,t);
+              }
+              
+            }else{
+              const clientInput:IClients={client,projects:[project]};
+              // console.log({clientInput})
+              await clientService.create(clientInput,t);
+            }
+
+            
           const requisitionObject = {
             jobDescriptionFileKey,
             band,
@@ -387,18 +444,22 @@ function requisition() {
             updatedBy: email,
             requisitionStory,
             designation,
+            client,
+            project
           };
           if (role === roles.HIRING_MANAGER)
             requisitionObject.hiringManager = email
 
           const response: IRequisition | string = await service.updateByID(
             requisitionID,
-            requisitionObject, email,
+            requisitionObject, email,t
           );
 
           if (typeof response === 'string') {
+            await t.rollback(); // Rollback the transaction if there is an error
             return res.success(response, {});
           }
+          await t.commit(); // Commit the transaction if everything is successful
           return res.success(
             'Job requisition updated successfully',
             response,
@@ -406,6 +467,7 @@ function requisition() {
           );
         }
         else {
+          await t.rollback(); // Rollback the transaction if there is an error
           return res.error(
             'You do not have access to update requisition',
             undefined,
@@ -414,6 +476,7 @@ function requisition() {
           );
         }
       } catch (err: any) {
+        await t.rollback(); // Rollback the transaction if there is an error
         next(err);
       }
     },
@@ -421,17 +484,20 @@ function requisition() {
 
   //Api for updating all the details by everyone except panelist
   router.put("/all/:requisitionID", async (req: Request, res: Response, next: NextFunction) => {//to update te details of a requisition
+    const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
     try {
       const user: any = req?.user ?? "";
       const email: string = user?.email ?? "";
       const role = user?.role ?? "";
       const requisitionID: string = req?.params?.requisitionID ?? "";
       if (role === roles.PANELIST) {
+        await t.rollback(); // Rollback the transaction if there is an error
         return res.error("You do not have access to update requisition", undefined, undefined, 403)
       }
       const { error, value } = requisitionSchema.validate(req?.body); //joi validations for userInput
       if (error) {
         const errorData = error.details.map((detail) => detail.message);
+        await t.rollback(); // Rollback the transaction if there is an error
         return res.error(
           'The request body is invalid or missing required fields',
           errorData,
@@ -440,6 +506,26 @@ function requisition() {
         );
       }
       const { jobDescriptionFileKey, band, grade, title, skills, panelists, interviewRounds, location, minExperience, maxExperience, requisitionStory,designation } = value ?? { jobDescriptionFileKey: { key: "", type: "" }, band: "", grade: "", title: "", skills: [], businessUnit: "", panelists: [], interviewRounds: [], location: "", minExperience: 0, maxExperience: 0, requisitionStory: "" ,designation:""};
+
+      let {client,project} = value??{client:"",project:""};
+
+      client = client.toLowerCase();
+      project = project.toLowerCase();
+      // console.log({client,project})
+
+      const existingClientDetails = await clientService.readByClient(client);
+      if(existingClientDetails){
+        const projects:string[] = existingClientDetails?.projects??[];
+        if(!projects.includes(project)){
+          await clientService.addProjectToExistingClient(client,project,t);
+        }
+        
+      }else{
+        const clientInput:IClients={client,projects:[project]};
+        // console.log({clientInput})
+        await clientService.create(clientInput,t);
+      }
+
       const requisitionObject = {
         jobDescriptionFileKey,
         band,
@@ -454,16 +540,22 @@ function requisition() {
         updatedBy: email,
         requisitionStory,
         designation,
+        client,
+        project
       };
-      const response: IRequisition | string = await service.updateAllByID(requisitionID, requisitionObject)
+      const response: IRequisition | string = await service.updateAllByID(requisitionID, requisitionObject,t)
       if (typeof response === 'string') {
+        await t.rollback(); // Rollback the transaction if there is an error
         return res.success(response, {});
       }
       if (Object.keys(response).length === 0) {
         return res.error("Requisition can not be update at this stage", null, 'REQUISITION-PUT', 500);
       }
+      await t.commit(); // Commit the transaction if everything is successful
+
       return res.success("Job requisition updated successfully", response, 200);
     } catch (err: any) {
+      await t.rollback(); // Rollback the transaction if there is an error
       next(err);
     }
   })
@@ -538,6 +630,7 @@ function requisition() {
       const { error, value } = closeSchema.validate(req?.body); //joi validations for userInput
       if (error) {
         const errorData = error.details.map((detail) => detail.message);
+        await t.rollback(); // Rollback the transaction if there is an error
         return res.error(
           'The request body is invalid or missing required fields',
           errorData,

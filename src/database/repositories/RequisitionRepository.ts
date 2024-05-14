@@ -34,7 +34,12 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     // return data[0]; //change it to get responses from database
   }
   async create(entity: IRequisition): Promise<IRequisition> {
-    const responseData = await Requisition.create(entity as Omit<any, string>);
+    // const responseData = await Requisition.create(entity as Omit<any, string>);
+    // return responseData as IRequisition;
+    throw new Error('Method not implemented.');
+  }
+  async createOne(entity: IRequisition,t:any): Promise<IRequisition> {
+    const responseData = await Requisition.create(entity as Omit<any, string>,{transaction:t});
     return responseData as IRequisition;
   }
   async update(entity: IRequisition): Promise<IRequisition> {
@@ -120,7 +125,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async updateByID(
     requisitionID: string,
     requisitionObject: Record<any, any>,
-    email: string,
+    email: string,t:any
   ): Promise<IRequisition | string> {
     try {
       const existingRequisition: IRequisition | null =
@@ -152,18 +157,19 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         existingRequisition.interviewRounds = requisitionObject.interviewRounds;
       }
       // Save the changes
-      await existingRequisition.save();
+      await existingRequisition.save({ transaction: t });
 
       return existingRequisition as IRequisition;
     } catch (error) {
-      console.log({ error })
-      return Promise.resolve('Error updating requisition');
+      // console.log({ error })
+      throw {statusCode:500, message:"Error updating requisition"}
+      // return Promise.resolve('Error updating requisition');
     }
   }
 
   async updateAllByID(
     requisitionID: string,
-    requisitionObject: IRequisition,
+    requisitionObject: IRequisition,t:any
     //email: string,
   ): Promise<IRequisition | string> {
     try {
@@ -357,7 +363,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     requisitionID: string,
     reason: string,email:string,t:any
   ): Promise<IRequisition | undefined | string> {
-    console.log({requisitionID,reason})
+    // console.log({requisitionID,reason})
     const [affectedRowCount, affectedRows] = await Requisition.update(
       { requisitionStatus:"CANCELLED",terminationReason:reason,updatedBy:email },
       { where: { requisitionID:Number(requisitionID) } ,

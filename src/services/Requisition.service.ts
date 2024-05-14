@@ -337,8 +337,8 @@ else{
       
     }
 
-  public async create(requisitionObject: IRequisition): Promise<IRequisition> {
-    return this.repository.create(requisitionObject);
+  public async create(requisitionObject: IRequisition,t:any): Promise<IRequisition> {
+    return this.repository.createOne(requisitionObject,t);
   }
   public async deleteByID(
     requisitionID: string,
@@ -350,20 +350,20 @@ else{
   public async updateByID(
     requisitionID: string,
     requisitionObject: IRequisition,
-    email: string,
+    email: string,t:any
   ): Promise<IRequisition | string> {
-    return this.repository.updateByID(requisitionID, requisitionObject, email);
+    return this.repository.updateByID(requisitionID, requisitionObject, email,t);
   }
 
   public async updateAllByID(
     requisitionID: string,
-    requisitionObject: IRequisition,
+    requisitionObject: IRequisition,t:any
     //email: string,
   ): Promise<IRequisition | string> {
     const data= await this.getRequisitionById(requisitionID);
     let updatedData={};
     if(data?.hrApprovalStatus===approvalStatus.PENDING&&data?.buApprovalStatus===approvalStatus.PENDING&&data?.financeApprovalStatus===approvalStatus.PENDING){
-       updatedData= await this.repository.updateAllByID(requisitionID, requisitionObject/*, email*/);
+       updatedData= await this.repository.updateAllByID(requisitionID, requisitionObject/*, email*/,t);
     }
     return updatedData;
     
