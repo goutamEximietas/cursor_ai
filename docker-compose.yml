@@ -6,6 +6,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    volumes:
+      - ./logs:/app/logs
     ports:
       - '5000:5000'
     expose: [5000]

@@ -9,3 +9,4 @@ counter.txt
 log.json
 coverage
 revokedTokens.json
+logs/
