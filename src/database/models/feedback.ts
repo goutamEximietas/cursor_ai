@@ -67,7 +67,7 @@ module.exports = (sequelize: Sequelize, DataTypes:any) => {
         },
       },
       overallRemarks: {
-        type: DataTypes.STRING,
+        type: DataTypes.TEXT,
         allowNull: false,
       },
       feedbackStatus: {
