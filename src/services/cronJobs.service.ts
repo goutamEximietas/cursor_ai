@@ -28,6 +28,7 @@ export function clearExpiredToken() {
     const envToCronTimeMapper: Record<string, string> = {
         development: "30 20 * * *",
         production: "30 3 * * *",
+        staging: "30 20 * * *",
     }
     const environment = envConfiguration?.ENVIRONMENT ?? 'development';
     cron.schedule(envToCronTimeMapper[environment], () => {
