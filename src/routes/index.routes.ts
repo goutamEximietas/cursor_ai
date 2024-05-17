@@ -1,0 +1,51 @@
+import { Application } from 'express';
+import applicationRoute from './application.routes';
+import applicationsroute from './applications.routes';
+import candidateRoute from './candidate.routes';
+import candidatesRoute from './candidates.routes';
+import feedbackRoute from './feedback.routes';
+import interviewRoute from './interview.routes';
+import interviewsRoute from './interviews.routes';
+import masterRoutes from './master.routes';
+import auth from './middleware/auth.middleware';
+import reportRoute from './reports.routes';
+import requisitionRoute from './requisition.routes';
+import requisitionsRoute from './requisitions.routes';
+import userRoute from './users.routes';
+require('dotenv').config();
+import * as swaggerDocument from '../swagger.json';
+import swaggerUi from 'swagger-ui-express';
+
+
+export function useRoutes(app: Application, initialPath: string = '/') {
+  app.use(`${initialPath}`, userRoute());
+  app.use(`${initialPath}/application`, auth, applicationRoute());
+  app.use(`${initialPath}/applications`, auth, applicationsroute());
+  app.use(`${initialPath}/requisition`, auth, requisitionRoute());
+  app.use(`${initialPath}/requisitions`, auth, requisitionsRoute());
+  app.use(`${initialPath}/candidate`, candidateRoute());
+  app.use(`${initialPath}/interview`, interviewRoute());
+  app.use(`${initialPath}/interviews`, interviewsRoute());
+  app.use(`${initialPath}/interview/feedback`, feedbackRoute());
+  app.use(`${initialPath}/reports`, auth, reportRoute());
+
+  app.use(`${initialPath}/candidates`, candidatesRoute());
+  app.use(`${initialPath}/master`, masterRoutes());
+
+  // Swagger documentation route
+  app.use(
+    `${initialPath}/api-docs`,
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerDocument),
+  );
+  // 404 Error handling
+  app.use((req, res, next) => {
+    console.log(req.originalUrl)
+    if (req.originalUrl === `${initialPath}` || req.originalUrl === `/`) {
+      res.redirect(`${initialPath}/api-docs`);
+    } else {
+      res.status(404).send('404 Page Not Found');
+    } 
+  });
+
+}
