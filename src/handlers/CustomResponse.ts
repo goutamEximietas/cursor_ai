@@ -1,4 +1,5 @@
 import { Response } from 'express';
+import logger from '../logger';
 
 export default {
   success: (res: Response) => {
@@ -12,12 +13,22 @@ export default {
     };
   },
   error: (res: Response) => {
+    const req = res?.req ?? {};
+    const apiRoute = req?.url ?? 'Cannot find request URL';
     return (
       message: string,
       data: any,
       errorCode?: string,
       status?: number,
     ) => {
+      const errStatus = status || 500;
+      const errMsg = message || 'Something went wrong';
+      logger.error({
+        message: `${errMsg} - Route: ${apiRoute}`,
+        method: req?.method ?? 'Cannot find method name',
+        code: errorCode ?? 'Custom error response has not been made for this error',
+        statusCode: errStatus,
+      });
       const response = res.status(status ?? 500).json({
         success: false,
         message: message,
