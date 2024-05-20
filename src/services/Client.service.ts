@@ -18,7 +18,7 @@ class ClientService {
   //     throw error;
   //   }
   // }
-  public async create(entity: IClients,t:any): Promise<IClients | undefined> {
+  public async create(entity: IClients,transaction:any): Promise<IClients | undefined> {
     //to create a client and project
     try {
       const existingClient = await this.repository.readByClient(
@@ -27,12 +27,12 @@ class ClientService {
       if (existingClient) {
         throw new Error('Client already exist');
       }
-      return this.repository.createOne(entity,t);
+      return this.repository.createOne(entity,transaction);
     } catch (error) {
       throw error;
     }
   }
-  public async addProjectToExistingClient(client: string, project: string,t:any) {
+  public async addProjectToExistingClient(client: string, project: string,transaction:any) {
     // return this.repository.addProjectToClient(project,client)
     try {
       let clientRecord = await this.repository.getAllProjectsOfClient(client);
@@ -49,7 +49,7 @@ class ClientService {
         updatedResponse = await this.repository.updateOne({
           client,
           projectsOfClient,
-        },t);
+        },transaction);
       } else {
         throw new Error(`Project already exist in this client`);
       }

@@ -87,7 +87,7 @@ function candidate() {
       // const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
 
       try {
-        await sequelize.transaction( async(t:any)=>{
+        await sequelize.transaction( async(transaction:any)=>{
         const createdBy = (req as any)?.user?.email ?? '';
         const updatedBy = createdBy;
 
@@ -147,7 +147,7 @@ function candidate() {
         };
 
         const candidateResponse =
-          await candidateService.createCandidateWithTransaction(candidateData,t);
+          await candidateService.createCandidateWithTransaction(candidateData,transaction);
 
         if (!candidateResponse) {
           throw Error('Error while creating Candidate profile');
@@ -194,7 +194,7 @@ function candidate() {
             updatedBy: createdBy,
           };
 
-          const applicationResponse = await applicationService.createApplicationWithTransaction(applicationData as any,t);
+          const applicationResponse = await applicationService.createApplicationWithTransaction(applicationData as any,transaction);
           
           if (!applicationResponse) {
             throw Error('Error in creating the application');

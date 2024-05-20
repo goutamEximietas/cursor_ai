@@ -51,8 +51,8 @@ export class CandidateRepository implements Repository<ICandidates, string>{
     const newCandidate = await Candidates.create(entity);
     return newCandidate as ICandidates;
   }
-  async createWithTransaction(entity: any,t:any): Promise<ICandidates> {
-    const newCandidate = await Candidates.create(entity,{ transaction: t });
+  async createWithTransaction(entity: any,transaction:any): Promise<ICandidates> {
+    const newCandidate = await Candidates.create(entity,{ transaction: transaction });
     return newCandidate as ICandidates;
   }
   update(entity: ICandidates): Promise<ICandidates> {
@@ -201,7 +201,7 @@ async updateCandidateStatus(candidateIDs:Array<number>, email:string) {
     throw error;
   }
 }
-async updateCandidateStatusWithTransaction(candidateIDs:Array<number>, email:string,t:any) {
+async updateCandidateStatusWithTransaction(candidateIDs:Array<number>, email:string,transaction:any) {
   try {
     // console.log({candidateIDs});
     const res = await Candidates.update(
@@ -215,7 +215,7 @@ async updateCandidateStatusWithTransaction(candidateIDs:Array<number>, email:str
             [Op.in]: candidateIDs.map((id:any) => Number(id))
           }
         },
-        transaction: t
+        transaction: transaction
       }
     );
     return res;

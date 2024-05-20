@@ -398,3 +398,14 @@ function getDaysDifference(createdAt: any) {
 
     return daysDifference;
 }
+
+
+const capitalizeFirstLetter = (sentence: string) => sentence.replace(/\b\w/g, c => c.toUpperCase());
+
+export function getPanelistName(email: string) {
+  if (!email) {
+    return "--";
+  }
+  const [first, last] = email.split("@");
+  return first.includes('.') ? capitalizeFirstLetter(first.split(".").join(" ")) : capitalizeFirstLetter(first);
+}

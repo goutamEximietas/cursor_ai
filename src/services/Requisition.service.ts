@@ -337,8 +337,8 @@ else{
       
     }
 
-  public async create(requisitionObject: IRequisition,t:any): Promise<IRequisition> {
-    return this.repository.createOne(requisitionObject,t);
+  public async create(requisitionObject: IRequisition,transaction:any): Promise<IRequisition> {
+    return this.repository.createOne(requisitionObject,transaction);
   }
   public async deleteByID(
     requisitionID: string,
@@ -350,20 +350,20 @@ else{
   public async updateByID(
     requisitionID: string,
     requisitionObject: IRequisition,
-    email: string,t:any
+    email: string,transaction:any
   ): Promise<IRequisition | string> {
-    return this.repository.updateByID(requisitionID, requisitionObject, email,t);
+    return this.repository.updateByID(requisitionID, requisitionObject, email,transaction);
   }
 
   public async updateAllByID(
     requisitionID: string,
-    requisitionObject: IRequisition,t:any
+    requisitionObject: IRequisition,transaction:any
     //email: string,
   ): Promise<IRequisition | string> {
     const data= await this.getRequisitionById(requisitionID);
     let updatedData={};
     if(data?.hrApprovalStatus===approvalStatus.PENDING&&data?.buApprovalStatus===approvalStatus.PENDING&&data?.financeApprovalStatus===approvalStatus.PENDING){
-       updatedData= await this.repository.updateAllByID(requisitionID, requisitionObject/*, email*/,t);
+       updatedData= await this.repository.updateAllByID(requisitionID, requisitionObject/*, email*/,transaction);
     }
     return updatedData;
     
@@ -463,7 +463,7 @@ else{
     }
   }
 
-  public async cancelRequisition(requisitionID:string,reason:string,email:string,role:string,t:any){
+  public async cancelRequisition(requisitionID:string,reason:string,email:string,role:string,transaction:any){
     try{
       const response = await this.repository.readById(requisitionID);
       // console.log(response)
@@ -483,16 +483,16 @@ else{
         throw { statusCode: 500, message: 'Requisition with this id not found' };
       }
 
-      const cancelledRequisition = await this.repository.cancelRequisition(requisitionID,reason,email,t);
+      const cancelledRequisition = await this.repository.cancelRequisition(requisitionID,reason,email,transaction);
 
       // if(1===1){
       // throw {statusCode:200,message:"something"}
       // }
-      const {updatedRows} =await this.applicationRepository.closeAllApplications(requisitionID,email,t);
+      const {updatedRows} =await this.applicationRepository.closeAllApplications(requisitionID,email,transaction);
       // console.log({updatedRows})
       const candidateIds:Array<number> = updatedRows?.map((row:any) =>row?.dataValues?.candidateID);
       // console.log({candidateIds})
-      const res = await this.candidateRepository.updateCandidateStatusWithTransaction(candidateIds,email,t);
+      const res = await this.candidateRepository.updateCandidateStatusWithTransaction(candidateIds,email,transaction);
       // console.log({res})
       return cancelledRequisition;
     }catch(error){

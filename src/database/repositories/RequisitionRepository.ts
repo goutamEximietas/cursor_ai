@@ -38,8 +38,8 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     // return responseData as IRequisition;
     throw new Error('Method not implemented.');
   }
-  async createOne(entity: IRequisition,t:any): Promise<IRequisition> {
-    const responseData = await Requisition.create(entity as Omit<any, string>,{transaction:t});
+  async createOne(entity: IRequisition,transaction:any): Promise<IRequisition> {
+    const responseData = await Requisition.create(entity as Omit<any, string>,{transaction:transaction});
     return responseData as IRequisition;
   }
   async update(entity: IRequisition): Promise<IRequisition> {
@@ -125,7 +125,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async updateByID(
     requisitionID: string,
     requisitionObject: Record<any, any>,
-    email: string,t:any
+    email: string,transaction:any
   ): Promise<IRequisition | string> {
     try {
       const existingRequisition: IRequisition | null =
@@ -157,7 +157,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         existingRequisition.interviewRounds = requisitionObject.interviewRounds;
       }
       // Save the changes
-      await existingRequisition.save({ transaction: t });
+      await existingRequisition.save({ transaction: transaction });
 
       return existingRequisition as IRequisition;
     } catch (error) {
@@ -169,7 +169,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
   async updateAllByID(
     requisitionID: string,
-    requisitionObject: IRequisition,t:any
+    requisitionObject: IRequisition,transaction:any
     //email: string,
   ): Promise<IRequisition | string> {
     try {
@@ -361,13 +361,13 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
   async cancelRequisition(
     requisitionID: string,
-    reason: string,email:string,t:any
+    reason: string,email:string,transaction:any
   ): Promise<IRequisition | undefined | string> {
     // console.log({requisitionID,reason})
     const [affectedRowCount, affectedRows] = await Requisition.update(
       { requisitionStatus:"CANCELLED",terminationReason:reason,updatedBy:email },
       { where: { requisitionID:Number(requisitionID) } ,
-      returning: true, transaction: t,},
+      returning: true, transaction: transaction,},
     );
     if (affectedRowCount == 0) {
       return Promise.resolve('Unable to cancel requisition');

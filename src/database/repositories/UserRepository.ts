@@ -1,5 +1,4 @@
 
-import { userInfo } from 'os';
 import { roles } from '../../utils/constants.utils';
 import {  UserAttributes } from '../models/User.models';
 // const  User = require('../models/user')
@@ -8,7 +7,6 @@ const { User } = require("../modelDefinitions")
 const {BusinessUnit} = require("../modelDefinitions")
 
 import Repository from '../repository';
-import { datacatalog } from 'googleapis/build/src/apis/datacatalog';
 
 class UserRepository implements Repository<UserAttributes, string> {
   read(): Promise<UserAttributes[]|undefined> {
@@ -109,6 +107,24 @@ class UserRepository implements Repository<UserAttributes, string> {
       console.error('Error:', error);
       return ''; 
     }
+  }
+
+  async getAllPanelists(){
+    return User.findAll({where:{role:roles.PANELIST},attributes:['email','name']})
+  }
+
+  async getAllUserEmails(){
+    return User.findAll({attributes:['email']})
+  }
+
+  async addPanelistFromRequisition(entity: UserAttributes,transaction:any): Promise<UserAttributes | undefined> {
+    
+    const userDetails = await User.create(entity,{transaction:transaction});
+    if (userDetails) {
+      return userDetails.toJSON() as any;
+    } else {
+      throw {statusCode:500,message:"Unable to create user"}
+    } 
   }
 }
 

@@ -89,10 +89,10 @@ class ApplicationRepository
     }
   }
   async createWithTransaction(
-    entity: ApplicationAttributes,t:any
+    entity: ApplicationAttributes,transaction:any
   ): Promise<ApplicationAttributes | undefined> {
     try {
-      const response = await ApplicationModel.create(entity as any,{ transaction: t });
+      const response = await ApplicationModel.create(entity as any,{ transaction: transaction });
       if (response) {
         return response.toJSON() as ApplicationAttributes;
       } else {
@@ -250,7 +250,7 @@ class ApplicationRepository
     });
     return applicationData;
   }
-  async closeAllApplications(requisitionID: string,email:string,t:any) { //to close all the applications when requisition is cancelled
+  async closeAllApplications(requisitionID: string,email:string,transaction:any) { //to close all the applications when requisition is cancelled
 
     const [updatedRowCount, updatedRows] = await ApplicationModel.update(
       { applicationStatus: applicationStatus.CANCELLED,updatedBy:email },
@@ -259,7 +259,7 @@ class ApplicationRepository
           requisitionID: Number(requisitionID),
         },
         returning: true, // This ensures that the updated rows are returned
-        transaction:t,
+        transaction:transaction,
       },
     );
     return { updatedRowCount, updatedRows };

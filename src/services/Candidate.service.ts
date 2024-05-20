@@ -31,7 +31,7 @@ class CandidateService {
     }
 
   }
-  async createCandidateWithTransaction({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus }: ICandidates,t:any) {
+  async createCandidateWithTransaction({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus }: ICandidates,transaction:any) {
     try {    
       const newCandidate: ICandidates = {
         name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions
@@ -42,7 +42,7 @@ class CandidateService {
       }
       
 
-      return await this.repository.createWithTransaction(newCandidate,t);
+      return await this.repository.createWithTransaction(newCandidate,transaction);
     } catch (error: any) {
       if(error?.name==='SequelizeUniqueConstraintError'){
         throw { statusCode: 409, message: 'Candidate with the same email or phone exists' };
