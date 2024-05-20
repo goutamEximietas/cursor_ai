@@ -1,7 +1,7 @@
 //functions
 import ExcelJS, { Worksheet } from 'exceljs';
 import { IRequisition } from '../database/models/Requisition.models';
-import { applicationStatus, roles, STATUS_VIEW } from './constants.utils';
+import { applicationStatus, frontendURL, roles, STATUS_VIEW } from './constants.utils';
 import * as crypto from 'crypto';
 
 // import { User } from '../database/models/User.models';
@@ -101,7 +101,7 @@ export function getEmailBodyAndSubject(
         <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
-         <p>Please click <a href="https://xceedhire.eximietasdesign.online/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>
+         <p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>
 </html>
 `;
     } else {
@@ -144,7 +144,7 @@ export function getEmailBodyAndSubject(
         <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
-<p>Please click <a href="https://xceedhire.eximietasdesign.online/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>        
+<p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>        
 </html>
 `;
     }
@@ -393,4 +393,14 @@ function getDaysDifference(createdAt: any) {
     const daysDifference = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
 
     return daysDifference;
+}
+
+export function getFormattedDateForMail(date: string) {
+    return new Date(date).toLocaleString(undefined, {
+        timeZone: 'Asia/Kolkata',
+        weekday: "long",
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    })
 }
