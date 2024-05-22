@@ -3,11 +3,11 @@ import { NextFunction, Request, Response, Router } from 'express';
 import { UserAttributes } from '../database/models/User.models';
 import UserService from '../services/User.service';
 const OAuth2Strategy = require("passport-google-oauth2").Strategy
-import {generateJWTToken,verifyJWTToken} from '../utils/jwt.utils'
+import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils'
 import { envConfiguration } from '../configs/env.config';
 import passport from "passport";
 import { JwtPayload } from 'jsonwebtoken';
-import { DOMAIN_NAME, envMapper } from '../utils/constants.utils';
+import { DOMAIN_NAME, callbackURL, envMapper, successRedirectURLForCallback } from '../utils/constants.utils';
 import { IUser } from 'utils/interfaces';
 import auth from './middleware/auth.middleware';
 import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
@@ -22,7 +22,7 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      callbackURL: 'https://bifrost.stovl.co.in/xceedhire/auth/google/callback',
+      callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
       // callbackURL: '/auth/google/callback',
       scope: ['profile', 'email'],
     },
@@ -62,12 +62,15 @@ function user() {
     '/auth/google/callback',
     passport.authenticate('google', {
       prompt: 'select_account',
-      successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
+      // successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
       // successRedirect: `http://localhost:5000/user/authentication`,
-      // successRedirect: (process?.env.NODE_ENV ?? 'production' === 'production') ?
-      // `https://bifrost.${process.env.DOMAIN_NAME}/xccedhire/user/authentication` : `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`
-      // ,
-      failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'production']}.${process.env.DOMAIN_NAME}`,
+      // successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
+      // `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
+      // successRedirect: `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`//This is for production
+      successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? '']
+      ,
+      // failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
+      failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
     }),
   );
 
@@ -204,7 +207,7 @@ function user() {
     '/token/refresh',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const { refreshToken } = req?.body??{refreshToken:""};
+        const { refreshToken } = req?.body ?? { refreshToken: "" };
         if (!refreshToken) {
           return res.error(
             'No refresh token found in body',
@@ -219,14 +222,14 @@ function user() {
           data: string | JwtPayload | null;
         } | null = verifyJWTToken(
           refreshToken,
-          envConfiguration?.REFRESH_TOKEN_SECRET??"",
+          envConfiguration?.REFRESH_TOKEN_SECRET ?? "",
         );
         if (!decodedToken || !decodedToken?.success) {
           return res.error('Refresh token Expired', null, 'UR-RT-2', 401);
         }
         const payload = decodedToken?.data as JwtPayload;
-        const { email="", role="", isUserValid="", name="" } = payload;
-        if(!email||!role||!isUserValid||!name){
+        const { email = "", role = "", isUserValid = "", name = "" } = payload;
+        if (!email || !role || !isUserValid || !name) {
           return res.error("Something is missing from payload", null, 'INTERNAL_SERVER_ERROR', 500)
         }
         let userDetails = await service.readUser(email);
@@ -248,18 +251,18 @@ function user() {
         };
         const accessTokenResponse = generateJWTToken({
           payload: newPayload,
-          secret: envConfiguration?.JWT_SECRET??"",
+          secret: envConfiguration?.JWT_SECRET ?? "",
           type: 'access',
         });
-        if (!accessTokenResponse?.success??"") {
+        if (!accessTokenResponse?.success ?? "") {
           return res.error('Unable to generate access token', null, 'UR-RT-4', 500);
         }
         const refreshTokenResponse = generateJWTToken({
           payload: newPayload,
-          secret: envConfiguration?.REFRESH_TOKEN_SECRET??"",
+          secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? "",
           type: 'refresh',
         });
-        if (!refreshTokenResponse?.success??"") {
+        if (!refreshTokenResponse?.success ?? "") {
           return res.error('Unable to generate refresh token', null, 'UR-RT-5', 500);
         }
         userDetails["token"] = refreshTokenResponse?.data?.token ?? "";
@@ -269,8 +272,8 @@ function user() {
           throw new Error('Error while updating user!');
         }
         const tokenData = {
-          accessToken: accessTokenResponse?.data?.token??"",
-          refreshToken: refreshTokenResponse?.data?.token??"",
+          accessToken: accessTokenResponse?.data?.token ?? "",
+          refreshToken: refreshTokenResponse?.data?.token ?? "",
         };
         res.cookie(
           'refreshToken',
@@ -322,10 +325,10 @@ function user() {
         res.clearCookie('accessToken',
           {
             expires: new Date(1),
-          domain: DOMAIN_NAME,
-          secure: true,
-            path: "/" 
-        });
+            domain: DOMAIN_NAME,
+            secure: true,
+            path: "/"
+          });
         res.clearCookie('refreshToken', {
           path: '/',
           expires: new Date(1),

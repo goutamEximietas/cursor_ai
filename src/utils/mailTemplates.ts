@@ -1,4 +1,6 @@
 import { envConfiguration } from "../configs/env.config";
+import { frontendURL } from "./constants.utils";
+import { getFormattedDateForMail } from "./functions.utils";
 
 interface IInterviewReschedule {
     panelistName: string;
@@ -15,20 +17,19 @@ interface IApplicantMailScheduleTemplate {
     startTime: string;
     endTime: string;
 }
-
 interface IHiringManagerMailTemplateInterface {
     applicantData: any;
     requisitionTitle: string;
     hiringMangerName: any;
 }
 export function getRescheduleInterviewTemplate({ panelistName, interviewLink, date, startTime, endTime }: IInterviewReschedule) {
-    return `<p>Hello ${panelistName},</p><p> Your interview has been rescheduled. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${date}</p><p>Time: ${startTime} - ${endTime}</p>`;
+    return `<p>Hello ${panelistName},</p><p> Your interview has been rescheduled. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
 }
 export function getScheduleInterviewTemplate({ panelistName, interviewLink, date, startTime, endTime }: IInterviewReschedule) {
-    return `<p>Hello ${panelistName},</p><p> You have a new interview scheduled. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${date}</p><p>Time: ${startTime} - ${endTime}</p>`;
+    return `<p>Hello ${panelistName},</p><p> You have a new interview scheduled. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
 }
 export function getApplicantMailTemplate({ applicantName, interviewLink, date, startTime, endTime }: IApplicantMailScheduleTemplate) {
-    return `<p>Hello ${applicantName},</p><p> Your interview has been schedule. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${date}</p><p>Time: ${startTime} - ${endTime}</p>`;
+    return `<p>Hello ${applicantName},</p><p> Your interview has been schedule. Here are the details:</p><p>Interview Link: ${interviewLink}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
 }
 export function getHiringMangerMailTemplateOnApplicationAddition({ applicantData, requisitionTitle, hiringMangerName }: IHiringManagerMailTemplateInterface) {
     return `
@@ -65,9 +66,7 @@ export function getHiringMangerMailTemplateOnApplicationAddition({ applicantData
             <td>${applicantData?.createdBy ?? ''}</td>
         </tr>
     </table>
-    ${envConfiguration.ENVIRONMENT === 'development' ?
-            `<p>Please click <a href="https://dev.stovl.co.in/requisitionDetails/${applicantData.requisitionID}?page=0">here</a> to approve/reject the application.</p><p>-- XceedHire</p>` :
-            `<p>Please click <a href="https://xceedhire.eximietasdesign.online/requisitionDetails/${applicantData.requisitionID}?page=0"">here</a> to select/reject the application</p><p>-- XceedHire</p>`}
+            <p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${applicantData.requisitionID}?page=0'>here</a> to select/reject the application</p><p>-- XceedHire</p>
     </html>
     `;
 }

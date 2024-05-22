@@ -57,7 +57,7 @@ function interview() {
             400,
           );
         }
-        
+
         const newInterview: InterviewAttributes = {
           requisitionID,
           applicationID,
@@ -263,7 +263,7 @@ function interview() {
             const emailBody = getRescheduleInterviewTemplate({ interviewLink, startTime, endTime, date, panelistName })
             //Don't use async in the below function as it should be async function
             if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
-            sendEmail(panelistEmail, emailSubject, emailBody);
+              sendEmail(panelistEmail, emailSubject, emailBody);
             }
           });
         }

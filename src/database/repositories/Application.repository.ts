@@ -89,10 +89,10 @@ class ApplicationRepository
     }
   }
   async createWithTransaction(
-    entity: ApplicationAttributes,transaction:any
+    entity: ApplicationAttributes, transaction: any
   ): Promise<ApplicationAttributes | undefined> {
     try {
-      const response = await ApplicationModel.create(entity as any,{ transaction: transaction });
+      const response = await ApplicationModel.create(entity as any, { transaction: transaction });
       if (response) {
         return response.toJSON() as ApplicationAttributes;
       } else {
@@ -204,7 +204,7 @@ class ApplicationRepository
     try {
       const data = await ApplicationModel.findAll({
         where: { requisitionID: Number(requisitionID) },
-        attributes: ['applicationID', 'name', 'applicationStatus','candidateID','email','phone','skills','currentCTC','expectedCTC','noticePeriod','experience','requisitionID','interviewRounds'],
+        attributes: ['applicationID', 'name', 'applicationStatus', 'candidateID', 'email', 'phone', 'skills', 'currentCTC', 'expectedCTC', 'noticePeriod', 'experience', 'requisitionID', 'interviewRounds'],
         // include: [
         //   {
         //     model: Feedback,  
@@ -235,9 +235,9 @@ class ApplicationRepository
       return [];
     }
   }
-  async readApplicationsByRequisitionIDAndCandidateID(requisitionID:string,candidateID:string){
+  async readApplicationsByRequisitionIDAndCandidateID(requisitionID: string, candidateID: string) {
     const data = await ApplicationModel.findAll({
-      where: { requisitionID: Number(requisitionID),candidateID:Number(candidateID) }
+      where: { requisitionID: Number(requisitionID), candidateID: Number(candidateID) }
     })
     // console.log(data)
     return data;
@@ -250,16 +250,16 @@ class ApplicationRepository
     });
     return applicationData;
   }
-  async closeAllApplications(requisitionID: string,email:string,transaction:any) { //to close all the applications when requisition is cancelled
+  async closeAllApplications(requisitionID: string, email: string, transaction: any) { //to close all the applications when requisition is cancelled
 
     const [updatedRowCount, updatedRows] = await ApplicationModel.update(
-      { applicationStatus: applicationStatus.CANCELLED,updatedBy:email },
+      { applicationStatus: applicationStatus.CANCELLED, updatedBy: email },
       {
         where: {
           requisitionID: Number(requisitionID),
         },
         returning: true, // This ensures that the updated rows are returned
-        transaction:transaction,
+        transaction: transaction,
       },
     );
     return { updatedRowCount, updatedRows };

@@ -10,7 +10,7 @@ module.exports = {
     password: process.env.DATABASE_PASSWORD,
     database: process.env.DATABASE_NAME,
   },
-  test: {
+  staging: {
     dialect: 'postgres', // or 'mysql', 'sqlite', etc.
     host: process.env.DATABASE_HOST, // your database host
     username: process.env.DATABASE_USERNAME,

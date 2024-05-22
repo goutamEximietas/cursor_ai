@@ -55,8 +55,27 @@ export const envMapper: { [key: string]: string } = {
   production: 'xceedhire', //To be changed later as per production URL
 };
 
+export const successRedirectURLForCallback: { [key: string]: string } = {
+  development: "https://bifrost.stovl.co.in/xceedhire/user/authentication",
+  staging: "https://bifrost.stovl.co.in/user/authentication",
+  production: "https://xceedhireprod.eximietasdesign.online/user/authentication"
+};
+
+export const callbackURL: { [key: string]: string } = {
+  development: "https://bifrost.stovl.co.in/xceedhire/auth/google/callback",
+  staging: "https://bifrost.stovl.co.in/auth/google/callback",
+  production: "/auth/google/callback"
+}
+
 export const PROD_FRONTEND_URL = 'xceedhire.eximietasdesign.online';
 export const DEV_FRONTEND_URL = 'dev.stovl.co.in';
+export const STAGE_FRONTEND_URL = 'stage.stovl.co.in';
+
+export const frontendURL: { [key: string]: string } = {
+  development: DEV_FRONTEND_URL,
+  staging: STAGE_FRONTEND_URL,
+  production: PROD_FRONTEND_URL,
+}
 
 export const DOMAIN_NAME = process?.env?.DOMAIN_NAME ?? "stovl.co.in";
 

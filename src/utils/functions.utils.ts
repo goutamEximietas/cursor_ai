@@ -1,7 +1,7 @@
 //functions
 import ExcelJS, { Worksheet } from 'exceljs';
 import { IRequisition } from '../database/models/Requisition.models';
-import { applicationStatus, roles, STATUS_VIEW } from './constants.utils';
+import { applicationStatus, frontendURL, roles, STATUS_VIEW } from './constants.utils';
 import * as crypto from 'crypto';
 
 // import { User } from '../database/models/User.models';
@@ -101,9 +101,7 @@ export function getEmailBodyAndSubject(
         <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
-${envConfiguration.ENVIRONMENT === 'development' ?
-                `<p>Please click <a href="https://dev.stovl.co.in/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>` :
-                `<p>Please click <a href="https://xceedhire.eximietasdesign.online/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>`}
+         <p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>
 </html>
 `;
     } else {
@@ -146,9 +144,7 @@ ${envConfiguration.ENVIRONMENT === 'development' ?
         <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
-${envConfiguration.ENVIRONMENT === 'development' ?
-                `<p>Please click <a href="https://dev.stovl.co.in/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>` :
-                `<p>Please click <a href="https://xceedhire.eximietasdesign.online/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>`}
+<p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>        
 </html>
 `;
     }
@@ -204,7 +200,7 @@ export async function createExcelSheet(applications: any[]) {
         const feedbackHeaders = getFeedbackHeaders(applications);
         const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
         const feedbackRemarkHeaders = getFeedbackRemarkHeaders(applications);
-        const row1Values = ['Requisition ID','Candidate ID','ApplicationID', 'Name','Email','Phone','Application Status','Skills','Current CTC','Expected CTC','Notice Period','Experience', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
+        const row1Values = ['Requisition ID', 'Candidate ID', 'ApplicationID', 'Name', 'Email', 'Phone', 'Application Status', 'Skills', 'Current CTC', 'Expected CTC', 'Notice Period', 'Experience', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
         ws.getRow(1).values = row1Values;
 
         // Set background color of all headers to purple
@@ -215,12 +211,12 @@ export async function createExcelSheet(applications: any[]) {
         };
         const allColumns = row1Values;
         allColumns.forEach((col, index) => {
-            if(col==='Name' || 'Phone' )
-                ws.getColumn(index+ 1).width =col.length+10; // Adjust width as needed
-            else if(col==='Interview Rounds' || 'Email' || 'Skills')
-                ws.getColumn(index+ 1).width =col.length+20;
+            if (col === 'Name' || 'Phone')
+                ws.getColumn(index + 1).width = col.length + 10; // Adjust width as needed
+            else if (col === 'Interview Rounds' || 'Email' || 'Skills')
+                ws.getColumn(index + 1).width = col.length + 20;
             else
-                ws.getColumn(index+ 1).width =col.length; // Adjust width as needed
+                ws.getColumn(index + 1).width = col.length; // Adjust width as needed
         });
         ws.views = [
             {
@@ -231,12 +227,12 @@ export async function createExcelSheet(applications: any[]) {
             }
         ];
 
-        
+
         // Iterate through each application
         applications.forEach((application, rowIndex) => {
-            const { applicationID, name, applicationStatus,candidateID,email,phone,skills,currentCTC,expectedCTC,noticePeriod,experience,requisitionID } = application;
+            const { applicationID, name, applicationStatus, candidateID, email, phone, skills, currentCTC, expectedCTC, noticePeriod, experience, requisitionID } = application;
             const feedbackValues = getFeedbackValues(application, feedbackHeaders);
-            ws.addRow([requisitionID,candidateID,applicationID, name,email,phone.countryCode+phone.number,    STATUS_VIEW?.[applicationStatus] ?? `Round ${applicationStatus.split("-")[0].replace("IIP", "")}-${applicationStatus.split("-")[1].toLowerCase()}`,skills.join(", "),currentCTC,expectedCTC,Number(noticePeriod),experience,...feedbackValues]);
+            ws.addRow([requisitionID, candidateID, applicationID, name, email, phone.countryCode + phone.number, STATUS_VIEW?.[applicationStatus] ?? `Round ${applicationStatus.split("-")[0].replace("IIP", "")}-${applicationStatus.split("-")[1].toLowerCase()}`, skills.join(", "), currentCTC, expectedCTC, Number(noticePeriod), experience, ...feedbackValues]);
         });
 
         // Save the workbook to a buffer
@@ -320,7 +316,7 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
         for (let i = 1; i <= maxRounds; i++) {
             row1Values.push(`Round ${i} cleared`);
         }
-        row1Values.push('Offered','Join status');
+        row1Values.push('Offered', 'Join status');
         ws.getRow(1).values = row1Values;
 
         ws.getRow(1).fill = {
@@ -347,11 +343,11 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
             }
         ];
         // Iterate through each requisition
-        requisitions.forEach(async(requisition, rowIndex) => {
-            const { requisitionID, title, requisitionStatus, createdAt, numberOfApplications, noOfSelected, interviewRounds,applicationData,offered } = requisition.dataValues;
+        requisitions.forEach(async (requisition, rowIndex) => {
+            const { requisitionID, title, requisitionStatus, createdAt, numberOfApplications, noOfSelected, interviewRounds, applicationData, offered } = requisition.dataValues;
             const days = getDaysDifference(createdAt);
             const roundNumber = interviewRounds.length
-            const lowerRequisitionStatus=requisitionStatus.toLowerCase();
+            const lowerRequisitionStatus = requisitionStatus.toLowerCase();
             const rowData = [requisitionID, title, lowerRequisitionStatus, createdAt, days, numberOfApplications, noOfSelected, roundNumber];
 
             // Fill in interview round data dynamically
@@ -368,12 +364,12 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
                 else
                     rowData.push("N/A")
             }
-            let joinStatus="No"
-            applicationData.forEach((application:any)=>{
-                if(application.applicationStatus===applicationStatus.JOINED)
-                    joinStatus="yes"
+            let joinStatus = "No"
+            applicationData.forEach((application: any) => {
+                if (application.applicationStatus === applicationStatus.JOINED)
+                    joinStatus = "yes"
             })
-            rowData.push(offered,joinStatus)
+            rowData.push(offered, joinStatus)
 
             ws.addRow(rowData);
         });
@@ -403,9 +399,19 @@ function getDaysDifference(createdAt: any) {
 const capitalizeFirstLetter = (sentence: string) => sentence.replace(/\b\w/g, c => c.toUpperCase());
 
 export function getPanelistName(email: string) {
-  if (!email) {
-    return "--";
-  }
-  const [first, last] = email.split("@");
-  return first.includes('.') ? capitalizeFirstLetter(first.split(".").join(" ")) : capitalizeFirstLetter(first);
+    if (!email) {
+        return "--";
+    }
+    const [first, last] = email.split("@");
+    return first.includes('.') ? capitalizeFirstLetter(first.split(".").join(" ")) : capitalizeFirstLetter(first);
+}
+
+export function getFormattedDateForMail(date: string) {
+    return new Date(date).toLocaleString(undefined, {
+        timeZone: 'Asia/Kolkata',
+        weekday: "long",
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    })
 }
