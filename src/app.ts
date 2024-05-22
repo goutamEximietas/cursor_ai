@@ -24,30 +24,27 @@ function App(params: IApp): Express {
   // pre-route middlewares
   app.use(customResponseMiddleware);
 
-  app.use(
-    cors({
-      origin: true,
-      // origin: [
-      //   '*',
-      //   `https://dev.${process.env.DOMAIN_NAME}`,
-      //   `https://stage.${process.env.DOMAIN_NAME}`,
-      //   'http://localhost:3000',
-      //   `https://dev.${process.env.DOMAIN_NAME}`,
-      //   `https://xceedhire.${process.env.DOMAIN_NAME}`,
-      //   `https://xceedhire.eximietasdesign.online`,
-      //   `https://www.xceedhire.eximietasdesign.online`,
-      // ],
-      methods: 'GET,POST,PUT,DELETE,PATCH',
-      credentials: true,
-    }),
-  );
-  app.use(cookieParser());
-  app.use(
-    session({
-      secret: envConfiguration.SESSION_SECRET,
-      resave: false,
-      saveUninitialized: true,
-    }),
+  app.use(cors({
+    origin: true,
+    // origin: [
+    //   '*',
+    //   `https://dev.${process.env.DOMAIN_NAME}`,
+    //   `https://stage.${process.env.DOMAIN_NAME}`,
+    //   'http://localhost:3000',
+    //   `https://dev.${process.env.DOMAIN_NAME}`,
+    //   `https://xceedhire.${process.env.DOMAIN_NAME}`,
+    //   `https://xceedhire.eximietasdesign.online`,
+    //   `https://www.xceedhire.eximietasdesign.online`,
+    // ],
+    methods: "GET,POST,PUT,DELETE,PATCH",
+    credentials: true
+  }))
+  app.use(cookieParser())
+  app.use(session({
+    secret: envConfiguration.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: true,
+  }),
   );
   app.use(passport.initialize());
   app.use(passport.session());

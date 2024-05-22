@@ -15,7 +15,8 @@
     "execute": "npm run migrate:up && npm run start",
     "migrate:undo": "npx sequelize-cli db:migrate:undo",
     "execute": "npm run migrate:up && npm run start",
-    "clear:db": "npx sequelize-cli db:migrate:undo:all"
+    "clear:db": "npx sequelize-cli db:migrate:undo:all",
+    "generate": "sequelize migration:generate --name"
   },
   "keywords": [],
   "author": "",

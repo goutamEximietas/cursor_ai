@@ -9,7 +9,7 @@ export const requisitionSchema = Joi.object({ //validating the request fields of
   hiringManager: Joi.string().email({ tlds: { allow: false } }).optional(),
   band: Joi.string().required(),
   grade: Joi.string().required(),
-  title: Joi.string().required(),
+  title:  Joi.string().allow(null, ''),
   skills: Joi.array().items(Joi.string()),
   businessUnit: Joi.string().required(),
   minExperience:Joi.number().required(),
@@ -20,6 +20,9 @@ export const requisitionSchema = Joi.object({ //validating the request fields of
   ),
   interviewRounds: Joi.array().items(Joi.string()),
   location: Joi.array().items(Joi.string()),
+  designation:Joi.string().required(),
+  client:Joi.string().required(),
+  project:Joi.string().required(),
   });
 export const requisitionSchemaUpdate = Joi.object({ //validating the request fields of the requisition schema
   jobDescriptionFileKey: Joi.object({
@@ -30,7 +33,7 @@ export const requisitionSchemaUpdate = Joi.object({ //validating the request fie
   band: Joi.string().required(),
   requisitionID: Joi.number().required(),
   grade: Joi.string().required(),
-  title: Joi.string().required(),
+  title:  Joi.string().allow(null, ''),
   skills: Joi.array().items(Joi.string()),
   businessUnit: Joi.string().required(),
   minExperience: Joi.number().required(),
@@ -41,6 +44,9 @@ export const requisitionSchemaUpdate = Joi.object({ //validating the request fie
   ),
   interviewRounds: Joi.array().items(Joi.string()),
   location: Joi.array().items(Joi.string()),
+  designation:Joi.string().required(),
+  client:Joi.string().required(),
+  project:Joi.string().required(),
 });
 
   export const updateRequisitionSchema = Joi.object({ //validating the request fields of the requisition schema
@@ -54,3 +60,7 @@ export const emailSchema = Joi.object({
     Joi.string().email({ tlds: { allow: false } }).required()
   ),
   })
+
+export const closeSchema = Joi.object({
+  reason: Joi.string().required()
+})

@@ -37,15 +37,20 @@ export interface IRequisition {
     | 'APPROVED'
     | 'ACTIVE'
     | 'CLOSED'
-    | 'REJECTED';
+    | 'REJECTED'
+    |'CANCELLED';
   hrApprovalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   buApprovalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   financeApprovalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   isRequisitionDeleted?: boolean;
   rejectionMessage?:IRejectionMessage;
   numberOfApplications?:Number;
+  designation?: string;
+  terminationReason?: string;
+  client?:string;
+  project?:string;
   createdAt?: Date;
-  updatedAt?: Date
+  updatedAt?: Date;
   createdBy?: string;
   updatedBy?: string;
   

@@ -21,7 +21,7 @@ export const requisitionStatus = {
   ACTIVE: 'ACTIVE',
   CLOSED: 'CLOSED',
   REJECTED: 'REJECTED',
-  // CANCELLED: 'CANCELLED'
+  CANCELLED: 'CANCELLED',
 };
 
 
@@ -44,6 +44,10 @@ export const feedbackStatus = {
   REJECTED: 'REJECTED',
 }
 
+export const clientStatus={
+  ACTIVE:"ACTIVE",
+  INACTIVE:"INACTIVE"
+}
 
 export const envMapper: { [key: string]: string } = {
   development: 'dev',

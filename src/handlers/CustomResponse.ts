@@ -13,6 +13,7 @@ export default {
     };
   },
   error: (res: Response) => {
+
     const req = res?.req ?? {};
     const apiRoute = req?.url ?? 'Cannot find request URL';
     return (
