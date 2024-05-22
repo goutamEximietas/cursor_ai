@@ -6,12 +6,14 @@ export default function (
   res: Response,
   next: NextFunction,
 ) {
-  const apiRoute = req.url;
+  const apiRoute = req?.url ?? 'Cannot find request URL';
   const errStatus = err.statusCode || 500;
   const errMsg = err.message || 'Something went wrong';
+  const errorCode = err.code;
   logger.error({
     message: `${errMsg} - Route: ${apiRoute}`,
-    method: req.method,
+    method: req?.method ?? 'Cannot find method name',
+    code: errorCode ?? 'Custom error response has not been made for this error',
     statusCode: errStatus,
   });
   res.status(errStatus).json({
