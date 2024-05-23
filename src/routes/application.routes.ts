@@ -78,7 +78,9 @@ function application() {
                 }
                 const hiringManagerEmail = requisitionDetails?.hiringManager as string;
                 const getHiringMangerName = await requisitionService.getDetailsOfHiringManager(hiringManagerEmail as string);
-                const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: response, requisitionTitle:requisitionDetails?.title as string, hiringMangerName: getHiringMangerName })
+                const getHiringManagerRole = await userService.readUser(hiringManagerEmail);
+                const roleInDBOfHiringManager = getHiringManagerRole?.role ?? ''
+                const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: response, requisitionTitle: requisitionDetails?.title as string, hiringMangerName: getHiringMangerName, roleOfHiringManager: roleInDBOfHiringManager })
                 const emailSubject = 'New application screening details'
                 if (envConfiguration.ENVIRONMENT !== 'development') {
                     sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
@@ -120,7 +122,7 @@ function application() {
             if(!email || !role){
                 return res.error("Unable to read email and role", null, 'AP-RO-10', 500);
             }
-            if (role === roles?.HIRING_MANAGER && email === hiringManagerEmail) {
+            if ((role === roles?.HIRING_MANAGER && email === hiringManagerEmail) || email === hiringManagerEmail) {
                 if ([applicationStatus?.SCREEN_SELECT, applicationStatus.SCREEN_REJECT].includes(status) && application?.applicationStatus === applicationStatus?.SCREENING) {                    
                     const updatedApplicationStatus =
                       await applicationService.updateApplication(

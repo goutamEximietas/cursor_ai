@@ -391,7 +391,6 @@ function requisition() {
             jobDescriptionFileKey,
             band,
             grade,
-            title,
             skills,
             businessUnit,
             panelists,
@@ -421,12 +420,14 @@ function requisition() {
             designation: ""
           };
 
-          let { client, project } = value ?? { client: "", project: "" };
+          let { client, project, title } = value ?? { client: "", project: "", title: "" };
 
           client = client.toLowerCase();
           project = project.toLowerCase();
           // console.log({client,project})
-
+          if (!title) {
+            title = designation;
+          }
           const existingClientDetails = await clientService.readByClient(client);
           if (existingClientDetails) {
             const projects: string[] = existingClientDetails?.projects ?? [];
