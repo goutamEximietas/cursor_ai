@@ -12,7 +12,8 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     const allCandidates = await Candidates.findAll({
       where: {
         isCandidateValid: true
-      }
+      },
+      order: [['createdAt', 'ASC']],
     });
     return allCandidates as any;
   }
