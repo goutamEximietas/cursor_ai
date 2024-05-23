@@ -11,6 +11,7 @@ const { Skills, JobDetails, BusinessUnit, Location, User } = require('../databas
 import UserService from '../services/User.service';
 import ClientService from '../services/Client.service';
 import { cli } from 'winston/lib/winston/config';
+import { Op } from 'sequelize';
 
 
 function masterRoutes() {
@@ -74,6 +75,37 @@ function masterRoutes() {
         }
     });
 
+    router.get('/users', async (req: Request, res: Response) => {
+        const rolesParam: string = req?.query?.roles as string ?? "";
+        const roles: string[] = rolesParam?.split(',');
+
+        try {
+            const users = await User.findAll({
+                where: {
+                    role: {
+                        [Op.in]: roles
+                    }
+                },
+                attributes: ['name', 'email']
+            });
+            console.log({ users })
+            if (users.length === 0) {
+                return res.status(200).json({
+                    success: true,
+                    message: "No users found with the specified roles",
+                    data: []
+                });
+            }
+
+            return res.status(200).json({
+                success: true,
+                data: users
+            });
+        } catch (error) {
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+    });
+
     router.get('/users/:role', async (req: Request, res: Response) => { //get user email and name for a given role
         const role: string = req?.params?.role ?? "";
         try {
@@ -115,7 +147,7 @@ function masterRoutes() {
     router.get('/clientDetails', auth, async (req: Request, res: Response, next: NextFunction) => { //to get all the clients and projects
         try {
             const clientDetails = await clientService.getAllClientsAndProjects();
-            return res.success("Client details fetched succesfully", clientDetails)
+            return res.success("Client details fetched successfully", clientDetails)
         } catch (error) {
             next(error)
         }

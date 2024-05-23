@@ -10,6 +10,7 @@ import RequisitionService from '../services/Requisition.service';
 import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
 import { sendEmail } from '../utils/sendMail.utils';
 import { envConfiguration } from '../configs/env.config';
+import UserService from '../services/User.service';
 const { sequelize } = require('../../models/index');
 
 function candidate() {
@@ -17,6 +18,7 @@ function candidate() {
   const candidateService = new CandidateService();
   const applicationService = new ApplicationService();
   const requisitionService = new RequisitionService();
+  const userService = new UserService();
 
   router.post(
     '/',
@@ -205,7 +207,9 @@ function candidate() {
             // console.log(updatedCandidateDetails)
             // await t.commit(); // Commit the transaction if everything is successful
             const getHiringMangerName = await requisitionService.getDetailsOfHiringManager(hiringManagerEmail);
-            const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: applicationResponse, requisitionTitle, hiringMangerName: getHiringMangerName })
+            const getHiringManagerRole = await userService.readUser(hiringManagerEmail);
+            const roleInDBOfHiringManager = getHiringManagerRole?.role ?? ''
+            const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: applicationResponse, requisitionTitle, hiringMangerName: getHiringMangerName, roleOfHiringManager: roleInDBOfHiringManager })
             const emailSubject = 'New application screening details'
             if (envConfiguration.ENVIRONMENT !== 'development') {
               sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
