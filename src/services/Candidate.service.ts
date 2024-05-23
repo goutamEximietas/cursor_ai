@@ -3,10 +3,12 @@ import UserRepository from '../database/repositories/UserRepository';
 import { ICandidates } from '../database/models/Candidates.models';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
 import { roles } from '../utils/constants.utils';
+// import { InteviewRepository } from '../database/repositories/InterviewRepository';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
   private userRepository: UserRepository=new UserRepository();
+  // private interviewRepository: InteviewRepository = new InteviewRepository();
 
   //Create candidate
   async createCandidate({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus }: ICandidates) {
@@ -21,6 +23,26 @@ class CandidateService {
       
 
       return await this.repository.create(newCandidate);
+    } catch (error: any) {
+      if(error?.name==='SequelizeUniqueConstraintError'){
+        throw { statusCode: 409, message: 'Candidate with the same email or phone exists' };
+      }
+      throw error;
+    }
+
+  }
+  async createCandidateWithTransaction({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus }: ICandidates,transaction:any) {
+    try {    
+      const newCandidate: ICandidates = {
+        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions
+      };
+      const userDetails = await this.userRepository.readById((newCandidate as any).createdBy);
+      if (userDetails?.role !== roles.HR_RECRUITER) {
+        throw { statusCode: 401, message: "You are not authorized to create an applicant profile" };
+      }
+      
+
+      return await this.repository.createWithTransaction(newCandidate,transaction);
     } catch (error: any) {
       if(error?.name==='SequelizeUniqueConstraintError'){
         throw { statusCode: 409, message: 'Candidate with the same email or phone exists' };

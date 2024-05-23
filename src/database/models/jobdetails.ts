@@ -17,7 +17,7 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
     }
   }
   JobDetails.init({
-    title: {
+    designation: {
       type: DataTypes.STRING,
       allowNull: false,
       primaryKey:true

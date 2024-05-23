@@ -7,7 +7,7 @@ import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils'
 import { envConfiguration } from '../configs/env.config';
 import passport from "passport";
 import { JwtPayload } from 'jsonwebtoken';
-import { DOMAIN_NAME, envMapper } from '../utils/constants.utils';
+import { DOMAIN_NAME, callbackURL, envMapper, successRedirectURLForCallback } from '../utils/constants.utils';
 import { IUser } from 'utils/interfaces';
 import auth from './middleware/auth.middleware';
 import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
@@ -22,7 +22,7 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      callbackURL: '/auth/google/callback',
+      callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
       // callbackURL: '/auth/google/callback',
       scope: ['profile', 'email'],
     },
@@ -66,7 +66,8 @@ function user() {
       // successRedirect: `http://localhost:5000/user/authentication`,
       // successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
       // `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
-      successRedirect: `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`//This is for production
+      // successRedirect: `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`//This is for production
+      successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? '']
       ,
       // failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,

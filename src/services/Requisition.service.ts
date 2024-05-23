@@ -9,9 +9,14 @@ import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { Op } from 'sequelize';
 import UserRepository from '../database/repositories/UserRepository';
 import { UserAttributes } from 'database/models/User.models';
+import ApplicationRepository from '../database/repositories/Application.repository';
+import { CandidateRepository } from '../database/repositories/Candidate.repository';
+import { statusSchema } from 'validations/requisition.validations';
 class RequisitionService {
   private repository: RequisitionRepository = new RequisitionRepository();
   private userRepository: UserRepository = new UserRepository();
+  private applicationRepository: ApplicationRepository = new ApplicationRepository();
+  private candidateRepository: CandidateRepository = new CandidateRepository();
 
   public getRequisitionById(
     requisitionID: string,
@@ -26,11 +31,16 @@ class RequisitionService {
     message: string,
   ): Promise<string | IRequisition | undefined> {
     const requisitionToUpdate = await this.repository.readById(requisitionID);
+    if (!requisitionToUpdate) {
+      return undefined;
+    }
     const businessUnit = requisitionToUpdate?.businessUnit ?? '';
     const buDetails = await this.getEmailAndNameOfBU(businessUnit);
     const { email: buEmail } = buDetails as UserAttributes;
-    if (!requisitionToUpdate) {
-      return undefined;
+
+    // console.log({requisitionToUpdate})
+    if (requisitionToUpdate.requisitionStatus === requisitionStatus.CANCELLED) {
+      return Promise.resolve('Requisition is already cancelled');
     }
     if (status === approvalStatus.REJECTED) {
       if (role === roles.HEAD_HR) {
@@ -93,7 +103,7 @@ class RequisitionService {
           return Promise.resolve('BU has already updated the status');
         }
       }
-    } 
+    }
     requisitionToUpdate.updatedBy = email;
     requisitionToUpdate.updatedAt = new Date();
     const statusArray = [];
@@ -110,7 +120,7 @@ class RequisitionService {
     }
     return this.repository.update(requisitionToUpdate);
   }
-  
+
   public async closedStatus(
     requisitionID: string,
     status: string,
@@ -118,196 +128,200 @@ class RequisitionService {
     return this.repository.closedStatus(requisitionID, status);
   }
 
-  public async getRequisitionsByRole(role: string, email: string, page: number, pageSize: number, filter: Record<string, any> = {},searchQuery: string): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
+  public async getRequisitionsByRole(role: string, email: string, page: number, pageSize: number, filter: Record<string, any> = {}, searchQuery: string): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
     // return this.repository.readByRole(role, email, page, pageSize);
     try {
       let paginatedData: IRequisition[] = [];
       if ((!page || !pageSize)) {
-  // let allData: IRequisition[] = [];
-  let where={}
-  if ((role === roles.HEAD_HR) || (role === roles.FINANCE)) {
-     where = {
-      // hrRecruiter: email,
-      isRequisitionDeleted: false,
-    };
-    if (searchQuery) {
-      where = {
-        [Op.and]: [
-          { ...where },
-          {
-            [Op.or]: [
-              { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
-              { requisitionID: parseInt(searchQuery, 10) || null },
-              // { requisitionStatus: searchQuery.toUpperCase() },
-              { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
-              { title: { [Op.iLike]: `%${searchQuery}%` } },
-              { grade: { [Op.iLike]: `%${searchQuery}%` } },
-              { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
-              { band: { [Op.iLike]: `%${searchQuery}%` } },
-            ]
-          }
-        ]
-      };
-    }
-  }else if (role === roles.BU_OWNER) {
-    const data: IBusinessUnit[] =
-      await this.repository.getBusinessUnits(email);
-    const businessUnits = data.map((item) => item.businessUnit);
-
-    where = {
-      isRequisitionDeleted: false,
-      businessUnit: {
-        [Op.in]: businessUnits,
-      },
-    };
-    if (searchQuery) {
-      if (searchQuery) {
-        where = {
-          [Op.and]: [
-            { ...where },
-            {
-              [Op.or]: [
-                { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
-                { requisitionID: parseInt(searchQuery, 10) || null },
-                // { requisitionStatus: searchQuery.toUpperCase() },
-                { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
-                { title: { [Op.iLike]: `%${searchQuery}%` } },
-                { grade: { [Op.iLike]: `%${searchQuery}%` } },
-                { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
-                { band: { [Op.iLike]: `%${searchQuery}%` } },
+        // let allData: IRequisition[] = [];
+        let where = {}
+        if ((role === roles.HEAD_HR) || (role === roles.FINANCE)) {
+          where = {
+            // hrRecruiter: email,
+            isRequisitionDeleted: false,
+          };
+          if (searchQuery) {
+            where = {
+              [Op.and]: [
+                { ...where },
+                {
+                  [Op.or]: [
+                    { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
+                    { requisitionID: parseInt(searchQuery, 10) || null },
+                    // { requisitionStatus: searchQuery.toUpperCase() },
+                    { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
+                    { title: { [Op.iLike]: `%${searchQuery}%` } },
+                    { grade: { [Op.iLike]: `%${searchQuery}%` } },
+                    { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
+                    { band: { [Op.iLike]: `%${searchQuery}%` } },
+                  ]
+                }
               ]
-            }
-          ]
-        };
-      }
-    }
-
-    paginatedData = await this.repository.findAllWithoutPagination(where);
-  }
-  else if (role === roles.HIRING_MANAGER) {
-    where={
-     hiringManager: email,
-     isRequisitionDeleted: false,
-   };
-   if (searchQuery) {
-    where = {
-      [Op.and]: [
-        { ...where },
-        {
-          [Op.or]: [
-            { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
-            { requisitionID: parseInt(searchQuery, 10) || null },
-            // { requisitionStatus: searchQuery.toUpperCase() },
-            { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
-            { title: { [Op.iLike]: `%${searchQuery}%` } },
-            { grade: { [Op.iLike]: `%${searchQuery}%` } },
-            { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
-            { band: { [Op.iLike]: `%${searchQuery}%` } },
-          ]
-        }
-      ]
-    };
-  }
-   
-  }else{
-    where = {
-      [Op.or]: [
-        { createdBy: email },
-        { hrRecruiters: { [Op.contains]: [email] } }
-      ],
-      isRequisitionDeleted: false,
-    };  
-    if (searchQuery) {
-      where = {
-        [Op.and]: [
-          { ...where },
-          {
-            [Op.or]: [
-              { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
-              { requisitionID: parseInt(searchQuery, 10) || null },
-              // { requisitionStatus: searchQuery.toUpperCase() },
-              { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
-              { title: { [Op.iLike]: `%${searchQuery}%` } },
-              { grade: { [Op.iLike]: `%${searchQuery}%` } },
-              { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
-              { band: { [Op.iLike]: `%${searchQuery}%` } },
-            ]
+            };
           }
-        ]
-      };
-    }
-  }
-  paginatedData= await this.repository.findAllWithoutPagination(where);
-  
-  // return allData;
-}
-else{
-  let where={};
-  const offset = (page) * pageSize;
-  if (role === roles.HR_RECRUITER) {
-    where = {
-      [Op.and]: [
-        {isRequisitionDeleted:false}, 
-        {[Op.or]: [
-          { createdBy: email },
-          { hrRecruiters: { [Op.contains]: [email] } }
-        ],},
-        filter
-      ],
-    };
-      
-  }
-  else if (role === roles.HIRING_MANAGER) {
+        } else if (role === roles.BU_OWNER) {
+          const data: IBusinessUnit[] =
+            await this.repository.getBusinessUnits(email);
+          const businessUnits = data.map((item) => item.businessUnit);
 
-    where = {
-      [Op.and]: [
-        {isRequisitionDeleted:false}, 
-        {hiringManager:email},
-        filter
-      ],
-    };
+          where = {
+            isRequisitionDeleted: false,
+            businessUnit: {
+              [Op.in]: businessUnits,
+            },
+          };
+          if (searchQuery) {
+            if (searchQuery) {
+              where = {
+                [Op.and]: [
+                  { ...where },
+                  {
+                    [Op.or]: [
+                      { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
+                      { requisitionID: parseInt(searchQuery, 10) || null },
+                      // { requisitionStatus: searchQuery.toUpperCase() },
+                      { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
+                      { title: { [Op.iLike]: `%${searchQuery}%` } },
+                      { grade: { [Op.iLike]: `%${searchQuery}%` } },
+                      { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
+                      { band: { [Op.iLike]: `%${searchQuery}%` } },
+                    ]
+                  }
+                ]
+              };
+            }
+          }
 
-  } else if (role===roles.HEAD_HR ) {
+          paginatedData = await this.repository.findAllWithoutPagination(where);
+        }
+        else if (role === roles.HIRING_MANAGER) {
+          where = {
+            hiringManager: email,
+            isRequisitionDeleted: false,
+          };
+          if (searchQuery) {
+            where = {
+              [Op.and]: [
+                { ...where },
+                {
+                  [Op.or]: [
+                    { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
+                    { requisitionID: parseInt(searchQuery, 10) || null },
+                    // { requisitionStatus: searchQuery.toUpperCase() },
+                    { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
+                    { title: { [Op.iLike]: `%${searchQuery}%` } },
+                    { grade: { [Op.iLike]: `%${searchQuery}%` } },
+                    { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
+                    { band: { [Op.iLike]: `%${searchQuery}%` } },
+                  ]
+                }
+              ]
+            };
+          }
 
-    where = {
-      [Op.and]: [
-        {isRequisitionDeleted:false}, 
-        filter
-      ],
-    }; 
+        } else {
+          where = {
+            [Op.or]: [
+              { createdBy: email },
+              { hrRecruiters: { [Op.contains]: [email] } }
+            ],
+            isRequisitionDeleted: false,
+          };
+          if (searchQuery) {
+            where = {
+              [Op.and]: [
+                { ...where },
+                {
+                  [Op.or]: [
+                    { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
+                    { requisitionID: parseInt(searchQuery, 10) || null },
+                    // { requisitionStatus: searchQuery.toUpperCase() },
+                    { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
+                    { title: { [Op.iLike]: `%${searchQuery}%` } },
+                    { grade: { [Op.iLike]: `%${searchQuery}%` } },
+                    { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
+                    { band: { [Op.iLike]: `%${searchQuery}%` } },
+                  ]
+                }
+              ]
+            };
+          }
+        }
+        paginatedData = await this.repository.findAllWithoutPagination(where);
 
-  } else if (roles.FINANCE === role) {
+        // return allData;
+      }
+      else {
+        let where = {};
+        const offset = (page) * pageSize;
+        if (role === roles.HR_RECRUITER) {
+          where = {
+            [Op.and]: [
+              { isRequisitionDeleted: false },
+              {
+                [Op.or]: [
+                  { createdBy: email },
+                  { hrRecruiters: { [Op.contains]: [email] } }
+                ],
+              },
+              filter
+            ],
+          };
 
-    where = {
-      [Op.and]: [
-        {isRequisitionDeleted:false}, 
-        filter
-      ],
-    }; 
-    
-  } else if (role === roles.BU_OWNER) {
-    const data: IBusinessUnit[] =
-      await this.repository.getBusinessUnits(email);
-    const businessUnits = data.map((item) => item.businessUnit);
+        }
+        else if (role === roles.HIRING_MANAGER) {
 
-    where = {
-      [Op.and]: [
-        {isRequisitionDeleted:false}, 
-        {businessUnit: {
-          [Op.in]: businessUnits,
-        },},
-        filter
-      ],
-    }; 
-   
-  }
-  paginatedData = await this.repository.findRequisitionWithWhereClause(
-    pageSize,
-    offset,
-    where,
-  );
-}
-   
+          where = {
+            [Op.and]: [
+              { isRequisitionDeleted: false },
+              { hiringManager: email },
+              filter
+            ],
+          };
+
+        } else if (role === roles.HEAD_HR) {
+
+          where = {
+            [Op.and]: [
+              { isRequisitionDeleted: false },
+              filter
+            ],
+          };
+
+        } else if (roles.FINANCE === role) {
+
+          where = {
+            [Op.and]: [
+              { isRequisitionDeleted: false },
+              filter
+            ],
+          };
+
+        } else if (role === roles.BU_OWNER) {
+          const data: IBusinessUnit[] =
+            await this.repository.getBusinessUnits(email);
+          const businessUnits = data.map((item) => item.businessUnit);
+
+          where = {
+            [Op.and]: [
+              { isRequisitionDeleted: false },
+              {
+                businessUnit: {
+                  [Op.in]: businessUnits,
+                },
+              },
+              filter
+            ],
+          };
+
+        }
+        paginatedData = await this.repository.findRequisitionWithWhereClause(
+          pageSize,
+          offset,
+          where,
+        );
+      }
+
 
       return paginatedData;
     } catch (err) {
@@ -316,19 +330,19 @@ else{
   }
 
   public async getRequisitions(): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
-  return this.repository.findAll();
-    
+    return this.repository.findAll();
+
   }
   public async getRequisitionsByName(): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
-   const where={
-    isRequisitionDeleted:false
-   };
+    const where = {
+      isRequisitionDeleted: false
+    };
     return this.repository.findAllWithoutPagination(where);
-      
-    }
 
-  public async create(requisitionObject: IRequisition): Promise<IRequisition> {
-    return this.repository.create(requisitionObject);
+  }
+
+  public async create(requisitionObject: IRequisition, transaction: any): Promise<IRequisition> {
+    return this.repository.createOne(requisitionObject, transaction);
   }
   public async deleteByID(
     requisitionID: string,
@@ -340,23 +354,23 @@ else{
   public async updateByID(
     requisitionID: string,
     requisitionObject: IRequisition,
-    email: string,
+    email: string, transaction: any
   ): Promise<IRequisition | string> {
-    return this.repository.updateByID(requisitionID, requisitionObject, email);
+    return this.repository.updateByID(requisitionID, requisitionObject, email, transaction);
   }
 
   public async updateAllByID(
     requisitionID: string,
-    requisitionObject: IRequisition,
+    requisitionObject: IRequisition, transaction: any
     //email: string,
   ): Promise<IRequisition | string> {
-    const data= await this.getRequisitionById(requisitionID);
-    let updatedData={};
-    if(data?.hrApprovalStatus===approvalStatus.PENDING&&data?.buApprovalStatus===approvalStatus.PENDING&&data?.financeApprovalStatus===approvalStatus.PENDING){
-       updatedData= await this.repository.updateAllByID(requisitionID, requisitionObject/*, email*/);
+    const data = await this.getRequisitionById(requisitionID);
+    let updatedData = {};
+    if (data?.hrApprovalStatus === approvalStatus.PENDING && data?.buApprovalStatus === approvalStatus.PENDING && data?.financeApprovalStatus === approvalStatus.PENDING) {
+      updatedData = await this.repository.updateAllByID(requisitionID, requisitionObject/*, email*/, transaction);
     }
     return updatedData;
-    
+
   }
 
   public async assignHrRecruiter(
@@ -370,11 +384,11 @@ else{
     if (!requisitionToUpdate) {
       return undefined;
     }
-    if(requisitionToUpdate?.hrApprovalStatus!==approvalStatus.APPROVED){
+    if (requisitionToUpdate?.hrApprovalStatus !== approvalStatus.APPROVED) {
       return "Requisition is not yet approved by Head HR"
     }
     // console.log(requisitionToUpdate.dataValues)
-    if(requisitionToUpdate?.hrRecruiters){
+    if (requisitionToUpdate?.hrRecruiters) {
       // console.log(requisitionToUpdate.hrRecruiters)
       return "HR Recruiters already assigned"
     }
@@ -390,6 +404,10 @@ else{
 
     if (!requisitionToUpdate) {
       return undefined;
+    }
+    if (requisitionToUpdate?.hrRecruiters) {
+      // console.log(requisitionToUpdate.hrRecruiters)
+      return "HR Recruiters already assigned"
     }
     return this.repository.assignHrRecruiterOnApprovingRequisition(requisitionToUpdate, hrRecruiters, email);
   }
@@ -414,18 +432,18 @@ else{
     return this.repository.getBusinessUnitEmail(businessUnit);
   }
 
-  public async getNumberOfRequisitions(email:string,role:string){
+  public async getNumberOfRequisitions(email: string, role: string) {
 
-    if(role===roles.HIRING_MANAGER)
+    if (role === roles.HIRING_MANAGER)
       return this.repository.getNumberOfRequisitionsForHiringManager(email);
-    else if(role===roles.HEAD_HR || role===roles.FINANCE){
+    else if (role === roles.HEAD_HR || role === roles.FINANCE) {
       return this.repository.getNumberOfRequsitions()
     }
-    else if(role===roles.BU_OWNER){
+    else if (role === roles.BU_OWNER) {
       // const businessUnit:string = await this.repository.getBusinessUnit(email);
       // return this.repository.getNumberOfRequisitionsForBusinessUnit(businessUnit);
       const data: IBusinessUnit[] =
-      await this.repository.getBusinessUnits(email);
+        await this.repository.getBusinessUnits(email);
       const businessUnits = data.map((item) => item.businessUnit);
 
       const where = {
@@ -437,15 +455,52 @@ else{
       return this.repository.getNumberOfRequisitionsForBusinessUnit(where);
 
     }
-    else if(role===roles.HR_RECRUITER){
-      const where={
+    else if (role === roles.HR_RECRUITER) {
+      const where = {
         [Op.or]: [
           { createdBy: email },
           { hrRecruiters: { [Op.contains]: [email] } }
         ],
         isRequisitionDeleted: false,
-      }     
-      return this.repository.getNumberOfRequisitionsForHrRecruiter(where) 
+      }
+      return this.repository.getNumberOfRequisitionsForHrRecruiter(where)
+    }
+  }
+
+  public async cancelRequisition(requisitionID: string, reason: string, email: string, role: string, transaction: any) {
+    try {
+      const response = await this.repository.readById(requisitionID);
+      // console.log(response)
+      if (response) {
+
+        if (role === roles?.HIRING_MANAGER && response?.hiringManager !== email) {
+          throw { statusCode: 403, message: 'Unauthorized' };
+        }
+        // if(role===roles?.HR_RECRUITER && !([...response?.hrRecruiters ?? []].includes(email))){
+        //   throw { statusCode: 403, message: 'Unauthorized' };
+        // }
+        if (response.requisitionStatus === requisitionStatus.CANCELLED) {
+          throw { statusCode: 409, message: 'Requisition has already been cancelled' }
+        }
+      }
+      else {
+        throw { statusCode: 500, message: 'Requisition with this id not found' };
+      }
+
+      const cancelledRequisition = await this.repository.cancelRequisition(requisitionID, reason, email, transaction);
+
+      // if(1===1){
+      // throw {statusCode:200,message:"something"}
+      // }
+      const { updatedRows } = await this.applicationRepository.closeAllApplications(requisitionID, email, transaction);
+      // console.log({updatedRows})
+      const candidateIds: Array<number> = updatedRows?.map((row: any) => row?.dataValues?.candidateID);
+      // console.log({candidateIds})
+      const res = await this.candidateRepository.updateCandidateStatusWithTransaction(candidateIds, email, transaction);
+      // console.log({res})
+      return cancelledRequisition;
+    } catch (error) {
+      throw error;
     }
   }
 }
