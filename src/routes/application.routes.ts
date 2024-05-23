@@ -122,7 +122,8 @@ function application() {
             if(!email || !role){
                 return res.error("Unable to read email and role", null, 'AP-RO-10', 500);
             }
-            if ((role === roles?.HIRING_MANAGER && email === hiringManagerEmail) || email === hiringManagerEmail) {
+            //This is added in case of bu owner or finance or hr head added as hiring manager
+            if ((role === roles?.HIRING_MANAGER && email === hiringManagerEmail) || (email === hiringManagerEmail && [applicationStatus?.SCREEN_SELECT, applicationStatus.SCREEN_REJECT].includes(status))) {
                 if ([applicationStatus?.SCREEN_SELECT, applicationStatus.SCREEN_REJECT].includes(status) && application?.applicationStatus === applicationStatus?.SCREENING) {                    
                     const updatedApplicationStatus =
                       await applicationService.updateApplication(
