@@ -163,12 +163,19 @@ class RequisitionService {
           const data: IBusinessUnit[] =
             await this.repository.getBusinessUnits(email);
           const businessUnits = data.map((item) => item.businessUnit);
-
+          console.error({ email, businessUnits })
           where = {
             isRequisitionDeleted: false,
-            businessUnit: {
-              [Op.in]: businessUnits,
-            },
+            [Op.or]: [
+              {
+                '$requisition.hiringManager$': email
+              },
+              {
+                '$requisition.businessUnit$': {
+                  [Op.in]: businessUnits
+                }
+              }
+            ]
           };
           if (searchQuery) {
             if (searchQuery) {
@@ -301,14 +308,20 @@ class RequisitionService {
           const data: IBusinessUnit[] =
             await this.repository.getBusinessUnits(email);
           const businessUnits = data.map((item) => item.businessUnit);
-
           where = {
             [Op.and]: [
               { isRequisitionDeleted: false },
               {
-                businessUnit: {
-                  [Op.in]: businessUnits,
+                [Op.or]: [
+                  {
+                    '$Requisition.hiringManager$': email
                 },
+                  {
+                    '$Requisition.businessUnit$': {
+                      [Op.in]: businessUnits
+                    }
+                  }
+                ]
               },
               filter
             ],
@@ -325,6 +338,7 @@ class RequisitionService {
 
       return paginatedData;
     } catch (err) {
+      console.log({ err })
       return [];
     }
   }
