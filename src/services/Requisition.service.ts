@@ -163,7 +163,6 @@ class RequisitionService {
           const data: IBusinessUnit[] =
             await this.repository.getBusinessUnits(email);
           const businessUnits = data.map((item) => item.businessUnit);
-          console.error({ email, businessUnits })
           where = {
             isRequisitionDeleted: false,
             [Op.or]: [
@@ -338,7 +337,6 @@ class RequisitionService {
 
       return paginatedData;
     } catch (err) {
-      console.log({ err })
       return [];
     }
   }
