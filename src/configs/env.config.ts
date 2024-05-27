@@ -17,5 +17,5 @@ export const envConfiguration = {
   DB_HOST: process.env?.DB_HOST ?? '',
   POSTGRES_USER: process.env?.POSTGRES_USER ?? '',
   POSTGRES_PASSWORD: process.env?.POSTGRES_PASSWORD ?? '',
-  POSTGRES_DB: process.env?.POSTGRES_DB ?? '',
+  PREFIX_ROUTE: process?.env?.PREFIX_ROUTE ?? ''
 };
