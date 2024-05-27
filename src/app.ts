@@ -50,10 +50,7 @@ function App(params: IApp): Express {
   app.use(passport.session());
 
   // route-middlewares
-  let initialRoute = '';
-  if (envConfiguration.ENVIRONMENT == 'development') {
-    initialRoute = '/xceedhire';
-  }
+  let initialRoute = envConfiguration.PREFIX_ROUTE;
 
   useRoutes(app, initialRoute);
 
