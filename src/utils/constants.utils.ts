@@ -1,3 +1,5 @@
+import { envConfiguration } from "../configs/env.config";
+
 //constants file
 require('dotenv').config();
 export const roles = {
@@ -56,14 +58,14 @@ export const envMapper: { [key: string]: string } = {
 };
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
-  development: "https://bifrost.stovl.co.in/xceedhire/user/authentication",
-  staging: "https://bifrost.stovl.co.in/user/authentication",
+  development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication}`,
+  staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}user/authentication`,
   production: "https://xceedhireprod.eximietasdesign.online/user/authentication"
 };
 
 export const callbackURL: { [key: string]: string } = {
-  development: "https://bifrost.stovl.co.in/xceedhire/auth/google/callback",
-  staging: "https://bifrost.stovl.co.in/auth/google/callback",
+  development: `https://bifrost.stovl.co.in/${envConfiguration.PREFIX_ROUTE}/auth/google/callback`,
+  staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/auth/google/callback`,
   production: "/auth/google/callback"
 }
 
