@@ -3,18 +3,18 @@ import { envConfiguration } from "../configs/env.config";
 //constants file
 require('dotenv').config();
 export const roles = {
-    HR_RECRUITER: "HR_RECRUITER",
-    HIRING_MANAGER: "HIRING_MANAGER",
-    BU_OWNER:"BU_OWNER",
-    FINANCE:"FINANCE",
-    HEAD_HR:"HEAD_HR",
-    PANELIST:"PANELIST",
-  };
+  HR_RECRUITER: "HR_RECRUITER",
+  HIRING_MANAGER: "HIRING_MANAGER",
+  BU_OWNER: "BU_OWNER",
+  FINANCE: "FINANCE",
+  HEAD_HR: "HEAD_HR",
+  PANELIST: "PANELIST",
+};
 
 export const approvalStatus = {
-  PENDING:"PENDING",
-  APPROVED:"APPROVED",
-  REJECTED:"REJECTED"
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED"
 }
 
 export const requisitionStatus = {
@@ -46,9 +46,9 @@ export const feedbackStatus = {
   REJECTED: 'REJECTED',
 }
 
-export const clientStatus={
-  ACTIVE:"ACTIVE",
-  INACTIVE:"INACTIVE"
+export const clientStatus = {
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE"
 }
 
 export const envMapper: { [key: string]: string } = {
@@ -99,5 +99,5 @@ export const STATUS_VIEW: Record<string, string> = {
 
 export const candidateStatus = {
   PENDING: 'PENDING',
-  ACTIVE:'ACTIVE'
+  ACTIVE: 'ACTIVE'
 }
