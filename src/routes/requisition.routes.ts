@@ -207,12 +207,12 @@ function requisition() {
       else if (!hiringManager) {
         await transaction.rollback(); // Rollback the transaction if there is an error
         return res.error(
-        'Missing hiring manager field',
-        null,
-        'RQ-POST-1',
-        400,
-      );
-    }
+          'Missing hiring manager field',
+          null,
+          'RQ-POST-1',
+          400,
+        );
+      }
       // console.log({client,project})
       client = client.toLowerCase();
       project = project.toLowerCase();
@@ -225,7 +225,7 @@ function requisition() {
         hiringManager,
         band,
         grade,
-        title:!title ? designation:title,
+        title: !title ? designation : title,
         skills,
         businessUnit,
         panelists,
