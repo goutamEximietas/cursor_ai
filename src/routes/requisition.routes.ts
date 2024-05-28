@@ -181,6 +181,7 @@ function requisition() {
         maxExperience,
         requisitionStory,
         designation,
+        isScreeningRequired
       } = value ?? {
         jobDescriptionFileKey: { key: '', type: '' },
         band: '',
@@ -195,6 +196,7 @@ function requisition() {
         minExperience: 0,
         maxExperience: 0,
         designation: "",
+        isScreeningRequired:true
       };
       let { hiringManager, client, project } = value ?? { hiringManager: '', client: "", project: "" };
 
@@ -241,7 +243,8 @@ function requisition() {
         requisitionStory,
         designation,
         client,
-        project
+        project,
+        isScreeningRequired,
       };
 
       if (role === roles.BU_OWNER && buEmail === email) {
@@ -402,6 +405,7 @@ function requisition() {
             hrRecruiters,
             requisitionStory,
             designation,
+            isScreeningRequired,
           } = value ?? {
             jobDescriptionFileKey: { key: '', type: '' },
             band: '',
@@ -417,7 +421,8 @@ function requisition() {
             hiringManager: null,
             hrRecruiters: null,
             requisitionStory: null,
-            designation: ""
+            designation: "",
+            isScreeningRequired:true,
           };
 
           let { client, project, title, } = value ?? { client: "", project: "", title: "" };
@@ -460,7 +465,8 @@ function requisition() {
             requisitionStory,
             designation,
             client,
-            project
+            project,
+            isScreeningRequired,
           };
           if (role === roles.HIRING_MANAGER)
             requisitionObject.hiringManager = email
