@@ -58,11 +58,7 @@ export const envMapper: { [key: string]: string } = {
 };
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
-<<<<<<< HEAD
   development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
-=======
-  development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication}`,
->>>>>>> 33f5769 (fix: fix update route for success redirection from google login (#150))
   staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
   production: "https://xceedhireprod.eximietasdesign.online/user/authentication"
 };
