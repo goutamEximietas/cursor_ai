@@ -59,7 +59,7 @@ export const envMapper: { [key: string]: string } = {
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
   development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
-  staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}user/authentication`,
+  staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
   production: "https://xceedhireprod.eximietasdesign.online/user/authentication"
 };
 

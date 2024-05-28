@@ -40,7 +40,7 @@ export function useRoutes(app: Application, initialPath: string = '/') {
   );
   // 404 Error handling
   app.use((req, res, next) => {
-    console.log(req.originalUrl)
+    console.log({ req })
     if (req.originalUrl === `${initialPath}` || req.originalUrl === `/`) {
       res.redirect(`${initialPath}/api-docs`);
     } else {
