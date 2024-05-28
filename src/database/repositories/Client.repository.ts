@@ -1,7 +1,6 @@
 import { IClients } from '../models/client';
 import Repository from '../repository';
 import { clientStatus } from '../../utils/constants.utils';
-import { cloudfunctions } from 'googleapis/build/src/apis/cloudfunctions';
 const { Client } = require('../modelDefinitions');
 
 class ClientRepository implements Repository<IClients, string> {
