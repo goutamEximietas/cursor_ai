@@ -345,11 +345,11 @@ class RequisitionService {
     return this.repository.findAll();
 
   }
-  public async getRequisitionsByName(): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
+  public async getRequisitionsByName(attributes:string[]|null): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
     const where = {
       isRequisitionDeleted: false
     };
-    return this.repository.findAllWithoutPagination(where);
+    return this.repository.getRequisitionsByName(where,attributes);
 
   }
 

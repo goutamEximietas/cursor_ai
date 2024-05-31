@@ -227,6 +227,38 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     }
   }
 
+  async findCandidatesWithWhereClause(
+    limit: number = 1,
+    offset: number = 1,
+    where: any,
+  ) {
+    return Candidates.findAll({
+      limit: limit,
+      offset: offset,
+      where: {
+        ...where,
+      },
+      order: [['candidateID', 'ASC']],
+    });
+  }
+  async findAllCandidatesWithoutPagination(where: any) {
+    return Candidates.findAll({
+      where: {
+        ...where,
+      }
+    });
+  }
+
+  async getNumberOfCandidates() {
+    const candidateCount = await Candidates.count({
+      where: {
+        isCandidateValid: true
+      }
+    });
+
+    return candidateCount;
+  }
+
 }
 
 // export default  CandidateRepository();
