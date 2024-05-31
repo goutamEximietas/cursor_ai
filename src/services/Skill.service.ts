@@ -67,10 +67,11 @@ class SkillService {
         );
         return response;
       } else {
-        throw {
-          statusCode: 500,
-          message: 'All inputted skills are already present in database',
-        };
+        // throw {
+        //   statusCode: 500,
+        //   message: 'All inputted skills are already present in database',
+        // };
+        return [];
       }
     } catch (error) {
       throw error;
