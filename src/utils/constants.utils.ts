@@ -37,7 +37,8 @@ export const applicationStatus = {
   CANCELLED: 'CANCELLED',
   OFFER_DECLINED: 'OFFER_DECLINED',
   REJECT: 'REJECT',
-  OFFER_DISCUSSION: 'OFFER_DISCUSSION'
+  OFFER_DISCUSSION: 'OFFER_DISCUSSION',
+  ABSCONDED:'ABSCONDED',
 };
 
 export const feedbackStatus = {
@@ -95,6 +96,7 @@ export const STATUS_VIEW: Record<string, string> = {
   OFFER_DISCUSSION: "Offer discussion",
   PENDING: 'Pending',
   APPROVED: 'Approved',
+  ABSCONDED:'Absconded',
 };
 
 export const candidateStatus = {

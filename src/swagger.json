@@ -112,7 +112,7 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Skills added Succesfully",
+                  "message": "Skills added Successfully",
                   "data": [
                     {
                       "skill": "AWS"
@@ -189,7 +189,7 @@
         "description": "this route fetch job details for the requisition",
         "responses": {
           "200": {
-            "description": "Job Details fetched succesfully",
+            "description": "Job Details fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -480,7 +480,7 @@
         "description": "this route fetch Business Units for the requisition",
         "responses": {
           "200": {
-            "description": "Business Units fetched succesfully",
+            "description": "Business Units fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -519,7 +519,7 @@
         "description": "this route fetch Locations for the requisition",
         "responses": {
           "200": {
-            "description": "Locations fetched succesfully",
+            "description": "Locations fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -618,12 +618,12 @@
         "description": "this route fetch Business Units and the names of BU_OWNER",
         "responses": {
           "200": {
-            "description": "Business Unit details fetched succesfully",
+            "description": "Business Unit details fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Business Unit details fetched succesfully",
+                  "message": "Business Unit details fetched Successfully",
                   "data": [
                     {
                       "name": "Priyajit Nayak",
@@ -674,12 +674,12 @@
         "description": "this route is used to get all the projects and clients",
         "responses": {
           "200": {
-            "description": "Client details fetched succesfully",
+            "description": "Client details fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Client details fetched succesfully",
+                  "message": "Client details fetched Successfully",
                   "data": [
                     {
                       "client": "abc company",
@@ -2277,7 +2277,7 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Requisition cancelled succesfully",
+                  "message": "Requisition cancelled Successfully",
                   "data": [
                     {
                       "jobDescriptionFileKey": {
@@ -3386,7 +3386,7 @@
                 "schema": {
                   "example": {
                     "status": true,
-                    "message": "presigned URl fetched succesfully",
+                    "message": "presigned URl fetched Successfully",
                     "data": {
                       "presignedURL": "presignedURL",
                       "key": "key_to_the file"
@@ -4068,12 +4068,12 @@
         "description": "To get all the interviews (past and scheduled) in sorted order for a pannelist (pagination required)",
         "responses": {
           "200": {
-            "description": "All interviews fetched succesfully",
+            "description": "All interviews fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "All interviews fetched succesfully for the pannelist",
+                  "message": "All interviews fetched Successfully for the pannelist",
                   "data": [
                     {
                       "interviewID": 1,
@@ -4284,12 +4284,12 @@
         ],
         "responses": {
           "200": {
-            "description": "Interview details fetched succesfully",
+            "description": "Interview details fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Interview details fetched succesfully",
+                  "message": "Interview details fetched Successfully",
                   "data": {
                     "interviewID": 2,
                     "requisitionID": 3,
@@ -4382,7 +4382,7 @@
         },
         "responses": {
           "200": {
-            "description": "Feedback updated succesfully",
+            "description": "Feedback updated Successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -4465,7 +4465,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Feedback fetched succesfully",
+            "description": "Feedback fetched Successfully",
             "content": {
               "application/json": {
                 "example": {

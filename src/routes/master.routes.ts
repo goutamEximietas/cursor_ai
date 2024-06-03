@@ -63,7 +63,7 @@ function masterRoutes() {
             // console.log(value)
             const {skills} = value??{skills:[]}
             const response = await skillService.bulkCreate(skills);
-            return res.success("Skills added Succesfully",response)
+            return res.success("Skills added Successfully",response)
         }catch(error){
             next(error);
         }
@@ -174,7 +174,7 @@ function masterRoutes() {
         try {
             const buDetails = await userService.getAllBusinessUnitDetails();
             // console.log(buDetails)
-            return res.success("Business Unit details fetched succesfully", buDetails)
+            return res.success("Business Unit details fetched Successfully", buDetails)
         } catch (error) {
             next(error)
         }

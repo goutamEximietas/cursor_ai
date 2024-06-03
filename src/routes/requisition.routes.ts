@@ -675,7 +675,7 @@ function requisition() {
       const response = await service.cancelRequisition(requisitionID, reason, email, role, transaction);
       // console.log(response);
       await transaction.commit();
-      return res.success("Requisition cancelled succesfully", response)
+      return res.success("Requisition cancelled Successfully", response)
     } catch (error) {
       await transaction.rollback();
       next(error)

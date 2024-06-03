@@ -169,6 +169,28 @@ function application() {
                     res.success("Updated successfully", updatedApplication, 200);
 
                 }
+                else if(status===applicationStatus.ABSCONDED){
+                    if(application?.applicationStatus===applicationStatus.ABSCONDED){
+                        return res.error("Application status is already absconded",null)
+                    }
+                    // console.log({applicationID,status})
+                    await applicationService.updateApplication(applicationID, status, email);
+                    // console.log({updatedApplication})
+                    await candidateService.updateRequisitionStatusOfCandidateAsPending(application.candidateID, email);
+                    // console.log({updatedCandidateDetails})
+                    const allFeedbacksOfApplication = await interviewService.getAllFeedbacksForApplication(applicationID);
+                    // console.log(allFeedbacksOfApplication.length)
+                    // console.log({allFeedbacksOfApplication})
+                    if(allFeedbacksOfApplication.length>0){
+                        for(const feedback of allFeedbacksOfApplication){
+                            if(feedback?.feedbackStatus===feedbackStatus.PENDING){
+                                await applicationService.updateFeedbackWhenApplicantAbsconds(feedback.feedbackID,"APPLICANT ABSCONDED")   
+                            }
+                        }
+                    }
+                    res.success("Updated successfully", null, 200);
+
+                }
                 else {
                     return res.error("Invalid Status", null, 'AP-RO-21 ', 400);
                 }
