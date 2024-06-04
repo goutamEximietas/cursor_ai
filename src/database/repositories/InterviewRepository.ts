@@ -45,6 +45,7 @@ export class InteviewRepository
       where: {
         interviewers: { [Op.contains]: [panelistEmail] },
       },
+      order: [['createdAt', 'DESC']],
     });
     return interviews as any;
   }

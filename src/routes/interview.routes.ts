@@ -4,12 +4,13 @@ import InterviewService from '../services/Interview.service';
 import { interviewSchema } from '../validations/interview.validation';
 import auth from './middleware/auth.middleware';
 import ApplicationRepository from '../database/repositories/Application.repository';
-import { roles } from '../utils/constants.utils';
+import { applicationStatus, roles } from '../utils/constants.utils';
 import { sendEmail } from '../utils/sendMail.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import { compareTimes, isCurrentDateGreaterThanPastDate } from '../utils/functions.utils';
 import { getApplicantMailTemplate, getRescheduleInterviewTemplate, getScheduleInterviewTemplate } from '../utils/mailTemplates';
 import { envConfiguration } from '../configs/env.config';
+import UserService from '../services/User.service';
 
 function interview() {
   const router = Router();
@@ -17,6 +18,8 @@ function interview() {
   const applicationRepository: ApplicationRepository =
     new ApplicationRepository();
   const feedbackRepository: FeedbackRepository = new FeedbackRepository();
+  const userService = new UserService();
+
 
   router.post(
     '/',
@@ -72,7 +75,13 @@ function interview() {
           updatedBy: updatedBy,
         };
         const getApplicationDetails = await applicationRepository.readById(applicationID);
-        if (!getApplicationDetails) return res.error('Unable to get the application details', null, 'IN-PO-5', 500)
+        if (!getApplicationDetails) return res.error('Unable to get the application details', null, 'IN-PO-5', 500);
+
+        // console.log(getApplicationDetails.applicationStatus)
+
+        if([applicationStatus.ABSCONDED,applicationStatus.CANCELLED,applicationStatus.DID_NOT_JOIN,applicationStatus.JOINED,applicationStatus.OFFERED,applicationStatus.OFFER_DECLINED,applicationStatus.SCREENING,applicationStatus.SCREEN_REJECT,applicationStatus.OFFER_DISCUSSION,applicationStatus.REJECT].includes(getApplicationDetails?.applicationStatus)){
+          return res.error("Interview cannot be scheduled at this stage",null,'IN-PO-7',500)
+        }
         const applicantEmail = getApplicationDetails?.email ?? '';
         const applicantName = getApplicationDetails?.name ?? '';
         const response = await service.createInterview(newInterview);
@@ -111,11 +120,23 @@ function interview() {
         const givenDate = new Date(date);
         const emailSubject = 'Interview Schedule';
         const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date });
-        panelists.forEach((panelist: string) => {
+        panelists.forEach(async (panelist: string) => {
+          const panelistDetails = await userService.readUser(panelist);
           const panelistEmail = panelist;
-          const panelistEmailParts = panelist.split('@');
-          const panelistName =
-            panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+          let formattedName = '';
+          if (!panelistDetails) {
+            const panelistEmailParts = panelist.split('@');
+            const panelistNameFromEmail =
+              panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+            formattedName = panelistNameFromEmail
+              .split('.')
+              .map(
+                (part) =>
+                  part.charAt(0).toUpperCase() + part.slice(1).toLowerCase(),
+              )
+              .join(' ');
+          }
+          const panelistName = panelistDetails?.name??formattedName;
           const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
           //Don't use async in the below function as it should be async function
           if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {

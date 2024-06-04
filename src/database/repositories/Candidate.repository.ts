@@ -2,6 +2,8 @@ import { Op, Sequelize } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import { candidateStatus } from '../../utils/constants.utils';// const Candidates = require("../models/candidates")
+import { getRequisitionProjectionAttributes } from '../../utils/functions.utils';
+import { safeFetchAllowedAttributesForCandidate } from '../../utils/allowedAttributes.utils';
 const { Candidate: Candidates, Application, Feedback
 } = require("../modelDefinitions")
 
@@ -225,6 +227,41 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       console.error("Error occurred while updating candidate status:", error);
       throw error;
     }
+  }
+
+  async findCandidatesWithWhereClause(
+    limit: number = 1,
+    offset: number = 1,
+    where: any,
+    attributes:Array<string>|null
+  ) {
+    return Candidates.findAll({
+      limit: limit,
+      offset: offset,
+      where: {
+        ...where,
+      },
+      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
+      order: [['candidateID', 'ASC']],
+    });
+  }
+  async findAllCandidatesWithoutPagination(where: any,attributes:Array<string>|null) {
+    return Candidates.findAll({
+      where: {
+        ...where,
+      },
+      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
+    });
+  }
+
+  async getNumberOfCandidates() {
+    const candidateCount = await Candidates.count({
+      where: {
+        isCandidateValid: true
+      }
+    });
+
+    return candidateCount;
   }
 
 }

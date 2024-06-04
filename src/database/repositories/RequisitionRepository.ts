@@ -14,6 +14,8 @@ const { BusinessUnit, User, Requisition, Application: ApplicationModel } = requi
 import { IRequisition } from '../models/Requisition.models';
 // const Requisition =  require("../models/requisition")
 import Repository from '../repository';
+import { getRequisitionProjectionAttributes } from '../../utils/functions.utils';
+import { safeFetchAllowedAttributesForRequisition } from '../../utils/allowedAttributes.utils';
 
 // import { string } from 'joi';
 
@@ -88,24 +90,36 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async findRequisitionWithWhereClause(
     pageSize: number = 1,
     offset: number = 1,
-    where: any,
+    where: any,attributes:Array<string>|null
   ) {
     return Requisition.findAll({
       limit: pageSize,
       offset: offset,
       where: {
         ...where,
-      },
+      },      
+      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition),
       order: [['createdAt', 'ASC']],
     });
   }
-  async findAllWithoutPagination(where: any) {
+  async findAllWithoutPagination(where: any,attributes:Array<string>|null) {
+    console.log({where,attributes})
     return Requisition.findAll({
       where: {
         ...where,
-      }
+      },
+      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition)
     });
   }
+  async getRequisitionsByName(where: any,attributes:Array<string>|null) {
+    return Requisition.findAll({
+      where: {
+        ...where,
+      },
+      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition)
+    });
+  }
+
   async findAll() {
     return Requisition.findAll({
       attributes: ['title', 'requisitionID']

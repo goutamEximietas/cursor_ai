@@ -23,6 +23,8 @@ export const requisitionSchema = Joi.object({ //validating the request fields of
   designation:Joi.string().required(),
   client:Joi.string().required(),
   project:Joi.string().required(),
+  isScreeningRequired:  Joi.boolean().required(),
+
   });
 export const requisitionSchemaUpdate = Joi.object({ //validating the request fields of the requisition schema
   jobDescriptionFileKey: Joi.object({
@@ -47,6 +49,7 @@ export const requisitionSchemaUpdate = Joi.object({ //validating the request fie
   designation:Joi.string().required(),
   client:Joi.string().required(),
   project:Joi.string().required(),
+  isScreeningRequired:  Joi.boolean().required(),
 });
 
   export const updateRequisitionSchema = Joi.object({ //validating the request fields of the requisition schema

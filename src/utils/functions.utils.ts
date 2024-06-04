@@ -396,7 +396,7 @@ function getDaysDifference(createdAt: any) {
 }
 
 
-const capitalizeFirstLetter = (sentence: string) => sentence.replace(/\b\w/g, c => c.toUpperCase());
+export const capitalizeFirstLetter = (sentence: string) => sentence.replace(/\b\w/g, c => c.toUpperCase());
 
 export function getPanelistName(email: string) {
     if (!email) {
@@ -414,4 +414,19 @@ export function getFormattedDateForMail(date: string) {
         month: 'long',
         year: 'numeric'
     })
+}
+
+export const areAllLettersCapital = (sentence:string) => {
+    // Remove non-alphabetic characters and check if the remaining string is all uppercase
+    return /^[A-Z\s]*$/.test(sentence);
+  }
+
+export const getRequisitionProjectionAttributes=(attributes:string[]|null|string,safeFetchAllowedAttributes:Record<string,string>)=>{
+    if(Array.isArray(attributes)){
+        return attributes;
+    }else if(attributes){
+        return[attributes];
+    }else{
+        return Object.keys(safeFetchAllowedAttributes);
+    }
 }

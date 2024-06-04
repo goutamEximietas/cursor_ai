@@ -1,5 +1,6 @@
 import Repository from '../repository';
 import {  FeedbackAttributes} from '../models/Feedback.models';
+import { feedbackStatus } from '../../utils/constants.utils';
 // const Feedback = require("../models/feedback")
 const { Feedback } = require("../modelDefinitions")
 
@@ -63,5 +64,16 @@ export class FeedbackRepository implements Repository<FeedbackAttributes,string>
       return Feedback.destroy({
         where: { FeedbackID }
       });
+    }
+    async updateFeedbackWhenApplicantAbsconds(feedbackID:number,overallRemarks:string){
+      const [updatedRowCount, updatedRows] = await Feedback.update(
+        { feedbackStatus:feedbackStatus.REJECTED,overallRemarks},
+        {
+          where: {
+            feedbackID
+          },
+          returning: true, // This ensures that the updated rows are returned
+        },
+      );
     }
 }  
