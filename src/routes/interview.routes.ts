@@ -1,26 +1,45 @@
 import { NextFunction, Request, Response, Router } from 'express';
-import { InterviewAttributes } from '../database/models/Interview.models'
+import { InterviewAttributes } from '../database/models/Interview.models';
 import InterviewService from '../services/Interview.service';
 import { interviewSchema } from '../validations/interview.validation';
 import auth from './middleware/auth.middleware';
 import ApplicationRepository from '../database/repositories/Application.repository';
+import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import { roles } from '../utils/constants.utils';
 import { sendEmail } from '../utils/sendMail.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
-import { compareTimes, isCurrentDateGreaterThanPastDate } from '../utils/functions.utils';
-import { getApplicantMailTemplate, getRescheduleInterviewTemplate, getScheduleInterviewTemplate } from '../utils/mailTemplates';
+import {
+  compareTimes,
+  isCurrentDateGreaterThanPastDate,
+} from '../utils/functions.utils';
+import {
+  getApplicantMailTemplate,
+  getRescheduleInterviewTemplate,
+  getScheduleInterviewTemplate,
+} from '../utils/mailTemplates';
 import { envConfiguration } from '../configs/env.config';
+// import user from './users.routes'
+import {
+  createGoogleMeetEvent,
+  rescheduleGoogleMeetEvent,
+} from '../utils/googleMeetFunctions.utils';
+import { oauth2Client } from './users.routes';
+import { refreshTokenMiddleware } from './middleware/refreshToken.middleware';
+import { getS3DocumentURL } from '../utils/aws.utils';
 
 function interview() {
   const router = Router();
   const service = new InterviewService();
   const applicationRepository: ApplicationRepository =
     new ApplicationRepository();
+  const requisitionRepository: RequisitionRepository =
+    new RequisitionRepository();
   const feedbackRepository: FeedbackRepository = new FeedbackRepository();
 
   router.post(
     '/',
     auth,
+    refreshTokenMiddleware,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const role = (req as any)?.user?.role;
@@ -49,7 +68,9 @@ function interview() {
           allowUnknown: true,
         });
         if (errorValidation?.error) {
-          const errorData = errorValidation?.error.details.map((detail) => detail.message);
+          const errorData = errorValidation?.error.details.map(
+            (detail) => detail.message,
+          );
           return res.error(
             'Invalid Input or missing required fields',
             errorData,
@@ -57,7 +78,49 @@ function interview() {
             400,
           );
         }
-        
+        const getApplicationDetails =
+          await applicationRepository.readById(applicationID);
+        if (!getApplicationDetails)
+          return res.error(
+            'Unable to get the application details',
+            null,
+            'IN-PO-5',
+            500,
+          );
+        const resumeFileKey = getApplicationDetails.resumeFileKey;
+        const presignedUrlLink = await getS3DocumentURL({
+          Key: resumeFileKey.key,
+          Expires: 24 * 60 * 60 * 7, //7 days max for presigned url cannot be more than that
+        });
+        if (!presignedUrlLink.success) {
+          throw new Error('Unable to get the presigned url link.');
+        }
+        const resumeFileLink = presignedUrlLink.data;
+        const applicantEmail = getApplicationDetails?.email ?? '';
+        const applicantName = getApplicationDetails?.name ?? '';
+        const attendees = [...panelists, applicantEmail];
+        const attendeesFormatted = attendees.map((email) => ({ email }));
+        const resume = {
+          key: resumeFileLink,
+          type: resumeFileKey.type,
+          name: applicantName,
+        };
+        const requisitionDetails =
+          await requisitionRepository.readById(requisitionID);
+        const designation = requisitionDetails?.designation ?? '';
+        const googleMeetData = await createGoogleMeetEvent(
+          oauth2Client,
+          startTime,
+          endTime,
+          attendeesFormatted,
+          date,
+          roundNumber,
+          designation,
+          resume as any,
+        );
+        const googleMeetLink = googleMeetData.hangoutLink;
+        const googleMeetEventId = googleMeetData.id;
+
         const newInterview: InterviewAttributes = {
           requisitionID,
           applicationID,
@@ -66,15 +129,13 @@ function interview() {
           interviewStartTime: startTime,
           interviewEndTime: endTime,
           date,
-          interviewLink,
+          interviewLink: googleMeetLink as any,
           interviewers: panelists,
           createdBy: createdBy,
           updatedBy: updatedBy,
+          googleMeetEventId: googleMeetEventId as any,
         };
-        const getApplicationDetails = await applicationRepository.readById(applicationID);
-        if (!getApplicationDetails) return res.error('Unable to get the application details', null, 'IN-PO-5', 500)
-        const applicantEmail = getApplicationDetails?.email ?? '';
-        const applicantName = getApplicationDetails?.name ?? '';
+
         const response = await service.createInterview(newInterview);
         if (!response) {
           return res.error(
@@ -110,21 +171,38 @@ function interview() {
         const currentDate = new Date();
         const givenDate = new Date(date);
         const emailSubject = 'Interview Schedule';
-        const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date });
+        const emailBodyForApplicant = getApplicantMailTemplate({
+          applicantName,
+          startTime,
+          endTime,
+          interviewLink,
+          date,
+        });
         panelists.forEach((panelist: string) => {
           const panelistEmail = panelist;
           const panelistEmailParts = panelist.split('@');
           const panelistName =
             panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
-          const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
+          const emailBody = getScheduleInterviewTemplate({
+            panelistName,
+            startTime,
+            endTime,
+            interviewLink,
+            date,
+          });
           //Don't use async in the below function as it should be async function
-          if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+          if (
+            envConfiguration.ENVIRONMENT !==
+            envConfiguration.DEV_ENVIRONMENT_NAME
+          ) {
             if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
               sendEmail(panelistEmail, emailSubject, emailBody);
             }
           }
-        })
-        if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+        });
+        if (
+          envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
+        ) {
           if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
             sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
           }
@@ -186,6 +264,7 @@ function interview() {
   router.put(
     '/',
     auth,
+    refreshTokenMiddleware,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const role = (req as any)?.user?.role;
@@ -200,6 +279,7 @@ function interview() {
           );
         }
         const {
+          eventId,
           requisitionID,
           applicationID,
           roundNumber,
@@ -222,6 +302,85 @@ function interview() {
             400,
           );
         }
+        const interviewDetailsPriorToUpdate =
+          await service.getInterviewById(interviewID);
+        if (!interviewDetailsPriorToUpdate) {
+          return res.error(
+            'Unable to find interview details',
+            null,
+            'IN-PATCH-22',
+            500,
+          );
+        }
+        const {
+          interviewEndTime: oldInterviewEndTime,
+          interviewStartTime: oldInterviewStartTime,
+          date: oldInterviewDate,
+          interviewLink: oldInterviewLink,
+          interviewers: oldInterviewers,
+        } = interviewDetailsPriorToUpdate ?? {};
+
+        if (
+          new Date(date).getDate() !==
+            new Date(oldInterviewDate as Date).getDate() ||
+          compareTimes(oldInterviewEndTime as string, endTime) ||
+          compareTimes(oldInterviewStartTime as string, startTime) ||
+          oldInterviewers !== panelists
+        ) {
+          const getApplicationDetails =
+            await applicationRepository.readById(applicationID);
+          if (!getApplicationDetails)
+            return res.error(
+              'Unable to get the application details',
+              null,
+              'IN-PO-5',
+              500,
+            );
+          const applicantEmail = getApplicationDetails?.email ?? '';
+          const attendees = [...panelists, applicantEmail];
+          const attendeesFormatted = attendees.map((email) => ({ email }));
+
+          try {
+            var newEvent = await rescheduleGoogleMeetEvent(
+              oauth2Client,
+              eventId,
+              startTime,
+              endTime,
+              date,
+              attendeesFormatted,
+            );
+            var newMeetLink = newEvent?.hangsOutLink;
+            var meetId = newEvent?.id;
+          } catch (error) {
+            return res.error(
+              'Error while rescheduling Google Meet event',
+              null,
+              'IN-PATCH-4',
+              500,
+            );
+          }
+          panelists.forEach((panelist: string) => {
+            const panelistEmail = panelist;
+            const emailSubject = 'Interview Schedule';
+            const panelistEmailParts = panelist.split('@');
+            const panelistName =
+              panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+            const emailBody = getRescheduleInterviewTemplate({
+              interviewLink,
+              startTime,
+              endTime,
+              date,
+              panelistName,
+            });
+            //Don't use async in the below function as it should be async function
+            if (
+              envConfiguration.ENVIRONMENT !==
+              envConfiguration.DEV_ENVIRONMENT_NAME
+            ) {
+              sendEmail(panelistEmail, emailSubject, emailBody);
+            }
+          });
+        }
 
         const newInterview: InterviewAttributes = {
           requisitionID,
@@ -232,16 +391,12 @@ function interview() {
           interviewStartTime: startTime,
           interviewEndTime: endTime,
           date,
-          interviewLink,
+          interviewLink: newMeetLink as any,
           interviewers: panelists,
           createdBy: createdBy,
           updatedBy: updatedBy,
+          googleMeetEventId: meetId as any,
         };
-        const interviewDetailsPriorToUpdate = await service.getInterviewById(interviewID);
-        if (!interviewDetailsPriorToUpdate) {
-          return res.error('Unable to find interview details', null, 'IN-PATCH-22', 500)
-        }
-        const { interviewEndTime: oldInterviewEndTime, interviewStartTime: oldInterviewStartTime, date: oldInterviewDate, interviewLink: oldInterviewLink } = interviewDetailsPriorToUpdate ?? {};
         const response = await service.updateInterview(newInterview);
         if (!response) {
           return res.error(
@@ -251,22 +406,7 @@ function interview() {
             500,
           );
         }
-        if (new Date(date).getDate() !== new Date(oldInterviewDate as Date).getDate() ||
-          compareTimes(oldInterviewEndTime as string, endTime) ||
-          compareTimes(oldInterviewStartTime as string, startTime) || interviewLink !== oldInterviewLink) {
-          panelists.forEach((panelist: string) => {
-            const panelistEmail = panelist;
-            const emailSubject = 'Interview Schedule';
-            const panelistEmailParts = panelist.split('@');
-            const panelistName =
-              panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
-            const emailBody = getRescheduleInterviewTemplate({ interviewLink, startTime, endTime, date, panelistName })
-            //Don't use async in the below function as it should be async function
-            if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
-            sendEmail(panelistEmail, emailSubject, emailBody);
-            }
-          });
-        }
+
         return res.success(
           'Interview details updated successfully',
           response,

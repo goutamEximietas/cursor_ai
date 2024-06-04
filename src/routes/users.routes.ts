@@ -2,19 +2,29 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import { UserAttributes } from '../database/models/User.models';
 import UserService from '../services/User.service';
-const OAuth2Strategy = require("passport-google-oauth2").Strategy
-import {generateJWTToken,verifyJWTToken} from '../utils/jwt.utils'
+const OAuth2Strategy = require('passport-google-oauth2').Strategy;
+import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils';
 import { envConfiguration } from '../configs/env.config';
-import passport from "passport";
+import passport from 'passport';
 import { JwtPayload } from 'jsonwebtoken';
 import { DOMAIN_NAME, envMapper } from '../utils/constants.utils';
 import { IUser } from 'utils/interfaces';
 import auth from './middleware/auth.middleware';
 import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
+import { google } from 'googleapis';
+
+
 require('dotenv').config();
 
 const clientId = process.env.CLIENT_ID;
 const clientSecret = process.env.CLIENT_SECRET;
+
+export const oauth2Client = new google.auth.OAuth2(
+  process.env.CLIENT_ID,
+  process.env.CLIENT_SECRET,
+  process.env.REDIRECT_URL,
+);
+
 
 passport.use(
   new OAuth2Strategy(
@@ -22,9 +32,11 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      callbackURL: 'https://bifrost.stovl.co.in/xceedhire/auth/google/callback',
-      // callbackURL: '/auth/google/callback',
-      scope: ['profile', 'email'],
+      callbackURL: '/auth/google/callback',
+      scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
+      access_type: 'offline',
+      prompt: 'consent',
+      
     },
     async (
       accessToken: string,
@@ -33,6 +45,21 @@ passport.use(
       done: (a: any, b: any) => {},
     ) => {
       try {
+        console.log({ profile });
+        console.log({ accessToken });
+        console.log({ refreshToken });
+
+        oauth2Client.setCredentials({
+          access_token: accessToken,
+           refresh_token: refreshToken,
+        });
+        // oauth2Client.on('tokens', (tokens) => {
+        //   if (tokens.refresh_token) {
+        //     console.log(tokens.refresh_token);
+        //   }
+        //   console.log(tokens.access_token);
+        // });
+
         return done(null, profile._json);
       } catch (error) {
         return done(error, null);
@@ -49,21 +76,31 @@ passport.deserializeUser((user: any, done: (a: any, b: object) => {}) => {
   done(null, user);
 });
 
+
+
 function user() {
   const router = Router();
   const service = new UserService();
 
-  router.get(
-    '/auth/google',
-    passport.authenticate('google', { scope: ['profile', 'email'], keepSessionInfo: false, prompt: 'select_account' }),
-  );
+  router.get('/auth/google', (req, res) => {
+    const authUrl = oauth2Client.generateAuthUrl({
+      access_type: 'offline',
+      scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar',
+      
+      ],
+      prompt: 'consent',
+      include_granted_scopes: true,
+    });
+    res.redirect(authUrl);
+  });
 
   router.get(
     '/auth/google/callback',
     passport.authenticate('google', {
-      prompt: 'select_account',
-      successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
-      // successRedirect: `http://localhost:5000/user/authentication`,
+      prompt: 'consent',
+      
+      // successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
+      successRedirect: `http://localhost:5000/user/authentication`,
       // successRedirect: (process?.env.NODE_ENV ?? 'production' === 'production') ?
       // `https://bifrost.${process.env.DOMAIN_NAME}/xccedhire/user/authentication` : `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`
       // ,
@@ -164,7 +201,11 @@ function user() {
               secure: true,
               // sameSite: 'strict',
             });
-            res.redirect(`http://localhost:3000/`);
+            res.send({
+              MSG: 'It is working',
+            });
+
+            // res.redirect(`http://localhost:3000/`);
           } else if (!domainName.includes('localhost')) {
             res.header('Authorization', accessTokenResponse?.data?.token ?? '');
             res.cookie(
@@ -200,11 +241,12 @@ function user() {
     },
   );
 
+
   router.post(
     '/token/refresh',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const { refreshToken } = req?.body??{refreshToken:""};
+        const { refreshToken } = req?.body ?? { refreshToken: '' };
         if (!refreshToken) {
           return res.error(
             'No refresh token found in body',
@@ -219,15 +261,20 @@ function user() {
           data: string | JwtPayload | null;
         } | null = verifyJWTToken(
           refreshToken,
-          envConfiguration?.REFRESH_TOKEN_SECRET??"",
+          envConfiguration?.REFRESH_TOKEN_SECRET ?? '',
         );
         if (!decodedToken || !decodedToken?.success) {
           return res.error('Refresh token Expired', null, 'UR-RT-2', 401);
         }
         const payload = decodedToken?.data as JwtPayload;
-        const { email="", role="", isUserValid="", name="" } = payload;
-        if(!email||!role||!isUserValid||!name){
-          return res.error("Something is missing from payload", null, 'INTERNAL_SERVER_ERROR', 500)
+        const { email = '', role = '', isUserValid = '', name = '' } = payload;
+        if (!email || !role || !isUserValid || !name) {
+          return res.error(
+            'Something is missing from payload',
+            null,
+            'INTERNAL_SERVER_ERROR',
+            500,
+          );
         }
         let userDetails = await service.readUser(email);
         if (!userDetails) {
@@ -235,7 +282,8 @@ function user() {
         }
         //here user id check to be done
         if (
-          !(userDetails as any)?.email || (userDetails as any)?.token !== refreshToken
+          !(userDetails as any)?.email ||
+          (userDetails as any)?.token !== refreshToken
         ) {
           return res.error('Invalid refresh token', null, 'UR-RT-3', 401);
         }
@@ -248,29 +296,39 @@ function user() {
         };
         const accessTokenResponse = generateJWTToken({
           payload: newPayload,
-          secret: envConfiguration?.JWT_SECRET??"",
+          secret: envConfiguration?.JWT_SECRET ?? '',
           type: 'access',
         });
-        if (!accessTokenResponse?.success??"") {
-          return res.error('Unable to generate access token', null, 'UR-RT-4', 500);
+        if (!accessTokenResponse?.success ?? '') {
+          return res.error(
+            'Unable to generate access token',
+            null,
+            'UR-RT-4',
+            500,
+          );
         }
         const refreshTokenResponse = generateJWTToken({
           payload: newPayload,
-          secret: envConfiguration?.REFRESH_TOKEN_SECRET??"",
+          secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? '',
           type: 'refresh',
         });
-        if (!refreshTokenResponse?.success??"") {
-          return res.error('Unable to generate refresh token', null, 'UR-RT-5', 500);
+        if (!refreshTokenResponse?.success ?? '') {
+          return res.error(
+            'Unable to generate refresh token',
+            null,
+            'UR-RT-5',
+            500,
+          );
         }
-        userDetails["token"] = refreshTokenResponse?.data?.token ?? "";
+        userDetails['token'] = refreshTokenResponse?.data?.token ?? '';
         const response: UserAttributes | undefined =
           await service.updateUser(userDetails);
         if (!response) {
           throw new Error('Error while updating user!');
         }
         const tokenData = {
-          accessToken: accessTokenResponse?.data?.token??"",
-          refreshToken: refreshTokenResponse?.data?.token??"",
+          accessToken: accessTokenResponse?.data?.token ?? '',
+          refreshToken: refreshTokenResponse?.data?.token ?? '',
         };
         res.cookie(
           'refreshToken',
@@ -301,7 +359,8 @@ function user() {
     },
   );
   router.post(
-    '/logout', auth,
+    '/logout',
+    auth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         // const { refreshToken } = req?.body ?? { accessToken: "", refreshToken: "" };
@@ -318,13 +377,18 @@ function user() {
         // if (refreshToken !== userDetails.token) throw Error('Invalid refresh token')
         userDetails.token = null;
         const updateTokenResponse = await service.updateUser(userDetails);
-        if (!updateTokenResponse) return res.error('Unable to update the user token', null, 'UR-LO-1', 500)
-        res.clearCookie('accessToken',
-          {
-            expires: new Date(1),
+        if (!updateTokenResponse)
+          return res.error(
+            'Unable to update the user token',
+            null,
+            'UR-LO-1',
+            500,
+          );
+        res.clearCookie('accessToken', {
+          expires: new Date(1),
           domain: DOMAIN_NAME,
           secure: true,
-            path: "/" 
+          path: '/',
         });
         res.clearCookie('refreshToken', {
           path: '/',
@@ -332,8 +396,8 @@ function user() {
           domain: DOMAIN_NAME,
           secure: true,
         });
-        res.clearCookie('connect.sid', { path: '/', domain: DOMAIN_NAME })
-        res.success("Logged out successfully", null, 200);
+        res.clearCookie('connect.sid', { path: '/', domain: DOMAIN_NAME });
+        res.success('Logged out successfully', null, 200);
       } catch (error) {
         next(error);
       }

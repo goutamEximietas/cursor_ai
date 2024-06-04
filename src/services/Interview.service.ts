@@ -41,6 +41,7 @@ class InterviewService {
     createdAt,
     createdBy,
     updatedBy,
+    googleMeetEventId
   }: InterviewAttributes) {
     try {
       const newInterview: InterviewAttributes = {
@@ -56,6 +57,7 @@ class InterviewService {
         createdAt,
         createdBy,
         updatedBy,
+        googleMeetEventId
       };
 
       const application = await this.applicationRepository.readById(
@@ -120,6 +122,7 @@ class InterviewService {
     createdAt,
     createdBy,
     updatedBy,
+    googleMeetEventId
   }: InterviewAttributes): Promise<any> {
     try {
       const updatedInterview: InterviewAttributes = {
@@ -136,6 +139,7 @@ class InterviewService {
         createdAt,
         createdBy,
         updatedBy,
+        googleMeetEventId
       };
       const response = await this.repository.updateById(interviewID, updatedInterview);
       return response;

@@ -1,6 +1,7 @@
 import Joi from "joi";
 
 export const interviewSchema = Joi.object({
+  eventId: Joi.string(),
   requisitionID: Joi.required(),
   applicationID: Joi.required(),
   roundNumber: Joi.number(),

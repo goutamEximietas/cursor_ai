@@ -16,6 +16,7 @@ export interface InterviewAttributes{
   createdBy?: string;
   updatedBy?: string;
   feedbackStatus?: string;
+  googleMeetEventId?: string;
 }
 
 // export const Interview =sequelize.define('Interview', {

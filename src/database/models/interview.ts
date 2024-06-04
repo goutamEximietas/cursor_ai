@@ -66,7 +66,11 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
     updatedBy: {
       type: DataTypes.STRING,
       allowNull: true,
-    }
+    },
+    googleMeetEventId: { 
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
   }, {
     sequelize,
     modelName: 'Interview',
