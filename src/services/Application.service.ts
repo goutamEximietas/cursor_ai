@@ -1,9 +1,11 @@
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { ApplicationAttributes, FilterInterface } from '../database/models/Application.models';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
+import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 class ApplicationService {
   private repository: ApplicationRepository = new ApplicationRepository();
   private candidateRepository: CandidateRepository = new CandidateRepository();
+  private feedbackRepository: FeedbackRepository = new FeedbackRepository();
 
 
   // methods
@@ -13,9 +15,9 @@ class ApplicationService {
     return this.repository.create(entity);
   }
   public createApplicationWithTransaction(
-    entity: ApplicationAttributes,t:any
+    entity: ApplicationAttributes,transaction:any
   ): Promise<ApplicationAttributes | undefined> {
-    return this.repository.createWithTransaction(entity,t);
+    return this.repository.createWithTransaction(entity,transaction);
   }
   public readApplication(id: string) {
     return this.repository.readById(id);
@@ -59,6 +61,10 @@ class ApplicationService {
 
   public readApplicationsByRequisitionIDAndCandidateID(requisitionID:string,candidateID:string){
     return this.repository.readApplicationsByRequisitionIDAndCandidateID(requisitionID,candidateID)
+  }
+
+  public updateFeedbackWhenApplicantAbsconds(feedbackID:number,overallRemarks:string){
+    return this.feedbackRepository.updateFeedbackWhenApplicantAbsconds(feedbackID,overallRemarks);
   }
 }
 

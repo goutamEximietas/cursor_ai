@@ -4,6 +4,7 @@ const allowedMimeTypes = ['application/pdf', 'application/msword', 'application/
 
 export const candidateSchema = Joi.object({
   name: Joi.string().required(),
+  requisitionID: Joi.number().optional(),
   email: Joi.string().email().required(),
   phone: Joi.object({
     countryCode: Joi.string().required(),

@@ -7,6 +7,10 @@
   },
   "servers": [
     {
+      "url": "https://virtserver.swaggerhub.com/Debasis Das/xceedHire/1.0.0",
+      "description": "SwaggerHub API Auto Mocking"
+    },
+    {
       "url": "https://bifrost.stovl.co.in/xceedhire/",
       "description": "Development server"
     },
@@ -23,6 +27,19 @@
         ],
         "summary": "Fetch all skills",
         "description": "this route fetch all skills for the requisition",
+        "parameters": [
+          {
+            "name": "searchQuery",
+            "in": "query",
+            "description": "Search query to fetch skills",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "skills fetched successfully",
@@ -60,6 +77,107 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "master"
+        ],
+        "summary": "To add an array of skills",
+        "description": "this route is to be used to add skills to Skills table",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/master_skills_body"
+              },
+              "examples": {
+                "skillExample": {
+                  "summary": "A sample skill",
+                  "value": {
+                    "skills": [
+                      "AWS",
+                      "NodeJs"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "skills added successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Skills added Successfully",
+                  "data": [
+                    {
+                      "skill": "AWS"
+                    },
+                    {
+                      "skill": "NodeJs"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "success": false,
+                      "message": "Unauthorized - Token not provided",
+                      "code": "AM-A-1"
+                    }
+                  },
+                  "tokenExpired": {
+                    "value": {
+                      "success": false,
+                      "message": "Invalid Token",
+                      "code": "AM-A-2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "errorExample1": {
+                    "summary": "General server error with error stack",
+                    "value": {
+                      "success": false,
+                      "message": "Some error",
+                      "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                    }
+                  },
+                  "errorExample2": {
+                    "summary": "Skill already present in database",
+                    "value": {
+                      "success": false,
+                      "message": "All inputted skills are already present in database"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
       }
     },
     "/master/jobDetails": {
@@ -71,7 +189,7 @@
         "description": "this route fetch job details for the requisition",
         "responses": {
           "200": {
-            "description": "Job Details fetched succesfully",
+            "description": "Job Details fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -362,7 +480,7 @@
         "description": "this route fetch Business Units for the requisition",
         "responses": {
           "200": {
-            "description": "Business Units fetched succesfully",
+            "description": "Business Units fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -401,7 +519,7 @@
         "description": "this route fetch Locations for the requisition",
         "responses": {
           "200": {
-            "description": "Locations fetched succesfully",
+            "description": "Locations fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -500,12 +618,12 @@
         "description": "this route fetch Business Units and the names of BU_OWNER",
         "responses": {
           "200": {
-            "description": "Business Unit details fetched succesfully",
+            "description": "Business Unit details fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Business Unit details fetched succesfully",
+                  "message": "Business Unit details fetched Successfully",
                   "data": [
                     {
                       "name": "Priyajit Nayak",
@@ -556,12 +674,12 @@
         "description": "this route is used to get all the projects and clients",
         "responses": {
           "200": {
-            "description": "Client details fetched succesfully",
+            "description": "Client details fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Client details fetched succesfully",
+                  "message": "Client details fetched Successfully",
                   "data": [
                     {
                       "client": "abc company",
@@ -2142,6 +2260,16 @@
             }
           }
         ],
+        "requestBody": {
+          "description": "Add reason in this",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/requisitionID_cancel_body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful operation",
@@ -2149,7 +2277,7 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Requisition cancelled succesfully",
+                  "message": "Requisition cancelled Successfully",
                   "data": [
                     {
                       "jobDescriptionFileKey": {
@@ -2845,11 +2973,10 @@
                     "permanentLocation": "Bbbsr",
                     "currentLocation": "Bbbsr",
                     "skills": [
-                      "ghgf",
-                      "ytytf"
+                      "Kotlin"
                     ],
-                    "currentCTC": 100000,
-                    "expectedCTC": 120000,
+                    "currentCTC": 1,
+                    "expectedCTC": 3,
                     "noticePeriod": 2,
                     "experience": 8.9,
                     "resumeFileKey": {
@@ -3001,8 +3128,8 @@
                       "ghgf",
                       "ytytf"
                     ],
-                    "currentCTC": 100000,
-                    "expectedCTC": 120000,
+                    "currentCTC": 100001,
+                    "expectedCTC": 10,
                     "noticePeriod": 2,
                     "experience": 9,
                     "isCandidateValid": true,
@@ -3259,7 +3386,7 @@
                 "schema": {
                   "example": {
                     "status": true,
-                    "message": "presigned URl fetched succesfully",
+                    "message": "presigned URl fetched Successfully",
                     "data": {
                       "presignedURL": "presignedURL",
                       "key": "key_to_the file"
@@ -3742,7 +3869,7 @@
                     "email": "ayusa@example.com",
                     "phone": {
                       "countryCode": "+91",
-                      "number": "8310983381"
+                      "number": "8311983381"
                     },
                     "resumeFileKey": {
                       "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
@@ -3941,12 +4068,12 @@
         "description": "To get all the interviews (past and scheduled) in sorted order for a pannelist (pagination required)",
         "responses": {
           "200": {
-            "description": "All interviews fetched succesfully",
+            "description": "All interviews fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "All interviews fetched succesfully for the pannelist",
+                  "message": "All interviews fetched Successfully for the pannelist",
                   "data": [
                     {
                       "interviewID": 1,
@@ -4157,12 +4284,12 @@
         ],
         "responses": {
           "200": {
-            "description": "Interview details fetched succesfully",
+            "description": "Interview details fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Interview details fetched succesfully",
+                  "message": "Interview details fetched Successfully",
                   "data": {
                     "interviewID": 2,
                     "requisitionID": 3,
@@ -4255,7 +4382,7 @@
         },
         "responses": {
           "200": {
-            "description": "Feedback updated succesfully",
+            "description": "Feedback updated Successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -4338,7 +4465,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Feedback fetched succesfully",
+            "description": "Feedback fetched Successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -5684,6 +5811,28 @@
           }
         },
         "description": "Information about the job description file."
+      },
+      "master_skills_body": {
+        "required": [
+          "skills"
+        ],
+        "type": "object",
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "requisitionID_cancel_body": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
       }
     },
     "securitySchemes": {

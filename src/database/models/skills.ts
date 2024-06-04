@@ -1,7 +1,7 @@
 'use strict';
 import { Model, Sequelize, DataTypes } from 'sequelize';
 
-interface SkillsAttributes {
+export interface SkillsAttributes {
   skill: string;
 }
 

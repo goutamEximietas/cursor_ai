@@ -353,6 +353,14 @@ class InterviewService {
   public getFeedbackForApplicationId(applicationID:number){
     return this.repository.getAllFeedback(applicationID);
   }
+  async getAllFeedbacksForApplication(applicationID: string): Promise<any> {
+    try {
+      const feedbacks = await this.feedbackRepository.findByApplicationID(applicationID);
+      return feedbacks;
+    } catch (error) {
+      throw { statusCode: 400, message: 'ApplicationID not found' };
+    }
+  }
 }
 
 export default InterviewService;

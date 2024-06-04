@@ -17,13 +17,15 @@ import ApplicationService from '../services/Application.service';
 import { envConfiguration } from '../configs/env.config';
 import ClientService from '../services/Client.service';
 import { IClients } from '../database/models/client';
-const { sequelize } =require('../../models/index');
+import UserService from '../services/User.service';
+const { sequelize } = require('../../models/index');
 
 function requisition() {
   const router = Router();
   const service = new RequisitionService();
   const applicationService = new ApplicationService();
-  const clientService =new ClientService();
+  const clientService = new ClientService();
+  const userService = new UserService();
 
   router.get(
     '/createPresignedURL',
@@ -54,11 +56,11 @@ function requisition() {
           return res.error("No such requisition found", null, 'RR-GRID-1', 400);
         } else {
 
-        // console.log(response.requisitionID)
-        const numberOfApplications =
-          await applicationService.readNumberOfApplicationsByRequisitionID(
-            response?.requisitionID ?? ('' as string),
-          );
+          // console.log(response.requisitionID)
+          const numberOfApplications =
+            await applicationService.readNumberOfApplicationsByRequisitionID(
+              response?.requisitionID ?? ('' as string),
+            );
           response.dataValues.numberOfApplications = numberOfApplications;
         }
         return res.success('Job requisitions fetched successfully', response);
@@ -80,11 +82,11 @@ function requisition() {
         let error, value;
 
         if (role === roles.HEAD_HR) {
-            ({ error, value } = headHRApprovalSchema.validate(req?.body));
+          ({ error, value } = headHRApprovalSchema.validate(req?.body));
         } else {
-            const validationResult = statusSchema.validate(req?.body); 
-            error = validationResult.error;
-            value = validationResult.value;
+          const validationResult = statusSchema.validate(req?.body);
+          error = validationResult.error;
+          value = validationResult.value;
         }
 
         if (error) {
@@ -96,7 +98,7 @@ function requisition() {
             400,
           );
         }
-        const { status, message,hrRecruiters } = value ?? { status: '', message: '',hrRecruiters: null };
+        const { status, message, hrRecruiters } = value ?? { status: '', message: '', hrRecruiters: null };
         const response: IRequisition | undefined | string =
           await service.updateStatus(
             requisitionID,
@@ -105,18 +107,18 @@ function requisition() {
             email,
             message,
           );
-          if (role === roles.HEAD_HR && status===approvalStatus.APPROVED) {
-            const requisitionUpdatedBy=email
-            const assignHrRecruiterResponse: IRequisition | string | undefined = await service.assignHrRecruiterOnApprovingRequisition(requisitionID, hrRecruiters, requisitionUpdatedBy);
-            // console.log(assignHrRecruiterResponse)
-            if (typeof assignHrRecruiterResponse === 'string') {
-              return res.error(assignHrRecruiterResponse, undefined, 'RR-HR-ASSIGN-3-1', 500)
-            }
-            if (typeof assignHrRecruiterResponse === 'undefined') {
-              return res.error("Requisition with this ID not found", undefined, 'RR-HR-ASSIGN-4-1', 404)
-            }
-            return res.success("Requisition status updated and HR-Recruiter assigned successfully", assignHrRecruiterResponse)
-        }  
+        if (role === roles.HEAD_HR && status === approvalStatus.APPROVED) {
+          const requisitionUpdatedBy = email
+          const assignHrRecruiterResponse: IRequisition | string | undefined = await service.assignHrRecruiterOnApprovingRequisition(requisitionID, hrRecruiters, requisitionUpdatedBy);
+          // console.log(assignHrRecruiterResponse)
+          if (typeof assignHrRecruiterResponse === 'string') {
+            return res.error(assignHrRecruiterResponse, undefined, 'RR-HR-ASSIGN-3-1', 500)
+          }
+          if (typeof assignHrRecruiterResponse === 'undefined') {
+            return res.error("Requisition with this ID not found", undefined, 'RR-HR-ASSIGN-4-1', 404)
+          }
+          return res.success("Requisition status updated and HR-Recruiter assigned successfully", assignHrRecruiterResponse)
+        }
 
         if (response === undefined) {
           //when no requisition present and we are updating
@@ -139,14 +141,14 @@ function requisition() {
   );
   router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     //to create a requisition and store it in the database
-    const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+    const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
     try {
       const user: any = req?.user ?? '';
       const email: string = user?.email ?? '';
       const role = user?.role ?? '';
 
       if (role === roles.PANELIST) {
-        await t.rollback(); // Rollback the transaction if there is an error
+        await transaction.rollback(); // Rollback the transaction if there is an error
         return res.error(
           "You don't have access to create requisition",
           undefined,
@@ -157,7 +159,7 @@ function requisition() {
       const { error, value } = requisitionSchema.validate(req?.body); //joi validations for userInput
       if (error) {
         const errorData = error.details.map((detail) => detail.message);
-        await t.rollback(); // Rollback the transaction if there is an error
+        await transaction.rollback(); // Rollback the transaction if there is an error
         return res.error(
           'The request body is invalid or missing required fields',
           errorData,
@@ -179,10 +181,11 @@ function requisition() {
         maxExperience,
         requisitionStory,
         designation,
+        isScreeningRequired
       } = value ?? {
         jobDescriptionFileKey: { key: '', type: '' },
         band: '',
-          requisitionStory: null,
+        requisitionStory: null,
         grade: '',
         title: '',
         skills: [],
@@ -192,9 +195,10 @@ function requisition() {
         location: '',
         minExperience: 0,
         maxExperience: 0,
-        designation:"",
+        designation: "",
+        isScreeningRequired:true
       };
-      let { hiringManager,client,project } = value ?? { hiringManager: '', client:"",project:"" };
+      let { hiringManager, client, project } = value ?? { hiringManager: '', client: "", project: "" };
 
       const buDetails = await service.getEmailAndNameOfBU(businessUnit);
       const { email: buEmail } = buDetails as UserAttributes;
@@ -203,14 +207,14 @@ function requisition() {
         hiringManager = email;
       }
       else if (!hiringManager) {
-        await t.rollback(); // Rollback the transaction if there is an error
+        await transaction.rollback(); // Rollback the transaction if there is an error
         return res.error(
-        'Missing hiring manager field',
-        null,
-        'REQUISITION-POST-1',
-        400,
-      );
-    }
+          'Missing hiring manager field',
+          null,
+          'RQ-POST-1',
+          400,
+        );
+      }
       // console.log({client,project})
       client = client.toLowerCase();
       project = project.toLowerCase();
@@ -223,7 +227,7 @@ function requisition() {
         hiringManager,
         band,
         grade,
-        title:title??designation,
+        title: !title ? designation : title,
         skills,
         businessUnit,
         panelists,
@@ -239,10 +243,11 @@ function requisition() {
         requisitionStory,
         designation,
         client,
-        project
+        project,
+        isScreeningRequired,
       };
 
-      if (role === roles.BU_OWNER && buEmail===email) {
+      if (role === roles.BU_OWNER && buEmail === email) {
         requisitionObject.buApprovalStatus = 'APPROVED';
       }
       if (role === roles.HEAD_HR) {
@@ -257,22 +262,34 @@ function requisition() {
           requisitionObject.buApprovalStatus = 'APPROVED';
         }
       }
-      
+
       // console.log(requisitionObject)
       const existingClientDetails = await clientService.readByClient(client);
-      if(existingClientDetails){
-        const projects:string[] = existingClientDetails?.projects??[];
-        if(!projects.includes(project)){
-          await clientService.addProjectToExistingClient(client,project,t);
+      if (existingClientDetails) {
+        const projects: string[] = existingClientDetails?.projects ?? [];
+        if (!projects.includes(project)) {
+          await clientService.addProjectToExistingClient(client, project, transaction);
         }
-        
-      }else{
-        const clientInput:IClients={client,projects:[project]};
+
+      } else {
+        const clientInput: IClients = { client, projects: [project] };
         // console.log({clientInput})
-        await clientService.create(clientInput,t);
+        await clientService.create(clientInput, transaction);
       }
 
-      const response: IRequisition = await service.create(requisitionObject,t);
+      // console.log({panelists})
+      let emailsOfAllUsers = await userService.getAllUserEmails();
+      // console.log(emailsOfAllUsers)
+      emailsOfAllUsers = new Set(emailsOfAllUsers)
+      // console.log(typeof emailsOfAllUsers)
+      for (const panelist of panelists) {
+        if (!emailsOfAllUsers.has(panelist)) {
+          // Add the panelist to the user table
+          await userService.addPanelistFromRequisition(panelist, transaction);
+        }
+      }
+
+      const response: IRequisition = await service.create(requisitionObject, transaction);
 
       // send Mail to the HR,BU,Finance
       const HiringManagerDetails = await service.getDetailsOfHiringManager(hiringManager);
@@ -305,16 +322,16 @@ function requisition() {
 
       const emailDetails = emailDetailsMap[role];
       if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
-      sendEmails(emailDetails, response); //and this too
+        sendEmails(emailDetails, response); //and this too
       }
-      await t.commit(); // Commit the transaction if everything is successful
+      await transaction.commit(); // Commit the transaction if everything is successful
       return res.success(
         'Job requisition created successfully.',
         response,
         201,
       );
     } catch (err: any) {
-      await t.rollback(); // Rollback the transaction if there is an error
+      await transaction.rollback(); // Rollback the transaction if there is an error
       next(err);
     }
   });
@@ -355,7 +372,7 @@ function requisition() {
   router.put('/',
     async (req: Request, res: Response, next: NextFunction) => {
       //to update te details of a requisition
-      const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
       try {
         const user: any = req?.user ?? '';
         const email: string = user?.email ?? '';
@@ -365,7 +382,7 @@ function requisition() {
           const { error, value } = requisitionSchemaUpdate.validate(req?.body); //joi validations for userInput
           if (error) {
             const errorData = error.details.map((detail) => detail.message);
-            await t.rollback(); // Rollback the transaction if there is an error
+            await transaction.rollback(); // Rollback the transaction if there is an error
             return res.error(
               'The request body is invalid or missing required fields',
               errorData,
@@ -377,7 +394,6 @@ function requisition() {
             jobDescriptionFileKey,
             band,
             grade,
-            title,
             skills,
             businessUnit,
             panelists,
@@ -389,6 +405,7 @@ function requisition() {
             hrRecruiters,
             requisitionStory,
             designation,
+            isScreeningRequired,
           } = value ?? {
             jobDescriptionFileKey: { key: '', type: '' },
             band: '',
@@ -401,32 +418,35 @@ function requisition() {
             location: '',
             minExperience: 0,
             maxExperience: 0,
-              hiringManager: null,
-              hrRecruiters: null,
-              requisitionStory: null,
-              designation:""
-            };
+            hiringManager: null,
+            hrRecruiters: null,
+            requisitionStory: null,
+            designation: "",
+            isScreeningRequired:true,
+          };
 
-            let {client,project} = value??{client:"",project:""};
+          let { client, project, title, } = value ?? { client: "", project: "", title: "" };
 
-            client = client.toLowerCase();
-            project = project.toLowerCase();
-            // console.log({client,project})
-      
-            const existingClientDetails = await clientService.readByClient(client);
-            if(existingClientDetails){
-              const projects:string[] = existingClientDetails?.projects??[];
-              if(!projects.includes(project)){
-                await clientService.addProjectToExistingClient(client,project,t);
-              }
-              
-            }else{
-              const clientInput:IClients={client,projects:[project]};
-              // console.log({clientInput})
-              await clientService.create(clientInput,t);
+          client = client.toLowerCase();
+          project = project.toLowerCase();
+          // console.log({client,project})
+          if (!title) {
+            title = designation ?? ''
+          }
+          const existingClientDetails = await clientService.readByClient(client);
+          if (existingClientDetails) {
+            const projects: string[] = existingClientDetails?.projects ?? [];
+            if (!projects.includes(project)) {
+              await clientService.addProjectToExistingClient(client, project, transaction);
             }
 
-            
+          } else {
+            const clientInput: IClients = { client, projects: [project] };
+            // console.log({clientInput})
+            await clientService.create(clientInput, transaction);
+          }
+
+
           const requisitionObject = {
             jobDescriptionFileKey,
             band,
@@ -445,21 +465,34 @@ function requisition() {
             requisitionStory,
             designation,
             client,
-            project
+            project,
+            isScreeningRequired,
           };
           if (role === roles.HIRING_MANAGER)
             requisitionObject.hiringManager = email
 
+          // console.log({panelists})
+          let emailsOfAllUsers = await userService.getAllUserEmails();
+          // console.log(emailsOfAllUsers)
+          emailsOfAllUsers = new Set(emailsOfAllUsers)
+
+          for (const panelist of panelists) {
+            if (!emailsOfAllUsers.has(panelist)) {
+              // Add the panelist to the user table
+              await userService.addPanelistFromRequisition(panelist, transaction);
+            }
+          }
+
           const response: IRequisition | string = await service.updateByID(
             requisitionID,
-            requisitionObject, email,t
+            requisitionObject, email, transaction
           );
 
           if (typeof response === 'string') {
-            await t.rollback(); // Rollback the transaction if there is an error
+            await transaction.rollback(); // Rollback the transaction if there is an error
             return res.success(response, {});
           }
-          await t.commit(); // Commit the transaction if everything is successful
+          await transaction.commit(); // Commit the transaction if everything is successful
           return res.success(
             'Job requisition updated successfully',
             response,
@@ -467,7 +500,7 @@ function requisition() {
           );
         }
         else {
-          await t.rollback(); // Rollback the transaction if there is an error
+          await transaction.rollback(); // Rollback the transaction if there is an error
           return res.error(
             'You do not have access to update requisition',
             undefined,
@@ -476,7 +509,7 @@ function requisition() {
           );
         }
       } catch (err: any) {
-        await t.rollback(); // Rollback the transaction if there is an error
+        await transaction.rollback(); // Rollback the transaction if there is an error
         next(err);
       }
     },
@@ -484,46 +517,46 @@ function requisition() {
 
   //Api for updating all the details by everyone except panelist
   router.put("/all/:requisitionID", async (req: Request, res: Response, next: NextFunction) => {//to update te details of a requisition
-    const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+    const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
     try {
       const user: any = req?.user ?? "";
       const email: string = user?.email ?? "";
       const role = user?.role ?? "";
       const requisitionID: string = req?.params?.requisitionID ?? "";
       if (role === roles.PANELIST) {
-        await t.rollback(); // Rollback the transaction if there is an error
+        await transaction.rollback(); // Rollback the transaction if there is an error
         return res.error("You do not have access to update requisition", undefined, undefined, 403)
       }
       const { error, value } = requisitionSchema.validate(req?.body); //joi validations for userInput
       if (error) {
         const errorData = error.details.map((detail) => detail.message);
-        await t.rollback(); // Rollback the transaction if there is an error
+        await transaction.rollback(); // Rollback the transaction if there is an error
         return res.error(
           'The request body is invalid or missing required fields',
           errorData,
-          'REQUISITION-PUT',   
-          400,  
+          'REQUISITION-PUT',
+          400,
         );
       }
-      const { jobDescriptionFileKey, band, grade, title, skills, panelists, interviewRounds, location, minExperience, maxExperience, requisitionStory,designation } = value ?? { jobDescriptionFileKey: { key: "", type: "" }, band: "", grade: "", title: "", skills: [], businessUnit: "", panelists: [], interviewRounds: [], location: "", minExperience: 0, maxExperience: 0, requisitionStory: "" ,designation:""};
+      const { jobDescriptionFileKey, band, grade, title, skills, panelists, interviewRounds, location, minExperience, maxExperience, requisitionStory, designation } = value ?? { jobDescriptionFileKey: { key: "", type: "" }, band: "", grade: "", title: "", skills: [], businessUnit: "", panelists: [], interviewRounds: [], location: "", minExperience: 0, maxExperience: 0, requisitionStory: "", designation: "" };
 
-      let {client,project} = value??{client:"",project:""};
+      let { client, project } = value ?? { client: "", project: "" };
 
       client = client.toLowerCase();
       project = project.toLowerCase();
       // console.log({client,project})
 
       const existingClientDetails = await clientService.readByClient(client);
-      if(existingClientDetails){
-        const projects:string[] = existingClientDetails?.projects??[];
-        if(!projects.includes(project)){
-          await clientService.addProjectToExistingClient(client,project,t);
+      if (existingClientDetails) {
+        const projects: string[] = existingClientDetails?.projects ?? [];
+        if (!projects.includes(project)) {
+          await clientService.addProjectToExistingClient(client, project, transaction);
         }
-        
-      }else{
-        const clientInput:IClients={client,projects:[project]};
+
+      } else {
+        const clientInput: IClients = { client, projects: [project] };
         // console.log({clientInput})
-        await clientService.create(clientInput,t);
+        await clientService.create(clientInput, transaction);
       }
 
       const requisitionObject = {
@@ -543,19 +576,19 @@ function requisition() {
         client,
         project
       };
-      const response: IRequisition | string = await service.updateAllByID(requisitionID, requisitionObject,t)
+      const response: IRequisition | string = await service.updateAllByID(requisitionID, requisitionObject, transaction)
       if (typeof response === 'string') {
-        await t.rollback(); // Rollback the transaction if there is an error
+        await transaction.rollback(); // Rollback the transaction if there is an error
         return res.success(response, {});
       }
       if (Object.keys(response).length === 0) {
         return res.error("Requisition can not be update at this stage", null, 'REQUISITION-PUT', 500);
       }
-      await t.commit(); // Commit the transaction if everything is successful
+      await transaction.commit(); // Commit the transaction if everything is successful
 
       return res.success("Job requisition updated successfully", response, 200);
     } catch (err: any) {
-      await t.rollback(); // Rollback the transaction if there is an error
+      await transaction.rollback(); // Rollback the transaction if there is an error
       next(err);
     }
   })
@@ -617,34 +650,34 @@ function requisition() {
       next(err)
     }
   })
-  router.patch("/:requisitionID/cancel",async (req:Request,res:Response,next:NextFunction)=>{ //to close a requisition with reason
-    const t = await sequelize.transaction();
-    try{
+  router.patch("/:requisitionID/cancel", async (req: Request, res: Response, next: NextFunction) => { //to close a requisition with reason
+    const transaction = await sequelize.transaction();
+    try {
       const user: any = req?.user ?? '';
       const email: string = user?.email ?? '';
       const role = user?.role ?? '';
-      if(role===roles.PANELIST || role===roles.HR_RECRUITER){
+      if (role === roles.PANELIST) {
         throw { statusCode: 403, message: 'Forbidden to access this route' };
       }
-      const requisitionID:string = req?.params?.requisitionID??"";
+      const requisitionID: string = req?.params?.requisitionID ?? "";
       const { error, value } = closeSchema.validate(req?.body); //joi validations for userInput
       if (error) {
         const errorData = error.details.map((detail) => detail.message);
-        await t.rollback(); // Rollback the transaction if there is an error
+        await transaction.rollback(); // Rollback the transaction if there is an error
         return res.error(
           'The request body is invalid or missing required fields',
           errorData,
           'REQUISITION-CLOSE-1',
           400,
         );
-      } 
-      const {reason} = value?? {reason:''}
-      const response = await service.cancelRequisition(requisitionID,reason,email,role,t);
+      }
+      const { reason } = value ?? { reason: '' }
+      const response = await service.cancelRequisition(requisitionID, reason, email, role, transaction);
       // console.log(response);
-      await t.commit();
-      return res.success("Requisition cancelled succesfully",response)
-    }catch(error){
-      await t.rollback();
+      await transaction.commit();
+      return res.success("Requisition cancelled Successfully", response)
+    } catch (error) {
+      await transaction.rollback();
       next(error)
     }
   })

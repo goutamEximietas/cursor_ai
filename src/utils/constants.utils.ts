@@ -1,18 +1,20 @@
+import { envConfiguration } from "../configs/env.config";
+
 //constants file
 require('dotenv').config();
 export const roles = {
-    HR_RECRUITER: "HR_RECRUITER",
-    HIRING_MANAGER: "HIRING_MANAGER",
-    BU_OWNER:"BU_OWNER",
-    FINANCE:"FINANCE",
-    HEAD_HR:"HEAD_HR",
-    PANELIST:"PANELIST",
-  };
+  HR_RECRUITER: "HR_RECRUITER",
+  HIRING_MANAGER: "HIRING_MANAGER",
+  BU_OWNER: "BU_OWNER",
+  FINANCE: "FINANCE",
+  HEAD_HR: "HEAD_HR",
+  PANELIST: "PANELIST",
+};
 
 export const approvalStatus = {
-  PENDING:"PENDING",
-  APPROVED:"APPROVED",
-  REJECTED:"REJECTED"
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED"
 }
 
 export const requisitionStatus = {
@@ -35,7 +37,8 @@ export const applicationStatus = {
   CANCELLED: 'CANCELLED',
   OFFER_DECLINED: 'OFFER_DECLINED',
   REJECT: 'REJECT',
-  OFFER_DISCUSSION: 'OFFER_DISCUSSION'
+  OFFER_DISCUSSION: 'OFFER_DISCUSSION',
+  ABSCONDED:'ABSCONDED',
 };
 
 export const feedbackStatus = {
@@ -44,9 +47,9 @@ export const feedbackStatus = {
   REJECTED: 'REJECTED',
 }
 
-export const clientStatus={
-  ACTIVE:"ACTIVE",
-  INACTIVE:"INACTIVE"
+export const clientStatus = {
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE"
 }
 
 export const envMapper: { [key: string]: string } = {
@@ -55,8 +58,27 @@ export const envMapper: { [key: string]: string } = {
   production: 'xceedhire', //To be changed later as per production URL
 };
 
+export const successRedirectURLForCallback: { [key: string]: string } = {
+  development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
+  staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
+  production: "https://xceedhireprod.eximietasdesign.online/user/authentication"
+};
+
+export const callbackURL: { [key: string]: string } = {
+  development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/auth/google/callback`,
+  staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/auth/google/callback`,
+  production: "/auth/google/callback"
+}
+
 export const PROD_FRONTEND_URL = 'xceedhire.eximietasdesign.online';
 export const DEV_FRONTEND_URL = 'dev.stovl.co.in';
+export const STAGE_FRONTEND_URL = 'stage.stovl.co.in';
+
+export const frontendURL: { [key: string]: string } = {
+  development: DEV_FRONTEND_URL,
+  staging: STAGE_FRONTEND_URL,
+  production: PROD_FRONTEND_URL,
+}
 
 export const DOMAIN_NAME = process?.env?.DOMAIN_NAME ?? "stovl.co.in";
 
@@ -74,9 +96,10 @@ export const STATUS_VIEW: Record<string, string> = {
   OFFER_DISCUSSION: "Offer discussion",
   PENDING: 'Pending',
   APPROVED: 'Approved',
+  ABSCONDED:'Absconded',
 };
 
 export const candidateStatus = {
   PENDING: 'PENDING',
-  ACTIVE:'ACTIVE'
+  ACTIVE: 'ACTIVE'
 }

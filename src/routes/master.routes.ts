@@ -1,44 +1,81 @@
 // import { JobDetails } from '../database/models/JobDetails.models';
 // import { Skills } from '../database/models/Skills.models';
 import { Router, Request, Response, NextFunction } from 'express';
-import {IBusinessUnit } from '../database/models/BusinessUnit.models';
-import { ILocation} from '../database/models/Location.models';
+import { IBusinessUnit } from '../database/models/BusinessUnit.models';
+import { ILocation } from '../database/models/Location.models';
 import auth from './middleware/auth.middleware';
 // const Location = require("../database/models/location")
 // const JobDetails = require("../database/models/jobdetails")
 // const BusinessUnit = require("../database/models/businessunit")
-const {Skills,JobDetails,BusinessUnit,Location,User} = require('../database/modelDefinitions')
+const { Skills, JobDetails, BusinessUnit, Location, User } = require('../database/modelDefinitions')
 import UserService from '../services/User.service';
 import ClientService from '../services/Client.service';
-import { cli } from 'winston/lib/winston/config';
+import SkillService from '../services/Skill.service';
+import { Op } from 'sequelize';
+import { skillSchema } from '../validations/skills.validations';
 
 
-function masterRoutes(){
+function masterRoutes() {
     const router = Router();
     const userService = new UserService();
     const clientService = new ClientService();
-    router.get('/skills', async (req: Request, res: Response,next:NextFunction) => {
+    const skillService = new SkillService();
+    router.get('/skills', async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const skills  = await Skills.findAll() as any[];
-            const skillData = skills.map((skillIndex)=>skillIndex.skill)
-            res.status(200).json({
-                success:true,
-                message:"Skills fetched successfully",
-                skills:skillData
-            });
+            const {searchQuery} = req?.query??{searchQuery:""};
+            if(searchQuery){
+                const response = await skillService.getSkillsBySearchQuery(searchQuery as string);
+                const skillData = response?.map((skillIndex:any) => skillIndex?.skill)
+
+                res.status(200).json({
+                    success: true,
+                    message: "Skills fetched successfully",
+                    skills: skillData
+                });
+            }
+            else{
+                const skills = await Skills.findAll() as any[];
+                const skillData = skills?.map((skillIndex) => skillIndex?.skill)
+                res.status(200).json({
+                    success: true,
+                    message: "Skills fetched successfully",
+                    skills: skillData
+                });
+            }
 
         } catch (error) {
             next(error)
         }
     });
 
+    router.post('/skills',auth,async (req: Request,res: Response,next: NextFunction)=>{
+        try{
+            const { error, value } = skillSchema.validate(req?.body); //joi validations for userInput
+            if (error) {
+              const errorData = error.details.map((detail) => detail.message);
+              return res.error(
+                'The request body is invalid or missing required fields',
+                errorData,
+                'M-POST-1',
+                400,
+              );
+            }
+            // console.log(value)
+            const {skills} = value??{skills:[]}
+            const response = await skillService.bulkCreate(skills);
+            return res.success("Skills added Successfully",response)
+        }catch(error){
+            next(error);
+        }
+    })
+
 
     router.get('/jobDetails', async (req: Request, res: Response) => {
         try {
             const jobDetails = await JobDetails.findAll();
             res.status(200).json({
-                success:true,
-                message:"Job Details fetched successfully",
+                success: true,
+                message: "Job Details fetched successfully",
                 jobDetails
             });
         } catch (error) {
@@ -60,16 +97,47 @@ function masterRoutes(){
         }
     });
 
-    router.get('/locations',async (req: Request, res: Response)=>{
-        try{
-            const locations= await Location.findAll() as unknown as ILocation[];
-            const locationData = locations.map((locationIndex)=> locationIndex.location);
+    router.get('/locations', async (req: Request, res: Response) => {
+        try {
+            const locations = await Location.findAll() as unknown as ILocation[];
+            const locationData = locations.map((locationIndex) => locationIndex.location);
             return res.status(200).json({
                 success: true,
                 message: "Locations fetched successfully",
                 data: locationData
             });
-        }catch(error){
+        } catch (error) {
+            res.status(500).json({ error: 'Internal Server Error' });
+        }
+    });
+
+    router.get('/users', async (req: Request, res: Response) => {
+        const rolesParam: string = req?.query?.roles as string ?? "";
+        const roles: string[] = rolesParam?.split(',');
+
+        try {
+            const users = await User.findAll({
+                where: {
+                    role: {
+                        [Op.in]: roles
+                    }
+                },
+                attributes: ['name', 'email']
+            });
+            console.log({ users })
+            if (users.length === 0) {
+                return res.status(200).json({
+                    success: true,
+                    message: "No users found with the specified roles",
+                    data: []
+                });
+            }
+
+            return res.status(200).json({
+                success: true,
+                data: users
+            });
+        } catch (error) {
             res.status(500).json({ error: 'Internal Server Error' });
         }
     });
@@ -81,9 +149,9 @@ function masterRoutes(){
                 where: {
                     role: role
                 },
-                attributes: ['name', 'email'] 
+                attributes: ['name', 'email']
             });
-    
+
             if (users.length === 0) {
                 return res.status(200).json({
                     success: true,
@@ -102,21 +170,21 @@ function masterRoutes(){
         }
     });
 
-    router.get('/buDetails',auth,async (req:Request,res:Response,next:NextFunction)=>{ //to get the name,email and businessunits of BU_OWNER
-        try{
+    router.get('/buDetails', auth, async (req: Request, res: Response, next: NextFunction) => { //to get the name,email and businessunits of BU_OWNER
+        try {
             const buDetails = await userService.getAllBusinessUnitDetails();
             // console.log(buDetails)
-            return res.success("Business Unit details fetched succesfully",buDetails)
-        }catch(error){
+            return res.success("Business Unit details fetched Successfully", buDetails)
+        } catch (error) {
             next(error)
         }
     })
 
-    router.get('/clientDetails',auth,async (req:Request,res:Response,next:NextFunction)=>{ //to get all the clients and projects
-        try{
+    router.get('/clientDetails', auth, async (req: Request, res: Response, next: NextFunction) => { //to get all the clients and projects
+        try {
             const clientDetails = await clientService.getAllClientsAndProjects();
-            return res.success("Client details fetched succesfully",clientDetails)
-        }catch(error){
+            return res.success("Client details fetched successfully", clientDetails)
+        } catch (error) {
             next(error)
         }
     })

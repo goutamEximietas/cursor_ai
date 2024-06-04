@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { IRequisition } from '../database/models/Requisition.models';
 import RequisitionService from '../services/Requisition.service';
+import { Op } from 'sequelize';
 
 
 function requisitions() {
@@ -16,8 +17,8 @@ function requisitions() {
             grade,
             businessUnit,
           hrRecruiters,
-            searchQuery,requisitionStatus,createdAt,hiringManager
-        }: { page?: number; pageSize?: number; requisitionID?: string | number; title?: string | number; band?: string; grade?: string; businessUnit?: string; hrRecruiters?: string[], searchQuery?: string | undefined,requisitionStatus?:string,createdAt?:string ,hiringManager?:string} = req?.query ?? {
+            searchQuery,requisitionStatus,createdAt,hiringManager,designation,location,client,project,tags
+        }: { page?: number; pageSize?: number; requisitionID?: string | number; title?: string | number; band?: string; grade?: string; businessUnit?: string; hrRecruiters?: string[], searchQuery?: string | undefined,requisitionStatus?:string,createdAt?:string ,hiringManager?:string,designation?:string,location?:string[],client?:string,project?:string,tags?:string[]} = req?.query ?? {
           page: null, pageSize: null, requisitionID: null,
             title:null,
             band:null,
@@ -26,8 +27,11 @@ function requisitions() {
             hrRecruiters: null,
           searchQuery:null,
           requisitionStatus:null,
-          createdAt:null,hiringManager:null};
+          createdAt:null,hiringManager:null,designation:null,location:null,client:null,project:null,tags:null};
 
+          const {f=null}:{f?:string[]|null} = req.query;
+
+          // console.log({f})
             
       const filter: Record<string, any> = {};
       
@@ -49,7 +53,10 @@ function requisitions() {
         filter.businessUnit = businessUnit;
       }
       if (hrRecruiters) {
-        filter.hrRecruiters = hrRecruiters;
+        const hrRecruitersArray = (hrRecruiters as unknown as string).replace(/\[|\]|'/g, '').split(',').map(email => email.trim());
+        
+        filter.hrRecruiters = { [Op.contains]:hrRecruitersArray };
+
       }
       if(requisitionStatus){
         filter.requisitionStatus=requisitionStatus;
@@ -60,6 +67,25 @@ function requisitions() {
       if(hiringManager){
         filter.hiringManager=hiringManager;
       }
+      if(designation){
+        filter.designation=designation;
+      }
+      if(location){
+        const locationArray = (location as unknown as string).replace(/\[|\]|'/g, '').split(',').map(location => location.trim());
+
+        filter.location = { [Op.contains]: locationArray };
+      }
+      if(client){
+        filter.client=client;
+      }
+      if(project){
+        filter.project=project;
+      }
+      if(tags){
+        const tagsArray = (tags as unknown as string).replace(/\[|\]|'/g, '').split(',').map(tag => tag.trim());
+
+        filter.tags = { [Op.contains]: tagsArray };
+      }
 
     
         const user: any = req?.user ??"";
@@ -68,7 +94,7 @@ function requisitions() {
         // const role:string = "HR_RECRUITER"??""; //we will get the role from the user auth token
         // const email: string = "john@example.com"??""; //email from auth token
         try {
-            const data: IRequisition[] | undefined = await service.getRequisitionsByRole(role, email, page!, pageSize!,filter,searchQuery!)
+            const data: IRequisition[] | undefined = await service.getRequisitionsByRole(role, email, page!, pageSize!,filter,searchQuery!,f as any)
             const totalNumberOfRequisitions= await service.getNumberOfRequisitions(email,role);
             // console.log(numberOfRequisitions)
             if (!data?.length)
@@ -81,7 +107,8 @@ function requisitions() {
     });
     router.get('/all', async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const data: IRequisition[] = await service.getRequisitionsByName();
+        const {f=null}:{f?:string[]|null} = req.query;
+        const data: IRequisition[] = await service.getRequisitionsByName(f as any);
         return res.success("Requisitions fetched Successfully",data,200);
       } catch (error) {
         next(error)

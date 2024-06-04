@@ -49,6 +49,7 @@ export interface IRequisition {
   terminationReason?: string;
   client?:string;
   project?:string;
+  isScreeningRequired?:boolean;
   createdAt?: Date;
   updatedAt?: Date;
   createdBy?: string;
