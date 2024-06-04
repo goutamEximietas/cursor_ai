@@ -2,6 +2,8 @@ import { Op, Sequelize } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import { candidateStatus } from '../../utils/constants.utils';// const Candidates = require("../models/candidates")
+import { getRequisitionProjectionAttributes } from '../../utils/functions.utils';
+import { safeFetchAllowedAttributesForCandidate } from '../../utils/allowedAttributes.utils';
 const { Candidate: Candidates, Application, Feedback
 } = require("../modelDefinitions")
 
@@ -231,6 +233,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     limit: number = 1,
     offset: number = 1,
     where: any,
+    attributes:Array<string>|null
   ) {
     return Candidates.findAll({
       limit: limit,
@@ -238,14 +241,16 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       where: {
         ...where,
       },
+      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
       order: [['candidateID', 'ASC']],
     });
   }
-  async findAllCandidatesWithoutPagination(where: any) {
+  async findAllCandidatesWithoutPagination(where: any,attributes:Array<string>|null) {
     return Candidates.findAll({
       where: {
         ...where,
-      }
+      },
+      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
     });
   }
 

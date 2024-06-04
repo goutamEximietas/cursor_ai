@@ -29,6 +29,9 @@ function requisitions() {
           requisitionStatus:null,
           createdAt:null,hiringManager:null,designation:null,location:null,client:null,project:null,tags:null};
 
+          const {f=null}:{f?:string[]|null} = req.query;
+
+          // console.log({f})
             
       const filter: Record<string, any> = {};
       
@@ -91,7 +94,7 @@ function requisitions() {
         // const role:string = "HR_RECRUITER"??""; //we will get the role from the user auth token
         // const email: string = "john@example.com"??""; //email from auth token
         try {
-            const data: IRequisition[] | undefined = await service.getRequisitionsByRole(role, email, page!, pageSize!,filter,searchQuery!)
+            const data: IRequisition[] | undefined = await service.getRequisitionsByRole(role, email, page!, pageSize!,filter,searchQuery!,f as any)
             const totalNumberOfRequisitions= await service.getNumberOfRequisitions(email,role);
             // console.log(numberOfRequisitions)
             if (!data?.length)

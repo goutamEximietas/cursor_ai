@@ -30,3 +30,47 @@ export const safeFetchAllowedAttributesForRequisition={
     createdAt: "createdAt",
     updatedAt: "updatedAt"
 }
+export const safeFetchAllowedAttributesForCandidate={
+    phone: "phone",
+    resumeFileKey: "resumeFileKey",
+    candidateID: "candidateID",
+    name: "name",
+    email: "email",
+    permanentLocation: "permanentLocation",
+    currentLocation: "currentLocation",
+    skills: "skills",
+    currentCTC: "currentCTC",
+    expectedCTC: "expectedCTC",
+    noticePeriod: "noticePeriod",
+    experience: "experience",
+    isCandidateValid: "isCandidateValid",
+    createdBy: "createdBy",
+    updatedBy: "updatedBy",
+    candidateStatus: "candidateStatus",
+    requisitions: "requisitions",
+    createdAt: "createdAt",
+    updatedAt: "updatedAt"
+}
+export const safeFetchAllowedAttributesForApplication={
+    applicationID: "applicationID",
+    requisitionID: "requisitionID",
+    interviewRounds: "interviewRounds",
+    candidateID: "candidateID",
+    name: "name",
+    email: "email",
+    phone: "phone",
+    currentLocation: "currentLocation",
+    permanentLocation: "permanentLocation",
+    skills: "skills",
+    currentCTC: "currentCTC",
+    expectedCTC: "expectedCTC",
+    noticePeriod: "noticePeriod",
+    experience: "experience",
+    resumeFileKey: "resumeFileKey",
+    applicationStatus: "applicationStatus",
+    createdBy: "createdBy",
+    updatedBy: "updatedBy",
+    createdAt: "createdAt",
+    updatedAt: "updatedAt",
+    // feedbacks: "feedbacks"
+}

@@ -193,7 +193,7 @@ async deleteCandidate(candidateID: string,updatedBy: string) {
       }
     }
 
-    async getAllCandidates(page: number,pageSize: number,filters: Record<string, any> = {},searchQuery: any): Promise<any> {
+    async getAllCandidates(page: number,pageSize: number,filters: Record<string, any> = {},searchQuery: any,attributes:string[]): Promise<any> {
       try {
         // console.log({page,pageSize,filters,searchQuery})
         let paginatedData: ICandidates[] = [];
@@ -222,7 +222,7 @@ async deleteCandidate(candidateID: string,updatedBy: string) {
             };
           }
           paginatedData = await this.repository.findAllCandidatesWithoutPagination(
-            where,
+            where,attributes
           );
         } else {
           let where = {};
@@ -234,7 +234,7 @@ async deleteCandidate(candidateID: string,updatedBy: string) {
           paginatedData = await this.repository.findCandidatesWithWhereClause(
             limit,
             offset,
-            where,
+            where,attributes
           );
         }
         const totalNumberOfCandidates = await this.repository.getNumberOfCandidates()

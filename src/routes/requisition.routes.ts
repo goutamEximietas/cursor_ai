@@ -656,7 +656,7 @@ function requisition() {
       const user: any = req?.user ?? '';
       const email: string = user?.email ?? '';
       const role = user?.role ?? '';
-      if (role === roles.PANELIST || role === roles.HR_RECRUITER) {
+      if (role === roles.PANELIST) {
         throw { statusCode: 403, message: 'Forbidden to access this route' };
       }
       const requisitionID: string = req?.params?.requisitionID ?? "";

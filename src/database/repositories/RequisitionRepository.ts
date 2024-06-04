@@ -90,22 +90,25 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async findRequisitionWithWhereClause(
     pageSize: number = 1,
     offset: number = 1,
-    where: any,
+    where: any,attributes:Array<string>|null
   ) {
     return Requisition.findAll({
       limit: pageSize,
       offset: offset,
       where: {
         ...where,
-      },
+      },      
+      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition),
       order: [['createdAt', 'ASC']],
     });
   }
-  async findAllWithoutPagination(where: any) {
+  async findAllWithoutPagination(where: any,attributes:Array<string>|null) {
+    console.log({where,attributes})
     return Requisition.findAll({
       where: {
         ...where,
-      }
+      },
+      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition)
     });
   }
   async getRequisitionsByName(where: any,attributes:Array<string>|null) {

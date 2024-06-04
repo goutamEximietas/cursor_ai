@@ -10,6 +10,7 @@ import { FeedbackRepository } from '../database/repositories/FeedbackRepository'
 import { compareTimes, isCurrentDateGreaterThanPastDate } from '../utils/functions.utils';
 import { getApplicantMailTemplate, getRescheduleInterviewTemplate, getScheduleInterviewTemplate } from '../utils/mailTemplates';
 import { envConfiguration } from '../configs/env.config';
+import UserService from '../services/User.service';
 
 function interview() {
   const router = Router();
@@ -17,6 +18,8 @@ function interview() {
   const applicationRepository: ApplicationRepository =
     new ApplicationRepository();
   const feedbackRepository: FeedbackRepository = new FeedbackRepository();
+  const userService = new UserService();
+
 
   router.post(
     '/',
@@ -117,11 +120,23 @@ function interview() {
         const givenDate = new Date(date);
         const emailSubject = 'Interview Schedule';
         const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date });
-        panelists.forEach((panelist: string) => {
+        panelists.forEach(async (panelist: string) => {
+          const panelistDetails = await userService.readUser(panelist);
           const panelistEmail = panelist;
-          const panelistEmailParts = panelist.split('@');
-          const panelistName =
-            panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+          let formattedName = '';
+          if (!panelistDetails) {
+            const panelistEmailParts = panelist.split('@');
+            const panelistNameFromEmail =
+              panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+            formattedName = panelistNameFromEmail
+              .split('.')
+              .map(
+                (part) =>
+                  part.charAt(0).toUpperCase() + part.slice(1).toLowerCase(),
+              )
+              .join(' ');
+          }
+          const panelistName = panelistDetails?.name??formattedName;
           const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
           //Don't use async in the below function as it should be async function
           if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {

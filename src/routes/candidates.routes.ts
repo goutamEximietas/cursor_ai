@@ -23,6 +23,8 @@ function candidates() {
         searchQuery,
       }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number;currentLocation?:string; permanentLocation?: string,skills?:[],searchQuery?:string } = req?.query??{page:null,pageSize:null,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,currentLocation:"",permanentLocation:"",skills:[],searchQuery:""};
 
+      const {f=null}:{f?:string[]|null} = req.query;
+
       const filter: Record<string, any> = {};
       
       if (candidateID) {
@@ -60,7 +62,7 @@ function candidates() {
         filter.skills = { [Op.contains]: skillsArray };
 
       }
-      const data = await candidateService.getAllCandidates(page!, pageSize!, filter,searchQuery!);
+      const data = await candidateService.getAllCandidates(page!, pageSize!, filter,searchQuery!,f as any);
 
       return res.success('Candidates fetched successfully', data);
     } catch (error: any) {
