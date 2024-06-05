@@ -17,6 +17,7 @@ export interface InterviewAttributes{
   updatedBy?: string;
   feedbackStatus?: string;
   googleMeetEventId?: string;
+  isVirtualInterview?: boolean;
 }
 
 // export const Interview =sequelize.define('Interview', {

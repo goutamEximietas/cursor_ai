@@ -32,7 +32,7 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
+      callbackURL: "http://localhost:5000/auth/google/callback",
       scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
       access_type: 'offline',
       prompt: 'consent',
@@ -99,12 +99,12 @@ function user() {
     passport.authenticate('google', {
       prompt: 'select_account',
       // successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
-      // successRedirect: `http://localhost:5000/user/authentication`,
+      successRedirect: `http://localhost:5000/user/authentication`,
       // successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
       // `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
       // successRedirect: `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`//This is for production
-      successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? '']
-      ,
+      // successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? '']
+      // ,
       // failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
     }),

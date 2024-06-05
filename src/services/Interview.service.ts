@@ -41,7 +41,8 @@ class InterviewService {
     createdAt,
     createdBy,
     updatedBy,
-    googleMeetEventId
+    googleMeetEventId,
+    isVirtualInterview
   }: InterviewAttributes) {
     try {
       const newInterview: InterviewAttributes = {
@@ -57,7 +58,8 @@ class InterviewService {
         createdAt,
         createdBy,
         updatedBy,
-        googleMeetEventId
+        googleMeetEventId,
+        isVirtualInterview
       };
 
       const application = await this.applicationRepository.readById(

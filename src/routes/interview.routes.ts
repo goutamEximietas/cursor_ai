@@ -65,6 +65,7 @@ function interview() {
           endTime,
           date,
           interviewLink,
+          isVirtualInterview,
           panelists,
         } = req.body;
         const errorValidation = interviewSchema?.validate(req.body, {
@@ -93,7 +94,23 @@ function interview() {
         if ([applicationStatus.ABSCONDED, applicationStatus.CANCELLED, applicationStatus.DID_NOT_JOIN, applicationStatus.JOINED, applicationStatus.OFFERED, applicationStatus.OFFER_DECLINED, applicationStatus.SCREENING, applicationStatus.SCREEN_REJECT, applicationStatus.OFFER_DISCUSSION, applicationStatus.REJECT].includes(getApplicationDetails?.applicationStatus)) {
           return res.error("Interview cannot be scheduled at this stage", null, 'IN-PO-7', 500)
         }
-        const resumeFileKey = getApplicationDetails.resumeFileKey;
+        if(isVirtualInterview === false) {
+          var newInterview: InterviewAttributes = {
+            requisitionID,
+            applicationID,
+            roundNumber,
+            roundName,
+            interviewStartTime: startTime,
+            interviewEndTime: endTime,
+            date,
+            interviewers: panelists,
+            isVirtualInterview,
+            createdBy: createdBy,
+            updatedBy: updatedBy,
+            
+          };
+        }else{
+          const resumeFileKey = getApplicationDetails.resumeFileKey;
         const presignedUrlLink = await getS3DocumentURL({
           Key: resumeFileKey.key,
           Expires: 24 * 60 * 60 * 7, //7 days max for presigned url cannot be more than that
@@ -127,7 +144,7 @@ function interview() {
         const googleMeetLink = googleMeetData.hangoutLink;
         const googleMeetEventId = googleMeetData.id;
 
-        const newInterview: InterviewAttributes = {
+        var newInterview: InterviewAttributes = {
           requisitionID,
           applicationID,
           roundNumber,
@@ -141,6 +158,8 @@ function interview() {
           updatedBy: updatedBy,
           googleMeetEventId: googleMeetEventId as any,
         };
+        }
+        
         const response = await service.createInterview(newInterview);
         if (!response) {
           return res.error(
