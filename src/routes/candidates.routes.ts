@@ -2,6 +2,7 @@ import { Router,Request, Response, NextFunction } from 'express';
 import CandidateService from '../services/Candidate.service';
 // import { Candidates } from '../database/models/Candidates.models';
 import auth from './middleware/auth.middleware';
+import { Op } from 'sequelize';
 
 function candidates() {
   const router = Router();
@@ -10,8 +11,8 @@ function candidates() {
   router.get('/', auth, async (req: Request, res: Response, next: NextFunction) => {
     try {
       const {
-        page = 0,
-        pageSize = 10,
+        page,
+        pageSize,
         candidateID,
         noticePeriod,
         minExperience,
@@ -19,24 +20,35 @@ function candidates() {
         currentLocation,
         permanentLocation,
         skills,
-      }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number;currentLocation?:string; permanentLocation?: string,skills?:[] } = req?.query??{page:1,pageSize:10,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,currentLocation:"",permanentLocation:"",skills:[]};
+        searchQuery,
+      }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number;currentLocation?:string; permanentLocation?: string,skills?:[],searchQuery?:string } = req?.query??{page:null,pageSize:null,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,currentLocation:"",permanentLocation:"",skills:[],searchQuery:""};
+
+      const {f=null}:{f?:string[]|null} = req.query;
 
       const filter: Record<string, any> = {};
       
       if (candidateID) {
-        filter.candidateID = typeof candidateID === 'string' ? Number(candidateID) : candidateID;
+        filter.candidateID = candidateID;
       }
            
       if (noticePeriod) {
-        filter.noticePeriod = typeof noticePeriod === 'string' ? Number(noticePeriod) : noticePeriod;
+        // filter.noticePeriod = typeof noticePeriod === 'string' ? Number(noticePeriod) : noticePeriod;
+        filter.noticePeriod = {[Op.gte]:noticePeriod}
       }
-
-      if (maxExperience) {
-        filter.maxExperience = typeof maxExperience === 'string' ? Number(maxExperience) : maxExperience;
+      
+      if (maxExperience && minExperience) {
+        filter.experience = {
+            [Op.and]: [
+                { [Op.lte]: maxExperience },
+                { [Op.gte]: minExperience }
+            ]
+        };
+      } else if (maxExperience) {
+          filter.experience = { [Op.lte]: maxExperience };
+      } else if (minExperience) {
+          filter.experience = { [Op.gte]: minExperience };
       }
-      if (minExperience) {
-        filter.minExperience = typeof minExperience === 'string' ? Number(minExperience) : minExperience;
-      }
+    
       if (currentLocation) {
         filter.currentLocation = currentLocation;
       }
@@ -44,11 +56,15 @@ function candidates() {
         filter.permanentLocation = permanentLocation;
       }
       if(skills){
-        filter.skills=skills;
-      }
-      const getCandidates = await candidateService.getCandidates(Number(page), Number(pageSize), filter);
+        // filter.skills=skills;
+        const skillsArray = (skills as unknown as string).replace(/\[|\]|'/g, '').split(',').map(skill => skill.trim()); 
 
-      return res.json({ success: true,message: 'Candidates fetched successfully', data: getCandidates  });
+        filter.skills = { [Op.contains]: skillsArray };
+
+      }
+      const data = await candidateService.getAllCandidates(page!, pageSize!, filter,searchQuery!,f as any);
+
+      return res.success('Candidates fetched successfully', data);
     } catch (error: any) {
       next(error);
     }

@@ -128,7 +128,7 @@ class RequisitionService {
     return this.repository.closedStatus(requisitionID, status);
   }
 
-  public async getRequisitionsByRole(role: string, email: string, page: number, pageSize: number, filter: Record<string, any> = {}, searchQuery: string): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
+  public async getRequisitionsByRole(role: string, email: string, page: number, pageSize: number, filter: Record<string, any> = {}, searchQuery: string,attributes:string[]): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
     // return this.repository.readByRole(role, email, page, pageSize);
     try {
       let paginatedData: IRequisition[] = [];
@@ -198,7 +198,7 @@ class RequisitionService {
             }
           }
 
-          paginatedData = await this.repository.findAllWithoutPagination(where);
+          paginatedData = await this.repository.findAllWithoutPagination(where,attributes);
         }
         else if (role === roles.HIRING_MANAGER) {
           where = {
@@ -253,7 +253,7 @@ class RequisitionService {
             };
           }
         }
-        paginatedData = await this.repository.findAllWithoutPagination(where);
+        paginatedData = await this.repository.findAllWithoutPagination(where,attributes);
 
         // return allData;
       }
@@ -331,6 +331,7 @@ class RequisitionService {
           pageSize,
           offset,
           where,
+          attributes
         );
       }
 
@@ -345,11 +346,11 @@ class RequisitionService {
     return this.repository.findAll();
 
   }
-  public async getRequisitionsByName(): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
+  public async getRequisitionsByName(attributes:string[]|null): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
     const where = {
       isRequisitionDeleted: false
     };
-    return this.repository.findAllWithoutPagination(where);
+    return this.repository.getRequisitionsByName(where,attributes);
 
   }
 
@@ -488,9 +489,16 @@ class RequisitionService {
         if (role === roles?.HIRING_MANAGER && response?.hiringManager !== email) {
           throw { statusCode: 403, message: 'Unauthorized' };
         }
-        // if(role===roles?.HR_RECRUITER && !([...response?.hrRecruiters ?? []].includes(email))){
-        //   throw { statusCode: 403, message: 'Unauthorized' };
-        // }
+        if(role===roles?.HR_RECRUITER && !([...response?.hrRecruiters ?? []].includes(email))){
+          throw { statusCode: 403, message: 'Unauthorized' };
+        }
+        if(role===roles?.BU_OWNER){
+          const businessUnit = response?.businessUnit??"";
+          const emailOfBuOwner = await this.repository.getBusinessUnitEmail(businessUnit as string);
+          if (emailOfBuOwner!==email){
+            throw { statusCode: 403, message: 'Unauthorized' };
+          }
+        }
         if (response.requisitionStatus === requisitionStatus.CANCELLED) {
           throw { statusCode: 409, message: 'Requisition has already been cancelled' }
         }

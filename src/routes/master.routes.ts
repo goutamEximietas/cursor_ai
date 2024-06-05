@@ -10,28 +10,64 @@ import auth from './middleware/auth.middleware';
 const { Skills, JobDetails, BusinessUnit, Location, User } = require('../database/modelDefinitions')
 import UserService from '../services/User.service';
 import ClientService from '../services/Client.service';
-import { cli } from 'winston/lib/winston/config';
+import SkillService from '../services/Skill.service';
 import { Op } from 'sequelize';
+import { skillSchema } from '../validations/skills.validations';
 
 
 function masterRoutes() {
     const router = Router();
     const userService = new UserService();
     const clientService = new ClientService();
+    const skillService = new SkillService();
     router.get('/skills', async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const skills = await Skills.findAll() as any[];
-            const skillData = skills.map((skillIndex) => skillIndex.skill)
-            res.status(200).json({
-                success: true,
-                message: "Skills fetched successfully",
-                skills: skillData
-            });
+            const {searchQuery} = req?.query??{searchQuery:""};
+            if(searchQuery){
+                const response = await skillService.getSkillsBySearchQuery(searchQuery as string);
+                const skillData = response?.map((skillIndex:any) => skillIndex?.skill)
+
+                res.status(200).json({
+                    success: true,
+                    message: "Skills fetched successfully",
+                    skills: skillData
+                });
+            }
+            else{
+                const skills = await Skills.findAll() as any[];
+                const skillData = skills?.map((skillIndex) => skillIndex?.skill)
+                res.status(200).json({
+                    success: true,
+                    message: "Skills fetched successfully",
+                    skills: skillData
+                });
+            }
 
         } catch (error) {
             next(error)
         }
     });
+
+    router.post('/skills',auth,async (req: Request,res: Response,next: NextFunction)=>{
+        try{
+            const { error, value } = skillSchema.validate(req?.body); //joi validations for userInput
+            if (error) {
+              const errorData = error.details.map((detail) => detail.message);
+              return res.error(
+                'The request body is invalid or missing required fields',
+                errorData,
+                'M-POST-1',
+                400,
+              );
+            }
+            // console.log(value)
+            const {skills} = value??{skills:[]}
+            const response = await skillService.bulkCreate(skills);
+            return res.success("Skills added Successfully",response)
+        }catch(error){
+            next(error);
+        }
+    })
 
 
     router.get('/jobDetails', async (req: Request, res: Response) => {
@@ -138,7 +174,7 @@ function masterRoutes() {
         try {
             const buDetails = await userService.getAllBusinessUnitDetails();
             // console.log(buDetails)
-            return res.success("Business Unit details fetched succesfully", buDetails)
+            return res.success("Business Unit details fetched Successfully", buDetails)
         } catch (error) {
             next(error)
         }

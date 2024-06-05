@@ -171,6 +171,7 @@ function candidate() {
               await requisitionService.getRequisitionById(requisitionID);
             const hiringManagerEmail = getInterviewRoundsDetails?.hiringManager ?? '';
             const requisitionTitle = getInterviewRoundsDetails?.title ?? '';
+            const isScreeningRequired = getInterviewRoundsDetails?.isScreeningRequired ?? true;
             const interviewRounds =
               getInterviewRoundsDetails?.interviewRounds ?? [];
             if (getInterviewRoundsDetails?.requisitionStatus !== requisitionStatus.ACTIVE) {
@@ -193,7 +194,7 @@ function candidate() {
               currentLocation,
               skills,
               experience,
-              applicationStatus: applicationStatus.SCREENING,
+              applicationStatus: isScreeningRequired?(applicationStatus?.SCREENING??"SCREENING"):(applicationStatus?.SCREEN_SELECT??"SCREEN_SELECT"),
               createdBy,
               updatedBy: createdBy,
             };
@@ -206,13 +207,15 @@ function candidate() {
             // const updatedCandidateDetails = await candidateService.updateRequisitionsOfCandidate(candidateID as any,requisitionID)
             // console.log(updatedCandidateDetails)
             // await t.commit(); // Commit the transaction if everything is successful
-            const getHiringMangerName = await requisitionService.getDetailsOfHiringManager(hiringManagerEmail);
-            const getHiringManagerRole = await userService.readUser(hiringManagerEmail);
-            const roleInDBOfHiringManager = getHiringManagerRole?.role ?? ''
-            const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: applicationResponse, requisitionTitle, hiringMangerName: getHiringMangerName, roleOfHiringManager: roleInDBOfHiringManager })
-            const emailSubject = 'New application screening details'
-            if (envConfiguration.ENVIRONMENT !== 'development') {
-              sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
+            if(isScreeningRequired){
+              const getHiringMangerName = await requisitionService.getDetailsOfHiringManager(hiringManagerEmail);
+              const getHiringManagerRole = await userService.readUser(hiringManagerEmail);
+              const roleInDBOfHiringManager = getHiringManagerRole?.role ?? '';
+              const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: applicationResponse, requisitionTitle, hiringMangerName: getHiringMangerName, roleOfHiringManager: roleInDBOfHiringManager })
+              const emailSubject = 'New application screening details'
+              if (envConfiguration.ENVIRONMENT !== 'development') {
+                sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
+              }
             }
             return res.success(
               'Candidate and Application created successfully!',

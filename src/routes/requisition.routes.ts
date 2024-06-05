@@ -181,6 +181,7 @@ function requisition() {
         maxExperience,
         requisitionStory,
         designation,
+        isScreeningRequired
       } = value ?? {
         jobDescriptionFileKey: { key: '', type: '' },
         band: '',
@@ -195,6 +196,7 @@ function requisition() {
         minExperience: 0,
         maxExperience: 0,
         designation: "",
+        isScreeningRequired:true
       };
       let { hiringManager, client, project } = value ?? { hiringManager: '', client: "", project: "" };
 
@@ -241,7 +243,8 @@ function requisition() {
         requisitionStory,
         designation,
         client,
-        project
+        project,
+        isScreeningRequired,
       };
 
       if (role === roles.BU_OWNER && buEmail === email) {
@@ -402,6 +405,7 @@ function requisition() {
             hrRecruiters,
             requisitionStory,
             designation,
+            isScreeningRequired,
           } = value ?? {
             jobDescriptionFileKey: { key: '', type: '' },
             band: '',
@@ -417,7 +421,8 @@ function requisition() {
             hiringManager: null,
             hrRecruiters: null,
             requisitionStory: null,
-            designation: ""
+            designation: "",
+            isScreeningRequired:true,
           };
 
           let { client, project, title, } = value ?? { client: "", project: "", title: "" };
@@ -460,7 +465,8 @@ function requisition() {
             requisitionStory,
             designation,
             client,
-            project
+            project,
+            isScreeningRequired,
           };
           if (role === roles.HIRING_MANAGER)
             requisitionObject.hiringManager = email
@@ -650,7 +656,7 @@ function requisition() {
       const user: any = req?.user ?? '';
       const email: string = user?.email ?? '';
       const role = user?.role ?? '';
-      if (role === roles.PANELIST || role === roles.HR_RECRUITER) {
+      if (role === roles.PANELIST) {
         throw { statusCode: 403, message: 'Forbidden to access this route' };
       }
       const requisitionID: string = req?.params?.requisitionID ?? "";
@@ -669,7 +675,7 @@ function requisition() {
       const response = await service.cancelRequisition(requisitionID, reason, email, role, transaction);
       // console.log(response);
       await transaction.commit();
-      return res.success("Requisition cancelled succesfully", response)
+      return res.success("Requisition cancelled Successfully", response)
     } catch (error) {
       await transaction.rollback();
       next(error)

@@ -3,18 +3,18 @@ import { envConfiguration } from "../configs/env.config";
 //constants file
 require('dotenv').config();
 export const roles = {
-    HR_RECRUITER: "HR_RECRUITER",
-    HIRING_MANAGER: "HIRING_MANAGER",
-    BU_OWNER:"BU_OWNER",
-    FINANCE:"FINANCE",
-    HEAD_HR:"HEAD_HR",
-    PANELIST:"PANELIST",
-  };
+  HR_RECRUITER: "HR_RECRUITER",
+  HIRING_MANAGER: "HIRING_MANAGER",
+  BU_OWNER: "BU_OWNER",
+  FINANCE: "FINANCE",
+  HEAD_HR: "HEAD_HR",
+  PANELIST: "PANELIST",
+};
 
 export const approvalStatus = {
-  PENDING:"PENDING",
-  APPROVED:"APPROVED",
-  REJECTED:"REJECTED"
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED"
 }
 
 export const requisitionStatus = {
@@ -37,7 +37,8 @@ export const applicationStatus = {
   CANCELLED: 'CANCELLED',
   OFFER_DECLINED: 'OFFER_DECLINED',
   REJECT: 'REJECT',
-  OFFER_DISCUSSION: 'OFFER_DISCUSSION'
+  OFFER_DISCUSSION: 'OFFER_DISCUSSION',
+  ABSCONDED:'ABSCONDED',
 };
 
 export const feedbackStatus = {
@@ -46,9 +47,9 @@ export const feedbackStatus = {
   REJECTED: 'REJECTED',
 }
 
-export const clientStatus={
-  ACTIVE:"ACTIVE",
-  INACTIVE:"INACTIVE"
+export const clientStatus = {
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE"
 }
 
 export const envMapper: { [key: string]: string } = {
@@ -58,7 +59,7 @@ export const envMapper: { [key: string]: string } = {
 };
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
-  development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication}`,
+  development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
   staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
   production: "https://xceedhireprod.eximietasdesign.online/user/authentication"
 };
@@ -95,9 +96,10 @@ export const STATUS_VIEW: Record<string, string> = {
   OFFER_DISCUSSION: "Offer discussion",
   PENDING: 'Pending',
   APPROVED: 'Approved',
+  ABSCONDED:'Absconded',
 };
 
 export const candidateStatus = {
   PENDING: 'PENDING',
-  ACTIVE:'ACTIVE'
+  ACTIVE: 'ACTIVE'
 }

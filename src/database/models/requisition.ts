@@ -31,6 +31,7 @@ interface RequisitionAttributes {
   terminationReason:string;
   client:string;
   project:string;
+  isScreeningRequired:boolean;
 }
 
 module.exports = (sequelize: Sequelize, DataTypes:any) => {
@@ -167,6 +168,11 @@ module.exports = (sequelize: Sequelize, DataTypes:any) => {
       project:{
         type:DataTypes.STRING,
         allowNull:true,
+      },
+      isScreeningRequired:{
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
       },
       createdBy: {
         type: DataTypes.STRING,
