@@ -21,7 +21,8 @@ function candidates() {
         permanentLocation,
         skills,
         searchQuery,
-      }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number;currentLocation?:string; permanentLocation?: string,skills?:[],searchQuery?:string } = req?.query??{page:null,pageSize:null,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,currentLocation:"",permanentLocation:"",skills:[],searchQuery:""};
+        name,
+      }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number;currentLocation?:string; permanentLocation?: string,skills?:[],searchQuery?:string ,name?:string} = req?.query??{page:null,pageSize:null,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,currentLocation:"",permanentLocation:"",skills:[],searchQuery:"",name:null};
 
       const {f=null}:{f?:string[]|null} = req.query;
 
@@ -61,6 +62,9 @@ function candidates() {
 
         filter.skills = { [Op.contains]: skillsArray };
 
+      }
+      if(name){
+        filter.name =  { [Op.iLike]: `%${name}%` }
       }
       const data = await candidateService.getAllCandidates(page!, pageSize!, filter,searchQuery!,f as any);
 

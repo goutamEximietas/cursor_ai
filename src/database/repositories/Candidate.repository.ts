@@ -230,11 +230,12 @@ export class CandidateRepository implements Repository<ICandidates, string> {
   }
 
   async findCandidatesWithWhereClause(
-    limit: number = 1,
-    offset: number = 1,
+    limit: number = 10,
+    offset: number = 0,
     where: any,
     attributes:Array<string>|null
   ) {
+    // console.log({limit,offset})
     return Candidates.findAll({
       limit: limit,
       offset: offset,

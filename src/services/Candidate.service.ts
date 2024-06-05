@@ -192,57 +192,52 @@ async deleteCandidate(candidateID: string,updatedBy: string) {
         throw error;
       }
     }
-
-    async getAllCandidates(page: number,pageSize: number,filters: Record<string, any> = {},searchQuery: any,attributes:string[]): Promise<any> {
+    async  getAllCandidates(page: number, pageSize: number, filters: Record<string, any> = {}, searchQuery: any,attributes:string[]): Promise<any> {
       try {
-        // console.log({page,pageSize,filters,searchQuery})
-        let paginatedData: ICandidates[] = [];
-        if (!page || !pageSize) {
-          let where = {};
-          where = {
-            isCandidateValid: true,
+          let paginatedData: ICandidates[] = [];
+  
+          let where: Record<string, any> = {
+              isCandidateValid: true,
+              ...filters
           };
+  
           if (searchQuery) {
-            where = {
-              [Op.and]: [
-                { ...where },
-                {
+              const searchConditions = {
                   [Op.or]: [
-                    { candidateID: parseInt(searchQuery, 10) || null },
-                    { name: { [Op.iLike]: `%${searchQuery}%` } },
-                    { email: { [Op.iLike]: `%${searchQuery}%` } },
-                    { 'phone.number': { [Op.iLike]: `%${searchQuery}%` } },
-                    // sequelize.where('phone.number', {
-                      // [Op.iLike]: `%${searchQuery}%`}), 
-                    { currentLocation: { [Op.iLike]: `%${searchQuery}%` } },
-                    { permanentLocation: { [Op.iLike]: `%${searchQuery}%` } },
+                      { candidateID: parseInt(searchQuery, 10) || null },
+                      { name: { [Op.iLike]: `%${searchQuery}%` } },
+                      { email: { [Op.iLike]: `%${searchQuery}%` } },
+                      // { '$phone.number$': { [Op.iLike]: `%${searchQuery}%` } },
+                      // { currentLocation: { [Op.iLike]: `%${searchQuery}%` } },
+                      // { permanentLocation: { [Op.iLike]: `%${searchQuery}%` } },
                   ],
-                },
-              ],
-            };
+              };
+  
+              where = {
+                  [Op.and]: [where, searchConditions],
+              };
           }
-          paginatedData = await this.repository.findAllCandidatesWithoutPagination(
-            where,attributes
-          );
-        } else {
-          let where = {};
-          const limit = pageSize;
-          const offset = page * pageSize;
-          where = {
-            [Op.and]: [{ isCandidateValid: true }, filters],
-          };
-          paginatedData = await this.repository.findCandidatesWithWhereClause(
-            limit,
-            offset,
-            where,attributes
-          );
-        }
-        const totalNumberOfCandidates = await this.repository.getNumberOfCandidates()
-        return {data:paginatedData,totalNumberOfCandidates};
+  
+          if (page !== undefined && pageSize !== undefined) {
+              const limit = pageSize;
+              const offset = page * pageSize;
+  
+              paginatedData = await this.repository.findCandidatesWithWhereClause(
+                  limit,
+                  offset,
+                  where,attributes
+              );
+          } else {
+              paginatedData = await this.repository.findAllCandidatesWithoutPagination(where,attributes);
+          }
+  
+          const totalNumberOfCandidates = await this.repository.getNumberOfCandidates();
+  
+          return { data: paginatedData, totalNumberOfCandidates };
       } catch (error: any) {
-        throw error;
+          throw error;
       }
-    } 
+  }
 
   }
 
