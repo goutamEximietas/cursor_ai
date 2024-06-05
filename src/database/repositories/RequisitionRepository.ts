@@ -14,7 +14,7 @@ const { BusinessUnit, User, Requisition, Application: ApplicationModel } = requi
 import { IRequisition } from '../models/Requisition.models';
 // const Requisition =  require("../models/requisition")
 import Repository from '../repository';
-import { getRequisitionProjectionAttributes } from '../../utils/functions.utils';
+import { getResourceProjectionAttributes } from '../../utils/functions.utils';
 import { safeFetchAllowedAttributesForRequisition } from '../../utils/allowedAttributes.utils';
 
 // import { string } from 'joi';
@@ -98,7 +98,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: {
         ...where,
       },      
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition),
+      attributes:getResourceProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition),
       order: [['createdAt', 'ASC']],
     });
   }
@@ -108,7 +108,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: {
         ...where,
       },
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition)
+      attributes:getResourceProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition)
     });
   }
   async getRequisitionsByName(where: any,attributes:Array<string>|null) {
@@ -116,7 +116,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: {
         ...where,
       },
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition)
+      attributes:getResourceProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition)
     });
   }
 
@@ -319,7 +319,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
     return requisitionCount
   }
-  async getNumberOfRequsitions() {
+  async getNumberOfRequisitions() {
     const requisitionCount = await Requisition.count({
       where: {
         isRequisitionDeleted: false

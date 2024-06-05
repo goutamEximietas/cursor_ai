@@ -2,7 +2,7 @@ import { Op, Sequelize } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import { candidateStatus } from '../../utils/constants.utils';// const Candidates = require("../models/candidates")
-import { getRequisitionProjectionAttributes } from '../../utils/functions.utils';
+import { getResourceProjectionAttributes } from '../../utils/functions.utils';
 import { safeFetchAllowedAttributesForCandidate } from '../../utils/allowedAttributes.utils';
 const { Candidate: Candidates, Application, Feedback
 } = require("../modelDefinitions")
@@ -242,7 +242,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       where: {
         ...where,
       },
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
+      attributes:getResourceProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
       order: [['candidateID', 'ASC']],
     });
   }
@@ -251,7 +251,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       where: {
         ...where,
       },
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
+      attributes:getResourceProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
     });
   }
 

@@ -421,7 +421,7 @@ export const areAllLettersCapital = (sentence:string) => {
     return /^[A-Z\s]*$/.test(sentence);
   }
 
-export const getRequisitionProjectionAttributes=(attributes:string[]|null|string,safeFetchAllowedAttributes:Record<string,string>)=>{
+export const getResourceProjectionAttributes=(attributes:string[]|null|string,safeFetchAllowedAttributes:Record<string,string>)=>{
     if(Array.isArray(attributes)){
         return attributes;
     }else if(attributes){
