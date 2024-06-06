@@ -416,17 +416,17 @@ export function getFormattedDateForMail(date: string) {
     })
 }
 
-export const areAllLettersCapital = (sentence:string) => {
+export const areAllLettersCapital = (sentence: string) => {
     // Remove non-alphabetic characters and check if the remaining string is all uppercase
     return /^[A-Z\s]*$/.test(sentence);
-  }
+}
 
-export const getResourceProjectionAttributes=(attributes:string[]|null|string,safeFetchAllowedAttributes:Record<string,string>)=>{
-    if(Array.isArray(attributes)){
+export const getResourceProjectionAttributes = (attributes: string[] | null | string, safeFetchAllowedAttributes: Record<string, string>) => {
+    if (Array.isArray(attributes)) {
         return attributes;
-    }else if(attributes){
-        return[attributes];
-    }else{
+    } else if (attributes) {
+        return [attributes];
+    } else {
         return Object.keys(safeFetchAllowedAttributes);
     }
 }

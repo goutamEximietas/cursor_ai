@@ -343,123 +343,123 @@ class RequisitionService {
   // }
 
 
-public async getRequisitionsByRole(
-  role: string,
-  email: string,
-  page: number,
-  pageSize: number,
-  filter: Record<string, any> = {},
-  searchQuery: string,
-  attributes: string[]
-): Promise<IRequisition[]> {
-  try {
-    console.log({role,email,page,pageSize,filter,searchQuery,attributes})
-    let paginatedData: IRequisition[] = [];
+  public async getRequisitionsByRole(
+    role: string,
+    email: string,
+    page: number,
+    pageSize: number,
+    filter: Record<string, any> = {},
+    searchQuery: string,
+    attributes: string[]
+  ): Promise<IRequisition[]> {
+    try {
+      console.log({ role, email, page, pageSize, filter, searchQuery, attributes })
+      let paginatedData: IRequisition[] = [];
 
-    const buildSearchQueryWhereClause = () => {
-      return {
-        [Op.or]: [
-          { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
-          { requisitionID: parseInt(searchQuery, 10) || null },
-          { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
-          { title: { [Op.iLike]: `%${searchQuery}%` } },
-          { grade: { [Op.iLike]: `%${searchQuery}%` } },
-          { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
-          { band: { [Op.iLike]: `%${searchQuery}%` } },
-        ],
+      const buildSearchQueryWhereClause = () => {
+        return {
+          [Op.or]: [
+            { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
+            { requisitionID: parseInt(searchQuery, 10) || null },
+            { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
+            { title: { [Op.iLike]: `%${searchQuery}%` } },
+            { grade: { [Op.iLike]: `%${searchQuery}%` } },
+            { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
+            { band: { [Op.iLike]: `%${searchQuery}%` } },
+          ],
+        };
       };
-    };
 
-    const constructWhereClause = async () => {
-      let where: Record<string, any> = { isRequisitionDeleted: false, ...filter };
+      const constructWhereClause = async () => {
+        let where: Record<string, any> = { isRequisitionDeleted: false, ...filter };
 
-      switch (role) {
-        case roles.HEAD_HR:
-        case roles.FINANCE:
-          if (searchQuery) {
+        switch (role) {
+          case roles.HEAD_HR:
+          case roles.FINANCE:
+            if (searchQuery) {
+              where = {
+                [Op.and]: [where, buildSearchQueryWhereClause()],
+              };
+            }
+            break;
+
+          case roles.BU_OWNER:
+            const data: IBusinessUnit[] = await this.repository.getBusinessUnits(email);
+            const businessUnits = data.map((item) => item.businessUnit);
             where = {
-              [Op.and]: [where, buildSearchQueryWhereClause()],
+              [Op.and]: [
+                where,
+                {
+                  [Op.or]: [
+                    { '$Requisition.hiringManager$': email },
+                    { '$Requisition.businessUnit$': { [Op.in]: businessUnits } },
+                  ],
+                },
+              ],
             };
-          }
-          break;
+            if (searchQuery) {
+              where = {
+                [Op.and]: [where, buildSearchQueryWhereClause()],
+              };
+            }
+            break;
 
-        case roles.BU_OWNER:
-          const data: IBusinessUnit[] = await this.repository.getBusinessUnits(email);
-          const businessUnits = data.map((item) => item.businessUnit);
-          where = {
-            [Op.and]: [
-              where,
-              {
-                [Op.or]: [
-                  { '$Requisition.hiringManager$': email },
-                  { '$Requisition.businessUnit$': { [Op.in]: businessUnits } },
-                ],
-              },
-            ],
-          };
-          if (searchQuery) {
+          case roles.HIRING_MANAGER:
             where = {
-              [Op.and]: [where, buildSearchQueryWhereClause()],
+              [Op.and]: [
+                where,
+                { hiringManager: email },
+              ],
             };
-          }
-          break;
+            if (searchQuery) {
+              where = {
+                [Op.and]: [where, buildSearchQueryWhereClause()],
+              };
+            }
+            break;
 
-        case roles.HIRING_MANAGER:
-          where = {
-            [Op.and]: [
-              where,
-              { hiringManager: email },
-            ],
-          };
-          if (searchQuery) {
+          default: //for HR_RECRUITER
             where = {
-              [Op.and]: [where, buildSearchQueryWhereClause()],
+              [Op.and]: [
+                where,
+                {
+                  [Op.or]: [
+                    { createdBy: email },
+                    { hrRecruiters: { [Op.contains]: [email] } },
+                  ],
+                },
+              ],
             };
-          }
-          break;
+            if (searchQuery) {
+              where = {
+                [Op.and]: [where, buildSearchQueryWhereClause()],
+              };
+            }
+            break;
+        }
 
-        default: //for HR_RECRUITER
-          where = {
-            [Op.and]: [
-              where,
-              {
-                [Op.or]: [
-                  { createdBy: email },
-                  { hrRecruiters: { [Op.contains]: [email] } },
-                ],
-              },
-            ],
-          };
-          if (searchQuery) {
-            where = {
-              [Op.and]: [where, buildSearchQueryWhereClause()],
-            };
-          }
-          break;
+        return where;
+      };
+
+      if (page !== undefined && pageSize !== undefined) {
+        const offset = page * pageSize;
+        const where = await constructWhereClause();
+        paginatedData = await this.repository.findRequisitionWithWhereClause(
+          pageSize,
+          offset,
+          where,
+          attributes
+        );
+      } else {
+        const where = await constructWhereClause();
+        paginatedData = await this.repository.findAllWithoutPagination(where, attributes);
       }
 
-      return where;
-    };
-
-    if (page !== undefined && pageSize !== undefined) {
-      const offset = page * pageSize;
-      const where = await constructWhereClause();
-      paginatedData = await this.repository.findRequisitionWithWhereClause(
-        pageSize,
-        offset,
-        where,
-        attributes
-      );
-    } else {
-      const where = await constructWhereClause();
-      paginatedData = await this.repository.findAllWithoutPagination(where, attributes);
+      return paginatedData;
+    } catch (err) {
+      return [];
     }
-
-    return paginatedData;
-  } catch (err) {
-    return [];
   }
-}
 
 
 
@@ -467,11 +467,11 @@ public async getRequisitionsByRole(
     return this.repository.findAll();
 
   }
-  public async getRequisitionsByName(attributes:string[]|null): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
+  public async getRequisitionsByName(attributes: string[] | null): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
     const where = {
       isRequisitionDeleted: false
     };
-    return this.repository.getRequisitionsByName(where,attributes);
+    return this.repository.getRequisitionsByName(where, attributes);
 
   }
 
@@ -610,13 +610,13 @@ public async getRequisitionsByRole(
         if (role === roles?.HIRING_MANAGER && response?.hiringManager !== email) {
           throw { statusCode: 403, message: 'Unauthorized' };
         }
-        if(role===roles?.HR_RECRUITER && !([...response?.hrRecruiters ?? []].includes(email))){
+        if (role === roles?.HR_RECRUITER && !([...response?.hrRecruiters ?? []].includes(email))) {
           throw { statusCode: 403, message: 'Unauthorized' };
         }
-        if(role===roles?.BU_OWNER){
-          const businessUnit = response?.businessUnit??"";
+        if (role === roles?.BU_OWNER) {
+          const businessUnit = response?.businessUnit ?? "";
           const emailOfBuOwner = await this.repository.getBusinessUnitEmail(businessUnit as string);
-          if (emailOfBuOwner!==email){
+          if (emailOfBuOwner !== email) {
             throw { statusCode: 403, message: 'Unauthorized' };
           }
         }

@@ -233,7 +233,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     limit: number = 10,
     offset: number = 0,
     where: any,
-    attributes:Array<string>|null
+    attributes: Array<string> | null
   ) {
     // console.log({limit,offset})
     return Candidates.findAll({
@@ -242,16 +242,16 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       where: {
         ...where,
       },
-      attributes:getResourceProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
+      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForCandidate),
       order: [['candidateID', 'ASC']],
     });
   }
-  async findAllCandidatesWithoutPagination(where: any,attributes:Array<string>|null) {
+  async findAllCandidatesWithoutPagination(where: any, attributes: Array<string> | null) {
     return Candidates.findAll({
       where: {
         ...where,
       },
-      attributes:getResourceProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
+      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForCandidate),
     });
   }
 
