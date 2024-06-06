@@ -415,7 +415,7 @@ function application() {
             if(!application) {
                 return res.error("Unable to read application", null, 'AP-RO-19', 500);
             }
-            const response = await applicationService.updateInterviewRounds(applicationID, newInterviewRounds);
+            const response = await applicationService.updateInterviewRounds(applicationID, newInterviewRounds, email);
             if(response){
                 return res.success('Succesfully Updated the interview rounds for Application', response, 200);
             }

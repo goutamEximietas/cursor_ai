@@ -67,8 +67,8 @@ class ApplicationService {
     return this.feedbackRepository.updateFeedbackWhenApplicantAbsconds(feedbackID,overallRemarks);
   }
 
-  public async updateInterviewRounds(applicationID: string, newInterviewRounds: string) {
-    return this.repository.updateInterviewRounds(applicationID, newInterviewRounds);
+  public async updateInterviewRounds(applicationID: string, newInterviewRounds: string, email: string) {
+    return this.repository.updateInterviewRounds(applicationID, newInterviewRounds, email);
   }
 }
 
