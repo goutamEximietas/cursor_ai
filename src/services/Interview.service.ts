@@ -75,10 +75,13 @@ class InterviewService {
       const feedbacks = await this.feedbackRepository.findByApplicationID(
         applicationID as any,
       );
-      const interviewRounds = await this.requisitionRepository.readById(
-        requisitionID as any,
-      );
-      const totalRounds = interviewRounds?.interviewRounds?.length;
+      // const interviewRounds = await this.requisitionRepository.readById(
+      //   requisitionID as any,
+      // );
+      const interviewRounds = application?.interviewRounds;
+      const totalRounds=interviewRounds?.length;
+
+      // const totalRounds = interviewRounds?.interviewRounds?.length;
       if (roundNumber !== 1 && roundNumber !== undefined) {
         if (
           this.isValidFeedbackRounds(feedbacks as any, roundNumber, totalRounds)
@@ -235,11 +238,13 @@ class InterviewService {
       if(application===undefined){
         throw { statusCode: 400, message: 'Application not found' };
       }
-      const requisitionId = application?.requisitionID;
-      const interviewRounds = await this.requisitionRepository.readById(
-        requisitionId as any,
-      );
-      const totalRounds = interviewRounds?.interviewRounds?.length;
+      // const requisitionId = application?.requisitionID;
+      // const interviewRounds = await this.requisitionRepository.readById(
+      //   requisitionId as any,
+      // );
+      const interviewRounds = application?.interviewRounds;
+      const totalRounds=interviewRounds?.length;
+      // const totalRounds = interviewRounds?.interviewRounds?.length;
       if(roundNumber === totalRounds){
         if (feedbackData.feedbackStatus === 'APPROVED') {
               updatedApplicationStatus = applicationStatus.OFFER_DISCUSSION;

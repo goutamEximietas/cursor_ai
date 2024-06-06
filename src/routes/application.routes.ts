@@ -403,6 +403,27 @@ function application() {
             next(error);
         }
     })
+    router.patch('/newInterviewRound', async (req: Request, res: Response, next: NextFunction)=> {
+        try {
+            const { role, email } = (req as any)?.user ?? { role: "", email: "" };
+            if( role !== roles.HR_RECRUITER) {
+                return res.error('Unauthorized to access this feature', null, 'AR-OS-1', 401)
+            }
+            const applicationID: string = req?.body.applicationID ?? '';
+            const newInterviewRounds: string = req?.body.newInterviewRounds ?? '';
+            const application = await applicationService.readApplication(applicationID);
+            if(!application) {
+                return res.error("Unable to read application", null, 'AP-RO-19', 500);
+            }
+            const response = await applicationService.updateInterviewRounds(applicationID, newInterviewRounds);
+            if(response){
+                return res.success('Succesfully Updated the interview rounds for Application', response, 200);
+            }
+            
+        } catch (error) {
+            next(error)
+        }
+    })
     return router;
 }
 

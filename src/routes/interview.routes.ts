@@ -91,7 +91,7 @@ function interview() {
             'IN-PO-5',
             500,
           );
-        if ([applicationStatus.ABSCONDED, applicationStatus.CANCELLED, applicationStatus.DID_NOT_JOIN, applicationStatus.JOINED, applicationStatus.OFFERED, applicationStatus.OFFER_DECLINED, applicationStatus.SCREENING, applicationStatus.SCREEN_REJECT, applicationStatus.OFFER_DISCUSSION, applicationStatus.REJECT].includes(getApplicationDetails?.applicationStatus)) {
+        if ([applicationStatus.ABSCONDED, applicationStatus.CANCELLED, applicationStatus.DID_NOT_JOIN, applicationStatus.JOINED, applicationStatus.OFFERED, applicationStatus.OFFER_DECLINED, applicationStatus.SCREENING, applicationStatus.SCREEN_REJECT, applicationStatus.REJECT].includes(getApplicationDetails?.applicationStatus)) {
           return res.error("Interview cannot be scheduled at this stage", null, 'IN-PO-7', 500)
         }
         if(isVirtualInterview === false) {

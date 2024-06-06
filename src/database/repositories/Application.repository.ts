@@ -265,6 +265,26 @@ class ApplicationRepository
     return { updatedRowCount, updatedRows };
 
   }
+  async updateInterviewRounds(applicationID: string, newInterviewRounds: string): Promise<ApplicationAttributes | undefined> {
+    const application = await ApplicationModel.findOne({
+      where: { applicationID },
+    });
+
+    if (!application) {
+      throw new Error('Application not found');
+    }
+
+
+    // const existingInterviewRounds = Array.isArray(application.interviewRounds) ? application.interviewRounds : [];
+    const existingInterviewRounds = application.interviewRounds;
+    const additionalRounds = application.additionalInterviewRounds;
+    // Append new interview rounds to the existing interviewRounds array and the additional interview round array
+    application.interviewRounds = [...existingInterviewRounds, newInterviewRounds];
+    application.additionalInterviewRounds = [...additionalRounds,newInterviewRounds];
+    
+    await application.save();
+    return application as any;
+  }
 }
 
 export default ApplicationRepository;
