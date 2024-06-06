@@ -14,7 +14,7 @@ const { BusinessUnit, User, Requisition, Application: ApplicationModel } = requi
 import { IRequisition } from '../models/Requisition.models';
 // const Requisition =  require("../models/requisition")
 import Repository from '../repository';
-import { getRequisitionProjectionAttributes } from '../../utils/functions.utils';
+import { getResourceProjectionAttributes } from '../../utils/functions.utils';
 import { safeFetchAllowedAttributesForRequisition } from '../../utils/allowedAttributes.utils';
 
 // import { string } from 'joi';
@@ -90,33 +90,33 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async findRequisitionWithWhereClause(
     pageSize: number = 1,
     offset: number = 1,
-    where: any,attributes:Array<string>|null
+    where: any, attributes: Array<string> | null
   ) {
     return Requisition.findAll({
       limit: pageSize,
       offset: offset,
       where: {
         ...where,
-      },      
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition),
+      },
+      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition),
       order: [['createdAt', 'ASC']],
     });
   }
-  async findAllWithoutPagination(where: any,attributes:Array<string>|null) {
-    console.log({where,attributes})
+  async findAllWithoutPagination(where: any, attributes: Array<string> | null) {
+    console.log({ where, attributes })
     return Requisition.findAll({
       where: {
         ...where,
       },
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition)
+      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition)
     });
   }
-  async getRequisitionsByName(where: any,attributes:Array<string>|null) {
+  async getRequisitionsByName(where: any, attributes: Array<string> | null) {
     return Requisition.findAll({
       where: {
         ...where,
       },
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition)
+      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition)
     });
   }
 
@@ -319,7 +319,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
     return requisitionCount
   }
-  async getNumberOfRequsitions() {
+  async getNumberOfRequisitions() {
     const requisitionCount = await Requisition.count({
       where: {
         isRequisitionDeleted: false
