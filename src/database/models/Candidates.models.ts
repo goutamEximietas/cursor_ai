@@ -30,6 +30,7 @@ export interface ICandidates {
   updatedBy?: string;
   requisitions?:number[];
   candidateStatus?:string;
+  currentApplicationStatus?:string;
 }
 
 // export const Candidates = sequelize.define(

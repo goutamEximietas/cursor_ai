@@ -14,10 +14,10 @@ class CandidateService {
   // private interviewRepository: InteviewRepository = new InteviewRepository();
 
   //Create candidate
-  async createCandidate({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy, requisitions, candidateStatus }: ICandidates) {
-    try {
+  async createCandidate({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus,currentApplicationStatus }: ICandidates) {
+    try {    
       const newCandidate: ICandidates = {
-        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy, candidateStatus, requisitions
+        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions,currentApplicationStatus
       };
       const userDetails = await this.userRepository.readById((newCandidate as any).createdBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
@@ -34,10 +34,10 @@ class CandidateService {
     }
 
   }
-  async createCandidateWithTransaction({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy, requisitions, candidateStatus }: ICandidates, transaction: any) {
-    try {
+  async createCandidateWithTransaction({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus,currentApplicationStatus }: ICandidates,transaction:any) {
+    try {    
       const newCandidate: ICandidates = {
-        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy, candidateStatus, requisitions
+        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions,currentApplicationStatus
       };
       const userDetails = await this.userRepository.readById((newCandidate as any).createdBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
@@ -133,7 +133,7 @@ class CandidateService {
 
     } catch (error: any) {
       if (error?.name === 'SequelizeUniqueConstraintError') {
-        throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
+        throw { statusCode: 409, message: 'Candidate with the same email or phone exits' };
       }
       throw error;
     }
@@ -154,44 +154,64 @@ class CandidateService {
     }
   }
 
-  async getCandidateAndApplications(candidateID: string) {
-    try {
-      const candidateDetails = await this.repository.getCandidatesAndApplications(candidateID);
-      if (candidateDetails) {
-        candidateDetails.phone = JSON.parse(candidateDetails?.phone as any);
-        candidateDetails.resumeFileKey = JSON.parse(candidateDetails?.resumeFileKey as any);
-        return candidateDetails;
+    async getCandidateAndApplications(candidateID: string) {
+      try {
+        const candidateDetails = await this.repository.getCandidatesAndApplications(candidateID);
+        if(candidateDetails){
+          candidateDetails.phone = JSON.parse(candidateDetails?.phone as any);
+          candidateDetails.resumeFileKey = JSON.parse(candidateDetails?.resumeFileKey as any);
+          return candidateDetails;
+        }
+
+      } catch (error: any) {
+        throw error; // Rethrow the custom error
       }
+    }
 
-    } catch (error: any) {
-      throw error; // Rethrow the custom error
+    async updateRequisitionsOfCandidate(candidateID:number,requisitionID:number,email:string){ //to add requisitionID in candidate and update status
+      try{
+        const candidateDetails = await this.repository.readById(candidateID);
+        // console.log(candidateDetails)
+        if(!candidateDetails)
+            throw('Candidate with this ID does not exist');
+        const updatedCandidateDetails = await this.repository.updateStatusAndRequisitionsInCandidate(candidateID,requisitionID as any,email)
+        return updatedCandidateDetails
+      }catch(error){
+        throw error;
+      }
     }
-  }
+    async updateRequisitionStatusOfCandidateAsPending(candidateID:number,email:string){ 
+      try{
+        const candidateDetails = await this.repository.readById(candidateID);
+        // console.log(candidateDetails)
+        if(!candidateDetails)
+            throw('Candidate with this ID does not exist');
+        const updatedCandidateDetails = await this.repository.updateRequisitionStatusOfCandidateAsPending(candidateID,email)
+        return updatedCandidateDetails
+      }catch(error){
+        throw error;
+      }
+    }
 
-  async updateRequisitionsOfCandidate(candidateID: number, requisitionID: number, email: string) { //to add requisitionID in candidate and update status
-    try {
-      const candidateDetails = await this.repository.readById(candidateID);
-      // console.log(candidateDetails)
-      if (!candidateDetails)
-        throw ('Candidate with this ID does not exist');
-      const updatedCandidateDetails = await this.repository.updateStatusAndRequisitionsInCandidate(candidateID, requisitionID as any, email)
-      return updatedCandidateDetails
-    } catch (error) {
-      throw error;
+
+    async updateCurrentApplicationStatusOfCandidate(candidateID:number,status:string,email:string,transaction:any){
+      const { updatedRowCount, updatedRows } = await this.repository.updateCurrentApplicationStatusOfCandidate(candidateID,status,email,transaction);
+      // console.log({updatedRowCount,updatedRows})
+      if(updatedRowCount!==0){
+        return updatedRows[0]?true:false
+      }
+      else return false
     }
-  }
-  async updateRequisitionStatusOfCandidateAsPending(candidateID: number, email: string) {
-    try {
-      const candidateDetails = await this.repository.readById(candidateID);
-      // console.log(candidateDetails)
-      if (!candidateDetails)
-        throw ('Candidate with this ID does not exist');
-      const updatedCandidateDetails = await this.repository.updateRequisitionStatusOfCandidateAsPending(candidateID, email)
-      return updatedCandidateDetails
-    } catch (error) {
-      throw error;
+    async updateCurrentApplicationStatusOfCandidateWithoutTransaction(candidateID:number,status:string,email:string){
+      const { updatedRowCount, updatedRows } = await this.repository.updateCurrentApplicationStatusOfCandidateWithoutTransaction(candidateID,status,email);
+      // console.log({updatedRowCount,updatedRows})
+      if(updatedRowCount!==0){
+        return updatedRows[0]?true:false
+      }
+      else return false
     }
-  }
+
+
   async getAllCandidates(page: number, pageSize: number, filters: Record<string, any> = {}, searchQuery: any, attributes: string[]): Promise<any> {
     try {
       let paginatedData: ICandidates[] = [];
