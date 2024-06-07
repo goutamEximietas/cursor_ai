@@ -18,10 +18,12 @@ import {
   getScheduleInterviewTemplate,
 } from '../utils/mailTemplates';
 import { envConfiguration } from '../configs/env.config';
+import { frontendURL } from "../utils/constants.utils";
 // import user from './users.routes'
 import {
   createGoogleMeetEvent,
   rescheduleGoogleMeetEvent,
+  googleCalenderEventForWalkinInterview
 } from '../utils/googleMeetFunctions.utils';
 import { oauth2Client } from './users.routes';
 import { refreshTokenMiddleware } from './middleware/refreshToken.middleware';
@@ -37,7 +39,6 @@ function interview() {
     new RequisitionRepository();
   const feedbackRepository: FeedbackRepository = new FeedbackRepository();
   const userService = new UserService();
-
 
   router.post(
     '/',
@@ -91,60 +92,27 @@ function interview() {
             'IN-PO-5',
             500,
           );
-        if ([applicationStatus.ABSCONDED, applicationStatus.CANCELLED, applicationStatus.DID_NOT_JOIN, applicationStatus.JOINED, applicationStatus.OFFERED, applicationStatus.OFFER_DECLINED, applicationStatus.SCREENING, applicationStatus.SCREEN_REJECT, applicationStatus.REJECT].includes(getApplicationDetails?.applicationStatus)) {
-          return res.error("Interview cannot be scheduled at this stage", null, 'IN-PO-7', 500)
+        if (
+          [
+            applicationStatus.ABSCONDED,
+            applicationStatus.CANCELLED,
+            applicationStatus.DID_NOT_JOIN,
+            applicationStatus.JOINED,
+            applicationStatus.OFFERED,
+            applicationStatus.OFFER_DECLINED,
+            applicationStatus.SCREENING,
+            applicationStatus.SCREEN_REJECT,
+            applicationStatus.REJECT,
+          ].includes(getApplicationDetails?.applicationStatus)
+        ) {
+          return res.error(
+            'Interview cannot be scheduled at this stage',
+            null,
+            'IN-PO-7',
+            500,
+          );
         }
-        if(isVirtualInterview === false) {
-          var newInterview: InterviewAttributes = {
-            requisitionID,
-            applicationID,
-            roundNumber,
-            roundName,
-            interviewStartTime: startTime,
-            interviewEndTime: endTime,
-            date,
-            interviewers: panelists,
-            isVirtualInterview,
-            createdBy: createdBy,
-            updatedBy: updatedBy,
-            
-          };
-        }else{
-          const resumeFileKey = getApplicationDetails.resumeFileKey;
-        const presignedUrlLink = await getS3DocumentURL({
-          Key: resumeFileKey.key,
-          Expires: 24 * 60 * 60 * 7, //7 days max for presigned url cannot be more than that
-        });
-        if (!presignedUrlLink.success) {
-          throw new Error('Unable to get the presigned url link.');
-        }
-        const resumeFileLink = presignedUrlLink.data;
-        const applicantEmail = getApplicationDetails?.email ?? '';
-        const applicantName = getApplicationDetails?.name ?? '';
-        const attendees = [...panelists, applicantEmail];
-        const attendeesFormatted = attendees?.map((email) => ({ email }));
-        const resume = {
-          key: resumeFileLink,
-          type: resumeFileKey.type,
-          name: applicantName,
-        };
-        const requisitionDetails =
-          await requisitionRepository.readById(requisitionID);
-        const designation = requisitionDetails?.designation ?? '';
-        const googleMeetData = await createGoogleMeetEvent(
-          oauth2Client,
-          startTime,
-          endTime,
-          attendeesFormatted,
-          date,
-          roundNumber,
-          designation,
-          resume as any,
-        );
-        const googleMeetLink = googleMeetData.hangoutLink;
-        const googleMeetEventId = googleMeetData.id;
-
-        var newInterview: InterviewAttributes = {
+        const createInterview: InterviewAttributes = {
           requisitionID,
           applicationID,
           roundNumber,
@@ -152,15 +120,12 @@ function interview() {
           interviewStartTime: startTime,
           interviewEndTime: endTime,
           date,
-          interviewLink: googleMeetLink as any,
           interviewers: panelists,
+          isVirtualInterview,
           createdBy: createdBy,
           updatedBy: updatedBy,
-          googleMeetEventId: googleMeetEventId as any,
         };
-        }
-        
-        const response = await service.createInterview(newInterview);
+        const response = await service.createInterview(createInterview);
         if (!response) {
           return res.error(
             'Error while creating Interview',
@@ -192,10 +157,101 @@ function interview() {
             500,
           );
         }
+        const feedbackID = createFeedbackResponse.feedbackID;
+        const resumeFileKey = getApplicationDetails.resumeFileKey;
+        const presignedUrlLink = await getS3DocumentURL({
+          Key: resumeFileKey.key,
+          Expires: 24 * 60 * 60 * 7, //7 days max for presigned url cannot be more than that
+        });
+        if (!presignedUrlLink.success) {
+          throw new Error('Unable to get the presigned url link.');
+        }
+        const resumeFileLink = presignedUrlLink.data;
+        const applicantEmail = getApplicationDetails?.email ?? '';
+        const applicantName = getApplicationDetails?.name ?? '';
+        const attendees = [...panelists, applicantEmail];
+        const attendeesFormatted = attendees?.map((email) => ({ email }));
+        const resume = {
+          key: resumeFileLink,
+          type: resumeFileKey.type,
+          name: applicantName,
+        };
+        const requisitionDetails =
+          await requisitionRepository.readById(requisitionID);
+        const designation = requisitionDetails?.designation ?? '';
+        const feedbackLink = `https://${frontendURL[envConfiguration.ENVIRONMENT]}/add-feedback/${feedbackID}`;
+        if (isVirtualInterview === false) {
+          const calenderId = await googleCalenderEventForWalkinInterview(
+            oauth2Client,
+            startTime,
+            endTime,
+            attendeesFormatted,
+            date,
+            roundNumber,
+            designation,
+            resume as any,
+            feedbackLink
+          )
+          var newInterview: InterviewAttributes = {
+            requisitionID,
+            applicationID,
+            roundNumber,
+            interviewID: response.interviewID,
+            roundName,
+            interviewStartTime: startTime,
+            interviewEndTime: endTime,
+            date,
+            interviewers: panelists,
+            isVirtualInterview,
+            createdBy: createdBy,
+            updatedBy: updatedBy,
+            googleMeetEventId: calenderId as any
+          };
+        } else {
+          const googleMeetData = await createGoogleMeetEvent(
+            oauth2Client,
+            startTime,
+            endTime,
+            attendeesFormatted,
+            date,
+            roundNumber,
+            designation,
+            resume as any,
+            feedbackLink
+          );
+          const googleMeetLink = googleMeetData.hangoutLink;
+          const googleMeetEventId = googleMeetData.id;
+
+          var newInterview: InterviewAttributes = {
+            requisitionID,
+            applicationID,
+            roundNumber,
+            interviewID: response.interviewID,
+            roundName,
+            interviewStartTime: startTime,
+            interviewEndTime: endTime,
+            date,
+            interviewLink: googleMeetLink as any,
+            interviewers: panelists,
+            createdBy: createdBy,
+            updatedBy: updatedBy,
+            googleMeetEventId: googleMeetEventId as any,
+          };
+        }
+        const updatedResponse = await service.updateInterview(newInterview);
+        if (!updatedResponse) {
+          return res.error(
+            'Error while updating the meeting information in the interview',
+            null,
+            'IN-PO-8',
+            500,
+          );
+        }
+        
         // const currentDate = new Date();
         // const givenDate = new Date(date);
         // const emailSubject = 'Interview Schedule';
-        // const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date });
+        // // const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date });
         // panelists.forEach(async (panelist: string) => {
         //   const panelistDetails = await userService.readUser(panelist);
         //   const panelistEmail = panelist;
@@ -213,14 +269,20 @@ function interview() {
         //       .join(' ');
         //   }
         //   const panelistName = panelistDetails?.name ?? formattedName;
-        //   const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
+        //   const emailBody = sendFeedbackLinkTemplateOnInterviewSchedule({
+        //     panelistName,
+        //     startTime,
+        //     endTime,
+        //     date,
+        //     feedbackID,
+        //   });
         //   //Don't use async in the below function as it should be async function
         //   if (
-        //     envConfiguration.ENVIRONMENT !==
+        //     envConfiguration.ENVIRONMENT ===
         //     envConfiguration.DEV_ENVIRONMENT_NAME
         //   ) {
         //     if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
-        //       sendEmail(panelistEmail, emailSubject, emailBody);
+        //       await sendEmail(panelistEmail, emailSubject, emailBody);
         //     }
         //   }
         // });
@@ -234,7 +296,7 @@ function interview() {
 
         return res.success(
           'Interview created successfully and email has been send to panelist',
-          response,
+          updatedResponse,
           200,
         );
       } catch (error) {
@@ -315,9 +377,9 @@ function interview() {
           panelists,
           interviewID,
         } = req.body;
-        let newEvent: any = "";
-        let newMeetLink: any = "";
-        let meetId: any = "";
+        let newEvent: any = '';
+        let newMeetLink: any = '';
+        let meetId: any = '';
         const errorValidation = interviewSchema?.validate(req.body, {
           allowUnknown: true,
         });
@@ -349,7 +411,7 @@ function interview() {
 
         if (
           new Date(date).getDate() !==
-          new Date(oldInterviewDate as Date).getDate() ||
+            new Date(oldInterviewDate as Date).getDate() ||
           compareTimes(oldInterviewEndTime as string, endTime) ||
           compareTimes(oldInterviewStartTime as string, startTime) ||
           oldInterviewers !== panelists

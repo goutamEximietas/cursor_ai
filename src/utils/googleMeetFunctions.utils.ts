@@ -10,6 +10,7 @@ export async function createGoogleMeetEvent(
   roundNumber: number,
   designation: string,
   resumeFileKey: { key: string; type: string; name: string },
+  feedbackLink: string,
 ) {
   const calendar = google.calendar({ version: 'v3', auth });
   const startTimeArray = startTime.split(':');
@@ -29,7 +30,7 @@ export async function createGoogleMeetEvent(
   const event = {
     summary: 'Interview Schedule',
     location: 'Online',
-    description: `You are invited to this Google Meet interview for ${designation} and the round number is ${roundNumber}`,
+    description: `You are invited to this Google Meet interview for ${designation} and the round number is ${roundNumber}.Please provide your feedback using the following link: ${feedbackLink}`,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -137,3 +138,64 @@ export async function rescheduleGoogleMeetEvent(
     throw error;
   }
 }
+
+export async function googleCalenderEventForWalkinInterview(
+  auth: any,
+  startTime: any,
+  endTime: any,
+  attendees: Array<Record<string,string>>,
+  date: string,
+  roundNumber: number,
+  designation: string,
+  resumeFileKey: { key: string; type: string; name: string },
+  feedbackLink: string,
+) {
+  const calendar = google.calendar({ version: 'v3', auth });
+  const startTimeArray = startTime.split(':');
+  const endTimeArray = endTime.split(':');
+  const startHour = startTimeArray[0];
+  const startMinute = startTimeArray[1];
+  const endHour = endTimeArray[0];
+  const endMinute = endTimeArray[1];
+
+  const interviewStartTime: any = new Date(
+    new Date(new Date(date).setHours(startHour)).setMinutes(startMinute),
+  ).toISOString();
+  const interviewEndTime: any = new Date(
+    new Date(new Date(date).setHours(endHour)).setMinutes(endMinute),
+  ).toISOString();
+
+  const event = {
+    summary: 'Interview Schedule',
+    location: 'Walk-In-Interview at Eximietas Design',
+    description: `You are invited to this walkin Interview for ${designation} for the round number ${roundNumber}.Please provide your feedback using the following link: ${feedbackLink}`,
+    start: {
+      dateTime: interviewStartTime,
+      timeZone: 'Asia/Kolkata',
+    },
+    end: {
+      dateTime: interviewEndTime,
+      timeZone: 'Asia/Kolkata',
+    },
+    attendees: attendees,
+    attachments: [
+      {
+        fileUrl: resumeFileKey.key,
+        title: `${resumeFileKey.name}.pdf`,
+        mimeType: resumeFileKey.type,
+      },
+    ],
+  };
+  try {
+    const response = await calendar.events.insert({
+      calendarId: 'primary',
+      requestBody: event,
+      sendNotifications: true,
+      supportsAttachments: true
+    })
+    return response.data.id;
+  } catch (error) {
+    throw error;
+  }
+}
+
