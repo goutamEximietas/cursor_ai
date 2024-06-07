@@ -21,8 +21,8 @@ function candidates() {
         permanentLocation,
         skills,
         searchQuery,
-        name,
-      }: { page?: number; pageSize?: number; candidateID?: string | number; noticePeriod?: string | number; minExperience?: string | number; maxExperience?: string | number; currentLocation?: string; permanentLocation?: string, skills?: [], searchQuery?: string, name?: string } = req?.query ?? { page: null, pageSize: null, candidateID: null, noticePeriod: null, minExperience: null, maxExperience: null, currentLocation: "", permanentLocation: "", skills: [], searchQuery: "", name: null };
+        currentApplicationStatus,name
+      }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number;currentLocation?:string; permanentLocation?: string,skills?:[],searchQuery?:string,currentApplicationStatus?:string , name?: string } = req?.query??{page:null,pageSize:null,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,currentLocation:"",permanentLocation:"",skills:[],searchQuery:"",name:null,currentApplicationStatus:null};
 
       const { f = null }: { f?: string[] | null } = req.query;
 
@@ -66,7 +66,10 @@ function candidates() {
       if (name) {
         filter.name = { [Op.iLike]: `%${name}%` }
       }
-      const data = await candidateService.getAllCandidates(page!, pageSize!, filter, searchQuery!, f as any);
+      if(currentApplicationStatus){
+        filter.currentApplicationStatus=currentApplicationStatus;
+      }
+      const data = await candidateService.getAllCandidates(page!, pageSize!, filter,searchQuery!,f as any);
 
       return res.success('Candidates fetched successfully', data);
     } catch (error: any) {

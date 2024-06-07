@@ -64,6 +64,7 @@ function candidate() {
           resumeFileKey: resumeFileKey,
           createdBy: createdBy,
           updatedBy: updatedBy,
+          currentApplicationStatus:""
         };
         const response = await candidateService.createCandidate(data);
         if (!response) {
@@ -93,6 +94,7 @@ function candidate() {
         await sequelize.transaction(async (transaction: any) => {
           const createdBy = (req as any)?.user?.email ?? '';
           const updatedBy = createdBy;
+          const emailOfRequestedUser=createdBy;
 
 
           const { requisitionID } = req.body;
@@ -148,7 +150,9 @@ function candidate() {
             createdBy,
             updatedBy,
             candidateStatus: requisitionID ? candidateStatus.ACTIVE : candidateStatus.PENDING,
-            requisitions: requisitionID ? [Number(requisitionID)] : undefined
+            requisitions: requisitionID ? [Number(requisitionID)] : undefined,
+            currentApplicationStatus:""
+
           };
           const candidateResponse =
             await candidateService.createCandidateWithTransaction(candidateData, transaction);
@@ -200,9 +204,14 @@ function candidate() {
             };
 
             const applicationResponse = await applicationService.createApplicationWithTransaction(applicationData as any, transaction);
-
+            const applicationStatusOfApplication = applicationResponse?.applicationStatus??"";
             if (!applicationResponse) {
               throw Error('Error in creating the application');
+            }
+            const updatedCurrentApplicationStatus = await candidateService.updateCurrentApplicationStatusOfCandidate(candidateID as number,applicationStatusOfApplication,emailOfRequestedUser,transaction)
+            // console.log({updatedCurrentApplicationStatus})
+            if(!updatedCurrentApplicationStatus){
+              throw Error('Error in updating currentApplicationStatus of candidate');
             }
             // const updatedCandidateDetails = await candidateService.updateRequisitionsOfCandidate(candidateID as any,requisitionID)
             // console.log(updatedCandidateDetails)

@@ -113,6 +113,10 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
         type: DataTypes.ARRAY(DataTypes.INTEGER),
         allowNull:true
       },
+      currentApplicationStatus: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
     },
     {
       sequelize,

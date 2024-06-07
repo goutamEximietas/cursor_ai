@@ -100,6 +100,11 @@ class InterviewService {
           newApplicationStatus,
           updatedBy as any,
         );
+        const updatedCurrentApplication = await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application?.candidateID as number,newApplicationStatus,createdBy as string);
+        // console.log({updatedCurrentApplication})
+        if(!updatedCurrentApplication){
+            throw Error("Unable to update current application status of candidate")
+        }
       }
       return interview;
     } catch (error) {
@@ -257,6 +262,11 @@ class InterviewService {
           updatedApplicationStatus,
           createdBy as any,
         );
+        const updatedCurrentApplication = await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID,updatedApplicationStatus,createdBy as string);
+        // console.log({updatedCurrentApplication})
+        if(!updatedCurrentApplication){
+            throw Error("Unable to update current application status of candidate")
+        }
       }
       const updateFeedbackResponse = await this.feedbackRepository.updateById(
         feedbackID,

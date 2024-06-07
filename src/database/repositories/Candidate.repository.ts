@@ -161,6 +161,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
+          // currentApplicationStatus:"",
           updatedBy: email
         },
         {
@@ -187,6 +188,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
+          currentApplicationStatus:"CANCELLED",
           updatedBy: email
         },
         {
@@ -210,6 +212,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
+          currentApplicationStatus:"CANCELLED",
           updatedBy: email
         },
         {
@@ -263,6 +266,37 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     });
 
     return candidateCount;
+  }
+
+  async updateCurrentApplicationStatusOfCandidate(candidateID:number,status:string,email:string,transaction:any){
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { currentApplicationStatus: status,updatedBy:email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid:true 
+        },
+        returning: true, // This ensures that the updated rows are returned
+        transaction,
+      },
+    );
+    return { updatedRowCount, updatedRows };
+    // return updatedRows[0];
+  }
+  async updateCurrentApplicationStatusOfCandidateWithoutTransaction(candidateID:number,status:string,email:string){
+    // console.log({candidateID,status,email});
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { currentApplicationStatus: status,updatedBy:email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return { updatedRowCount, updatedRows };
+    // return updatedRows[0];
   }
 
 }
