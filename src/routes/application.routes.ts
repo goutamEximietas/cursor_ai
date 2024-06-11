@@ -213,7 +213,7 @@ function application() {
                         }
                     }
                     const updateCurrentApplicationStatusOfCandidate= await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID,status,email)
-                    console.log(updateCurrentApplicationStatusOfCandidate)
+                    // console.log(updateCurrentApplicationStatusOfCandidate)
                     if (!updateCurrentApplicationStatusOfCandidate) return res.error('Unable to update the current application status of candidate', null, 'AR-OS-5', 500);
                     res.success("Updated successfully", null, 200);
 

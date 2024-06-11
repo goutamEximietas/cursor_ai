@@ -103,7 +103,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     });
   }
   async findAllWithoutPagination(where: any, attributes: Array<string> | null) {
-    console.log({ where, attributes })
+    // console.log({ where, attributes })
     return Requisition.findAll({
       where: {
         ...where,
@@ -205,7 +205,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       //await existingRequisition.save();
       return existingRequisition as IRequisition;
     } catch (error) {
-      console.log({ error })
+      // console.log({ error })
       return Promise.resolve('Error updating requisition details');
     }
   }
@@ -391,6 +391,44 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       return Promise.resolve('Unable to cancel requisition');
     }
     return affectedRows;
+  }
+
+  async getAllRequisitionsOfBU_OWNER(businessUnits:string[]){
+    const requisitions = await Requisition.findAll({
+      where: {
+          businessUnit: {
+              [Op.in]: businessUnits
+          },
+          isRequisitionDeleted: false 
+      },
+      attributes: ['requisitionID']
+  });
+  
+    const requisitionIDs = JSON.parse(JSON.stringify(requisitions));
+    return requisitionIDs.map((data:any)=>data.requisitionID)    
+  }
+
+  async getAllRequisitionsOfHiringManager(email:string){
+    const requisitions= await Requisition.findAll({
+      where: {
+        isRequisitionDeleted: false,
+        hiringManager:email,      
+      },attributes:['requisitionID']
+    })
+    const requisitionIDs = JSON.parse(JSON.stringify(requisitions));
+    return requisitionIDs.map((data:any)=>data.requisitionID)    
+  }
+
+  async getAllRequisitionsOfHrRecruiter(email:string){
+    const requisitions= await Requisition.findAll({
+      where: {
+        isRequisitionDeleted: false,
+        hrRecruiters:{[Op.contains]:[email]},      
+      },attributes:['requisitionID']
+    })
+    // console.log({requisitions})
+    const requisitionIDs = JSON.parse(JSON.stringify(requisitions));
+      return requisitionIDs.map((data:any)=>data.requisitionID);    
   }
 
 }

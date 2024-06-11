@@ -7,15 +7,11 @@
   },
   "servers": [
     {
-      "url": "https://virtserver.swaggerhub.com/Debasis Das/xceedHire/1.0.0",
-      "description": "SwaggerHub API Auto Mocking"
-    },
-    {
       "url": "https://bifrost.stovl.co.in/xceedhire/",
       "description": "Development server"
     },
     {
-      "url": "http://localhost:5000/xceedhire/",
+      "url": "http://localhost:5000/",
       "description": "local server"
     }
   ],
@@ -4547,6 +4543,16 @@
         ],
         "summary": "get the reports for a requisition",
         "description": "this route can be accessed by everyone except panelist",
+        "parameters": [
+          {
+            "name": "requisitionID",
+            "in": "query",
+            "description": "RequisitionID of the requisition to generate reports",
+            "required": false,
+            "style": "form",
+            "explode": true
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful response with the report",
