@@ -1,0 +1,29 @@
+import Joi from "joi";
+
+const emailWithDomain = Joi.string().email().regex(/^[a-zA-Z0-9._%+-]+@eximietas\.design$/).required().messages({
+    'string.pattern.base': 'Email must be a valid email with @eximietas.design domain'
+  });
+
+const validRoles = [
+    'HR_RECRUITER',
+    'HIRING_MANAGER',
+    'HEAD_HR',
+    'PANELIST',
+    'FINANCE',
+    'BU_OWNER'
+];
+export const newUserSchema = Joi.object({
+    email: emailWithDomain,
+    name: Joi.string().required(),
+    role: Joi.string().valid(...validRoles).required().messages({
+        'any.only': 'Role must be one of [HR_RECRUITER, HIRING_MANAGER, HEAD_HR, PANELIST, FINANCE, BU_OWNER]'
+      }),
+    isUserValid: Joi.boolean().valid(true).required().messages({
+        'any.only': 'isUserValid must be true'
+      })
+})
+
+export const newBusinessUnitSchema = Joi.object({
+    businessUnit: Joi.string().required(),
+    email: emailWithDomain
+})
