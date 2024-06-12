@@ -1,9 +1,9 @@
-import { createExcelSheet, createRequisitionExcelSheet } from '../utils/functions.utils';
+import { createExcelSheet, createExcelSheetForRequisitionIDs, createRequisitionExcelSheet } from '../utils/functions.utils';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import { IRequisition } from '../database/models/Requisition.models';
 import { ApplicationAttributes } from '../database/models/Application.models';
-import { applicationStatus } from '../utils/constants.utils';
+import { applicationStatus, roles } from '../utils/constants.utils';
 class ReportService {
   private applicationRepository: ApplicationRepository =
     new ApplicationRepository();
@@ -77,6 +77,89 @@ class ReportService {
     );
 
     return createRequisitionExcelSheet(requisitions);
+  }
+
+  public async getBulkReports(
+    requisitionIDs: string[],
+    role: string,
+    email: string,
+  ) {
+    try {
+      let applicationsOfRequisitions: any = [];
+
+      // console.log({requisitionIDs})
+      const requisitionDetails = await this.requisitionRepository.getNameAndRequisitionID(requisitionIDs);
+      // console.log({requisitionDetails})
+      if(requisitionDetails.length===0){
+        throw { statusCode: 500, message: 'Unable to generate report' };
+      }
+
+      switch (role) {
+        case roles.HEAD_HR:
+        case roles.FINANCE:
+          for (const requisitionID of requisitionIDs) {
+            const application = await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(requisitionID);
+            if(application)
+              applicationsOfRequisitions.push(application);
+          }
+          break;
+
+        case roles.BU_OWNER:
+          const businessUnitsByEmail =  await this.requisitionRepository.getBusinessUnits(email);
+          // console.log({businessUnitsByEmail})
+          // console.log({requisitionIDs})
+          const businessUnits = businessUnitsByEmail.map((item) => item.businessUnit);
+          // console.log({businessUnits})
+          let requisitionIDsOfBU_OWNER;
+          if(businessUnits.length>=1)
+            requisitionIDsOfBU_OWNER = await this.requisitionRepository.getAllRequisitionsOfBU_OWNER(businessUnits as any);
+          // console.log({requisitionIDsOfBU_OWNER})
+          for (const requisitionID of requisitionIDs) {
+            if(requisitionIDsOfBU_OWNER.includes(Number(requisitionID))){
+              const application = await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(requisitionID);
+              if(application)
+                applicationsOfRequisitions.push(application);
+            }
+          }
+          break;
+
+        case roles.HIRING_MANAGER:
+          const requisitionIDsOfHiringManager = await this.requisitionRepository.getAllRequisitionsOfHiringManager(email);
+
+          for(const requisitionID of requisitionIDs){
+            if(requisitionIDsOfHiringManager.includes(Number(requisitionID))){
+              const application = await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(requisitionID);
+              if(application)
+                applicationsOfRequisitions.push(application);
+            }
+          }
+
+          break;
+
+        case roles.HR_RECRUITER:
+          const requisitionsOfHrRecruiter = await this.requisitionRepository.getAllRequisitionsOfHrRecruiter(email);
+          // console.log({requisitionsOfHrRecruiter})
+          // console.log({requisitionIDs})
+          for(const requisitionID of requisitionIDs){
+            if(requisitionsOfHrRecruiter.includes(Number(requisitionID))){
+              const application = await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(requisitionID);
+              if(application)
+                applicationsOfRequisitions.push(application);
+            }
+          }
+          break;
+
+        default:
+          throw { statusCode: 401, message: 'Invalid role' };
+      }
+      // console.log({applicationsOfRequisitions});
+      if(applicationsOfRequisitions.length==0){
+        throw { statusCode: 500, message: 'Unable to generate report' };
+      }
+      return createExcelSheetForRequisitionIDs(applicationsOfRequisitions,requisitionDetails);
+    } catch (error: any) {
+      throw error;
+    }
   }
 
 }

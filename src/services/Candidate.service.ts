@@ -10,53 +10,53 @@ import { Op } from 'sequelize';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
-  private userRepository: UserRepository=new UserRepository();
+  private userRepository: UserRepository = new UserRepository();
   // private interviewRepository: InteviewRepository = new InteviewRepository();
 
   //Create candidate
-  async createCandidate({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus }: ICandidates) {
+  async createCandidate({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus,currentApplicationStatus }: ICandidates) {
     try {    
       const newCandidate: ICandidates = {
-        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions
+        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions,currentApplicationStatus
       };
       const userDetails = await this.userRepository.readById((newCandidate as any).createdBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
         throw { statusCode: 401, message: "You are not authorized to create an applicant profile" };
       }
-      
+
 
       return await this.repository.create(newCandidate);
     } catch (error: any) {
-      if(error?.name==='SequelizeUniqueConstraintError'){
+      if (error?.name === 'SequelizeUniqueConstraintError') {
         throw { statusCode: 409, message: 'Candidate with the same email or phone exists' };
       }
       throw error;
     }
 
   }
-  async createCandidateWithTransaction({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus }: ICandidates,transaction:any) {
+  async createCandidateWithTransaction({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus,currentApplicationStatus }: ICandidates,transaction:any) {
     try {    
       const newCandidate: ICandidates = {
-        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions
+        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions,currentApplicationStatus
       };
       const userDetails = await this.userRepository.readById((newCandidate as any).createdBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
         throw { statusCode: 401, message: "You are not authorized to create an applicant profile" };
       }
-      
 
-      return await this.repository.createWithTransaction(newCandidate,transaction);
+
+      return await this.repository.createWithTransaction(newCandidate, transaction);
     } catch (error: any) {
-      if(error?.name==='SequelizeUniqueConstraintError'){
+      if (error?.name === 'SequelizeUniqueConstraintError') {
         throw { statusCode: 409, message: 'Candidate with the same email or phone exists' };
       }
       throw error;
     }
 
   }
-  async getCandidateDetailsByEmailPhone(input: string){
+  async getCandidateDetailsByEmailPhone(input: string) {
     try {
-      const details=await this.repository.readByEmailPhone(input, input);
+      const details = await this.repository.readByEmailPhone(input, input);
       return details;
     } catch (error: any) {
       throw error;
@@ -86,7 +86,7 @@ class CandidateService {
       const candidateArray = await this.repository.read();
 
       if (!candidateArray || candidateArray.length === 0) {
-        return {data:[],totalNumberOfCandidates:0};
+        return { data: [], totalNumberOfCandidates: 0 };
       }
       // console.log(filters)
 
@@ -97,7 +97,7 @@ class CandidateService {
             return candidate.experience as any >= value;
           } else if (key === 'maxExperience') {
             return candidate.experience as any <= value;
-          } else if(key === 'noticePeriod'){
+          } else if (key === 'noticePeriod') {
             return candidate.noticePeriod as any >= value;  //to show the candidates having notice period greater than the inputted value
           } else if (key === 'skills') {
             const skillsArray = JSON.parse(value);
@@ -110,17 +110,17 @@ class CandidateService {
       const totalNumberOfCandidates = candidateArray.length
       const data = filteredCandidates.slice(startIndex, endIndex);
 
-      return {data,totalNumberOfCandidates};
+      return { data, totalNumberOfCandidates };
     } catch (error: any) {
-      throw error; 
+      throw error;
     }
   }
-  
+
 
   //update candidate details
   async updateCandidate(candidateID: string, updatedFields: Partial<ICandidates>) {
     try {
-      const userDetails=await this.userRepository.readById((updatedFields as any).updatedBy);
+      const userDetails = await this.userRepository.readById((updatedFields as any).updatedBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
         throw { statusCode: 401, message: "You are not authorized to update an applicant profile" };
       }
@@ -132,27 +132,27 @@ class CandidateService {
       return updatedCandidate;
 
     } catch (error: any) {
-      if(error?.name==='SequelizeUniqueConstraintError'){
-        throw { statusCode: 409, message: 'Candidate with the same email or phone exixts' };
+      if (error?.name === 'SequelizeUniqueConstraintError') {
+        throw { statusCode: 409, message: 'Candidate with the same email or phone exits' };
       }
       throw error;
     }
   }
-  
-//delete
-async deleteCandidate(candidateID: string,updatedBy: string) {
-      try {
-      const userDetails=await this.userRepository.readById(updatedBy);
+
+  //delete
+  async deleteCandidate(candidateID: string, updatedBy: string) {
+    try {
+      const userDetails = await this.userRepository.readById(updatedBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
         throw { statusCode: 401, message: "You are not authorized to delete an applicant profile" };
       }
-        await this.repository.deleteById(candidateID);
+      await this.repository.deleteById(candidateID);
 
-        return  'Candidate deleted successfully' ;
-      } catch (error: any) {
-        throw error;
-      }
+      return 'Candidate deleted successfully';
+    } catch (error: any) {
+      throw error;
     }
+  }
 
     async getCandidateAndApplications(candidateID: string) {
       try {
@@ -193,58 +193,73 @@ async deleteCandidate(candidateID: string,updatedBy: string) {
       }
     }
 
-    async getAllCandidates(page: number,pageSize: number,filters: Record<string, any> = {},searchQuery: any,attributes:string[]): Promise<any> {
-      try {
-        // console.log({page,pageSize,filters,searchQuery})
-        let paginatedData: ICandidates[] = [];
-        if (!page || !pageSize) {
-          let where = {};
-          where = {
-            isCandidateValid: true,
-          };
-          if (searchQuery) {
-            where = {
-              [Op.and]: [
-                { ...where },
-                {
-                  [Op.or]: [
-                    { candidateID: parseInt(searchQuery, 10) || null },
-                    { name: { [Op.iLike]: `%${searchQuery}%` } },
-                    { email: { [Op.iLike]: `%${searchQuery}%` } },
-                    { 'phone.number': { [Op.iLike]: `%${searchQuery}%` } },
-                    // sequelize.where('phone.number', {
-                      // [Op.iLike]: `%${searchQuery}%`}), 
-                    { currentLocation: { [Op.iLike]: `%${searchQuery}%` } },
-                    { permanentLocation: { [Op.iLike]: `%${searchQuery}%` } },
-                  ],
-                },
-              ],
-            };
-          }
-          paginatedData = await this.repository.findAllCandidatesWithoutPagination(
-            where,attributes
-          );
-        } else {
-          let where = {};
-          const limit = pageSize;
-          const offset = page * pageSize;
-          where = {
-            [Op.and]: [{ isCandidateValid: true }, filters],
-          };
-          paginatedData = await this.repository.findCandidatesWithWhereClause(
-            limit,
-            offset,
-            where,attributes
-          );
-        }
-        const totalNumberOfCandidates = await this.repository.getNumberOfCandidates()
-        return {data:paginatedData,totalNumberOfCandidates};
-      } catch (error: any) {
-        throw error;
-      }
-    } 
 
+    async updateCurrentApplicationStatusOfCandidate(candidateID:number,status:string,email:string,transaction:any){
+      const { updatedRowCount, updatedRows } = await this.repository.updateCurrentApplicationStatusOfCandidate(candidateID,status,email,transaction);
+      // console.log({updatedRowCount,updatedRows})
+      if(updatedRowCount!==0){
+        return updatedRows[0]?true:false
+      }
+      else return false
+    }
+    async updateCurrentApplicationStatusOfCandidateWithoutTransaction(candidateID:number,status:string,email:string){
+      const { updatedRowCount, updatedRows } = await this.repository.updateCurrentApplicationStatusOfCandidateWithoutTransaction(candidateID,status,email);
+      // console.log({updatedRowCount,updatedRows})
+      if(updatedRowCount!==0){
+        return updatedRows[0]?true:false
+      }
+      else return false
+    }
+
+
+  async getAllCandidates(page: number, pageSize: number, filters: Record<string, any> = {}, searchQuery: any, attributes: string[]): Promise<any> {
+    try {
+      let paginatedData: ICandidates[] = [];
+
+      let where: Record<string, any> = {
+        isCandidateValid: true,
+        ...filters
+      };
+
+      if (searchQuery) {
+        const searchConditions = {
+          [Op.or]: [
+            { candidateID: parseInt(searchQuery, 10) || null },
+            { name: { [Op.iLike]: `%${searchQuery}%` } },
+            { email: { [Op.iLike]: `%${searchQuery}%` } },
+            // { '$phone.number$': { [Op.iLike]: `%${searchQuery}%` } },
+            // { currentLocation: { [Op.iLike]: `%${searchQuery}%` } },
+            // { permanentLocation: { [Op.iLike]: `%${searchQuery}%` } },
+          ],
+        };
+
+        where = {
+          [Op.and]: [where, searchConditions],
+        };
+      }
+
+      if (page !== undefined && pageSize !== undefined) {
+        const limit = pageSize;
+        const offset = page * pageSize;
+
+        paginatedData = await this.repository.findCandidatesWithWhereClause(
+          limit,
+          offset,
+          where, attributes
+        );
+      } else {
+        paginatedData = await this.repository.findAllCandidatesWithoutPagination(where, attributes);
+      }
+
+      const totalNumberOfCandidates = await this.repository.getNumberOfCandidates();
+
+      return { data: paginatedData, totalNumberOfCandidates };
+    } catch (error: any) {
+      throw error;
+    }
   }
+
+}
 
 
 export default CandidateService;

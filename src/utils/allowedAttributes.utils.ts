@@ -48,6 +48,7 @@ export const safeFetchAllowedAttributesForCandidate={
     updatedBy: "updatedBy",
     candidateStatus: "candidateStatus",
     requisitions: "requisitions",
+    currentApplicationStatus:"currentApplicationStatus",
     createdAt: "createdAt",
     updatedAt: "updatedAt"
 }
