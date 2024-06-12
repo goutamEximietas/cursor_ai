@@ -249,7 +249,7 @@ export async function createExcelSheet(applications: any[]) {
 }
 
 
-export async function createExcelSheetForRequisitionIDs(applicationsOfRequisitions: any[]) {
+export async function createExcelSheetForRequisitionIDs(applicationsOfRequisitions: any[],requisitionDetails:string[]) {
     try {
         const wb = new ExcelJS.Workbook();
         const ws = wb.addWorksheet('Applications');
@@ -276,14 +276,14 @@ export async function createExcelSheetForRequisitionIDs(applicationsOfRequisitio
             else
                 ws.getColumn(index + 1).width = col.length; // Adjust width as needed
         });
-        ws.views = [
-            {
-                state: 'frozen',
-                xSplit: 0,
-                ySplit: 1, // Freeze the first row
-                topLeftCell: 'A2' // Cell below the frozen row
-            }
-        ];
+        // ws.views = [
+        //     {
+        //         state: 'frozen',
+        //         xSplit: 0,
+        //         ySplit: 1, // Freeze the first row
+        //         topLeftCell: 'A2' // Cell below the frozen row
+        //     }
+        // ];
 
 
         // Iterate through each application
@@ -306,7 +306,7 @@ export async function createExcelSheetForRequisitionIDs(applicationsOfRequisitio
                 requisition.forEach((application:any, rowIndex:any) => {
                     const { applicationID, name, applicationStatus, candidateID, email, phone, skills, currentCTC, expectedCTC, noticePeriod, experience, requisitionID } = application;
                     const feedbackValues = getFeedbackValues(application, feedbackHeaders);
-                    ws.addRow([requisitionID, candidateID, applicationID, name, email, phone.countryCode + phone.number, STATUS_VIEW?.[applicationStatus] ?? `Round ${applicationStatus.split("-")[0].replace("IIP", "")}-${applicationStatus.split("-")[1].toLowerCase()}`, skills.join(", "), currentCTC, expectedCTC, Number(noticePeriod), experience, ...feedbackValues]);
+                    ws.addRow([findDesignationByID(requisitionDetails,requisitionID), candidateID, applicationID, name, email, phone.countryCode + phone.number, STATUS_VIEW?.[applicationStatus] ?? `Round ${applicationStatus.split("-")[0].replace("IIP", "")}-${applicationStatus.split("-")[1].toLowerCase()}`, skills.join(", "), currentCTC, expectedCTC, Number(noticePeriod), experience, ...feedbackValues]);
                 });
             }
         })
@@ -534,4 +534,14 @@ export const convertToArray=(value:string[]|string)=>{
     }else if(value){
         return[value];
     }
+}
+
+const findDesignationByID = (requisitionDetails:any,requisitionID:number) =>{
+    // console.log({requisitionDetails})
+    for (let i = 0; i < requisitionDetails.length; i++) {
+        if (requisitionDetails[i].requisitionID === requisitionID) {
+            return requisitionDetails[i].requisitionID+"-"+requisitionDetails[i].designation+"("+requisitionDetails[i].minExperience+"-"+requisitionDetails[i].maxExperience+" years"+")";
+        }
+    }
+    return "--"; 
 }

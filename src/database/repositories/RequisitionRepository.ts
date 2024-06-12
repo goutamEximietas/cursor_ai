@@ -431,6 +431,22 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       return requisitionIDs.map((data:any)=>data.requisitionID);    
   }
 
+  async getNameAndRequisitionID(requisitionIDs:string[]){
+    const requisitions = await Requisition.findAll({
+      where: {
+          requisitionID: {
+              [Op.in]: requisitionIDs
+          },
+          isRequisitionDeleted: false 
+      },
+      attributes: ['requisitionID','designation','minExperience','maxExperience']
+  });
+  
+    const dataToReturn = JSON.parse(JSON.stringify(requisitions));
+    // return dataToReturn.map((data:any)=>{data.requisitionID})
+    return dataToReturn;
+  }
+
 }
 
 export default RequisitionRepository;

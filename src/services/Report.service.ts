@@ -86,6 +86,14 @@ class ReportService {
   ) {
     try {
       let applicationsOfRequisitions: any = [];
+
+      // console.log({requisitionIDs})
+      const requisitionDetails = await this.requisitionRepository.getNameAndRequisitionID(requisitionIDs);
+      // console.log({requisitionDetails})
+      if(requisitionDetails.length===0){
+        throw { statusCode: 500, message: 'Unable to generate report' };
+      }
+
       switch (role) {
         case roles.HEAD_HR:
         case roles.FINANCE:
@@ -148,7 +156,7 @@ class ReportService {
       if(applicationsOfRequisitions.length==0){
         throw { statusCode: 500, message: 'Unable to generate report' };
       }
-      return createExcelSheetForRequisitionIDs(applicationsOfRequisitions);
+      return createExcelSheetForRequisitionIDs(applicationsOfRequisitions,requisitionDetails);
     } catch (error: any) {
       throw error;
     }
