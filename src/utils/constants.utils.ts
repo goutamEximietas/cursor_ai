@@ -56,18 +56,21 @@ export const envMapper: { [key: string]: string } = {
   development: 'dev',
   staging: 'stage',
   production: 'xceedhire', //To be changed later as per production URL
+  local: ''
 };
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
   development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
   staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
-  production: "https://xceedhireprod.eximietasdesign.online/user/authentication"
+  production: "https://xceedhireprod.eximietasdesign.online/user/authentication",
+  local: "http://localhost:5000/user/authenticate"
 };
 
 export const callbackURL: { [key: string]: string } = {
   development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/auth/google/callback`,
   staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/auth/google/callback`,
-  production: "/auth/google/callback"
+  production: "/auth/google/callback",
+  local: "http://localhost:5000/auth/google/callback"
 }
 
 export const PROD_FRONTEND_URL = 'xceedhire.eximietasdesign.online';

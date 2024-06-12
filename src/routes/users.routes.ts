@@ -5,16 +5,26 @@ import UserService from '../services/User.service';
 const OAuth2Strategy = require("passport-google-oauth2").Strategy
 import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils'
 import { envConfiguration } from '../configs/env.config';
-import passport from "passport";
+import passport from 'passport';
 import { JwtPayload } from 'jsonwebtoken';
 import { DOMAIN_NAME, callbackURL, envMapper, successRedirectURLForCallback } from '../utils/constants.utils';
 import { IUser } from 'utils/interfaces';
 import auth from './middleware/auth.middleware';
 import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
+import { google } from 'googleapis';
+
+
 require('dotenv').config();
 
 const clientId = process.env.CLIENT_ID;
 const clientSecret = process.env.CLIENT_SECRET;
+
+export const oauth2Client = new google.auth.OAuth2(
+  process.env.CLIENT_ID,
+  process.env.CLIENT_SECRET,
+  process.env.REDIRECT_URL,
+);
+
 
 passport.use(
   new OAuth2Strategy(
@@ -22,9 +32,12 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
-      // callbackURL: '/auth/google/callback',
-      scope: ['profile', 'email'],
+      callbackURL: "http://localhost:5000/auth/google/callback",
+      // callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
+      scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
+      access_type: 'offline',
+      prompt: 'consent',
+
     },
     async (
       accessToken: string,
@@ -33,6 +46,18 @@ passport.use(
       done: (a: any, b: any) => {},
     ) => {
       try {
+
+        oauth2Client.setCredentials({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+        // oauth2Client.on('tokens', (tokens) => {
+        //   if (tokens.refresh_token) {
+        //     console.log(tokens.refresh_token);
+        //   }
+        //   console.log(tokens.access_token);
+        // });
+
         return done(null, profile._json);
       } catch (error) {
         return done(error, null);
@@ -49,26 +74,35 @@ passport.deserializeUser((user: any, done: (a: any, b: object) => {}) => {
   done(null, user);
 });
 
+
+
 function user() {
   const router = Router();
   const service = new UserService();
 
-  router.get(
-    '/auth/google',
-    passport.authenticate('google', { scope: ['profile', 'email'], keepSessionInfo: false, prompt: 'select_account' }),
-  );
+  router.get('/auth/google', (req, res) => {
+    const authUrl = oauth2Client.generateAuthUrl({
+      access_type: 'offline',
+      scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar',
+
+      ],
+      prompt: 'consent',
+      include_granted_scopes: true,
+    });
+    res.redirect(authUrl);
+  });
 
   router.get(
     '/auth/google/callback',
     passport.authenticate('google', {
       prompt: 'select_account',
       // successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
-      // successRedirect: `http://localhost:5000/user/authentication`,
+      successRedirect: `http://localhost:5000/user/authentication`,
       // successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
       // `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
       // successRedirect: `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`//This is for production
-      successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? '']
-      ,
+      // successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
+      // ,
       // failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
     }),
@@ -167,7 +201,8 @@ function user() {
               secure: true,
               // sameSite: 'strict',
             });
-            res.redirect(`http://localhost:3000/`);
+
+            res.redirect(`http://localhost:3000/home`);
           } else if (!domainName.includes('localhost')) {
             res.header('Authorization', accessTokenResponse?.data?.token ?? '');
             res.cookie(
@@ -202,6 +237,7 @@ function user() {
       }
     },
   );
+
 
   router.post(
     '/token/refresh',
@@ -238,7 +274,8 @@ function user() {
         }
         //here user id check to be done
         if (
-          !(userDetails as any)?.email || (userDetails as any)?.token !== refreshToken
+          !(userDetails as any)?.email ||
+          (userDetails as any)?.token !== refreshToken
         ) {
           return res.error('Invalid refresh token', null, 'UR-RT-3', 401);
         }
@@ -265,7 +302,7 @@ function user() {
         if (!refreshTokenResponse?.success ?? "") {
           return res.error('Unable to generate refresh token', null, 'UR-RT-5', 500);
         }
-        userDetails["token"] = refreshTokenResponse?.data?.token ?? "";
+        userDetails['token'] = refreshTokenResponse?.data?.token ?? '';
         const response: UserAttributes | undefined =
           await service.updateUser(userDetails);
         if (!response) {
@@ -304,7 +341,8 @@ function user() {
     },
   );
   router.post(
-    '/logout', auth,
+    '/logout',
+    auth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         // const { refreshToken } = req?.body ?? { accessToken: "", refreshToken: "" };
@@ -335,8 +373,8 @@ function user() {
           domain: DOMAIN_NAME,
           secure: true,
         });
-        res.clearCookie('connect.sid', { path: '/', domain: DOMAIN_NAME })
-        res.success("Logged out successfully", null, 200);
+        res.clearCookie('connect.sid', { path: '/', domain: DOMAIN_NAME });
+        res.success('Logged out successfully', null, 200);
       } catch (error) {
         next(error);
       }

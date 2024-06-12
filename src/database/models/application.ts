@@ -33,6 +33,10 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
         type: DataTypes.ARRAY(DataTypes.STRING),
         allowNull: true,
       },
+      additionalInterviewRounds: {
+        type: DataTypes.ARRAY(DataTypes.STRING),
+        allowNull: true,
+      },
       candidateID: {
         type: DataTypes.INTEGER,
         allowNull: false,

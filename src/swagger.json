@@ -18,9 +18,7 @@
   "paths": {
     "/master/skills": {
       "get": {
-        "tags": [
-          "master"
-        ],
+        "tags": ["master"],
         "summary": "Fetch all skills",
         "description": "this route fetch all skills for the requisition",
         "parameters": [
@@ -75,9 +73,7 @@
         }
       },
       "post": {
-        "tags": [
-          "master"
-        ],
+        "tags": ["master"],
         "summary": "To add an array of skills",
         "description": "this route is to be used to add skills to Skills table",
         "requestBody": {
@@ -90,10 +86,7 @@
                 "skillExample": {
                   "summary": "A sample skill",
                   "value": {
-                    "skills": [
-                      "AWS",
-                      "NodeJs"
-                    ]
+                    "skills": ["AWS", "NodeJs"]
                   }
                 }
               }
@@ -178,9 +171,7 @@
     },
     "/master/jobDetails": {
       "get": {
-        "tags": [
-          "master"
-        ],
+        "tags": ["master"],
         "summary": "Fetch all JobDetails",
         "description": "this route fetch job details for the requisition",
         "responses": {
@@ -469,9 +460,7 @@
     },
     "/master/businessUnits": {
       "get": {
-        "tags": [
-          "master"
-        ],
+        "tags": ["master"],
         "summary": "Fetch all BusinessUnits",
         "description": "this route fetch Business Units for the requisition",
         "responses": {
@@ -482,11 +471,7 @@
                 "example": {
                   "success": true,
                   "message": "Business Units fetched successfully",
-                  "data": [
-                    "Application Development",
-                    "Cyber Security",
-                    "VLSI"
-                  ]
+                  "data": ["Application Development", "Cyber Security", "VLSI"]
                 }
               }
             }
@@ -508,9 +493,7 @@
     },
     "/master/locations": {
       "get": {
-        "tags": [
-          "master"
-        ],
+        "tags": ["master"],
         "summary": "Fetch all Locations",
         "description": "this route fetch Locations for the requisition",
         "responses": {
@@ -550,9 +533,7 @@
     },
     "/master/users/{role}": {
       "get": {
-        "tags": [
-          "master"
-        ],
+        "tags": ["master"],
         "summary": "Fetch the user for the role",
         "description": "Fetch the user for the role",
         "parameters": [
@@ -607,9 +588,7 @@
     },
     "/master/buDetails": {
       "get": {
-        "tags": [
-          "master"
-        ],
+        "tags": ["master"],
         "summary": "Fetch the businessUnit and name of BU_OWNER",
         "description": "this route fetch Business Units and the names of BU_OWNER",
         "responses": {
@@ -663,9 +642,7 @@
     },
     "/master/clientDetails": {
       "get": {
-        "tags": [
-          "master"
-        ],
+        "tags": ["master"],
         "summary": "Fetch all the projects and clients",
         "description": "this route is used to get all the projects and clients",
         "responses": {
@@ -679,9 +656,7 @@
                   "data": [
                     {
                       "client": "abc company",
-                      "projects": [
-                        "xyz project"
-                      ],
+                      "projects": ["xyz project"],
                       "clientStatus": "ACTIVE"
                     },
                     {
@@ -720,9 +695,7 @@
     },
     "/auth/google/callback": {
       "get": {
-        "tags": [
-          "user"
-        ],
+        "tags": ["user"],
         "summary": "Opens up the Google sign in page",
         "description": "this route redirects to the google sign in page",
         "responses": {
@@ -734,9 +707,7 @@
     },
     "/auth/google": {
       "get": {
-        "tags": [
-          "user"
-        ],
+        "tags": ["user"],
         "summary": "Opens up the consent page if first time login",
         "description": "it will be redirected by /auth/google/callback to consent page for the first time when login",
         "responses": {
@@ -748,9 +719,7 @@
     },
     "/user/authentication": {
       "get": {
-        "tags": [
-          "user"
-        ],
+        "tags": ["user"],
         "summary": "On success, redirect Url by the google. Not for testing",
         "description": "Redirect users to this route after successful authentication.",
         "responses": {
@@ -774,9 +743,7 @@
     },
     "/token/refresh": {
       "post": {
-        "tags": [
-          "user"
-        ],
+        "tags": ["user"],
         "summary": "called to generate new access token and refresh token",
         "description": "when a access token got invalid to regenerate it we use the refresh token",
         "requestBody": {
@@ -846,9 +813,7 @@
     },
     "/logout": {
       "post": {
-        "tags": [
-          "user"
-        ],
+        "tags": ["user"],
         "summary": "Logout from the application",
         "description": "on logging out, the cookies, if any should be clear and any authorization token should be revoked.",
         "requestBody": {
@@ -891,9 +856,7 @@
     },
     "/requisition": {
       "put": {
-        "tags": [
-          "requisitions"
-        ],
+        "tags": ["requisitions"],
         "summary": "Update the fields of requisition details",
         "description": "Every one can update the requisition details except panelist",
         "requestBody": {
@@ -923,22 +886,13 @@
                     "band": "st",
                     "grade": "string",
                     "title": "string",
-                    "skills": [
-                      "string"
-                    ],
+                    "skills": ["string"],
                     "businessUnit": "Application Development",
                     "minExperience": 0,
                     "maxExperience": 0,
-                    "panelists": [
-                      "ayusman@gmail.com"
-                    ],
-                    "interviewRounds": [
-                      "strig"
-                    ],
-                    "location": [
-                      "strng",
-                      "dsad"
-                    ],
+                    "panelists": ["ayusman@gmail.com"],
+                    "interviewRounds": ["strig"],
+                    "location": ["strng", "dsad"],
                     "requisitionStatus": "PENDING",
                     "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "PENDING",
@@ -1022,9 +976,7 @@
         ]
       },
       "post": {
-        "tags": [
-          "requisitions"
-        ],
+        "tags": ["requisitions"],
         "summary": "Create Job Requisition",
         "description": "Hiring manager can create new job requisition with the provided details. These deatils will be stored in the database. Send automated notification to HR,BU,Finance for approvals by email.",
         "requestBody": {
@@ -1057,19 +1009,11 @@
                     "band": "Band 1",
                     "grade": "G1",
                     "title": "Software Engineer test",
-                    "skills": [
-                      "Java"
-                    ],
+                    "skills": ["Java"],
                     "businessUnit": "Application Development",
-                    "panelists": [
-                      "rhitam.bhattacharya@stovl.io"
-                    ],
-                    "interviewRounds": [
-                      "L1 Technical"
-                    ],
-                    "location": [
-                      "Bhubaneswar"
-                    ],
+                    "panelists": ["rhitam.bhattacharya@stovl.io"],
+                    "interviewRounds": ["L1 Technical"],
+                    "location": ["Bhubaneswar"],
                     "minExperience": 1,
                     "maxExperience": 3,
                     "buApprovalStatus": "PENDING",
@@ -1095,9 +1039,7 @@
                 "example": {
                   "success": false,
                   "message": "The request body is invalid or missing required fields",
-                  "data": [
-                    "\"jobDescription\" is required"
-                  ],
+                  "data": ["\"jobDescription\" is required"],
                   "code": "REQUISITION-POST"
                 }
               }
@@ -1159,9 +1101,7 @@
     },
     "/requisitions": {
       "get": {
-        "tags": [
-          "requisitions"
-        ],
+        "tags": ["requisitions"],
         "summary": "Get all the job requisitions according to the  role of the user.",
         "description": "Retrieves a list of all job requisitions with paginations of the hiring manager.For the HR-recruiter, get all the requisitions assigned to them. Same as for BU,Finance,HEAD HR",
         "parameters": [
@@ -1290,21 +1230,13 @@
                         "band": "Band 1",
                         "grade": "G1",
                         "title": "Software Engineer test",
-                        "skills": [
-                          "Java"
-                        ],
+                        "skills": ["Java"],
                         "businessUnit": "Application Development",
                         "minExperience": 1,
                         "maxExperience": 3,
-                        "panelists": [
-                          "rhitam.bhattacharya@stovl.io"
-                        ],
-                        "interviewRounds": [
-                          "L1 Technical"
-                        ],
-                        "location": [
-                          "Bhubaneswar"
-                        ],
+                        "panelists": ["rhitam.bhattacharya@stovl.io"],
+                        "interviewRounds": ["L1 Technical"],
+                        "location": ["Bhubaneswar"],
                         "requisitionStatus": "PENDING",
                         "hrApprovalStatus": "PENDING",
                         "buApprovalStatus": "PENDING",
@@ -1329,21 +1261,13 @@
                         "band": "Band 1",
                         "grade": "G1",
                         "title": "Software Engineer test",
-                        "skills": [
-                          "Java"
-                        ],
+                        "skills": ["Java"],
                         "businessUnit": "Application Development",
                         "minExperience": 1,
                         "maxExperience": 3,
-                        "panelists": [
-                          "rhitam.bhattacharya@stovl.io"
-                        ],
-                        "interviewRounds": [
-                          "L1 Technical"
-                        ],
-                        "location": [
-                          "Bhubaneswar"
-                        ],
+                        "panelists": ["rhitam.bhattacharya@stovl.io"],
+                        "interviewRounds": ["L1 Technical"],
+                        "location": ["Bhubaneswar"],
                         "requisitionStatus": "PENDING",
                         "hrApprovalStatus": "PENDING",
                         "buApprovalStatus": "PENDING",
@@ -1368,21 +1292,13 @@
                         "band": "Band 1",
                         "grade": "G1",
                         "title": "Software Engineer test",
-                        "skills": [
-                          "Java"
-                        ],
+                        "skills": ["Java"],
                         "businessUnit": "Application Development",
                         "minExperience": 1,
                         "maxExperience": 3,
-                        "panelists": [
-                          "rhitam.bhattacharya@stovl.io"
-                        ],
-                        "interviewRounds": [
-                          "L1 Technical"
-                        ],
-                        "location": [
-                          "Bhubaneswar"
-                        ],
+                        "panelists": ["rhitam.bhattacharya@stovl.io"],
+                        "interviewRounds": ["L1 Technical"],
+                        "location": ["Bhubaneswar"],
                         "requisitionStatus": "PENDING",
                         "hrApprovalStatus": "PENDING",
                         "buApprovalStatus": "PENDING",
@@ -1449,9 +1365,7 @@
     },
     "/requisition/{requisitionID}": {
       "get": {
-        "tags": [
-          "requisitions"
-        ],
+        "tags": ["requisitions"],
         "summary": "Get Job Requisition by requisitionId",
         "description": "Retrieves the details of a single job requisition using its ID.",
         "parameters": [
@@ -1485,21 +1399,13 @@
                     "band": "Band 1",
                     "grade": "G1",
                     "title": "Software Engineer test",
-                    "skills": [
-                      "Java"
-                    ],
+                    "skills": ["Java"],
                     "businessUnit": "Application Development",
                     "minExperience": 1,
                     "maxExperience": 3,
-                    "panelists": [
-                      "rhitam.bhattacharya@stovl.io"
-                    ],
-                    "interviewRounds": [
-                      "L1 Technical"
-                    ],
-                    "location": [
-                      "Bhubaneswar"
-                    ],
+                    "panelists": ["rhitam.bhattacharya@stovl.io"],
+                    "interviewRounds": ["L1 Technical"],
+                    "location": ["Bhubaneswar"],
                     "requisitionStatus": "PENDING",
                     "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "PENDING",
@@ -1562,9 +1468,7 @@
         ]
       },
       "delete": {
-        "tags": [
-          "requisitions"
-        ],
+        "tags": ["requisitions"],
         "summary": "Delete the requisition",
         "description": "A person can only delete a requisition if he/she has created it. This operation will be a soft delete one",
         "parameters": [
@@ -1598,22 +1502,13 @@
                       "band": "st",
                       "grade": "string",
                       "title": "string",
-                      "skills": [
-                        "string"
-                      ],
+                      "skills": ["string"],
                       "businessUnit": "Application Development",
                       "minExperience": 0,
                       "maxExperience": 0,
-                      "panelists": [
-                        "ayusman@gmail.com"
-                      ],
-                      "interviewRounds": [
-                        "strig"
-                      ],
-                      "location": [
-                        "strng",
-                        "dsad"
-                      ],
+                      "panelists": ["ayusman@gmail.com"],
+                      "interviewRounds": ["strig"],
+                      "location": ["strng", "dsad"],
                       "requisitionStatus": "PENDING",
                       "hrApprovalStatus": "PENDING",
                       "buApprovalStatus": "PENDING",
@@ -1688,9 +1583,7 @@
         ]
       },
       "patch": {
-        "tags": [
-          "requisitions"
-        ],
+        "tags": ["requisitions"],
         "summary": "Update the status of a single requisition",
         "description": "This update can be done by HR, BU, Finance. They can approve or reject a requisition. Here we will check the role who is verifying, and then update the status of the role_user in requisition table.  When all have verified then update the requisitionStatus to APPROVED, else update the requisitionStatus to REJECTED. If the role is HEAD_HR then he/she have to add hrReruiters here.",
         "parameters": [
@@ -1734,21 +1627,13 @@
                     "band": "Band 1",
                     "grade": "G1",
                     "title": "Software Engineer test",
-                    "skills": [
-                      "Java"
-                    ],
+                    "skills": ["Java"],
                     "businessUnit": "Application Development",
                     "minExperience": 1,
                     "maxExperience": 3,
-                    "panelists": [
-                      "rhitam.bhattacharya@stovl.io"
-                    ],
-                    "interviewRounds": [
-                      "L1 Technical"
-                    ],
-                    "location": [
-                      "Bhubaneswar"
-                    ],
+                    "panelists": ["rhitam.bhattacharya@stovl.io"],
+                    "interviewRounds": ["L1 Technical"],
+                    "location": ["Bhubaneswar"],
                     "requisitionStatus": "PENDING",
                     "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "APPROVED",
@@ -1774,9 +1659,7 @@
                 "example": {
                   "success": false,
                   "message": "Please enter a correct verification status",
-                  "data": [
-                    "\"status\" must be one of [APPROVED, REJECTED]"
-                  ],
+                  "data": ["\"status\" must be one of [APPROVED, REJECTED]"],
                   "code": "REQUISITION-PATCHJOI"
                 }
               }
@@ -1839,9 +1722,7 @@
     },
     "/requisition/{requisitionID}/hr-assignments": {
       "patch": {
-        "tags": [
-          "requisitions"
-        ],
+        "tags": ["requisitions"],
         "summary": "Assign the Hr Recruiters",
         "description": "This Assignment can be done by HR Head",
         "parameters": [
@@ -1861,9 +1742,7 @@
           "content": {
             "application/json": {
               "example": {
-                "hrRecruiters": [
-                  "email@eximietas.design"
-                ]
+                "hrRecruiters": ["email@eximietas.design"]
               }
             }
           },
@@ -1887,24 +1766,14 @@
                     "band": "Band 1",
                     "grade": "G1",
                     "title": "Software Engineer test",
-                    "skills": [
-                      "Java"
-                    ],
+                    "skills": ["Java"],
                     "businessUnit": "Application Development",
                     "minExperience": 1,
                     "maxExperience": 3,
-                    "panelists": [
-                      "rhitam.bhattacharya@stovl.io"
-                    ],
-                    "interviewRounds": [
-                      "L1 Technical"
-                    ],
-                    "location": [
-                      "Bhubaneswar"
-                    ],
-                    "hrRecruiters": [
-                      "debasis.das@eximietas.design"
-                    ],
+                    "panelists": ["rhitam.bhattacharya@stovl.io"],
+                    "interviewRounds": ["L1 Technical"],
+                    "location": ["Bhubaneswar"],
+                    "hrRecruiters": ["debasis.das@eximietas.design"],
                     "requisitionStatus": "PENDING",
                     "hrApprovalStatus": "APPROVED",
                     "buApprovalStatus": "PENDING",
@@ -1930,9 +1799,7 @@
                 "example": {
                   "success": false,
                   "message": "Please enter a correct verification status",
-                  "data": [
-                    "\"status\" must be one of [APPROVED, REJECTED]"
-                  ],
+                  "data": ["\"status\" must be one of [APPROVED, REJECTED]"],
                   "code": "REQUISITION-PATCHJOI"
                 }
               }
@@ -1995,9 +1862,7 @@
     },
     "/requisition/all/{requisitionID}": {
       "put": {
-        "tags": [
-          "requisitions"
-        ],
+        "tags": ["requisitions"],
         "summary": "Update the requisition details",
         "description": "Everyone except panelist can update the requisition details.",
         "parameters": [
@@ -2041,22 +1906,13 @@
                     "band": "st",
                     "grade": "string",
                     "title": "string",
-                    "skills": [
-                      "string"
-                    ],
+                    "skills": ["string"],
                     "businessUnit": "Application Development",
                     "minExperience": 0,
                     "maxExperience": 0,
-                    "panelists": [
-                      "ayusman@gmail.com"
-                    ],
-                    "interviewRounds": [
-                      "strig"
-                    ],
-                    "location": [
-                      "strng",
-                      "dsad"
-                    ],
+                    "panelists": ["ayusman@gmail.com"],
+                    "interviewRounds": ["strig"],
+                    "location": ["strng", "dsad"],
                     "requisitionStatus": "PENDING",
                     "hrApprovalStatus": "PENDING",
                     "buApprovalStatus": "PENDING",
@@ -2140,9 +1996,7 @@
     },
     "/requisition/createPresignedURL": {
       "get": {
-        "tags": [
-          "requisitions"
-        ],
+        "tags": ["requisitions"],
         "summary": "Create a presigned URL to upload jobDescription file",
         "description": "This endpoint generates a presigned URL for a requisition. The URL can be used for uploading jobDescription\n",
         "responses": {
@@ -2183,9 +2037,7 @@
     },
     "/requisition/{requisitionID}/jobDescription": {
       "get": {
-        "tags": [
-          "requisitions"
-        ],
+        "tags": ["requisitions"],
         "summary": "Get presigned URL to download job description file",
         "description": "This endpoint generates a presigned URL for a requisition. The URL can be used for downloading jobDescription\n",
         "parameters": [
@@ -2238,9 +2090,7 @@
     },
     "/requisition/{requisitionID}/cancel": {
       "patch": {
-        "tags": [
-          "requisitions"
-        ],
+        "tags": ["requisitions"],
         "summary": "This api is used to cancel a requisition at any state",
         "description": "This api is used to cancel a requisition which in turn will close all the applications and change the candidate status.",
         "parameters": [
@@ -2285,21 +2135,13 @@
                       "band": "Band 1",
                       "grade": "G1",
                       "title": "Software Engineer test",
-                      "skills": [
-                        "Java"
-                      ],
+                      "skills": ["Java"],
                       "businessUnit": "Application Development",
                       "minExperience": 1,
                       "maxExperience": 3,
-                      "panelists": [
-                        "rhitam.bhattacharya@stovl.io"
-                      ],
-                      "interviewRounds": [
-                        "L1 Technical"
-                      ],
-                      "location": [
-                        "Bhubaneswar"
-                      ],
+                      "panelists": ["rhitam.bhattacharya@stovl.io"],
+                      "interviewRounds": ["L1 Technical"],
+                      "location": ["Bhubaneswar"],
                       "requisitionStatus": "CANCELLED",
                       "hrApprovalStatus": "PENDING",
                       "buApprovalStatus": "APPROVED",
@@ -2327,9 +2169,7 @@
                 "example": {
                   "success": false,
                   "message": "The request body is invalid or missing required fields",
-                  "data": [
-                    "\"reason\" is required"
-                  ],
+                  "data": ["\"reason\" is required"],
                   "code": "REQUISITION-CLOSE-1"
                 }
               }
@@ -2378,9 +2218,7 @@
     },
     "/candidate": {
       "post": {
-        "tags": [
-          "candidate"
-        ],
+        "tags": ["candidate"],
         "summary": "Create a candidate with the details",
         "description": "Add a candidate to the candidate database with all the details",
         "requestBody": {
@@ -2417,10 +2255,7 @@
                     "email": "john@exa3mple.com",
                     "permanentLocation": "Bbsr",
                     "currentLocation": "Bbsr",
-                    "skills": [
-                      "nodejs",
-                      "reactjs"
-                    ],
+                    "skills": ["nodejs", "reactjs"],
                     "currentCTC": 100000,
                     "expectedCTC": 120000,
                     "noticePeriod": 20,
@@ -2489,9 +2324,7 @@
     },
     "/candidate/orchestrate": {
       "post": {
-        "tags": [
-          "candidate"
-        ],
+        "tags": ["candidate"],
         "summary": "create candidate and application simultaneously",
         "description": "create candidate and application simultaneously",
         "requestBody": {
@@ -2571,9 +2404,7 @@
     },
     "/candidates": {
       "get": {
-        "tags": [
-          "candidate"
-        ],
+        "tags": ["candidate"],
         "summary": "Get all the details of all candidates with paginations",
         "description": "Retrieves a list of all candidates with paginations",
         "parameters": [
@@ -2697,10 +2528,7 @@
                         "email": "ayusa@eampl.com",
                         "permanentLocation": "Bbbsr",
                         "currentLocation": "Bbbsr",
-                        "skills": [
-                          "ghgf",
-                          "ytytf"
-                        ],
+                        "skills": ["ghgf", "ytytf"],
                         "currentCTC": 100000,
                         "expectedCTC": 120000,
                         "noticePeriod": 2,
@@ -2709,9 +2537,7 @@
                         "createdBy": "debasis.das@eximietas.design",
                         "updatedBy": "debasis.das@eximietas.design",
                         "candidateStatus": "ACTIVE",
-                        "requisitions": [
-                          2
-                        ],
+                        "requisitions": [2],
                         "createdAt": "2024-05-08T05:35:25.262Z",
                         "updatedAt": "2024-05-08T05:35:25.262Z"
                       },
@@ -2729,10 +2555,7 @@
                         "email": "ayu1a@eampl.com",
                         "permanentLocation": "Bbbsr",
                         "currentLocation": "Bbbsr",
-                        "skills": [
-                          "ghgf",
-                          "ytytf"
-                        ],
+                        "skills": ["ghgf", "ytytf"],
                         "currentCTC": 100000,
                         "expectedCTC": 120000,
                         "noticePeriod": 2,
@@ -2741,9 +2564,7 @@
                         "createdBy": "debasis.das@eximietas.design",
                         "updatedBy": "debasis.das@eximietas.design",
                         "candidateStatus": "ACTIVE",
-                        "requisitions": [
-                          2
-                        ],
+                        "requisitions": [2],
                         "createdAt": "2024-05-08T05:35:36.176Z",
                         "updatedAt": "2024-05-08T05:35:36.176Z"
                       },
@@ -2761,10 +2582,7 @@
                         "email": "ayu1a@eampla.com",
                         "permanentLocation": "Bbbsr",
                         "currentLocation": "Bbbsr",
-                        "skills": [
-                          "ghgf",
-                          "ytytf"
-                        ],
+                        "skills": ["ghgf", "ytytf"],
                         "currentCTC": 100000,
                         "expectedCTC": 120000,
                         "noticePeriod": 2,
@@ -2773,9 +2591,7 @@
                         "createdBy": "debasis.das@eximietas.design",
                         "updatedBy": "debasis.das@eximietas.design",
                         "candidateStatus": "ACTIVE",
-                        "requisitions": [
-                          2
-                        ],
+                        "requisitions": [2],
                         "createdAt": "2024-05-08T05:35:58.401Z",
                         "updatedAt": "2024-05-08T05:35:58.401Z"
                       },
@@ -2793,10 +2609,7 @@
                         "email": "ayusa@example.com",
                         "permanentLocation": "Bbbsr",
                         "currentLocation": "Bbbsr",
-                        "skills": [
-                          "ghgf",
-                          "ytytf"
-                        ],
+                        "skills": ["ghgf", "ytytf"],
                         "currentCTC": 100000,
                         "expectedCTC": 120000,
                         "noticePeriod": 2,
@@ -2805,9 +2618,7 @@
                         "createdBy": "debasis.das@eximietas.design",
                         "updatedBy": "debasis.das@eximietas.design",
                         "candidateStatus": "PENDING",
-                        "requisitions": [
-                          1
-                        ],
+                        "requisitions": [1],
                         "createdAt": "2024-05-08T05:35:09.097Z",
                         "updatedAt": "2024-05-08T09:10:00.780Z"
                       },
@@ -2825,10 +2636,7 @@
                         "email": "ayusa@exampl.com",
                         "permanentLocation": "Bbbsr",
                         "currentLocation": "Bbbsr",
-                        "skills": [
-                          "ghgf",
-                          "ytytf"
-                        ],
+                        "skills": ["ghgf", "ytytf"],
                         "currentCTC": 100000,
                         "expectedCTC": 120000,
                         "noticePeriod": 2,
@@ -2837,9 +2645,7 @@
                         "createdBy": "debasis.das@eximietas.design",
                         "updatedBy": "debasis.das@eximietas.design",
                         "candidateStatus": "PENDING",
-                        "requisitions": [
-                          1
-                        ],
+                        "requisitions": [1],
                         "createdAt": "2024-05-08T05:35:15.976Z",
                         "updatedAt": "2024-05-08T09:10:00.780Z"
                       },
@@ -2857,10 +2663,7 @@
                         "email": "john@exa3mple.com",
                         "permanentLocation": "Bbsr",
                         "currentLocation": "Bbsr",
-                        "skills": [
-                          "nodejs",
-                          "reactjs"
-                        ],
+                        "skills": ["nodejs", "reactjs"],
                         "currentCTC": 100000,
                         "expectedCTC": 120000,
                         "noticePeriod": 20,
@@ -2886,10 +2689,7 @@
                         "email": "ayu1a@eamqla.com",
                         "permanentLocation": "Bbbsr",
                         "currentLocation": "Bbbsr",
-                        "skills": [
-                          "ghgf",
-                          "ytytf"
-                        ],
+                        "skills": ["ghgf", "ytytf"],
                         "currentCTC": 100000,
                         "expectedCTC": 120000,
                         "noticePeriod": 2,
@@ -2898,9 +2698,7 @@
                         "createdBy": "debasis.das@eximietas.design",
                         "updatedBy": "debasis.das@eximietas.design",
                         "candidateStatus": "ACTIVE",
-                        "requisitions": [
-                          2
-                        ],
+                        "requisitions": [2],
                         "createdAt": "2024-05-08T17:55:28.409Z",
                         "updatedAt": "2024-05-08T17:55:28.409Z"
                       }
@@ -2933,9 +2731,7 @@
     },
     "/candidate/{candidateID}": {
       "get": {
-        "tags": [
-          "candidate"
-        ],
+        "tags": ["candidate"],
         "summary": "Get a candidate's details",
         "description": "Retrieves the data of a single candidate",
         "parameters": [
@@ -2968,9 +2764,7 @@
                     },
                     "permanentLocation": "Bbbsr",
                     "currentLocation": "Bbbsr",
-                    "skills": [
-                      "Kotlin"
-                    ],
+                    "skills": ["Kotlin"],
                     "currentCTC": 1,
                     "expectedCTC": 3,
                     "noticePeriod": 2,
@@ -2983,9 +2777,7 @@
                     "createdBy": "debasis.das@eximietas.design",
                     "updatedBy": "debasis.das@eximietas.design",
                     "candidateStatus": "ACTIVE",
-                    "requisitions": [
-                      2
-                    ],
+                    "requisitions": [2],
                     "createdAt": "2024-05-08T05:35:36.176Z",
                     "updatedAt": "2024-05-08T05:35:36.176Z",
                     "applications": [
@@ -2996,9 +2788,7 @@
                         },
                         "applicationID": 4,
                         "requisitionID": 2,
-                        "interviewRounds": [
-                          "L1 Technical"
-                        ],
+                        "interviewRounds": ["L1 Technical"],
                         "candidateID": 6,
                         "name": "Ayusman parida",
                         "email": "ayu1a@eampl.com",
@@ -3008,10 +2798,7 @@
                         },
                         "currentLocation": "Bbbsr",
                         "permanentLocation": "Bbbsr",
-                        "skills": [
-                          "ghgf",
-                          "ytytf"
-                        ],
+                        "skills": ["ghgf", "ytytf"],
                         "currentCTC": 100000,
                         "expectedCTC": 120000,
                         "noticePeriod": "2",
@@ -3071,9 +2858,7 @@
         ]
       },
       "put": {
-        "tags": [
-          "candidate"
-        ],
+        "tags": ["candidate"],
         "summary": "Update all the details of the candidate",
         "description": "Update all the details of all the candidate if any",
         "parameters": [
@@ -3120,10 +2905,7 @@
                     "email": "g1ppphis8ip.behiera@stoovl.io",
                     "permanentLocation": "blr",
                     "currentLocation": "Bbbsr",
-                    "skills": [
-                      "ghgf",
-                      "ytytf"
-                    ],
+                    "skills": ["ghgf", "ytytf"],
                     "currentCTC": 100001,
                     "expectedCTC": 10,
                     "noticePeriod": 2,
@@ -3132,9 +2914,7 @@
                     "createdBy": "debasis.das@eximietas.design",
                     "updatedBy": "debasis.das@eximietas.design",
                     "candidateStatus": "ACTIVE",
-                    "requisitions": [
-                      2
-                    ],
+                    "requisitions": [2],
                     "createdAt": "2024-05-08T05:35:36.176Z",
                     "updatedAt": "2024-05-08T18:00:56.227Z"
                   }
@@ -3195,9 +2975,7 @@
         ]
       },
       "delete": {
-        "tags": [
-          "candidate"
-        ],
+        "tags": ["candidate"],
         "summary": "Delete the candidate details",
         "description": "Soft delete the details of the candidate",
         "parameters": [
@@ -3260,9 +3038,7 @@
     },
     "/candidate/{input}/exists": {
       "get": {
-        "tags": [
-          "candidate"
-        ],
+        "tags": ["candidate"],
         "summary": "verify duplicate email and phone",
         "description": "verify duplicate email and phone by comparing with existing candidate",
         "parameters": [
@@ -3318,9 +3094,7 @@
     },
     "/candidate/{candidateId}/resume": {
       "get": {
-        "tags": [
-          "candidate"
-        ],
+        "tags": ["candidate"],
         "summary": "To see the resume of an applicant",
         "description": "this resume can be viewed by hiring manager, interview-pannelists, HR-recruiter only",
         "parameters": [
@@ -3369,9 +3143,7 @@
     },
     "/candidate/createPresignedURL": {
       "get": {
-        "tags": [
-          "candidate"
-        ],
+        "tags": ["candidate"],
         "summary": "To get the presigned url",
         "description": "To get the presigned url and key and store the key into the database",
         "responses": {
@@ -3414,9 +3186,7 @@
     },
     "/applications": {
       "get": {
-        "tags": [
-          "applications"
-        ],
+        "tags": ["applications"],
         "summary": "Get all the details of applications with pagination",
         "description": "Retrieves a list of all applications with pagination",
         "parameters": [
@@ -3481,9 +3251,7 @@
                     {
                       "applicationID": 3,
                       "requisitionID": 2,
-                      "interviewRounds": [
-                        "L1 Technical"
-                      ],
+                      "interviewRounds": ["L1 Technical"],
                       "candidateID": 3,
                       "name": "Ayusman parida",
                       "email": "ayusa@eampl.com",
@@ -3493,10 +3261,7 @@
                       },
                       "currentLocation": "Bbbsr",
                       "permanentLocation": "Bbbsr",
-                      "skills": [
-                        "ghgf",
-                        "ytytf"
-                      ],
+                      "skills": ["ghgf", "ytytf"],
                       "currentCTC": 100000,
                       "expectedCTC": 120000,
                       "noticePeriod": "2",
@@ -3512,9 +3277,7 @@
                     {
                       "applicationID": 4,
                       "requisitionID": 2,
-                      "interviewRounds": [
-                        "L1 Technical"
-                      ],
+                      "interviewRounds": ["L1 Technical"],
                       "candidateID": 6,
                       "name": "Ayusman parida",
                       "email": "ayu1a@eampl.com",
@@ -3524,10 +3287,7 @@
                       },
                       "currentLocation": "Bbbsr",
                       "permanentLocation": "Bbbsr",
-                      "skills": [
-                        "ghgf",
-                        "ytytf"
-                      ],
+                      "skills": ["ghgf", "ytytf"],
                       "currentCTC": 100000,
                       "expectedCTC": 120000,
                       "noticePeriod": "2",
@@ -3558,9 +3318,7 @@
                     {
                       "applicationID": 5,
                       "requisitionID": 2,
-                      "interviewRounds": [
-                        "L1 Technical"
-                      ],
+                      "interviewRounds": ["L1 Technical"],
                       "candidateID": 7,
                       "name": "Ayusman parida",
                       "email": "ayu1a@eampla.com",
@@ -3570,10 +3328,7 @@
                       },
                       "currentLocation": "Bbbsr",
                       "permanentLocation": "Bbbsr",
-                      "skills": [
-                        "ghgf",
-                        "ytytf"
-                      ],
+                      "skills": ["ghgf", "ytytf"],
                       "currentCTC": 100000,
                       "expectedCTC": 120000,
                       "noticePeriod": "2",
@@ -3589,9 +3344,7 @@
                     {
                       "applicationID": 6,
                       "requisitionID": 2,
-                      "interviewRounds": [
-                        "L1 Technical"
-                      ],
+                      "interviewRounds": ["L1 Technical"],
                       "candidateID": 10,
                       "name": "Ayusman parida",
                       "email": "ayu1a@eamqla.com",
@@ -3601,10 +3354,7 @@
                       },
                       "currentLocation": "Bbbsr",
                       "permanentLocation": "Bbbsr",
-                      "skills": [
-                        "ghgf",
-                        "ytytf"
-                      ],
+                      "skills": ["ghgf", "ytytf"],
                       "currentCTC": 100000,
                       "expectedCTC": 120000,
                       "noticePeriod": "2",
@@ -3666,9 +3416,7 @@
     },
     "/application": {
       "post": {
-        "tags": [
-          "applications"
-        ],
+        "tags": ["applications"],
         "summary": "Create an application from the candidate details and requisition Id",
         "description": "Only HR-Recruiter can create an application from existing candidate details and requisition id",
         "requestBody": {
@@ -3696,9 +3444,7 @@
                     },
                     "applicationID": 7,
                     "requisitionID": 8,
-                    "interviewRounds": [
-                      "L1 Technical"
-                    ],
+                    "interviewRounds": ["L1 Technical"],
                     "candidateID": 12,
                     "name": "John Doe",
                     "email": "john@exa3mpleq.com",
@@ -3711,10 +3457,7 @@
                     "noticePeriod": "20",
                     "permanentLocation": "Bbsr",
                     "currentLocation": "Bbsr",
-                    "skills": [
-                      "nodejs",
-                      "reactjs"
-                    ],
+                    "skills": ["nodejs", "reactjs"],
                     "experience": 8.9,
                     "applicationStatus": "SCREENING",
                     "createdBy": "debasis.das@eximietas.design",
@@ -3768,9 +3511,7 @@
         ]
       },
       "patch": {
-        "tags": [
-          "applications"
-        ],
+        "tags": ["applications"],
         "summary": "update application status",
         "description": "this route can only be accessed by the hiring manager and hr recruiter and hiring manager can change the status from screen to SCREENSELECT or SCREENREJECT and hr recruiter will change the status from OFFERED to joined to DIDNOTJOIN",
         "requestBody": {
@@ -3828,9 +3569,7 @@
     },
     "/application/{applicationID}": {
       "get": {
-        "tags": [
-          "applications"
-        ],
+        "tags": ["applications"],
         "summary": "Get all the details of a single application",
         "description": "this route can be accessed by HR recruiter and hiring manager.",
         "parameters": [
@@ -3857,9 +3596,7 @@
                   "data": {
                     "applicationId": 1,
                     "requisitionID": 1,
-                    "interviewRounds": [
-                      "L1 Technical"
-                    ],
+                    "interviewRounds": ["L1 Technical"],
                     "candidateID": 1,
                     "name": "Ayusman parida",
                     "email": "ayusa@example.com",
@@ -3923,9 +3660,7 @@
     },
     "/application/{applicationID}/interviews": {
       "get": {
-        "tags": [
-          "applications"
-        ],
+        "tags": ["applications"],
         "summary": "Get all the interviews of a single application",
         "description": "this route can be accessed by HR recruiter and hiring manager to get the data of all the interview rounds of an application.",
         "parameters": [
@@ -4011,9 +3746,7 @@
                       "interviewEndTime": "16:00:00",
                       "date": "2024-05-08T00:00:00.000Z",
                       "interviewLink": "http//abc.com",
-                      "interviewers": [
-                        "debasis.das@eximietas.design"
-                      ],
+                      "interviewers": ["debasis.das@eximietas.design"],
                       "createdBy": "debasis.das@eximietas.design",
                       "updatedBy": "debasis.das@eximietas.design",
                       "createdAt": "2024-05-08T05:46:33.991Z",
@@ -4057,9 +3790,7 @@
     },
     "/interviews": {
       "get": {
-        "tags": [
-          "interview"
-        ],
+        "tags": ["interview"],
         "summary": "Get all the interviews for a pannelist",
         "description": "To get all the interviews (past and scheduled) in sorted order for a pannelist (pagination required)",
         "responses": {
@@ -4081,6 +3812,8 @@
                       "interviewEndTime": "16:00:00",
                       "date": "2024-05-01T00:00:00.000Z",
                       "interviewLink": "http//abc",
+                      "googleMeetEventId": "5hpicpgkcckfm525ho7t571mqc",
+                      "isVirtualInterview": false,
                       "interviewer": "aspruha.sahoo@eximietas.design",
                       "createdBy": "aspruha.sahoo@eximietas.design",
                       "updatedBy": "aspruha.sahoo@eximietas.design",
@@ -4104,11 +3837,20 @@
                       "interviewEndTime": "16:00:00",
                       "date": "2024-05-01T00:00:00.000Z",
                       "interviewLink": "http//abc",
+                      "googleMeetEventId": "5hpicpgkcckfm525ho7t571mqc",
+                      "isVirtualInterview": false,
                       "interviewer": "aspruha.sahoo@eximietas.design",
                       "createdBy": "aspruha.sahoo@eximietas.design",
                       "updatedBy": "aspruha.sahoo@eximietas.design",
                       "createdAt": "2024-03-06T08:22:30.668Z",
-                      "updatedAt": "2024-03-06T08:22:30.668Z"
+                      "updatedAt": "2024-03-06T08:22:30.668Z",
+                      "name": "user",
+                      "feedbackStatus": "APPROVED",
+                      "feedbackUpdatedBy": "email@gmail.com",
+                      "resumeFileKey": {
+                        "key": "string",
+                        "type": "string"
+                      }
                     }
                   ]
                 }
@@ -4148,9 +3890,7 @@
     },
     "/interview": {
       "post": {
-        "tags": [
-          "interview"
-        ],
+        "tags": ["interview"],
         "summary": "Send a link to the pannelist through mail",
         "description": "Only HR-Recruiter can access this route",
         "requestBody": {
@@ -4161,13 +3901,11 @@
                 "applicationID": 1,
                 "roundNumber": 1,
                 "roundName": "Round 1",
-                "interviewStartTime": "15:00:00",
-                "interviewEndTime": "16:00:00",
+                "startTime": "15:00:00",
+                "endTime": "16:00:00",
                 "date": "2024-05-01",
-                "interviewLink": "link_to_interview",
-                "panelists": [
-                  "email@gmail.com"
-                ]
+                "isVirtualInterview": true,
+                "panelists": ["email@gmail.com"]
               }
             }
           },
@@ -4182,35 +3920,22 @@
                   "success": true,
                   "message": "Interview details fetched successfully",
                   "data": {
-                    "interviewID": 1,
-                    "requisitionID": 16,
-                    "applicationID": 4,
-                    "roundName": "L1 Technical",
-                    "roundNumber": 1,
-                    "interviewStartTime": "15:00:00",
-                    "interviewEndTime": "16:00:00",
-                    "date": "2024-05-01T00:00:00.000Z",
-                    "interviewLink": "http//abc.com",
-                    "interviewers": [
-                      "ganesh.behera@eximietas.design"
-                    ],
-                    "createdBy": "debasis.das@eximietas.design",
-                    "updatedBy": "debasis.das@eximietas.design",
-                    "createdAt": "2024-04-12T05:45:36.969Z",
-                    "updatedAt": "2024-04-12T05:45:36.969Z",
-                    "feedbackID": 1,
-                    "feedback": "{\"questionAsked\":\"\",\"answers\":\"\",\"skillScores\":{}}",
-                    "overallRemarks": "",
-                    "feedbackStatus": "PENDING",
-                    "skillRating": {
-                      "ghgf": 0,
-                      "ytytf": 0
-                    },
-                    "candidateName": "GB",
-                    "skills": [
-                      "ghgf",
-                      "ytytf"
-                    ]
+                    "interviewID": 43,
+                    "requisitionID": 2,
+                    "applicationID": 6,
+                    "roundName": "Round 19",
+                    "roundNumber": 19,
+                    "interviewStartTime": "14:58:00",
+                    "interviewEndTime": "15:15:00",
+                    "date": "2024-06-15T00:00:00.000Z",
+                    "interviewLink": null,
+                    "interviewers": ["anusikta.mohanty@eximietas.design"],
+                    "createdBy": "aspruha.sahoo@eximietas.design",
+                    "updatedBy": "aspruha.sahoo@eximietas.design",
+                    "googleMeetEventId": "5hpicpgkcckfm525ho7t571mqc",
+                    "isVirtualInterview": false,
+                    "createdAt": "2024-06-11T08:35:57.459Z",
+                    "updatedAt": "2024-06-11T08:35:59.029Z"
                   }
                 }
               }
@@ -4260,9 +3985,7 @@
     },
     "/interview/{interviewID}": {
       "get": {
-        "tags": [
-          "interview"
-        ],
+        "tags": ["interview"],
         "summary": "Get the details of an interview.",
         "description": "Only HR-Recruiter,interviewer can access this route. The details will be such as interview date, time, meeting link etc. The timestamp is in epoch format",
         "parameters": [
@@ -4287,30 +4010,32 @@
                   "success": true,
                   "message": "Interview details fetched Successfully",
                   "data": {
-                    "interviewID": 2,
-                    "requisitionID": 3,
-                    "applicationID": 2,
-                    "roundName": "second",
-                    "roundNumber": 2,
-                    "interviewStartTime": "15:00:00",
-                    "interviewEndTime": "16:00:00",
-                    "date": "2024-05-01T00:00:00.000Z",
-                    "interviewLink": "http//abc",
-                    "interviewer": "ganesh.behera@eximietas.design",
+                    "interviewID": 41,
+                    "requisitionID": 2,
+                    "applicationID": 6,
+                    "roundName": "Round 17",
+                    "roundNumber": 17,
+                    "interviewStartTime": "14:58:00",
+                    "interviewEndTime": "15:15:00",
+                    "date": "2024-06-15T00:00:00.000Z",
+                    "interviewLink": "https://meet.google.com/mjn-rion-qjd",
+                    "interviewers": ["anusikta.mohanty@eximietas.design"],
                     "createdBy": "aspruha.sahoo@eximietas.design",
-                    "updatedBy": "aspruha.sahoo@eximietas.design",
-                    "createdAt": "2024-03-08T12:41:26.858Z",
-                    "updatedAt": "2024-03-08T12:41:26.858Z",
-                    "feedbackStatus": "PENDING",
+                    "updatedBy": "ganesh.behera@eximietas.design",
+                    "googleMeetEventId": "lcatk2dj3jbdap5g3a25vmfoek",
+                    "isVirtualInterview": true,
+                    "createdAt": "2024-06-11T08:24:52.282Z",
+                    "updatedAt": "2024-06-11T08:26:06.067Z",
+                    "feedbackID": 41,
+                    "feedback": "{\"questionAsked\":\"name\",\"answers\":\"asp\"}",
+                    "overallRemarks": "good",
+                    "feedbackStatus": "APPROVED",
                     "skillRating": {
-                      "node": 0,
-                      "java": 0
+                      "ghgf": 0,
+                      "ytytf": 0
                     },
-                    "candidateName": "JoHJGHJGh Doe",
-                    "skills": [
-                      "node",
-                      "java"
-                    ]
+                    "candidateName": "aspruha",
+                    "skills": ["ghgf", "ytytf"]
                   }
                 }
               }
@@ -4360,9 +4085,7 @@
     },
     "/interview/feedback": {
       "patch": {
-        "tags": [
-          "interview"
-        ],
+        "tags": ["interview"],
         "summary": "Capture feedback of an interview round",
         "description": "this route will capture feedback and update it",
         "requestBody": {
@@ -4441,9 +4164,7 @@
     },
     "/interview/feedback/{applicationID}": {
       "get": {
-        "tags": [
-          "interview"
-        ],
+        "tags": ["interview"],
         "summary": "get all the feedback for an application",
         "description": "this route can be accessed by hiring manager,HR-recruiter",
         "parameters": [
@@ -4538,9 +4259,7 @@
     },
     "/reports": {
       "get": {
-        "tags": [
-          "reports"
-        ],
+        "tags": ["reports"],
         "summary": "get the reports for a requisition",
         "description": "this route can be accessed by everyone except panelist",
         "parameters": [
@@ -4607,9 +4326,7 @@
     },
     "/reports/{requisitionID}": {
       "get": {
-        "tags": [
-          "reports"
-        ],
+        "tags": ["reports"],
         "summary": "get the reports for a requisition",
         "description": "this route can be accessed by everyone except panelist",
         "parameters": [
@@ -4681,12 +4398,7 @@
   "components": {
     "schemas": {
       "user": {
-        "required": [
-          "email",
-          "isValid",
-          "name",
-          "role"
-        ],
+        "required": ["email", "isValid", "name", "role"],
         "type": "object",
         "properties": {
           "email": {
@@ -4803,12 +4515,7 @@
           },
           "applicationStatus": {
             "type": "string",
-            "enum": [
-              "PENDING",
-              "ACTIVE",
-              "ACCEPTED",
-              "REJECTED"
-            ]
+            "enum": ["PENDING", "ACTIVE", "ACCEPTED", "REJECTED"]
           },
           "createdBy": {
             "type": "string"
@@ -4951,10 +4658,7 @@
           "skills": {
             "type": "array",
             "description": "Skill set of the candidate",
-            "example": [
-              "Java",
-              "C++"
-            ],
+            "example": ["Java", "C++"],
             "items": {
               "type": "string"
             }
@@ -5229,11 +4933,7 @@
         }
       },
       "requisition_requisitionID_body_3": {
-        "required": [
-          "interviewRounds",
-          "panelists",
-          "skills"
-        ],
+        "required": ["interviewRounds", "panelists", "skills"],
         "type": "object",
         "properties": {
           "skills": {
@@ -5297,9 +4997,7 @@
           },
           "skills": {
             "type": "array",
-            "example": [
-              "Java"
-            ],
+            "example": ["Java"],
             "items": {
               "type": "string"
             }
@@ -5315,9 +5013,7 @@
           },
           "panelists": {
             "type": "array",
-            "example": [
-              "rhitam.bhattacharya@stovl.io"
-            ],
+            "example": ["rhitam.bhattacharya@stovl.io"],
             "items": {
               "type": "string",
               "format": "email"
@@ -5325,9 +5021,7 @@
           },
           "interviewRounds": {
             "type": "array",
-            "example": [
-              "L1 Technical"
-            ],
+            "example": ["L1 Technical"],
             "items": {
               "type": "string"
             }
@@ -5349,9 +5043,7 @@
           },
           "location": {
             "type": "array",
-            "example": [
-              "Bhubaneswar"
-            ],
+            "example": ["Bhubaneswar"],
             "items": {
               "type": "string"
             }
@@ -5387,9 +5079,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "application/pdf"
-            ]
+            "enum": ["application/pdf"]
           }
         }
       },
@@ -5424,9 +5114,7 @@
           },
           "skills": {
             "type": "array",
-            "example": [
-              "string"
-            ],
+            "example": ["string"],
             "items": {
               "type": "string"
             }
@@ -5445,28 +5133,21 @@
           },
           "panelists": {
             "type": "array",
-            "example": [
-              "ayusman@gmail.com"
-            ],
+            "example": ["ayusman@gmail.com"],
             "items": {
               "type": "string"
             }
           },
           "interviewRounds": {
             "type": "array",
-            "example": [
-              "strig"
-            ],
+            "example": ["strig"],
             "items": {
               "type": "string"
             }
           },
           "location": {
             "type": "array",
-            "example": [
-              "strng",
-              "dsad"
-            ],
+            "example": ["strng", "dsad"],
             "items": {
               "type": "string"
             }
@@ -5574,10 +5255,7 @@
           },
           "skills": {
             "type": "array",
-            "example": [
-              "ghgf",
-              "ytytf"
-            ],
+            "example": ["ghgf", "ytytf"],
             "items": {
               "type": "string"
             }
@@ -5656,11 +5334,7 @@
           "feedbackStatus": {
             "type": "string",
             "example": "APPROVED",
-            "enum": [
-              "APPROVED",
-              "REJECTED",
-              "PENDING"
-            ]
+            "enum": ["APPROVED", "REJECTED", "PENDING"]
           }
         }
       },
@@ -5771,9 +5445,7 @@
         }
       },
       "requisition_requisitionID_body_5": {
-        "required": [
-          "status"
-        ],
+        "required": ["status"],
         "type": "object",
         "properties": {
           "status": {
@@ -5819,9 +5491,7 @@
         "description": "Information about the job description file."
       },
       "master_skills_body": {
-        "required": [
-          "skills"
-        ],
+        "required": ["skills"],
         "type": "object",
         "properties": {
           "skills": {
