@@ -97,7 +97,7 @@ function user() {
     passport.authenticate('google', {
       prompt: 'select_account',
       // successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
-      successRedirect: `http://localhost:5000/user/authentication`,
+      // successRedirect: `http://localhost:5000/user/authentication`,
       // successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
       // `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
       // successRedirect: `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`//This is for production

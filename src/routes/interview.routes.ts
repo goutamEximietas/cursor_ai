@@ -367,7 +367,7 @@ function interview() {
           );
         }
         const {
-          eventId,
+          // eventId,
           requisitionID,
           applicationID,
           roundNumber,
