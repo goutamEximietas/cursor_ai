@@ -18,9 +18,10 @@ export const newUserSchema = Joi.object({
     role: Joi.string().valid(...validRoles).required().messages({
         'any.only': 'Role must be one of [HR_RECRUITER, HIRING_MANAGER, HEAD_HR, PANELIST, FINANCE, BU_OWNER]'
       }),
-    isUserValid: Joi.boolean().valid(true).required().messages({
+    isUserValid: Joi.boolean().valid(true).messages({
         'any.only': 'isUserValid must be true'
-      })
+      }),
+      businessUnit : Joi.string()
 })
 
 export const newBusinessUnitSchema = Joi.object({
