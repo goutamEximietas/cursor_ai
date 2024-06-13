@@ -353,7 +353,7 @@ class RequisitionService {
     attributes: string[]
   ): Promise<IRequisition[]> {
     try {
-      console.log({ role, email, page, pageSize, filter, searchQuery, attributes })
+      // console.log({ role, email, page, pageSize, filter, searchQuery, attributes })
       let paginatedData: IRequisition[] = [];
 
       const buildSearchQueryWhereClause = () => {

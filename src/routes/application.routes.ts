@@ -213,7 +213,7 @@ function application() {
                         }
                     }
                     const updateCurrentApplicationStatusOfCandidate= await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID,status,email)
-                    console.log(updateCurrentApplicationStatusOfCandidate)
+                    // console.log(updateCurrentApplicationStatusOfCandidate)
                     if (!updateCurrentApplicationStatusOfCandidate) return res.error('Unable to update the current application status of candidate', null, 'AR-OS-5', 500);
                     res.success("Updated successfully", null, 200);
 
@@ -377,6 +377,8 @@ function application() {
                         interviewEndTime: interview.interviewEndTime,
                         date: interview.date,
                         interviewLink: interview.interviewLink,
+                        isVirtualInterview: interview?.isVirtualInterview ?? true,
+                        eventID: interview?.googleMeetEventId ?? null,
                         interviewers: interview.interviewers,
                         createdBy: interview.createdBy,
                         updatedBy: interview.updatedBy,
@@ -442,12 +444,12 @@ function application() {
                 return res.error('Unauthorized to access this feature', null, 'AR-OS-1', 401)
             }
             const applicationID: string = req?.body.applicationID ?? '';
-            const newInterviewRounds: string = req?.body.newInterviewRounds ?? '';
+            const newInterviewRoundName: string = req?.body.newInterviewRoundName ?? '';
             const application = await applicationService.readApplication(applicationID);
             if(!application) {
                 return res.error("Unable to read application", null, 'AP-RO-19', 500);
             }
-            const response = await applicationService.updateInterviewRounds(applicationID, newInterviewRounds, email);
+            const response = await applicationService.updateInterviewRounds(applicationID, newInterviewRoundName, email);
             if(response){
                 return res.success('Succesfully Updated the interview rounds for Application', response, 200);
             }

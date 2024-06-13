@@ -10,7 +10,7 @@ export async function createGoogleMeetEvent(
   roundNumber: number,
   designation: string,
   resumeFileKey: { key: string; type: string; name: string },
-  feedbackLink: string,
+  // feedbackLink: string,
 ) {
   const calendar = google.calendar({ version: 'v3', auth });
   const startTimeArray = startTime.split(':');
@@ -30,7 +30,7 @@ export async function createGoogleMeetEvent(
   const event = {
     summary: 'Interview Schedule',
     location: 'Online',
-    description: `You are invited to this Google Meet interview for ${designation} and the round number is ${roundNumber}.Please provide your feedback using the following link: ${feedbackLink}`,
+    description: `You are invited to this Google Meet interview for ${designation} and the round number is ${roundNumber}.`,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -61,18 +61,15 @@ export async function createGoogleMeetEvent(
       calendarId: 'primary',
       requestBody: event,
       conferenceDataVersion: 1,
-      sendNotifications: true,
+      sendNotifications: true,//This is deprecated use sendUpdates="all"
       supportsAttachments: true,
     });
 
-    //   console.log('Event created: %s', response.data.htmlLink);
-    //   console.log('EventId.......  ', response.data.id);
     return {
       hangoutLink: response.data.hangoutLink,
       id: response.data.id,
     };
   } catch (error) {
-    //   console.error('Error creating event:', error);
     throw error;
   }
 }
@@ -125,7 +122,7 @@ export async function rescheduleGoogleMeetEvent(
       eventId: eventId,
       requestBody: event.data,
       conferenceDataVersion: 1,
-      sendNotifications: true,
+      sendNotifications: true,//This is deprecated use sendUpdates="all"
     });
 
     //   console.log('Event rescheduled: %s', response.data.htmlLink);
@@ -139,7 +136,26 @@ export async function rescheduleGoogleMeetEvent(
   }
 }
 
-export async function googleCalenderEventForWalkinInterview(
+export async function cancelGoogleMeetEvent(
+  auth: any,
+  eventId: any,
+) {
+  const calendar = google.calendar({ version: 'v3', auth });
+
+  try {
+    const response = await calendar.events.delete({
+      calendarId: 'primary',
+      eventId: eventId,
+      sendUpdates: "all",
+    });
+    return true;
+  } catch (error) {
+    //   console.error('Error rescheduling event:', error);
+    throw error;
+  }
+}
+
+export async function googleCalenderEventForWalkInInterview(
   auth: any,
   startTime: any,
   endTime: any,
@@ -148,7 +164,7 @@ export async function googleCalenderEventForWalkinInterview(
   roundNumber: number,
   designation: string,
   resumeFileKey: { key: string; type: string; name: string },
-  feedbackLink: string,
+  // feedbackLink: string,
 ) {
   const calendar = google.calendar({ version: 'v3', auth });
   const startTimeArray = startTime.split(':');
@@ -168,7 +184,7 @@ export async function googleCalenderEventForWalkinInterview(
   const event = {
     summary: 'Interview Schedule',
     location: 'Walk-In-Interview at Eximietas Design',
-    description: `You are invited to this walkin Interview for ${designation} for the round number ${roundNumber}.Please provide your feedback using the following link: ${feedbackLink}`,
+    description: `You are invited to this walkin Interview for ${designation} for the round number ${roundNumber}.`,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -190,10 +206,10 @@ export async function googleCalenderEventForWalkinInterview(
     const response = await calendar.events.insert({
       calendarId: 'primary',
       requestBody: event,
-      sendNotifications: true,
+      sendNotifications: true,//This is deprecated use sendUpdates="all"
       supportsAttachments: true
     })
-    return response.data.id;
+    return {id:response.data.id};
   } catch (error) {
     throw error;
   }

@@ -265,7 +265,7 @@ class ApplicationRepository
     return { updatedRowCount, updatedRows };
 
   }
-  async updateInterviewRounds(applicationID: string, newInterviewRounds: string, email: string): Promise<ApplicationAttributes | undefined> {
+  async updateInterviewRounds(applicationID: string, newInterviewRoundName: string, email: string): Promise<ApplicationAttributes | undefined> {
     const application = await ApplicationModel.findOne({
       where: { applicationID },
     });
@@ -279,8 +279,8 @@ class ApplicationRepository
     const existingInterviewRounds = application.interviewRounds;
     const additionalRounds = application.additionalInterviewRounds;
     // Append new interview rounds to the existing interviewRounds array and the additional interview round array
-    application.interviewRounds = [...existingInterviewRounds, newInterviewRounds];
-    application.additionalInterviewRounds = [...additionalRounds,newInterviewRounds];
+    application.interviewRounds = [...existingInterviewRounds, newInterviewRoundName];
+    application.additionalInterviewRounds = [...additionalRounds, newInterviewRoundName];
     application.updatedBy = email;
     await application.save();
     return application as any;

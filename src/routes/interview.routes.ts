@@ -18,12 +18,13 @@ import {
   getScheduleInterviewTemplate,
 } from '../utils/mailTemplates';
 import { envConfiguration } from '../configs/env.config';
-import { frontendURL } from "../utils/constants.utils";
+import { frontendURL } from '../utils/constants.utils';
 // import user from './users.routes'
 import {
   createGoogleMeetEvent,
   rescheduleGoogleMeetEvent,
-  googleCalenderEventForWalkinInterview
+  googleCalenderEventForWalkInInterview,
+  cancelGoogleMeetEvent,
 } from '../utils/googleMeetFunctions.utils';
 import { oauth2Client } from './users.routes';
 import { refreshTokenMiddleware } from './middleware/refreshToken.middleware';
@@ -65,8 +66,8 @@ function interview() {
           startTime,
           endTime,
           date,
-          interviewLink,
-          isVirtualInterview,
+          interviewLink = null,
+          isVirtualInterview = true,
           panelists,
         } = req.body;
         const errorValidation = interviewSchema?.validate(req.body, {
@@ -181,7 +182,7 @@ function interview() {
         const designation = requisitionDetails?.designation ?? '';
         const feedbackLink = `https://${frontendURL[envConfiguration.ENVIRONMENT]}/add-feedback/${feedbackID}`;
         if (isVirtualInterview === false) {
-          const calenderId = await googleCalenderEventForWalkinInterview(
+          const calenderId = await googleCalenderEventForWalkInInterview(
             oauth2Client,
             startTime,
             endTime,
@@ -190,8 +191,8 @@ function interview() {
             roundNumber,
             designation,
             resume as any,
-            feedbackLink
-          )
+            // feedbackLink,
+          );
           var newInterview: InterviewAttributes = {
             requisitionID,
             applicationID,
@@ -203,9 +204,10 @@ function interview() {
             date,
             interviewers: panelists,
             isVirtualInterview,
+            interviewLink,
             createdBy: createdBy,
             updatedBy: updatedBy,
-            googleMeetEventId: calenderId as any
+            googleMeetEventId: calenderId.id as any,
           };
         } else {
           const googleMeetData = await createGoogleMeetEvent(
@@ -217,7 +219,7 @@ function interview() {
             roundNumber,
             designation,
             resume as any,
-            feedbackLink
+            // feedbackLink,
           );
           const googleMeetLink = googleMeetData.hangoutLink;
           const googleMeetEventId = googleMeetData.id;
@@ -236,6 +238,7 @@ function interview() {
             createdBy: createdBy,
             updatedBy: updatedBy,
             googleMeetEventId: googleMeetEventId as any,
+            isVirtualInterview,
           };
         }
         const updatedResponse = await service.updateInterview(newInterview);
@@ -247,7 +250,6 @@ function interview() {
             500,
           );
         }
-        
         // const currentDate = new Date();
         // const givenDate = new Date(date);
         // const emailSubject = 'Interview Schedule';
@@ -376,6 +378,7 @@ function interview() {
           interviewLink,
           panelists,
           interviewID,
+          isVirtualInterview = true,
         } = req.body;
         let newEvent: any = '';
         let newMeetLink: any = '';
@@ -397,7 +400,7 @@ function interview() {
           return res.error(
             'Unable to find interview details',
             null,
-            'IN-PATCH-22',
+            'IN-PATCH-2',
             500,
           );
         }
@@ -407,6 +410,9 @@ function interview() {
           date: oldInterviewDate,
           interviewLink: oldInterviewLink,
           interviewers: oldInterviewers,
+          isVirtualInterview: oldVirtualInterviewData = true,
+          roundNumber: interviewRoundNumber,
+          googleMeetEventId: eventId = null,
         } = interviewDetailsPriorToUpdate ?? {};
 
         if (
@@ -414,7 +420,8 @@ function interview() {
             new Date(oldInterviewDate as Date).getDate() ||
           compareTimes(oldInterviewEndTime as string, endTime) ||
           compareTimes(oldInterviewStartTime as string, startTime) ||
-          oldInterviewers !== panelists
+          oldInterviewers !== panelists ||
+          isVirtualInterview !== oldVirtualInterviewData
         ) {
           const getApplicationDetails =
             await applicationRepository.readById(applicationID);
@@ -422,31 +429,180 @@ function interview() {
             return res.error(
               'Unable to get the application details',
               null,
-              'IN-PO-5',
+              'IN-PATCH-3',
               500,
             );
+          const resumeFileKey = getApplicationDetails.resumeFileKey;
+          const presignedUrlLink = await getS3DocumentURL({
+            Key: resumeFileKey.key,
+            Expires: 24 * 60 * 60 * 7, //7 days max for presigned url cannot be more than that
+          });
+          if (!presignedUrlLink.success) {
+            throw new Error('Unable to get the presigned url link.');
+          }
+          const resumeFileLink = presignedUrlLink.data;
+          const applicantName = getApplicationDetails?.name ?? '';
+          const resume = {
+            key: resumeFileLink,
+            type: resumeFileKey.type,
+            name: applicantName,
+          };
+          const interviewDetailsResponse =
+            await service.getInterviewDetails(interviewID);
+          const feedbackDetails =
+            interviewDetailsResponse?.feedbackDetails ?? {};
+          const feedbackID = feedbackDetails.feedbackID;
+          const feedbackLink = `https://${frontendURL[envConfiguration.ENVIRONMENT]}/add-feedback/${feedbackID}`;
+
+          const requisitionDetails =
+            await requisitionRepository.readById(requisitionID);
+          const designation = requisitionDetails?.designation ?? '';
           const applicantEmail = getApplicationDetails?.email ?? '';
           const attendees = [...panelists, applicantEmail];
           const attendeesFormatted = attendees.map((email) => ({ email }));
-          try {
-            newEvent = await rescheduleGoogleMeetEvent(
-              oauth2Client,
-              eventId,
-              startTime,
-              endTime,
-              date,
-              attendeesFormatted,
-            );
-            newMeetLink = newEvent?.hangsOutLink;
-            meetId = newEvent?.id;
-          } catch (error) {
-            return res.error(
-              'Error while rescheduling Google Meet event',
-              null,
-              'IN-PATCH-4',
-              500,
-            );
+          if (!isVirtualInterview && oldVirtualInterviewData) {
+            if (eventId) {
+              const cancelMeetEvent = await cancelGoogleMeetEvent(
+                oauth2Client,
+                eventId,
+              );
+              if (!cancelMeetEvent) {
+                return res.error(
+                  'Unable to delete previous Google meet event',
+                  null,
+                  'IN-PATCH-4',
+                  500,
+                );
+              }
+            }
+            try {
+              const recreatedEvent =
+                await googleCalenderEventForWalkInInterview(
+                  oauth2Client,
+                  startTime,
+                  endTime,
+                  attendeesFormatted,
+                  date,
+                  interviewRoundNumber as any,
+                  designation,
+                  resume as any,
+                  // feedbackLink,
+                );
+              meetId = recreatedEvent.id;
+            } catch (error) {
+              return res.error(
+                'Error while rescheduling Google Meet event',
+                null,
+                'IN-PATCH-5',
+                500,
+              );
+            }
+          } else if (isVirtualInterview && !oldVirtualInterviewData) {
+            if (eventId) {
+              const cancelMeetEvent = await cancelGoogleMeetEvent(
+                oauth2Client,
+                eventId,
+              );
+              if (!cancelMeetEvent) {
+                return res.error(
+                  'Unable to delete the previous Google meet event',
+                  null,
+                  'IN-PATCH-6',
+                  500,
+                );
+              }
+            }
+            try {
+              const recreatedEvent = await createGoogleMeetEvent(
+                oauth2Client,
+                startTime,
+                endTime,
+                attendeesFormatted,
+                date,
+                interviewRoundNumber as any,
+                designation,
+                resume as any,
+                // feedbackLink,
+              );
+              meetId = recreatedEvent.id;
+              newMeetLink = recreatedEvent.hangoutLink;
+            } catch (error) {
+              return res.error(
+                'Error while rescheduling Google Meet event',
+                null,
+                'IN-PATCH-7',
+                500,
+              );
+            }
+          } else {
+            if (eventId) {
+              try {
+                newEvent = await rescheduleGoogleMeetEvent(
+                  oauth2Client,
+                  eventId,
+                  startTime,
+                  endTime,
+                  date,
+                  attendeesFormatted,
+                );
+                newMeetLink = newEvent?.hangsOutLink;
+                meetId = newEvent?.id;
+              } catch (error) {
+                return res.error(
+                  'Error while rescheduling Google Meet event',
+                  null,
+                  'IN-PATCH-8',
+                  500,
+                );
+              }
+            } else if (isVirtualInterview) {
+              try {
+                const newGoogleMeetEvent = await createGoogleMeetEvent(
+                  oauth2Client,
+                  startTime,
+                  endTime,
+                  attendeesFormatted,
+                  date,
+                  roundNumber,
+                  designation,
+                  resume as any,
+                );
+                newMeetLink = newGoogleMeetEvent?.hangoutLink;
+                meetId = newGoogleMeetEvent?.id;
+              } catch (error) {
+                return res.error(
+                  'Error while rescheduling Google Meet event',
+                  null,
+                  'IN-PATCH-9',
+                  500,
+                );
+              }
+            } else {
+              try {
+                const recreatedEvent =
+                  await googleCalenderEventForWalkInInterview(
+                    oauth2Client,
+                    startTime,
+                    endTime,
+                    attendeesFormatted,
+                    date,
+                    interviewRoundNumber as any,
+                    designation,
+                    resume as any,
+                    // feedbackLink,
+                  );
+                meetId = recreatedEvent.id;
+              } catch (error) {
+                return res.error(
+                  'Error while rescheduling Google Meet event',
+                  null,
+                  'IN-PATCH-10',
+                  500,
+                );
+              }
+            }
           }
+
           // panelists.forEach((panelist: string) => {
           //   const panelistEmail = panelist;
           //   const emailSubject = 'Interview Schedule';
@@ -469,13 +625,13 @@ function interview() {
           //   }
           // });
         }
-
         const newInterview: InterviewAttributes = {
           requisitionID,
           applicationID,
           interviewID,
           roundNumber,
           roundName,
+          isVirtualInterview,
           interviewStartTime: startTime,
           interviewEndTime: endTime,
           date,
@@ -490,7 +646,7 @@ function interview() {
           return res.error(
             'Error while creating Interview',
             null,
-            'IN-PATCH-3',
+            'IN-PATCH-11',
             500,
           );
         }

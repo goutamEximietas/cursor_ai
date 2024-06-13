@@ -32,7 +32,8 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      callbackURL: "http://localhost:5000/auth/google/callback",
+      // callbackURL: "http://localhost:5000/auth/google/callback",
+      callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
       scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
       access_type: 'offline',
       prompt: 'consent',
@@ -45,9 +46,6 @@ passport.use(
       done: (a: any, b: any) => {},
     ) => {
       try {
-        console.log({ profile });
-        console.log({ accessToken });
-        console.log({ refreshToken });
 
         oauth2Client.setCredentials({
           access_token: accessToken,
@@ -103,7 +101,7 @@ function user() {
       // successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
       // `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
       // successRedirect: `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`//This is for production
-      // successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? '']
+      successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
       // ,
       // failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
@@ -203,11 +201,8 @@ function user() {
               secure: true,
               // sameSite: 'strict',
             });
-            res.send({
-              MSG: 'It is working',
-            });
 
-            // res.redirect(`http://localhost:3000/`);
+            res.redirect(`http://localhost:3000/home`);
           } else if (!domainName.includes('localhost')) {
             res.header('Authorization', accessTokenResponse?.data?.token ?? '');
             res.cookie(
