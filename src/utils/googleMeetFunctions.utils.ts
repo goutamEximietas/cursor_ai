@@ -212,6 +212,7 @@ export async function googleCalenderEventForWalkInInterview(
     })
     return {id:response.data.id};
   } catch (error) {
+    console.log({ errorData: error })
     throw error;
   }
 }
