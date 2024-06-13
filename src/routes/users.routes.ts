@@ -11,7 +11,7 @@ import { DOMAIN_NAME, callbackURL, envMapper, successRedirectURLForCallback } fr
 import { IUser } from 'utils/interfaces';
 import auth from './middleware/auth.middleware';
 import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
-import { google } from 'googleapis';
+import { Auth } from 'googleapis';
 
 
 require('dotenv').config();
@@ -19,7 +19,7 @@ require('dotenv').config();
 const clientId = process.env.CLIENT_ID;
 const clientSecret = process.env.CLIENT_SECRET;
 
-export const oauth2Client = new google.auth.OAuth2(
+export const oauth2Client = new Auth.OAuth2Client(
   process.env.CLIENT_ID,
   process.env.CLIENT_SECRET,
   process.env.REDIRECT_URL,
@@ -46,6 +46,8 @@ passport.use(
       done: (a: any, b: any) => {},
     ) => {
       try {
+
+        console.log({ accessToken, refreshToken, profile })
 
         oauth2Client.setCredentials({
           access_token: accessToken,
@@ -97,11 +99,11 @@ function user() {
     passport.authenticate('google', {
       prompt: 'select_account',
       // successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
-      // successRedirect: `http://localhost:5000/user/authentication`,
+      successRedirect: `http://localhost:5000/user/authentication`,
       // successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
       // `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
       // successRedirect: `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`//This is for production
-      successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
+      // successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
       // ,
       // failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
