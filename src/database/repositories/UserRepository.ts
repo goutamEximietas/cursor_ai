@@ -8,7 +8,6 @@ const { User } = require("../modelDefinitions")
 const { BusinessUnit } = require("../modelDefinitions")
 
 import Repository from '../repository';
-import { datacatalog } from 'googleapis/build/src/apis/datacatalog';
 
 class UserRepository implements Repository<UserAttributes, string> {
   read(): Promise<UserAttributes[] | undefined> {

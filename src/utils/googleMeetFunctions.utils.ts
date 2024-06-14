@@ -1,5 +1,6 @@
-import { google } from 'googleapis';
+// import { google } from 'googleapis';
 import { v4 as uuid } from 'uuid';
+import { calendar as googleCalender } from '@googleapis/calendar';
 
 export async function createGoogleMeetEvent(
   auth: any,
@@ -12,7 +13,7 @@ export async function createGoogleMeetEvent(
   resumeFileKey: { key: string; type: string; name: string },
   // feedbackLink: string,
 ) {
-  const calendar = google.calendar({ version: 'v3', auth });
+  const calendar = googleCalender({ version: 'v3', auth });
   const startTimeArray = startTime.split(':');
   const endTimeArray = endTime.split(':');
   const startHour = startTimeArray[0];
@@ -82,7 +83,7 @@ export async function rescheduleGoogleMeetEvent(
   newDate: string,
   newAttendees: Array<Record<string, string>>,
 ) {
-  const calendar = google.calendar({ version: 'v3', auth });
+  const calendar = googleCalender({ version: 'v3', auth });
 
   const event = await calendar.events.get({
     calendarId: 'primary',
@@ -140,7 +141,7 @@ export async function cancelGoogleMeetEvent(
   auth: any,
   eventId: any,
 ) {
-  const calendar = google.calendar({ version: 'v3', auth });
+  const calendar = googleCalender({ version: 'v3', auth });
 
   try {
     const response = await calendar.events.delete({
@@ -159,14 +160,14 @@ export async function googleCalenderEventForWalkInInterview(
   auth: any,
   startTime: any,
   endTime: any,
-  attendees: Array<Record<string,string>>,
+  attendees: Array<Record<string, string>>,
   date: string,
   roundNumber: number,
   designation: string,
   resumeFileKey: { key: string; type: string; name: string },
   // feedbackLink: string,
 ) {
-  const calendar = google.calendar({ version: 'v3', auth });
+  const calendar = googleCalender({ version: 'v3', auth });
   const startTimeArray = startTime.split(':');
   const endTimeArray = endTime.split(':');
   const startHour = startTimeArray[0];
@@ -209,7 +210,7 @@ export async function googleCalenderEventForWalkInInterview(
       sendNotifications: true,//This is deprecated use sendUpdates="all"
       supportsAttachments: true
     })
-    return {id:response.data.id};
+    return { id: response.data.id };
   } catch (error) {
     throw error;
   }
