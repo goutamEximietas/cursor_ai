@@ -1,4 +1,5 @@
 import { envConfiguration } from "../configs/env.config";
+import { getDomainAndRoutePrefix } from "./functions.utils";
 
 //constants file
 require('dotenv').config();
@@ -60,16 +61,20 @@ export const envMapper: { [key: string]: string } = {
 };
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
-  development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
-  staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
-  production: "https://xceedhireprod.eximietasdesign.online/user/authentication",
+  // development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
+  development: `${getDomainAndRoutePrefix()}/user/authentication`,
+  // staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
+  staging: `${getDomainAndRoutePrefix()}/user/authentication`,
+  // production: "https://xceedhireprod.eximietasdesign.online/user/authentication",
+  production: `${getDomainAndRoutePrefix()}/user/authentication`,
   local: "http://localhost:5000/user/authenticate"
 };
 
 export const callbackURL: { [key: string]: string } = {
-  development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/auth/google/callback`,
-  staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/auth/google/callback`,
+  development: `${getDomainAndRoutePrefix()}/auth/google/callback`,
+  staging: `${getDomainAndRoutePrefix()}/auth/google/callback`,
   production: "/auth/google/callback",
+  // production: `${getDomainAndRoutePrefix()}/auth//google/callback`,
   local: "http://localhost:5000/auth/google/callback"
 }
 
@@ -83,7 +88,7 @@ export const frontendURL: { [key: string]: string } = {
   production: PROD_FRONTEND_URL,
 }
 
-export const DOMAIN_NAME = process?.env?.DOMAIN_NAME ?? "stovl.co.in";
+export const DOMAIN_NAME = envConfiguration.DOMAIN_NAME;
 
 export const STATUS_VIEW: Record<string, string> = {
   SCREENING: "Screening in progress",

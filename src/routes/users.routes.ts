@@ -16,13 +16,13 @@ import { Auth } from 'googleapis';
 
 require('dotenv').config();
 
-const clientId = process.env.CLIENT_ID;
-const clientSecret = process.env.CLIENT_SECRET;
+const clientId = envConfiguration.CLIENT_ID;
+const clientSecret = envConfiguration.CLIENT_SECRET;
 
 export const oauth2Client = new Auth.OAuth2Client(
-  process.env.CLIENT_ID,
-  process.env.CLIENT_SECRET,
-  process.env.REDIRECT_URL,
+  clientId,
+  clientSecret,
+  callbackURL[process?.env?.NODE_ENV ?? ''],
 );
 
 
@@ -47,7 +47,7 @@ passport.use(
     ) => {
       try {
 
-        console.log({ accessToken, refreshToken, profile })
+        // console.log({ accessToken, refreshToken, profile })
 
         oauth2Client.setCredentials({
           access_token: accessToken,
@@ -98,14 +98,8 @@ function user() {
     '/auth/google/callback',
     passport.authenticate('google', {
       prompt: 'select_account',
-      // successRedirect: `https://bifrost.stovl.co.in/xceedhire/user/authentication`,
       // successRedirect: `http://localhost:5000/user/authentication`,
-      // successRedirect: (process?.env.NODE_ENV ?? 'development' === 'development') ?
-      // `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication` : `https://xceedhire.${process.env.DOMAIN_NAME}/user/authentication`
-      // successRedirect: `https://xceedhireprod.${process.env.DOMAIN_NAME}/user/authentication`//This is for production
       successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
-      // ,
-      // failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
     }),
   );
