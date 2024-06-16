@@ -72,7 +72,6 @@ export const successRedirectURLForCallback: { [key: string]: string } = {
   local: "http://localhost:5000/user/authenticate"
 };
 
-console.log({ successRedirectURLForCallback })
 export const callbackURL: { [key: string]: string } = {
   development: `${getDomainAndRoutePrefix()}/auth/google/callback`,
   staging: `${getDomainAndRoutePrefix()}/auth/google/callback`,
