@@ -1,5 +1,4 @@
 import { envConfiguration } from "../configs/env.config";
-import { getDomainAndRoutePrefix } from "./functions.utils";
 
 //constants file
 require('dotenv').config();
@@ -59,17 +58,21 @@ export const envMapper: { [key: string]: string } = {
   production: 'xceedhire', //To be changed later as per production URL
   local: ''
 };
+const getDomainAndRoutePrefix = () => {
+  return `https://${envConfiguration.DOMAIN_NAME}${envConfiguration.PREFIX_ROUTE}`;
+}
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
   // development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
   development: `${getDomainAndRoutePrefix()}/user/authentication`,
   // staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
   staging: `${getDomainAndRoutePrefix()}/user/authentication`,
-  // production: "https://xceedhireprod.eximietasdesign.online/user/authentication",
-  production: `${getDomainAndRoutePrefix()}/user/authentication`,
+  production: "https://xceedhireprod.eximietasdesign.online/user/authentication",
+  // production: `${getDomainAndRoutePrefix()}/user/authentication`,
   local: "http://localhost:5000/user/authenticate"
 };
 
+console.log({ successRedirectURLForCallback })
 export const callbackURL: { [key: string]: string } = {
   development: `${getDomainAndRoutePrefix()}/auth/google/callback`,
   staging: `${getDomainAndRoutePrefix()}/auth/google/callback`,

@@ -545,7 +545,3 @@ const findDesignationByID = (requisitionDetails:any,requisitionID:number) =>{
     }
     return "--"; 
 }
-
-export const getDomainAndRoutePrefix = () => {
-    return `https://${envConfiguration.DOMAIN_NAME}${envConfiguration.PREFIX_ROUTE}`;
-}
