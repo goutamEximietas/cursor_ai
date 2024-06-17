@@ -59,7 +59,7 @@ export const envMapper: { [key: string]: string } = {
   local: ''
 };
 const getDomainAndRoutePrefix = () => {
-  return `https://${envConfiguration.DOMAIN_NAME}${envConfiguration.PREFIX_ROUTE}`;
+  return `https://${envConfiguration.DOMAIN_PREFIX}.${envConfiguration.DOMAIN_NAME}${envConfiguration.PREFIX_ROUTE}`;
 }
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
