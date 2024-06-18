@@ -25,7 +25,7 @@ function adminRoutes() {
           name,
           role,
           isUserValid = true,
-          businessUnit = '',
+          department = '',
         } = req.body;
         const schemaValidation = newUserSchema?.validate(req.body);
         if (schemaValidation?.error) {
@@ -57,7 +57,7 @@ function adminRoutes() {
         };
         if (role === roles.BU_OWNER) {
           const newBU: IBusinessUnit = {
-            businessUnit,
+            businessUnit: department,
             email,
           };
           const buResponse = await service.createNewBusinessUnit(newBU);
