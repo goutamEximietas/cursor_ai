@@ -30,7 +30,7 @@ export function useRoutes(app: Application, initialPath: string = '/') {
   app.use(`${initialPath}/reports`, auth, reportRoute());
 
   app.use(`${initialPath}/candidates`, candidatesRoute());
-  app.use(`${initialPath}/master`, masterRoutes());
+  app.use(`${initialPath}/master`, masterRoutes()); 
 
   // Swagger documentation route
   app.use(

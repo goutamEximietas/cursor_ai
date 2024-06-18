@@ -259,7 +259,7 @@ function interview() {
         const currentDate = new Date();
         const givenDate = new Date(date);
         const emailSubject = 'Interview Schedule';
-        const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date });
+        const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date, interviewType: isVirtualInterview ? 'Virtual' : 'In-Person' });
         panelists.forEach(async (panelist: string) => {
           const panelistDetails = await userService.readUser(panelist);
           const panelistEmail = panelist;
@@ -287,10 +287,10 @@ function interview() {
           //   date,
           //   feedbackID,
           // });
-          const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date })
+          const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date, interviewType: isVirtualInterview ? 'Virtual' : 'In-Person' })
           //Don't use async in the below function as it should be async function
           if (
-            envConfiguration.ENVIRONMENT ===
+            envConfiguration.ENVIRONMENT !==
             envConfiguration.DEV_ENVIRONMENT_NAME
           ) {
             if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
@@ -298,9 +298,7 @@ function interview() {
             }
           }
         });
-        if (
-          envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
-        ) {
+        if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
           if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
             sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
           }
@@ -1226,7 +1224,7 @@ function interview() {
             const panelistEmailParts = panelist.split('@');
             const panelistName =
               panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
-            const emailBody = getRescheduleInterviewTemplate({ interviewLink, startTime, endTime, date, panelistName })
+            const emailBody = getRescheduleInterviewTemplate({ interviewLink, startTime, endTime, date, panelistName, interviewType: isVirtualInterview ? 'Virtual' : 'In-Person' })
             //Don't use async in the below function as it should be async function
             if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
               sendEmail(panelistEmail, emailSubject, emailBody);
