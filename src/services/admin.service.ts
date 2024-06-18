@@ -2,6 +2,7 @@ import UserRepository from "../database/repositories/UserRepository";
 import { UserAttributes } from "../database/models/User.models";
 import { roles } from "../utils/constants.utils";
 import { IBusinessUnit } from "../database/models/BusinessUnit.models";
+import { error } from "console";
 
 class adminService {
     private repository: UserRepository = new UserRepository();
@@ -23,16 +24,24 @@ class adminService {
     }
 
     public async createNewBusinessUnit(entity: IBusinessUnit): Promise<IBusinessUnit | undefined> {
-        const newBU: IBusinessUnit = {
-            businessUnit: entity.businessUnit,
-            email: entity.email
+        try {
+            const newBU: IBusinessUnit = {
+                businessUnit: entity.businessUnit,
+                email: entity.email
+            }
+            if(newBU.businessUnit === ''){
+                throw {statusCode: 400, message: 'Business unit can not be empty' }
+            }
+            const newBusinessUnit = await this.repository.createNewBusinessUnit(newBU);
+            if(newBusinessUnit) {
+                return newBusinessUnit;
+            }else {
+                return undefined;
+            }
+        } catch (error) {
+            throw(error);
         }
-        const newBusinessUnit = await this.repository.createNewBusinessUnit(newBU);
-        if(newBusinessUnit) {
-            return newBusinessUnit;
-        }else {
-            return undefined;
-        }
+       
     }
 }
 
