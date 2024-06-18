@@ -86,6 +86,23 @@ function adminRoutes() {
       }
     },
   );
+  router.get('/:email/exists',auth, async(req: Request,res: Response, next: NextFunction) => {
+    try {
+      const { email } = req.params;
+      let allUserEmails = await userService.getAllUserEmails();
+      allUserEmails = new Set(allUserEmails);
+      if(allUserEmails.has(email)) {
+        return res.error('Email already exists', {
+          status: false
+        }, 'AD-PO-5', 500);
+      }
+      return res.success("New user can be created", {
+        status: true
+      }, 200);
+    } catch (error) {
+      next(error)
+    }
+  })
   router.post(
     '/addBusinessUnit',
     auth,
