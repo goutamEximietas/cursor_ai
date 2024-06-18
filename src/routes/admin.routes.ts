@@ -91,12 +91,12 @@ function adminRoutes() {
       const { email } = req.params;
       let allUserEmails = await userService.getAllUserEmails();
       allUserEmails = new Set(allUserEmails);
-      if(allUserEmails.has(email)) {
-        return res.error('Email already exists', {
+      if(!allUserEmails.has(email)) {
+        return res.error('Email does not exists', {
           status: false
         }, 'AD-PO-5', 500);
       }
-      return res.success("New user can be created", {
+      return res.success("Email already exists", {
         status: true
       }, 200);
     } catch (error) {
