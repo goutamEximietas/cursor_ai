@@ -8,10 +8,12 @@ import {
   newUserSchema,
   newBusinessUnitSchema,
 } from '../validations/admin.validation';
+import UserService from '../services/User.service';
 
 function adminRoutes() {
   const router = Router();
   const service = new adminService();
+  const userService = new UserService();
 
   router.post(
     '/newUser',
@@ -37,6 +39,16 @@ function adminRoutes() {
             400,
           );
         }
+        let allUserEmails = await userService.getAllUserEmails();
+        allUserEmails = new Set(allUserEmails);
+        if(allUserEmails.has(email)){
+          return res.error(
+            'Email already Exists',
+            null,
+            'IN-PO-2',
+            400,
+          );
+        }
         const newUser: UserAttributes = {
           email,
           name,
@@ -53,7 +65,7 @@ function adminRoutes() {
             return res.error(
               'Error while creating new BU',
               null,
-              'AD-PO-2',
+              'AD-PO-3',
               500,
             );
           }
@@ -64,7 +76,7 @@ function adminRoutes() {
           return res.error(
             'Error while creating new User',
             null,
-            'AD-PO-3',
+            'AD-PO-4',
             500,
           );
         }
@@ -88,7 +100,7 @@ function adminRoutes() {
           return res.error(
             'Invalid Input or missing required fields',
             errorData,
-            'IN-PO-3',
+            'IN-PO-5',
             400,
           );
         }
@@ -101,7 +113,7 @@ function adminRoutes() {
           return res.error(
             'Error while creating new Business Unit',
             null,
-            'AD-PO-4',
+            'AD-PO-6',
             500,
           );
         }

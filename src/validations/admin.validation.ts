@@ -21,7 +21,7 @@ export const newUserSchema = Joi.object({
     isUserValid: Joi.boolean().valid(true).messages({
         'any.only': 'isUserValid must be true'
       }),
-      businessUnit : Joi.string()
+      businessUnit : Joi.string().allow('')
 })
 
 export const newBusinessUnitSchema = Joi.object({
