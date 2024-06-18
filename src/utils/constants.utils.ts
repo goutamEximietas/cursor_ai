@@ -38,7 +38,7 @@ export const applicationStatus = {
   OFFER_DECLINED: 'OFFER_DECLINED',
   REJECT: 'REJECT',
   OFFER_DISCUSSION: 'OFFER_DISCUSSION',
-  ABSCONDED:'ABSCONDED',
+  ABSCONDED: 'ABSCONDED',
 };
 
 export const feedbackStatus = {
@@ -59,7 +59,7 @@ export const envMapper: { [key: string]: string } = {
   local: ''
 };
 const getDomainAndRoutePrefix = () => {
-  return `https://${envConfiguration.DOMAIN_NAME}${envConfiguration.PREFIX_ROUTE}`;
+  return `https://${envConfiguration.DOMAIN_PREFIX}.${envConfiguration.DOMAIN_NAME}${envConfiguration.PREFIX_ROUTE}`;
 }
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
@@ -106,7 +106,7 @@ export const STATUS_VIEW: Record<string, string> = {
   OFFER_DISCUSSION: "Offer discussion",
   PENDING: 'Pending',
   APPROVED: 'Approved',
-  ABSCONDED:'Absconded',
+  ABSCONDED: 'Absconded',
 };
 
 export const candidateStatus = {

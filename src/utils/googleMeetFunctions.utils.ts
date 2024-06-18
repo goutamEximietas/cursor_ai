@@ -160,7 +160,7 @@ export async function googleCalenderEventForWalkInInterview(
   auth: any,
   startTime: any,
   endTime: any,
-  attendees: Array<Record<string,string>>,
+  attendees: Array<Record<string, string>>,
   date: string,
   roundNumber: number,
   designation: string,
@@ -210,9 +210,8 @@ export async function googleCalenderEventForWalkInInterview(
       sendNotifications: true,//This is deprecated use sendUpdates="all"
       supportsAttachments: true
     })
-    return {id:response.data.id};
+    return { id: response.data.id };
   } catch (error) {
-    console.log({ errorData: error })
     throw error;
   }
 }

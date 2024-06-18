@@ -20,5 +20,6 @@ export const envConfiguration = {
   PREFIX_ROUTE: process.env.PREFIX_ROUTE ?? '',
   DOMAIN_NAME: process.env.DOMAIN_NAME ?? '',
   CLIENT_ID: process.env.CLIENT_ID ?? '',
-  CLIENT_SECRET: process.env.CLIENT_SECRET ?? ''
+  CLIENT_SECRET: process.env.CLIENT_SECRET ?? '',
+  DOMAIN_PREFIX: process.env.DOMAIN_PREFIX ?? ''
 };

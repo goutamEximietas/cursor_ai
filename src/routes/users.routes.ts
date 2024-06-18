@@ -25,7 +25,6 @@ export const oauth2Client = new Auth.OAuth2Client(
   callbackURL[process?.env?.NODE_ENV ?? ''],
 );
 
-
 passport.use(
   new OAuth2Strategy(
     {
