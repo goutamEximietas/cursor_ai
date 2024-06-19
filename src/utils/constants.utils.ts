@@ -75,7 +75,7 @@ export const successRedirectURLForCallback: { [key: string]: string } = {
 export const callbackURL: { [key: string]: string } = {
   development: `${getDomainAndRoutePrefix()}/auth/google/callback`,
   staging: `${getDomainAndRoutePrefix()}/auth/google/callback`,
-  production: "http://xceedhireprod.eximietasdesign.online/auth/google/callback",
+  production: "https://xceedhireprod.eximietasdesign.online/auth/google/callback",
   // production: `${getDomainAndRoutePrefix()}/auth//google/callback`,
   local: "http://localhost:5000/auth/google/callback"
 }
