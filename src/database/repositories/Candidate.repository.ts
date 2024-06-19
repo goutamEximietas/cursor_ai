@@ -2,7 +2,7 @@ import { Op, Sequelize } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import { candidateStatus } from '../../utils/constants.utils';// const Candidates = require("../models/candidates")
-import { getRequisitionProjectionAttributes } from '../../utils/functions.utils';
+import { getResourceProjectionAttributes } from '../../utils/functions.utils';
 import { safeFetchAllowedAttributesForCandidate } from '../../utils/allowedAttributes.utils';
 const { Candidate: Candidates, Application, Feedback
 } = require("../modelDefinitions")
@@ -161,6 +161,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
+          // currentApplicationStatus:"",
           updatedBy: email
         },
         {
@@ -187,6 +188,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
+          currentApplicationStatus:"CANCELLED",
           updatedBy: email
         },
         {
@@ -210,6 +212,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
+          currentApplicationStatus:"CANCELLED",
           updatedBy: email
         },
         {
@@ -230,27 +233,28 @@ export class CandidateRepository implements Repository<ICandidates, string> {
   }
 
   async findCandidatesWithWhereClause(
-    limit: number = 1,
-    offset: number = 1,
+    limit: number = 10,
+    offset: number = 0,
     where: any,
-    attributes:Array<string>|null
+    attributes: Array<string> | null
   ) {
+    // console.log({limit,offset})
     return Candidates.findAll({
       limit: limit,
       offset: offset,
       where: {
         ...where,
       },
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
+      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForCandidate),
       order: [['candidateID', 'ASC']],
     });
   }
-  async findAllCandidatesWithoutPagination(where: any,attributes:Array<string>|null) {
+  async findAllCandidatesWithoutPagination(where: any, attributes: Array<string> | null) {
     return Candidates.findAll({
       where: {
         ...where,
       },
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForCandidate),
+      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForCandidate),
     });
   }
 
@@ -262,6 +266,37 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     });
 
     return candidateCount;
+  }
+
+  async updateCurrentApplicationStatusOfCandidate(candidateID:number,status:string,email:string,transaction:any){
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { currentApplicationStatus: status,updatedBy:email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid:true 
+        },
+        returning: true, // This ensures that the updated rows are returned
+        transaction,
+      },
+    );
+    return { updatedRowCount, updatedRows };
+    // return updatedRows[0];
+  }
+  async updateCurrentApplicationStatusOfCandidateWithoutTransaction(candidateID:number,status:string,email:string){
+    // console.log({candidateID,status,email});
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { currentApplicationStatus: status,updatedBy:email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return { updatedRowCount, updatedRows };
+    // return updatedRows[0];
   }
 
 }

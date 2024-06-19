@@ -124,7 +124,7 @@ function masterRoutes() {
                 },
                 attributes: ['name', 'email']
             });
-            console.log({ users })
+            // console.log({ users })
             if (users.length === 0) {
                 return res.status(200).json({
                     success: true,

@@ -14,7 +14,7 @@ const { BusinessUnit, User, Requisition, Application: ApplicationModel } = requi
 import { IRequisition } from '../models/Requisition.models';
 // const Requisition =  require("../models/requisition")
 import Repository from '../repository';
-import { getRequisitionProjectionAttributes } from '../../utils/functions.utils';
+import { getResourceProjectionAttributes } from '../../utils/functions.utils';
 import { safeFetchAllowedAttributesForRequisition } from '../../utils/allowedAttributes.utils';
 
 // import { string } from 'joi';
@@ -90,33 +90,33 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async findRequisitionWithWhereClause(
     pageSize: number = 1,
     offset: number = 1,
-    where: any,attributes:Array<string>|null
+    where: any, attributes: Array<string> | null
   ) {
     return Requisition.findAll({
       limit: pageSize,
       offset: offset,
       where: {
         ...where,
-      },      
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition),
+      },
+      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition),
       order: [['createdAt', 'ASC']],
     });
   }
-  async findAllWithoutPagination(where: any,attributes:Array<string>|null) {
-    console.log({where,attributes})
+  async findAllWithoutPagination(where: any, attributes: Array<string> | null) {
+    // console.log({ where, attributes })
     return Requisition.findAll({
       where: {
         ...where,
       },
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition)
+      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition)
     });
   }
-  async getRequisitionsByName(where: any,attributes:Array<string>|null) {
+  async getRequisitionsByName(where: any, attributes: Array<string> | null) {
     return Requisition.findAll({
       where: {
         ...where,
       },
-      attributes:getRequisitionProjectionAttributes(attributes,safeFetchAllowedAttributesForRequisition)
+      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition)
     });
   }
 
@@ -205,7 +205,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       //await existingRequisition.save();
       return existingRequisition as IRequisition;
     } catch (error) {
-      console.log({ error })
+      // console.log({ error })
       return Promise.resolve('Error updating requisition details');
     }
   }
@@ -319,7 +319,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
     return requisitionCount
   }
-  async getNumberOfRequsitions() {
+  async getNumberOfRequisitions() {
     const requisitionCount = await Requisition.count({
       where: {
         isRequisitionDeleted: false
@@ -391,6 +391,60 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       return Promise.resolve('Unable to cancel requisition');
     }
     return affectedRows;
+  }
+
+  async getAllRequisitionsOfBU_OWNER(businessUnits:string[]){
+    const requisitions = await Requisition.findAll({
+      where: {
+          businessUnit: {
+              [Op.in]: businessUnits
+          },
+          isRequisitionDeleted: false 
+      },
+      attributes: ['requisitionID']
+  });
+  
+    const requisitionIDs = JSON.parse(JSON.stringify(requisitions));
+    return requisitionIDs.map((data:any)=>data.requisitionID)    
+  }
+
+  async getAllRequisitionsOfHiringManager(email:string){
+    const requisitions= await Requisition.findAll({
+      where: {
+        isRequisitionDeleted: false,
+        hiringManager:email,      
+      },attributes:['requisitionID']
+    })
+    const requisitionIDs = JSON.parse(JSON.stringify(requisitions));
+    return requisitionIDs.map((data:any)=>data.requisitionID)    
+  }
+
+  async getAllRequisitionsOfHrRecruiter(email:string){
+    const requisitions= await Requisition.findAll({
+      where: {
+        isRequisitionDeleted: false,
+        hrRecruiters:{[Op.contains]:[email]},      
+      },attributes:['requisitionID']
+    })
+    // console.log({requisitions})
+    const requisitionIDs = JSON.parse(JSON.stringify(requisitions));
+      return requisitionIDs.map((data:any)=>data.requisitionID);    
+  }
+
+  async getNameAndRequisitionID(requisitionIDs:string[]){
+    const requisitions = await Requisition.findAll({
+      where: {
+          requisitionID: {
+              [Op.in]: requisitionIDs
+          },
+          isRequisitionDeleted: false 
+      },
+      attributes: ['requisitionID','designation','minExperience','maxExperience']
+  });
+  
+    const dataToReturn = JSON.parse(JSON.stringify(requisitions));
+    // return dataToReturn.map((data:any)=>{data.requisitionID})
+    return dataToReturn;
   }
 
 }

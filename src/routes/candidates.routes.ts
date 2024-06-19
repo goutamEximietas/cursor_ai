@@ -1,4 +1,4 @@
-import { Router,Request, Response, NextFunction } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import CandidateService from '../services/Candidate.service';
 // import { Candidates } from '../database/models/Candidates.models';
 import auth from './middleware/auth.middleware';
@@ -21,46 +21,53 @@ function candidates() {
         permanentLocation,
         skills,
         searchQuery,
-      }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number;currentLocation?:string; permanentLocation?: string,skills?:[],searchQuery?:string } = req?.query??{page:null,pageSize:null,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,currentLocation:"",permanentLocation:"",skills:[],searchQuery:""};
+        currentApplicationStatus,name
+      }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number;currentLocation?:string; permanentLocation?: string,skills?:[],searchQuery?:string,currentApplicationStatus?:string , name?: string } = req?.query??{page:null,pageSize:null,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,currentLocation:"",permanentLocation:"",skills:[],searchQuery:"",name:null,currentApplicationStatus:null};
 
-      const {f=null}:{f?:string[]|null} = req.query;
+      const { f = null }: { f?: string[] | null } = req.query;
 
       const filter: Record<string, any> = {};
-      
+
       if (candidateID) {
         filter.candidateID = candidateID;
       }
-           
+
       if (noticePeriod) {
         // filter.noticePeriod = typeof noticePeriod === 'string' ? Number(noticePeriod) : noticePeriod;
-        filter.noticePeriod = {[Op.gte]:noticePeriod}
+        filter.noticePeriod = { [Op.gte]: noticePeriod }
       }
-      
+
       if (maxExperience && minExperience) {
         filter.experience = {
-            [Op.and]: [
-                { [Op.lte]: maxExperience },
-                { [Op.gte]: minExperience }
-            ]
+          [Op.and]: [
+            { [Op.lte]: maxExperience },
+            { [Op.gte]: minExperience }
+          ]
         };
       } else if (maxExperience) {
-          filter.experience = { [Op.lte]: maxExperience };
+        filter.experience = { [Op.lte]: maxExperience };
       } else if (minExperience) {
-          filter.experience = { [Op.gte]: minExperience };
+        filter.experience = { [Op.gte]: minExperience };
       }
-    
+
       if (currentLocation) {
         filter.currentLocation = currentLocation;
       }
       if (permanentLocation) {
         filter.permanentLocation = permanentLocation;
       }
-      if(skills){
+      if (skills) {
         // filter.skills=skills;
-        const skillsArray = (skills as unknown as string).replace(/\[|\]|'/g, '').split(',').map(skill => skill.trim()); 
+        const skillsArray = (skills as unknown as string).replace(/\[|\]|'/g, '').split(',').map(skill => skill.trim());
 
         filter.skills = { [Op.contains]: skillsArray };
 
+      }
+      if (name) {
+        filter.name = { [Op.iLike]: `%${name}%` }
+      }
+      if(currentApplicationStatus){
+        filter.currentApplicationStatus=currentApplicationStatus;
       }
       const data = await candidateService.getAllCandidates(page!, pageSize!, filter,searchQuery!,f as any);
 
@@ -72,5 +79,5 @@ function candidates() {
 
   return router;
 }
-  
-  export default candidates;
+
+export default candidates;

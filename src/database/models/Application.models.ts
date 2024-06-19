@@ -29,7 +29,8 @@ export interface FilterInterface {
 export interface ApplicationAttributes {
   applicationID: number;
   requisitionID: number;
-  interviewRounds: interviewRoundInterface;
+  interviewRounds: interviewRoundInterface[];
+  additionalInterviewRounds?: interviewRoundInterface[];
   candidateID: number;
   name: string;
   email: string;

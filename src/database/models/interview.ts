@@ -53,7 +53,7 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
     },
     interviewLink: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
     },
     interviewers: {
       type: DataTypes.ARRAY(DataTypes.STRING),
@@ -66,7 +66,16 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
     updatedBy: {
       type: DataTypes.STRING,
       allowNull: true,
-    }
+    },
+    googleMeetEventId: { 
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    isVirtualInterview: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
+    },
   }, {
     sequelize,
     modelName: 'Interview',

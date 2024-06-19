@@ -41,6 +41,8 @@ class InterviewService {
     createdAt,
     createdBy,
     updatedBy,
+    googleMeetEventId,
+    isVirtualInterview
   }: InterviewAttributes) {
     try {
       const newInterview: InterviewAttributes = {
@@ -56,6 +58,8 @@ class InterviewService {
         createdAt,
         createdBy,
         updatedBy,
+        googleMeetEventId,
+        isVirtualInterview
       };
 
       const application = await this.applicationRepository.readById(
@@ -71,10 +75,13 @@ class InterviewService {
       const feedbacks = await this.feedbackRepository.findByApplicationID(
         applicationID as any,
       );
-      const interviewRounds = await this.requisitionRepository.readById(
-        requisitionID as any,
-      );
-      const totalRounds = interviewRounds?.interviewRounds?.length;
+      // const interviewRounds = await this.requisitionRepository.readById(
+      //   requisitionID as any,
+      // );
+      const interviewRounds = application?.interviewRounds;
+      const totalRounds=interviewRounds?.length;
+
+      // const totalRounds = interviewRounds?.interviewRounds?.length;
       if (roundNumber !== 1 && roundNumber !== undefined) {
         if (
           this.isValidFeedbackRounds(feedbacks as any, roundNumber, totalRounds)
@@ -100,6 +107,11 @@ class InterviewService {
           newApplicationStatus,
           updatedBy as any,
         );
+        const updatedCurrentApplication = await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application?.candidateID as number,newApplicationStatus,createdBy as string);
+        // console.log({updatedCurrentApplication})
+        if(!updatedCurrentApplication){
+            throw Error("Unable to update current application status of candidate")
+        }
       }
       return interview;
     } catch (error) {
@@ -117,9 +129,11 @@ class InterviewService {
     date,
     interviewLink,
     interviewers,
+    isVirtualInterview,
     createdAt,
     createdBy,
     updatedBy,
+    googleMeetEventId
   }: InterviewAttributes): Promise<any> {
     try {
       const updatedInterview: InterviewAttributes = {
@@ -133,9 +147,11 @@ class InterviewService {
         interviewID,
         interviewLink,
         interviewers,
+        isVirtualInterview,
         createdAt,
         createdBy,
         updatedBy,
+        googleMeetEventId
       };
       const response = await this.repository.updateById(interviewID, updatedInterview);
       return response;
@@ -229,11 +245,13 @@ class InterviewService {
       if(application===undefined){
         throw { statusCode: 400, message: 'Application not found' };
       }
-      const requisitionId = application?.requisitionID;
-      const interviewRounds = await this.requisitionRepository.readById(
-        requisitionId as any,
-      );
-      const totalRounds = interviewRounds?.interviewRounds?.length;
+      // const requisitionId = application?.requisitionID;
+      // const interviewRounds = await this.requisitionRepository.readById(
+      //   requisitionId as any,
+      // );
+      const interviewRounds = application?.interviewRounds;
+      const totalRounds=interviewRounds?.length;
+      // const totalRounds = interviewRounds?.interviewRounds?.length;
       if(roundNumber === totalRounds){
         if (feedbackData.feedbackStatus === 'APPROVED') {
               updatedApplicationStatus = applicationStatus.OFFER_DISCUSSION;
@@ -257,6 +275,11 @@ class InterviewService {
           updatedApplicationStatus,
           createdBy as any,
         );
+        const updatedCurrentApplication = await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID,updatedApplicationStatus,createdBy as string);
+        // console.log({updatedCurrentApplication})
+        if(!updatedCurrentApplication){
+            throw Error("Unable to update current application status of candidate")
+        }
       }
       const updateFeedbackResponse = await this.feedbackRepository.updateById(
         feedbackID,

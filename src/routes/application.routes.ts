@@ -35,6 +35,7 @@ function application() {
                 return res.error("Error in fetching requisition details", null, 'AP-RO-2', 500);
             }
             const isScreeningRequired = requisitionDetails?.isScreeningRequired ?? true;
+            const applicationStatusForCandidate =  isScreeningRequired?(applicationStatus?.SCREENING ?? "SCREENING"):applicationStatus?.SCREEN_SELECT ?? "SCREEN_SELECT";
             // && [...requisitionDetails?.hrRecruiters ?? []].includes(email) 
             if (role === roles?.HR_RECRUITER && requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.financeApprovalStatus === requisitionStatus?.APPROVED && requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED) {
                 let candidateDetails = await candidateService.getCandidateDetails(candidateID);
@@ -76,6 +77,12 @@ function application() {
                 if (response) {
                     await candidateService.updateRequisitionsOfCandidate(candidateID, requisitionID, email)
                     // console.log({updatedCandidateDetails})
+                    // console.log({candidateID,applicationStatusForCandidate,email})
+                    const updatedCurrentApplication = await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(candidateID,applicationStatusForCandidate,email);
+                    // console.log({updatedCurrentApplication})
+                    if(!updatedCurrentApplication){
+                        throw Error("Unable to update current application status of candidate")
+                    }
                 }
                 if(isScreeningRequired){
                     const hiringManagerEmail = requisitionDetails?.hiringManager as string;
@@ -138,8 +145,18 @@ function application() {
                         return res.error("Error in updating application", null, 'AP-RO-11', 500);
                     if (updatedApplicationStatus && status === applicationStatus.SCREEN_REJECT) {
                         await candidateService.updateRequisitionStatusOfCandidateAsPending(application.candidateID, email);
+                        await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID,applicationStatus.SCREEN_REJECT,email)
                     }
-                    res.success("Updated successfully", null, 200);
+                    // console.log({candidateID:application.candidateID})
+                    if(status === applicationStatus.SCREEN_SELECT){
+                        const updatedCurrentApplication = await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID,status,email);
+                        // console.log({updatedCurrentApplication})
+                        if(!updatedCurrentApplication){
+                            throw Error("Unable to update current application status of candidate")
+                        }
+                    }
+
+                    return res.success("Updated successfully", null, 200);
                 } else {
                     return res.error("Invalid Status", null, 'AP-RO-12', 400);
                 }
@@ -165,7 +182,14 @@ function application() {
 
                         if (!updateOtherApplicantStatus) return res.error('Unable to cancel the remaining applicant', null, 'AR-OS-4', 500);
 
+                        
+                        
+                        
                     }
+                    const updateCurrentApplicationStatusOfCandidate= await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID,status,email)
+                    if (!updateCurrentApplicationStatusOfCandidate) return res.error('Unable to update the current application status of candidate', null, 'AR-OS-5', 500);
+
+
                     res.success("Updated successfully", updatedApplication, 200);
 
                 }
@@ -188,6 +212,9 @@ function application() {
                             }
                         }
                     }
+                    const updateCurrentApplicationStatusOfCandidate= await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID,status,email)
+                    // console.log(updateCurrentApplicationStatusOfCandidate)
+                    if (!updateCurrentApplicationStatusOfCandidate) return res.error('Unable to update the current application status of candidate', null, 'AR-OS-5', 500);
                     res.success("Updated successfully", null, 200);
 
                 }
@@ -198,6 +225,11 @@ function application() {
                 if (status === applicationStatus.OFFERED && application?.applicationStatus === applicationStatus.OFFER_DISCUSSION) {
                     const updatedApplication = await applicationService.updateApplication(applicationID, status, email);
                     if (!updatedApplication) return res.error("Error in updating Application", null, 'AP-RO-16', 500);
+                    const updatedCurrentApplication = await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID,status,email);
+                    // console.log({updatedCurrentApplication})
+                    if(!updatedCurrentApplication){
+                        throw Error("Unable to update current application status of candidate")
+                    }
                     res.success("Updated successfully", null, 200);
                 }
                 return res.error("Invalid status for current state", null, 'AP-RO-17', 400);
@@ -345,6 +377,8 @@ function application() {
                         interviewEndTime: interview.interviewEndTime,
                         date: interview.date,
                         interviewLink: interview.interviewLink,
+                        isVirtualInterview: interview?.isVirtualInterview ?? true,
+                        eventID: interview?.googleMeetEventId ?? null,
                         interviewers: interview.interviewers,
                         createdBy: interview.createdBy,
                         updatedBy: interview.updatedBy,
@@ -401,6 +435,27 @@ function application() {
             }
         } catch (error) {
             next(error);
+        }
+    })
+    router.patch('/newInterviewRound', async (req: Request, res: Response, next: NextFunction)=> {
+        try {
+            const { role, email } = (req as any)?.user ?? { role: "", email: "" };
+            if( role !== roles.HR_RECRUITER) {
+                return res.error('Unauthorized to access this feature', null, 'AR-OS-1', 401)
+            }
+            const applicationID: string = req?.body.applicationID ?? '';
+            const newInterviewRoundName: string = req?.body.newInterviewRoundName ?? '';
+            const application = await applicationService.readApplication(applicationID);
+            if(!application) {
+                return res.error("Unable to read application", null, 'AP-RO-19', 500);
+            }
+            const response = await applicationService.updateInterviewRounds(applicationID, newInterviewRoundName, email);
+            if(response){
+                return res.success('Succesfully Updated the interview rounds for Application', response, 200);
+            }
+            
+        } catch (error) {
+            next(error)
         }
     })
     return router;
