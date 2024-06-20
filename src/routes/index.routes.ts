@@ -29,7 +29,7 @@ export function useRoutes(app: Application, initialPath: string = '/') {
   app.use(`${initialPath}/interviews`, interviewsRoute());
   app.use(`${initialPath}/interview/feedback`, feedbackRoute());
   app.use(`${initialPath}/reports`, auth, reportRoute());
-  
+
   app.use(`${initialPath}/candidates`, candidatesRoute());
   app.use(`${initialPath}/master`, masterRoutes());
   app.use(`${initialPath}/admin`, adminRoutes());
@@ -47,7 +47,7 @@ export function useRoutes(app: Application, initialPath: string = '/') {
       res.redirect(`${initialPath}/api-docs`);
     } else {
       res.status(404).send('404 Page Not Found');
-    } 
+    }
   });
 
 }
