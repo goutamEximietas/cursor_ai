@@ -451,7 +451,7 @@ function application() {
             }
             const response = await applicationService.updateInterviewRounds(applicationID, newInterviewRoundName, email);
             if(response){
-                return res.success('Succesfully Updated the interview rounds for Application', response, 200);
+                return res.success('Successfully Updated the interview rounds for Application', response, 200);
             }
             
         } catch (error) {

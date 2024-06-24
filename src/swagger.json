@@ -2756,7 +2756,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
       }
     },
     "/candidates": {
@@ -4684,6 +4689,176 @@
                 "example": {
                   "success": false,
                   "message": "Applications for requisitionID not found"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/support/createPresignedURL": {
+      "get": {
+        "tags": ["support"],
+        "summary": "To get the presigned url",
+        "description": "To get the presigned url and key",
+        "responses": {
+          "200": {
+            "description": "send the presigned URL",
+            "content": {
+              "application/form-data": {
+                "schema": {
+                  "example": {
+                    "success": true,
+                    "message": "Successfully created presigned url",
+                    "data": {
+                      "preSignedUrl": "URL to upload the file",
+                      "Key": "some key to the file"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "some err",
+                  "stack": "Error: some err\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\support.routes.ts:14:15\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:149:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:119:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at trim_prefix (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:328:13)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:286:9\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at auth (C:\\Projects\\xceedhire-backend\\src\\routes\\middleware\\auth.middleware.ts:23:9)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },
+    "/support": {
+      "post": {
+        "tags": ["support"],
+        "summary": "to create a support ticket",
+        "description": "",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "supportFileKey": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string",
+                          "example": "support/fcafaf3-c83d-4d43-8eda-abc31ba3675-1718723637310"
+                        },
+                        "type": {
+                          "type": "string",
+                          "example": "image/jpeg"
+                        },
+                        "fileName": {
+                          "type": "string",
+                          "example": "xyz.jpeg"
+                        }
+                      }
+                    }
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "some message"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Feedback fetched Successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Support was created",
+                  "data": {
+                    "createdAt": "2024-06-20T12:11:45.135Z",
+                    "updatedAt": "2024-06-20T12:11:45.136Z",
+                    "isTicketClosed": false,
+                    "supportID": 1,
+                    "supportFileKey": [
+                      {
+                        "key": "support/fcafaf3-c83d-4d43-8eda-abc31ba3675-1718723637310",
+                        "type": "image/jpeg",
+                        "fileName": "xyz.jpeg"
+                      }
+                    ],
+                    "message": "some message",
+                    "createdBy": "debasis.das@eximietas.design",
+                    "updatedBy": "debasis.das@eximietas.design"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. Invalid or missing information in the request body.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "The request body is invalid or missing required fields",
+                  "data": ["\"supportFileKey\" is required"],
+                  "code": "SU_PO_1"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "success": false,
+                      "message": "Unauthorized - Token not provided",
+                      "code": "AM-A-1"
+                    }
+                  },
+                  "tokenExpired": {
+                    "value": {
+                      "success": false,
+                      "message": "Invalid Token",
+                      "code": "AM-A-2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "message": "some err",
+                  "stack": "Error: some err\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\support.routes.ts:14:15\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:149:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:119:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at trim_prefix (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:328:13)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:286:9\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at auth (C:\\Projects\\xceedhire-backend\\src\\routes\\middleware\\auth.middleware.ts:23:9)"
                 }
               }
             }

@@ -16,6 +16,7 @@ import adminRoutes from './admin.routes';
 require('dotenv').config();
 import * as swaggerDocument from '../swagger.json';
 import swaggerUi from 'swagger-ui-express';
+import supportRoutes from './support.routes';
 
 
 export function useRoutes(app: Application, initialPath: string = '/') {
@@ -31,8 +32,9 @@ export function useRoutes(app: Application, initialPath: string = '/') {
   app.use(`${initialPath}/reports`, auth, reportRoute());
 
   app.use(`${initialPath}/candidates`, candidatesRoute());
-  app.use(`${initialPath}/master`, masterRoutes());
-  app.use(`${initialPath}/admin`, adminRoutes());
+  app.use(`${initialPath}/master`, masterRoutes()); 
+  app.use(`${initialPath}/support`,auth, supportRoutes()); 
+
 
   // Swagger documentation route
   app.use(
