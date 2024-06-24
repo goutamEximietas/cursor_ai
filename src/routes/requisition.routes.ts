@@ -400,7 +400,7 @@ function requisition() {
         const role = user?.role ?? '';
         const requisitionID: string = req?.body?.requisitionID ?? '';
         if (role !== roles.PANELIST) {
-          const { error, value } = requisitionSchemaUpdate.validate(req?.body); //joi validations for userInput
+          const { error, value } = requisitionSchemaUpdate.validate(req?.body, { allowUnknown: true }); //joi validations for userInput
           if (error) {
             const errorData = error.details.map((detail) => detail.message);
             await transaction.rollback(); // Rollback the transaction if there is an error
