@@ -75,12 +75,25 @@ function masterRoutes() {
 
     router.get('/jobDetails', async (req: Request, res: Response) => {
         try {
-            const jobDetails = await JobDetails.findAll();
-            res.status(200).json({
-                success: true,
-                message: "Job Details fetched successfully",
-                jobDetails
-            });
+            const {searchQuery} = req?.query??{searchQuery:""};
+            if(searchQuery){
+                const response =  await JobDetails.findAll({where:{
+                    designation: { [Op.iLike]: `%${searchQuery}%` },
+                  }});
+                res.status(200).json({
+                    success: true,
+                    message: "Job Details fetched successfully",
+                    jobDetails:response
+                });
+            }
+            else{
+                const jobDetails = await JobDetails.findAll();
+                res.status(200).json({
+                    success: true,
+                    message: "Job Details fetched successfully",
+                    jobDetails
+                });
+        }
         } catch (error) {
             res.status(500).json({ error: 'Internal Server Error' });
         }
@@ -88,13 +101,28 @@ function masterRoutes() {
 
     router.get('/businessUnits', async (req: Request, res: Response) => {
         try {
-            const businessUnits = await BusinessUnit.findAll() as IBusinessUnit[];
-            const businessUnitData = businessUnits.map((businessUnitIndex) => businessUnitIndex.businessUnit);
-            res.status(200).json({
-                success: true,
-                message: "Business Units fetched successfully",
-                data: businessUnitData
-            });
+            const {searchQuery} = req?.query??{searchQuery:""};
+            if(searchQuery){
+                const response =  await BusinessUnit.findAll({where:{
+                    businessUnit: { [Op.iLike]: `%${searchQuery}%` },
+                  }});
+                  const businessUnitData = response.map((businessUnitIndex:any) => businessUnitIndex.businessUnit);
+
+                res.status(200).json({
+                    success: true,
+                    message: "Business Units fetched successfully",
+                    data: businessUnitData
+                });
+            }
+            else{
+                const businessUnits = await BusinessUnit.findAll() as IBusinessUnit[];
+                const businessUnitData = businessUnits.map((businessUnitIndex) => businessUnitIndex.businessUnit);
+                res.status(200).json({
+                    success: true,
+                    message: "Business Units fetched successfully",
+                    data: businessUnitData
+                });
+            }
         } catch (error) {
             res.status(500).json({ error: 'Internal Server Error' });
         }
@@ -102,13 +130,28 @@ function masterRoutes() {
 
     router.get('/locations', async (req: Request, res: Response) => {
         try {
-            const locations = await Location.findAll() as unknown as ILocation[];
-            const locationData = locations.map((locationIndex) => locationIndex.location);
-            return res.status(200).json({
-                success: true,
-                message: "Locations fetched successfully",
-                data: locationData
-            });
+            const {searchQuery} = req?.query??{searchQuery:""};
+            if(searchQuery){
+                const response =  await Location.findAll({where:{
+                    location: { [Op.iLike]: `%${searchQuery}%` },
+                  }});
+                  const locationData = response.map((locationIndex:any) => locationIndex.location);
+
+                  return res.status(200).json({
+                    success: true,
+                    message: "Locations fetched successfully",
+                    data: locationData
+                });
+            }
+            else{
+                const locations = await Location.findAll() as unknown as ILocation[];
+                const locationData = locations.map((locationIndex) => locationIndex.location);
+                return res.status(200).json({
+                    success: true,
+                    message: "Locations fetched successfully",
+                    data: locationData
+                });
+            }
         } catch (error) {
             res.status(500).json({ error: 'Internal Server Error' });
         }
@@ -146,29 +189,55 @@ function masterRoutes() {
     });
 
     router.get('/users/:role', async (req: Request, res: Response) => { //get user email and name for a given role
-        const role: string = req?.params?.role ?? "";
-        try {
-            const users = await User.findAll({
-                where: {
-                    role: role
-                },
-                attributes: ['name', 'email']
-            });
-
-            if (users.length === 0) {
+        try{
+            const role: string = req?.params?.role ?? "";
+            const {searchQuery} = req?.query??{searchQuery:""};
+            if(searchQuery){
+                const response =  await User.findAll({
+                    where: {
+                        [Op.and]: [
+                            { role: role },
+                            { email: {
+                                [Op.iLike]: `%${searchQuery}%`
+                                }
+                            },
+                        ]
+                    },
+                    attributes: ['name', 'email']
+                });
+                // console.log({response})
                 return res.status(200).json({
                     success: true,
-                    message: "No users found with the specified role",
-                    data: []
+                    message: "Users fetched successfully",
+                    data: response
+                });
+
+            }
+            else{
+
+                const users = await User.findAll({
+                    where: {
+                        role: role
+                    },
+                    attributes: ['name', 'email']
+                });
+
+                if (users.length === 0) {
+                    return res.status(200).json({
+                        success: true,
+                        message: "No users found with the specified role",
+                        data: []
+                    });
+                }
+
+                return res.status(200).json({
+                    success: true,
+                    message: "Users fetched successfully",
+                    data: users
                 });
             }
-
-            return res.status(200).json({
-                success: true,
-                message: "Users fetched successfully",
-                data: users
-            });
         } catch (error) {
+            console.log({error})
             res.status(500).json({ error: 'Internal Server Error' });
         }
     });
@@ -185,8 +254,17 @@ function masterRoutes() {
 
     router.get('/clientDetails', auth, async (req: Request, res: Response, next: NextFunction) => { //to get all the clients and projects
         try {
-            const clientDetails = await clientService.getAllClientsAndProjects();
-            return res.success("Client details fetched successfully", clientDetails)
+            const {searchQuery} = req?.query??{searchQuery:""};
+            if(searchQuery){
+                const response = await clientService.getAllClientsAndProjectsWithSearchQuery(searchQuery as string)
+
+                return res.success("Client details fetched successfully", response)
+
+            }
+            else{
+                const clientDetails = await clientService.getAllClientsAndProjects();
+                return res.success("Client details fetched successfully", clientDetails)
+            }
         } catch (error) {
             next(error)
         }
