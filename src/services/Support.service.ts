@@ -2,7 +2,7 @@ import { getSupportEmailTemplate } from "../utils/mailTemplates";
 import { envConfiguration } from "../configs/env.config";
 import { ISupportAttributes } from "../database/models/support";
 import SupportRepository from "../database/repositories/Support.repository";
-import { sendEmail, sendEmailWithAttachments } from "../utils/sendMail.utils";
+import { sendEmailWithAttachments } from "../utils/sendMail.utils";
 
 class SupportService {
     private repository: SupportRepository = new SupportRepository();
@@ -13,10 +13,12 @@ class SupportService {
 
         const supportEmail = envConfiguration.SUPPORT_EMAIL??"";
         if(response){
-            const data=response?.supportFileKey??[];
-            const emailSubject=`XceedHire-Support Ticket-#${response?.supportID??""}`;
-            const emailBody = getSupportEmailTemplate(response);
-            sendEmailWithAttachments(supportEmail,emailSubject,emailBody,data as any[])
+            if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+                const data=response?.supportFileKey??[];
+                const emailSubject=`XceedHire-Support Ticket-#${response?.supportID??""}`;
+                const emailBody = getSupportEmailTemplate(response);
+                sendEmailWithAttachments(supportEmail,emailSubject,emailBody,data as any[])
+            }
         }
 
         return response;

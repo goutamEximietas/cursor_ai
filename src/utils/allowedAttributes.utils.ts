@@ -25,6 +25,7 @@ export const safeFetchAllowedAttributesForRequisition={
     client: "client",
     project: "project",
     isScreeningRequired: "isScreeningRequired",
+    tags:"tags",
     createdBy: "createdBy",
     updatedBy: "updatedBy",
     createdAt: "createdAt",

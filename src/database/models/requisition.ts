@@ -32,6 +32,7 @@ interface RequisitionAttributes {
   client:string;
   project:string;
   isScreeningRequired:boolean;
+  tags:string;
 }
 
 module.exports = (sequelize: Sequelize, DataTypes:any) => {
@@ -173,6 +174,10 @@ module.exports = (sequelize: Sequelize, DataTypes:any) => {
         type: DataTypes.BOOLEAN,
         allowNull: false,
         defaultValue: true,
+      },
+      tags:{
+        type: DataTypes.ARRAY(DataTypes.STRING),
+        allowNull: true,
       },
       createdBy: {
         type: DataTypes.STRING,

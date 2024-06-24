@@ -13,6 +13,7 @@ import ClientService from '../services/Client.service';
 import SkillService from '../services/Skill.service';
 import { Op } from 'sequelize';
 import { skillSchema } from '../validations/skills.validations';
+import TagService from '../services/Tags.service';
 
 
 function masterRoutes() {
@@ -20,7 +21,9 @@ function masterRoutes() {
     const userService = new UserService();
     const clientService = new ClientService();
     const skillService = new SkillService();
-    router.get('/skills', async (req: Request, res: Response, next: NextFunction) => {
+   
+    const tagService = new TagService();
+    router.get('/skills', async (req: Request, res: Response,next:NextFunction) => {
         try {
             const {searchQuery} = req?.query??{searchQuery:""};
             if(searchQuery){
@@ -188,6 +191,23 @@ function masterRoutes() {
             next(error)
         }
     })
+
+    router.get('/tags',auth,async (req: Request, res: Response, next: NextFunction) => {
+          //to get all the tags
+          try {
+            const { searchQuery } = req?.query ?? { searchQuery: '' };
+            if (searchQuery) {
+                const allTags = await tagService.readAllTagsWithSearchQuery(searchQuery as string);
+                return res.success('Tags fetched Successfully', allTags);
+            } else {
+              const allTags = await tagService.readAllTags();
+              return res.success('Tags fetched Successfully', allTags);
+            }
+          } catch (error) {
+            next(error);
+          }
+        },
+      );
 
     return router;
 

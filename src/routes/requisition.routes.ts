@@ -18,14 +18,17 @@ import { envConfiguration } from '../configs/env.config';
 import ClientService from '../services/Client.service';
 import { IClients } from '../database/models/client';
 import UserService from '../services/User.service';
-const { sequelize } = require('../../models/index');
+import TagService from '../services/Tags.service';
+
+const { sequelize } =require('../../models/index');
 
 function requisition() {
   const router = Router();
   const service = new RequisitionService();
   const applicationService = new ApplicationService();
-  const clientService = new ClientService();
-  const userService = new UserService();
+  const clientService =new ClientService();
+  const userService=new UserService();
+  const tagService = new TagService();
 
   router.get(
     '/createPresignedURL',
@@ -198,7 +201,7 @@ function requisition() {
         designation: "",
         isScreeningRequired:true
       };
-      let { hiringManager, client, project } = value ?? { hiringManager: '', client: "", project: "" };
+      let { hiringManager,client,project,tags } = value ?? { hiringManager: '', client:"",project:"",tags:null };
 
       const buDetails = await service.getEmailAndNameOfBU(businessUnit);
       const { email: buEmail } = buDetails as UserAttributes;
@@ -220,8 +223,11 @@ function requisition() {
       project = project.toLowerCase();
       //to get all the clients from the clients table
       // console.log({client,project})
+      // console.log({tags})
+      if(Array.isArray(tags))
+        tags = tags.map((tag:any)=>tag.toLowerCase());
 
-
+      //console.log({tags})
       const requisitionObject: Partial<IRequisition> = {
         jobDescriptionFileKey,
         hiringManager,
@@ -245,6 +251,7 @@ function requisition() {
         client,
         project,
         isScreeningRequired,
+        tags:!tags?[]:tags,
       };
 
       if (role === roles.BU_OWNER && buEmail === email) {
@@ -289,7 +296,20 @@ function requisition() {
         }
       }
 
-      const response: IRequisition = await service.create(requisitionObject, transaction);
+      if(tags){
+        let allTags:any = await tagService.readAllTags();
+        // console.log(allTags)
+        // console.log({tagsInput:tags})
+        allTags = new Set(allTags)
+        for (const tag of tags) {
+          if (!allTags.has(tag)) {
+            // Add the tag to the Tags table
+            await tagService.createOne(tag, transaction);
+          }
+        }
+      }
+      
+      const response: IRequisition = await service.create(requisitionObject,transaction);
 
       // send Mail to the HR,BU,Finance
       const HiringManagerDetails = await service.getDetailsOfHiringManager(hiringManager);
@@ -331,6 +351,7 @@ function requisition() {
         201,
       );
     } catch (err: any) {
+      console.log({err})
       await transaction.rollback(); // Rollback the transaction if there is an error
       next(err);
     }
@@ -425,11 +446,18 @@ function requisition() {
             isScreeningRequired:true,
           };
 
-          let { client, project, title, } = value ?? { client: "", project: "", title: "" };
+          let { client, project, title,tags } = value ?? { client: "", project: "", title: "", tags:null };
 
           client = client.toLowerCase();
           project = project.toLowerCase();
           // console.log({client,project})
+          // tags = tags.map((tag:any)=>tag.toLowerCase())
+          //console.log({tags})
+          if(Array.isArray(tags))
+            tags = tags.map((tag:any)=>tag.toLowerCase());
+
+          //console.log({tags})
+
           if (!title) {
             title = designation ?? ''
           }
@@ -439,14 +467,11 @@ function requisition() {
             if (!projects.includes(project)) {
               await clientService.addProjectToExistingClient(client, project, transaction);
             }
-
-          } else {
-            const clientInput: IClients = { client, projects: [project] };
-            // console.log({clientInput})
-            await clientService.create(clientInput, transaction);
-          }
-
-
+            }else{
+              const clientInput:IClients={client,projects:[project]};
+              // console.log({clientInput})
+              await clientService.create(clientInput,transaction);
+            }
           const requisitionObject = {
             jobDescriptionFileKey,
             band,
@@ -467,6 +492,7 @@ function requisition() {
             client,
             project,
             isScreeningRequired,
+            tags:!tags?[]:tags,
           };
           if (role === roles.HIRING_MANAGER)
             requisitionObject.hiringManager = email
@@ -480,6 +506,19 @@ function requisition() {
             if (!emailsOfAllUsers.has(panelist)) {
               // Add the panelist to the user table
               await userService.addPanelistFromRequisition(panelist, transaction);
+            }
+          }
+              
+          if(tags){
+            let allTags:any = await tagService.readAllTags();
+            // console.log(allTags)
+            // console.log({tagsInput:tags})
+            allTags = new Set(allTags)
+            for (const tag of tags) {
+              if (!allTags.has(tag)) {
+                // Add the tag to the Tags table
+                await tagService.createOne(tag, transaction);
+              }
             }
           }
 

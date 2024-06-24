@@ -99,7 +99,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         ...where,
       },
       attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition),
-      order: [['createdAt', 'ASC']],
+      order: [['requisitionID', 'DESC']],
     });
   }
   async findAllWithoutPagination(where: any, attributes: Array<string> | null) {
@@ -108,7 +108,8 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: {
         ...where,
       },
-      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition)
+      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition),
+      order: [['requisitionID', 'DESC']],
     });
   }
   async getRequisitionsByName(where: any, attributes: Array<string> | null) {

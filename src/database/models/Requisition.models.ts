@@ -50,6 +50,7 @@ export interface IRequisition {
   client?:string;
   project?:string;
   isScreeningRequired?:boolean;
+  tags?:string;
   createdAt?: Date;
   updatedAt?: Date;
   createdBy?: string;
