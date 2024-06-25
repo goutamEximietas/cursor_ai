@@ -16,13 +16,16 @@ import { Auth } from 'googleapis';
 
 require('dotenv').config();
 
+
+const userService = new UserService();
 const clientId = envConfiguration.CLIENT_ID;
 const clientSecret = envConfiguration.CLIENT_SECRET;
 
 export const oauth2Client = new Auth.OAuth2Client(
   clientId,
   clientSecret,
-  callbackURL[process?.env?.NODE_ENV ?? ''],
+  // callbackURL[process?.env?.NODE_ENV ?? ''],
+  'http://localhost:5000/auth/google/callback'
 );
 
 passport.use(
@@ -31,8 +34,8 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      // callbackURL: "http://localhost:5000/auth/google/callback",
-      callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
+      callbackURL: "http://localhost:5000/auth/google/callback",
+      // callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
       scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
       access_type: 'offline',
       prompt: 'consent',
@@ -45,13 +48,13 @@ passport.use(
       done: (a: any, b: any) => {},
     ) => {
       try {
-
-        // console.log({ accessToken, refreshToken, profile })
-
         oauth2Client.setCredentials({
           access_token: accessToken,
           refresh_token: refreshToken,
         });
+        const userDetails = await userService.readUser(profile.email);
+        const updatedUserDetails = { ...userDetails, googleAccessToken: accessToken, googleRefreshToken: refreshToken }
+        const updatedUserResponse = await userService.updateGoogleTokenOfUser(updatedUserDetails as any);
         // oauth2Client.on('tokens', (tokens) => {
         //   if (tokens.refresh_token) {
         //     console.log(tokens.refresh_token);
@@ -97,8 +100,8 @@ function user() {
     '/auth/google/callback',
     passport.authenticate('google', {
       prompt: 'select_account',
-      // successRedirect: `http://localhost:5000/user/authentication`,
-      successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
+      successRedirect: `http://localhost:5000/user/authentication`,
+      // successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
     }),
   );

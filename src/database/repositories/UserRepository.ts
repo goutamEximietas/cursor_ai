@@ -84,6 +84,17 @@ class UserRepository implements Repository<UserAttributes, string> {
       return undefined;
     }
   }
+  async updateGoogleTokens(entity: UserAttributes): Promise<UserAttributes | undefined> {
+    const user = await User.findOne({ where: { email: entity.email } });
+    (user as any).googleAccessToken = entity.googleAccessToken;
+    (user as any).googleRefreshToken = entity.googleRefreshToken;
+    user?.save();
+    if (user) {
+      return user.toJSON() as UserAttributes;
+    } else {
+      return undefined;
+    }
+  }
   delete(entity: UserAttributes): UserAttributes {
     throw new Error('Method not implemented.');
   }
