@@ -12,11 +12,13 @@ import { UserAttributes } from 'database/models/User.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
 import { statusSchema } from 'validations/requisition.validations';
+import InterviewService from './Interview.service';
 class RequisitionService {
   private repository: RequisitionRepository = new RequisitionRepository();
   private userRepository: UserRepository = new UserRepository();
   private applicationRepository: ApplicationRepository = new ApplicationRepository();
   private candidateRepository: CandidateRepository = new CandidateRepository();
+  private interviewService = new InterviewService();
 
   public getRequisitionById(
     requisitionID: string,
@@ -636,6 +638,8 @@ class RequisitionService {
       // console.log({candidateIds})
       const res = await this.candidateRepository.updateCandidateStatusWithTransaction(candidateIds, email, transaction);
       // console.log({res})
+      const cancelInterviews = await this.interviewService.cancelInterview(requisitionID, transaction)
+      // console.log(cancelInterviews);
       return cancelledRequisition;
     } catch (error) {
       throw error;

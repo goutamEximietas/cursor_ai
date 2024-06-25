@@ -11,7 +11,7 @@ export async function createGoogleMeetEvent(
   roundNumber: number,
   designation: string,
   resumeFileKey: { key: string; type: string; name: string },
-  // feedbackLink: string,
+  feedbackLink: string,
 ) {
   const calendar = googleCalender({ version: 'v3', auth });
   const startTimeArray = startTime.split(':');
@@ -31,7 +31,7 @@ export async function createGoogleMeetEvent(
   const event = {
     summary: 'Interview Schedule',
     location: 'Online',
-    description: `You are invited to this Google Meet interview for ${designation} and the round number is ${roundNumber}.`,
+    description: `You are invited to this Google Meet interview for ${designation} and the round number is ${roundNumber}.The panelist is requested to provide feedback here ${feedbackLink}`,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -165,7 +165,7 @@ export async function googleCalenderEventForWalkInInterview(
   roundNumber: number,
   designation: string,
   resumeFileKey: { key: string; type: string; name: string },
-  // feedbackLink: string,
+  feedbackLink: string,
 ) {
   const calendar = googleCalender({ version: 'v3', auth });
   const startTimeArray = startTime.split(':');
@@ -185,7 +185,7 @@ export async function googleCalenderEventForWalkInInterview(
   const event = {
     summary: 'Interview Schedule',
     location: 'Walk-In-Interview at Eximietas Design',
-    description: `You are invited to this walkin Interview for ${designation} for the round number ${roundNumber}.`,
+    description: `You are invited to this walkin Interview for ${designation} for the round number ${roundNumber}.The panelist is requested to provide feedback here ${feedbackLink}`,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -202,6 +202,8 @@ export async function googleCalenderEventForWalkInInterview(
         mimeType: resumeFileKey.type,
       },
     ],
+    guestsCanSeeOtherGuests: false,
+    guestsCanInviteOthers: false,
   };
   try {
     const response = await calendar.events.insert({

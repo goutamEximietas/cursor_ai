@@ -122,6 +122,23 @@ class ApplicationRepository
       return undefined;
     }
   }
+  async updateStatusWithTransaction(
+    id: string,
+    status: string,
+    email: string,
+    transaction: any,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = await ApplicationModel.update(
+      { applicationStatus: status, updatedBy: email },
+      { where: { applicationID: id } },
+      transaction
+    );
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
   async readByRequisitionId(
     requisitionID: string,
     page: number,

@@ -6,6 +6,9 @@ const { Feedback } = require("../modelDefinitions")
 
 
 export class FeedbackRepository implements Repository<FeedbackAttributes,string>{
+    create(entity: FeedbackAttributes): Promise<FeedbackAttributes | undefined> {
+      throw new Error('Method not implemented.');
+    }
     update(entity: FeedbackAttributes): Promise<FeedbackAttributes | undefined> {
       throw new Error('Method not implemented.');
     }
@@ -35,10 +38,11 @@ export class FeedbackRepository implements Repository<FeedbackAttributes,string>
       return feedback as any;
     }
   
-    async create(data: any):Promise<FeedbackAttributes> {
-      const newFeedback =await Feedback.create(data);
+    async createWithTransaction(data: any, transaction: any):Promise<FeedbackAttributes> {
+      const newFeedback =await Feedback.create(data,  { transaction: transaction });
       return newFeedback as FeedbackAttributes;
     }
+
   
     async updateById(FeedbackID: any, data: any):Promise<FeedbackAttributes|undefined> {
       const feedback = await Feedback.findOne({
