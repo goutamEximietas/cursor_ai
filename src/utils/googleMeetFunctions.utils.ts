@@ -101,14 +101,16 @@ export async function rescheduleGoogleMeetEvent(
   const newEndHour = newEndTimeArray[0];
   const newEndMinute = newEndTimeArray[1];
 
-  const interviewNewStartTime: any = new Date(
+  const interviewNewStartTimeA: any = new Date(
     new Date(new Date(newDate).setHours(newStartHour)).setMinutes(
       newStartMinute,
     ),
   ).toISOString();
-  const interviewNewEndTime: any = new Date(
+  const interviewNewEndTimeA: any = new Date(
     new Date(new Date(newDate).setHours(newEndHour)).setMinutes(newEndMinute),
   ).toISOString();
+  const interviewStartTime = convertToKolkataTimestamp(interviewStartTimeA) as any;
+  const interviewEndTime = convertToKolkataTimestamp(interviewEndTimeA) as any;
 
   if (event.data.start) {
     event.data.start.dateTime = interviewNewStartTime;
