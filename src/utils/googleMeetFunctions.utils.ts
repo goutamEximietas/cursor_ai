@@ -28,6 +28,7 @@ export async function createGoogleMeetEvent(
     new Date(new Date(date).setHours(endHour)).setMinutes(endMinute),
   ).toISOString();
 
+  console.log({ interviewEndTime, interviewStartTime })
   const event = {
     summary: 'Interview Schedule',
     location: 'Online',
@@ -182,10 +183,13 @@ export async function googleCalenderEventForWalkInInterview(
     new Date(new Date(date).setHours(endHour)).setMinutes(endMinute),
   ).toISOString();
 
+  console.log({ test: 'WalkIn', interviewEndTime, interviewStartTime })
+
+
   const event = {
     summary: 'Interview Schedule',
-    location: 'Walk-In-Interview at Eximietas Design',
-    description: `You are invited to this walkin Interview for ${designation} for the round number ${roundNumber}.`,
+    // location: 'Walk-In-Interview',
+    description: `You are invited to this walk in Interview for ${designation} for the round number ${roundNumber}.`,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
