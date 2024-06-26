@@ -106,7 +106,7 @@ export function getSupportEmailTemplate(data: ISupportAttributes) {
             <td>${data?.message??""}</td>
         </tr>
         <tr>
-            <td><strong>Created by</strong></td>
+            <td><strong>Created By</strong></td>
             <td>${data?.createdBy}</td>
         </tr>
         <tr>
