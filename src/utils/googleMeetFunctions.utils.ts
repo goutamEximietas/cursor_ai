@@ -1,6 +1,7 @@
 // import { google } from 'googleapis';
 import { v4 as uuid } from 'uuid';
 import { calendar as googleCalender } from '@googleapis/calendar';
+import { convertToKolkataTimestamp } from './functions.utils';
 
 export async function createGoogleMeetEvent(
   auth: any,
@@ -21,12 +22,14 @@ export async function createGoogleMeetEvent(
   const endHour = endTimeArray[0];
   const endMinute = endTimeArray[1];
 
-  const interviewStartTime: any = new Date(
+  const interviewStartTimeA: any = new Date(
     new Date(new Date(date).setHours(startHour)).setMinutes(startMinute),
   ).toISOString();
-  const interviewEndTime: any = new Date(
+  const interviewEndTimeA: any = new Date(
     new Date(new Date(date).setHours(endHour)).setMinutes(endMinute),
   ).toISOString();
+  const interviewStartTime = convertToKolkataTimestamp(interviewStartTimeA) as any;
+  const interviewEndTime = convertToKolkataTimestamp(interviewEndTimeA) as any;
 
   console.log({ interviewEndTime, interviewStartTime })
   const event = {
@@ -35,11 +38,11 @@ export async function createGoogleMeetEvent(
     description: `You are invited to this Google Meet interview for ${designation} and the round number is ${roundNumber}.`,
     start: {
       dateTime: interviewStartTime,
-      // timeZone: 'Asia/Kolkata',
+      timeZone: 'Asia/Kolkata',
     },
     end: {
       dateTime: interviewEndTime,
-      // timeZone: 'Asia/Kolkata',
+      timeZone: 'Asia/Kolkata',
     },
     attendees: attendees,
     conferenceData: {
@@ -176,12 +179,14 @@ export async function googleCalenderEventForWalkInInterview(
   const endHour = endTimeArray[0];
   const endMinute = endTimeArray[1];
 
-  const interviewStartTime: any = new Date(
+  const interviewStartTimeA: any = new Date(
     new Date(new Date(date).setHours(startHour)).setMinutes(startMinute),
   ).toISOString();
-  const interviewEndTime: any = new Date(
+  const interviewEndTimeA: any = new Date(
     new Date(new Date(date).setHours(endHour)).setMinutes(endMinute),
   ).toISOString();
+  const interviewStartTime = convertToKolkataTimestamp(interviewStartTimeA) as any;
+  const interviewEndTime = convertToKolkataTimestamp(interviewEndTimeA) as any;
 
   console.log({ test: 'WalkIn', interviewEndTime, interviewStartTime })
 
@@ -192,11 +197,11 @@ export async function googleCalenderEventForWalkInInterview(
     description: `You are invited to this walk in Interview for ${designation} for the round number ${roundNumber}.`,
     start: {
       dateTime: interviewStartTime,
-      // timeZone: 'Asia/Kolkata',
+      timeZone: 'Asia/Kolkata',
     },
     end: {
       dateTime: interviewEndTime,
-      // timeZone: 'Asia/Kolkata',
+      timeZone: 'Asia/Kolkata',
     },
     attendees: attendees,
     attachments: [
