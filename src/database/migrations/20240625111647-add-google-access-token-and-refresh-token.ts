@@ -16,8 +16,7 @@ module.exports = {
     },
 
     down: async (queryInterface: any, Sequelize: any) => {
-        // Remove designation column
-        await queryInterface.removeColumn('Requisitions', 'googleAccessToken');
-        await queryInterface.removeColumn('Requisitions', 'googleRefreshToken');
+        await queryInterface.removeColumn('Users', 'googleAccessToken');
+        await queryInterface.removeColumn('Users', 'googleRefreshToken');
     },
 };
