@@ -1,5 +1,7 @@
+import { Op } from 'sequelize';
 import { IClients } from '../database/models/client';
 import ClientRepository from '../database/repositories/Client.repository';
+import { clientStatus } from '../utils/constants.utils';
 class ClientService {
   private repository: ClientRepository = new ClientRepository();
 
@@ -59,6 +61,14 @@ class ClientService {
       console.error('Error adding project to client:', error);
       throw error; // Rethrow the error to the caller or handle it as appropriate
     }
+  }
+  public async getAllClientsAndProjectsWithSearchQuery(searchQuery:string) {
+    //to get all the details from Clients table
+    let where = {
+      client: { [Op.iLike]: `%${searchQuery}%` },
+      clientStatus: clientStatus.ACTIVE
+    };
+    return this.repository.findAllWithSearchQuery(where);
   }
 }
 

@@ -12,9 +12,11 @@ import reportRoute from './reports.routes';
 import requisitionRoute from './requisition.routes';
 import requisitionsRoute from './requisitions.routes';
 import userRoute from './users.routes';
+import adminRoutes from './admin.routes';
 require('dotenv').config();
 import * as swaggerDocument from '../swagger.json';
 import swaggerUi from 'swagger-ui-express';
+import supportRoutes from './support.routes';
 
 
 export function useRoutes(app: Application, initialPath: string = '/') {
@@ -31,6 +33,8 @@ export function useRoutes(app: Application, initialPath: string = '/') {
 
   app.use(`${initialPath}/candidates`, candidatesRoute());
   app.use(`${initialPath}/master`, masterRoutes()); 
+  app.use(`${initialPath}/support`,auth, supportRoutes()); 
+
 
   // Swagger documentation route
   app.use(
@@ -45,7 +49,7 @@ export function useRoutes(app: Application, initialPath: string = '/') {
       res.redirect(`${initialPath}/api-docs`);
     } else {
       res.status(404).send('404 Page Not Found');
-    } 
+    }
   });
 
 }

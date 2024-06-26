@@ -7,6 +7,8 @@ interface UserAttributes {
   role?: string | null;
   isUserValid: boolean;
   token?: string | null;
+  googleAccessToken?: string | null;
+  googleRefreshToken?: string | null;
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -38,6 +40,14 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       token: {
         type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      googleAccessToken: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      googleRefreshToken: {
+        type: DataTypes.STRING,
         allowNull: true,
       },
     },

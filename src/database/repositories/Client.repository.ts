@@ -70,6 +70,15 @@ class ClientRepository implements Repository<IClients, string> {
     });
     return data;
   }
+
+  async findAllWithSearchQuery(where: any) {
+    return Client.findAll({
+      where: {
+        ...where,
+      }
+    });
+  }
+
 }
 
 export default ClientRepository;

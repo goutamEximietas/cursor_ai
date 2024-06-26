@@ -6,6 +6,8 @@ import ApplicationRepository from '../database/repositories/Application.reposito
 import { applicationStatus } from '../utils/constants.utils';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import CandidateService from './Candidate.service';
+import { cancelGoogleMeetEvent } from '../utils/googleMeetFunctions.utils';
+import { oauth2Client } from '../routes/users.routes';
 // import { feedbackStatus } from '../utils/constants.utils';
 // import RequisitionRepository from '../database/repositories/RequisitionRepository';
 
@@ -43,7 +45,7 @@ class InterviewService {
     updatedBy,
     googleMeetEventId,
     isVirtualInterview
-  }: InterviewAttributes) {
+  }: InterviewAttributes, transaction: any) {
     try {
       const newInterview: InterviewAttributes = {
         requisitionID,
@@ -94,7 +96,7 @@ class InterviewService {
       }
 
       
-      const interview = await this.repository.create(newInterview);
+      const interview = await this.repository.createWithTransaction(newInterview, transaction);
       let newApplicationStatus = '';
       if (application?.applicationStatus === applicationStatus.SCREEN_SELECT) {
         newApplicationStatus = `IIP${roundNumber}-SCHEDULED`;
@@ -102,10 +104,11 @@ class InterviewService {
         newApplicationStatus = `IIP${roundNumber}-SCHEDULED`;
       }
       if (newApplicationStatus) {
-        await this.applicationRepository.updateStatus(
+        await this.applicationRepository.updateStatusWithTransaction(
           applicationID as any,
           newApplicationStatus,
           updatedBy as any,
+          transaction
         );
         const updatedCurrentApplication = await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application?.candidateID as number,newApplicationStatus,createdBy as string);
         // console.log({updatedCurrentApplication})
@@ -134,7 +137,7 @@ class InterviewService {
     createdBy,
     updatedBy,
     googleMeetEventId
-  }: InterviewAttributes): Promise<any> {
+  }: InterviewAttributes, transaction: any): Promise<any> {
     try {
       const updatedInterview: InterviewAttributes = {
         requisitionID,
@@ -153,7 +156,7 @@ class InterviewService {
         updatedBy,
         googleMeetEventId
       };
-      const response = await this.repository.updateById(interviewID, updatedInterview);
+      const response = await this.repository.updateById(interviewID, updatedInterview, transaction);
       return response;
     } catch (error) {
       throw error;
@@ -380,6 +383,37 @@ class InterviewService {
       throw { statusCode: 400, message: 'ApplicationID not found' };
     }
   }
+  public async cancelInterview(requisitionID: any, transaction: any):Promise<any> {
+    try {
+      const allInterviews = await this.repository.getAllInterviewForrequisitionID(requisitionID, transaction);
+      if(!Array.isArray(allInterviews) || allInterviews.length === 0) {
+        throw { statusCode: 400, message: 'RequisitionID not found' };
+      }
+      for(const interview of allInterviews) {
+        const meetId = interview.googleMeetEventId;
+        const interviewID = interview.interviewID;
+        const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
+        const feedbackStatus = feedback.feedbackStatus;
+        if(feedbackStatus === 'PENDING') {
+          if(meetId) {
+            const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
+            if(!cancelMeetEvent) {
+              throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
+            }
+          }
+          const cancelInterview = await this.repository.deleteById(interviewID, transaction)
+          if(cancelInterview === 0) {
+            throw { statusCode: 400, message: 'Error while deleting Interview'}
+          }
+        }
+        
+      }
+      return true;
+    } catch (error) {
+      throw { statusCode: 400, message: 'Unable to delete Interview' };
+    }
+  }
+
 }
 
 export default InterviewService;

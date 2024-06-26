@@ -202,6 +202,8 @@ export async function googleCalenderEventForWalkInInterview(
         mimeType: resumeFileKey.type,
       },
     ],
+    guestsCanSeeOtherGuests: false,
+    guestsCanInviteOthers: false,
   };
   try {
     const response = await calendar.events.insert({

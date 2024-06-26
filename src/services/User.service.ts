@@ -15,6 +15,9 @@ class UserService {
   public updateUser(user: UserAttributes) {
     return this.repository.update(user);
   }
+  public updateGoogleTokenOfUser(user: UserAttributes) {
+    return this.repository.updateGoogleTokens(user);
+  }
   public getAllBusinessUnitDetails() {
     return this.repository.getAllBusinessUnitDetails();
   }

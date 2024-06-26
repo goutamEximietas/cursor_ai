@@ -545,3 +545,17 @@ const findDesignationByID = (requisitionDetails:any,requisitionID:number) =>{
     }
     return "--"; 
 }
+
+export function getFormattedDateForSupportMail(date: string) {
+    return new Date(date).toLocaleString(undefined, {
+        timeZone: 'Asia/Kolkata',
+        weekday: "long",
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hour12: true // Use 12-hour format
+    });
+}
