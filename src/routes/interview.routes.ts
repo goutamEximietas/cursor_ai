@@ -203,7 +203,7 @@ function interview() {
           roundNumber,
           designation,
           resume as any,
-          feedbackLink,
+          // feedbackLink,
         );
         newInterview = {
           requisitionID,
@@ -232,7 +232,7 @@ function interview() {
           roundNumber,
           designation,
           resume as any,
-          feedbackLink,
+          // feedbackLink,
         );
         const googleMeetLink = googleMeetData.hangoutLink;
         const googleMeetEventId = googleMeetData.id;
@@ -644,7 +644,7 @@ function interview() {
                   interviewRoundNumber as any,
                   designation,
                   resume as any,
-                  feedbackLink,
+                  // feedbackLink,
                 );
               meetId = recreatedEvent.id;
             } catch (error) {
@@ -682,7 +682,7 @@ function interview() {
                 interviewRoundNumber as any,
                 designation,
                 resume as any,
-                feedbackLink,
+                // feedbackLink,
               );
               meetId = recreatedEvent.id;
               newMeetLink = recreatedEvent.hangoutLink;
@@ -728,7 +728,7 @@ function interview() {
                   roundNumber,
                   designation,
                   resume as any,
-                  feedbackLink
+                  // feedbackLink
                 );
                 newMeetLink = newGoogleMeetEvent?.hangoutLink;
                 meetId = newGoogleMeetEvent?.id;
@@ -753,7 +753,7 @@ function interview() {
                     interviewRoundNumber as any,
                     designation,
                     resume as any,
-                    feedbackLink,
+                    // feedbackLink,
                   );
                 meetId = recreatedEvent.id;
               } catch (error) {

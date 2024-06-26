@@ -59,7 +59,7 @@ describe('Google Calendar API', () => {
       mockRoundNumber,
       mockDesignation,
       mockResumeFileKey,
-      mockFeedbackLink
+      // mockFeedbackLink
     );
 
     expect(result).toEqual({
@@ -138,7 +138,7 @@ describe('Google Calendar API', () => {
       mockRoundNumber,
       mockDesignation,
       mockResumeFileKey,
-      mockFeedbackLink
+      // mockFeedbackLink
     );
 
     expect(result).toEqual({
@@ -161,7 +161,7 @@ describe('Google Calendar API', () => {
         mockRoundNumber,
         mockDesignation,
         mockResumeFileKey,
-        mockFeedbackLink
+        // mockFeedbackLink
       ),
     ).rejects.toThrow('Failed to create a google meet event');
   });
@@ -217,7 +217,7 @@ describe('Google Calendar API', () => {
         mockRoundNumber,
         mockDesignation,
         mockResumeFileKey,
-        mockFeedbackLink
+        // mockFeedbackLink
       ),
     ).rejects.toThrow('Failed to to create a walkin calendar event');
   });
