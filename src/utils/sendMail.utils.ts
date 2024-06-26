@@ -1,8 +1,9 @@
 import { UserAttributes } from 'database/models/User.models';
-import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
+import { SESClient, SendEmailCommand, SendRawEmailCommand } from '@aws-sdk/client-ses';
 import { IRequisition } from 'database/models/Requisition.models';
 import logger from '../logger';
 import { getEmailBodyAndSubject } from './functions.utils';
+import { getS3DocumentURL } from './aws.utils';
 
 require('dotenv').config();
 
@@ -76,4 +77,89 @@ export const sendEmails = (
         logger.info(`Error sending email to ${email}:`, error);
       });
   });
+};
+
+export const sendEmailWithAttachments = async (
+  supportEmail: string,
+  emailSubject: string,
+  emailBody: string,
+  attachments: any[],
+) => {
+  try {
+    let mailAttachments = [];
+
+    for (const attachment of attachments) {
+      const presignedUrlLink = await getS3DocumentURL({
+        Key: attachment.key,
+        Expires: 24 * 60 * 60 * 7,
+      });
+
+      if (!presignedUrlLink.success) {
+        throw new Error('Unable to get the presigned URL link.');
+      }
+
+      const response = await fetch(presignedUrlLink.data as string);
+      const arrayBuffer = await response.arrayBuffer();
+      const base64Data = Buffer.from(arrayBuffer).toString('base64');
+
+      mailAttachments.push({
+        filename: attachment.fileName,
+        content: base64Data,
+        encoding: 'base64',
+      });
+    }
+
+    const boundary = `----=_Part_${new Date().getTime()}`;
+    const attachmentParts = mailAttachments
+      .map(
+        (attachment) => `
+--${boundary}
+Content-Type: application/octet-stream; name="${attachment.filename}"
+Content-Description: ${attachment.filename}
+Content-Disposition: attachment; filename="${attachment.filename}"; size=${Buffer.byteLength(attachment.content)}
+Content-Transfer-Encoding: base64
+
+${attachment.content}
+`,
+      )
+      .join('\n');
+
+    const emailBodyWithAttachments = `
+--${boundary}
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: 7bit
+
+${emailBody}
+${attachmentParts}
+--${boundary}--
+    `;
+
+    const rawEmailParams = {
+      Source: process.env.SOURCEEMAIL ?? 'careers@eximietas.design',
+      Destinations: [supportEmail],
+      RawMessage: {
+        Data: Buffer.from(
+          `From: ${process.env.SOURCEEMAIL ?? 'careers@eximietas.design'}
+To: ${supportEmail}
+Subject: ${emailSubject}
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="${boundary}"
+
+${emailBodyWithAttachments}`,
+        ),
+      },
+    };
+
+    const command = new SendRawEmailCommand(rawEmailParams);
+    const response = await AWS_SES.send(command);
+
+    logger.info(
+      'Email with attachments sent successfully. Response:',
+      response,
+    );
+    return response;
+  } catch (err) {
+    logger.error('Error sending email with attachments: ', err);
+    throw err;
+  }
 };

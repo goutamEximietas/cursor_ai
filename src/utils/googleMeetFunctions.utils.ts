@@ -1,6 +1,7 @@
 // import { google } from 'googleapis';
 import { v4 as uuid } from 'uuid';
 import { calendar as googleCalender } from '@googleapis/calendar';
+import { convertToKolkataTimestamp } from './functions.utils';
 
 export async function createGoogleMeetEvent(
   auth: any,
@@ -21,13 +22,16 @@ export async function createGoogleMeetEvent(
   const endHour = endTimeArray[0];
   const endMinute = endTimeArray[1];
 
-  const interviewStartTime: any = new Date(
+  const interviewStartTimeA: any = new Date(
     new Date(new Date(date).setHours(startHour)).setMinutes(startMinute),
   ).toISOString();
-  const interviewEndTime: any = new Date(
+  const interviewEndTimeA: any = new Date(
     new Date(new Date(date).setHours(endHour)).setMinutes(endMinute),
   ).toISOString();
+  const interviewStartTime = convertToKolkataTimestamp(interviewStartTimeA) as any;
+  const interviewEndTime = convertToKolkataTimestamp(interviewEndTimeA) as any;
 
+  console.log({ interviewEndTime, interviewStartTime })
   const event = {
     summary: 'Interview Schedule',
     location: 'Online',
@@ -97,14 +101,16 @@ export async function rescheduleGoogleMeetEvent(
   const newEndHour = newEndTimeArray[0];
   const newEndMinute = newEndTimeArray[1];
 
-  const interviewNewStartTime: any = new Date(
+  const interviewNewStartTimeA: any = new Date(
     new Date(new Date(newDate).setHours(newStartHour)).setMinutes(
       newStartMinute,
     ),
   ).toISOString();
-  const interviewNewEndTime: any = new Date(
+  const interviewNewEndTimeA: any = new Date(
     new Date(new Date(newDate).setHours(newEndHour)).setMinutes(newEndMinute),
   ).toISOString();
+  const interviewNewStartTime = convertToKolkataTimestamp(interviewNewStartTimeA) as any;
+  const interviewNewEndTime = convertToKolkataTimestamp(interviewNewEndTimeA) as any;
 
   if (event.data.start) {
     event.data.start.dateTime = interviewNewStartTime;
@@ -175,17 +181,22 @@ export async function googleCalenderEventForWalkInInterview(
   const endHour = endTimeArray[0];
   const endMinute = endTimeArray[1];
 
-  const interviewStartTime: any = new Date(
+  const interviewStartTimeA: any = new Date(
     new Date(new Date(date).setHours(startHour)).setMinutes(startMinute),
   ).toISOString();
-  const interviewEndTime: any = new Date(
+  const interviewEndTimeA: any = new Date(
     new Date(new Date(date).setHours(endHour)).setMinutes(endMinute),
   ).toISOString();
+  const interviewStartTime = convertToKolkataTimestamp(interviewStartTimeA) as any;
+  const interviewEndTime = convertToKolkataTimestamp(interviewEndTimeA) as any;
+
+  console.log({ test: 'WalkIn', interviewEndTime, interviewStartTime })
+
 
   const event = {
     summary: 'Interview Schedule',
-    location: 'Walk-In-Interview at Eximietas Design',
-    description: `You are invited to this walkin Interview for ${designation} for the round number ${roundNumber}.`,
+    // location: 'Walk-In-Interview',
+    description: `You are invited to this walk in Interview for ${designation} for the round number ${roundNumber}.`,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -202,6 +213,8 @@ export async function googleCalenderEventForWalkInInterview(
         mimeType: resumeFileKey.type,
       },
     ],
+    guestsCanSeeOtherGuests: false,
+    guestsCanInviteOthers: false,
   };
   try {
     const response = await calendar.events.insert({

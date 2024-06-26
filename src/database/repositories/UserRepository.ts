@@ -8,6 +8,8 @@ const { User } = require("../modelDefinitions")
 const { BusinessUnit } = require("../modelDefinitions")
 
 import Repository from '../repository';
+import { datacatalog } from 'googleapis/build/src/apis/datacatalog';
+import { IBusinessUnit } from '../models/BusinessUnit.models';
 
 class UserRepository implements Repository<UserAttributes, string> {
   read(): Promise<UserAttributes[] | undefined> {
@@ -82,6 +84,17 @@ class UserRepository implements Repository<UserAttributes, string> {
       return undefined;
     }
   }
+  async updateGoogleTokens(entity: UserAttributes): Promise<UserAttributes | undefined> {
+    const user = await User.findOne({ where: { email: entity.email } });
+    (user as any).googleAccessToken = entity.googleAccessToken;
+    (user as any).googleRefreshToken = entity.googleRefreshToken;
+    user?.save();
+    if (user) {
+      return user.toJSON() as UserAttributes;
+    } else {
+      return undefined;
+    }
+  }
   delete(entity: UserAttributes): UserAttributes {
     throw new Error('Method not implemented.');
   }
@@ -125,6 +138,24 @@ class UserRepository implements Repository<UserAttributes, string> {
       return userDetails.toJSON() as any;
     } else {
       throw { statusCode: 500, message: "Unable to create user" }
+    }
+  }
+  async createNewUser(entity: UserAttributes): Promise<UserAttributes | undefined> {
+    
+    const userDetails = await User.create(entity);
+    if (userDetails) {
+      return userDetails.toJSON() as any;
+    } else {
+      return undefined;
+    }
+  }
+
+  async createNewBusinessUnit(entity: IBusinessUnit): Promise<IBusinessUnit | undefined>{
+    const buDetails = await BusinessUnit.create(entity);
+    if(buDetails) {
+      return buDetails 
+    }else {
+      return undefined
     }
   }
 }

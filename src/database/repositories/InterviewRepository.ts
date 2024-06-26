@@ -11,6 +11,9 @@ const { Interview, Feedback } = require("../modelDefinitions")
 export class InteviewRepository
   implements Repository<InterviewAttributes, string>
 {
+  create(entity: InterviewAttributes): Promise<InterviewAttributes | undefined> {
+    throw new Error('Method not implemented.');
+  }
   async update(
     entity: InterviewAttributes,
   ): Promise<InterviewAttributes> {
@@ -50,28 +53,38 @@ export class InteviewRepository
     return interviews as any;
   }
 
-  async create(data: any): Promise<InterviewAttributes> {
-    const newFeedback = await Interview.create(data);
-    return newFeedback as InterviewAttributes;
+  async createWithTransaction(data: any, transaction: any): Promise<InterviewAttributes> {
+    const newInterview = await Interview.create(data, { transaction: transaction });
+    return newInterview as InterviewAttributes;
   }
 
-  async updateById(InterviewID: any, data: any): Promise<InterviewAttributes> {
+
+  async updateById(InterviewID: any, data: any, transaction: any): Promise<InterviewAttributes> {
     const interview = await Interview.findOne({
       where: {
         interviewID: InterviewID,
       },
+      
+        transaction
     });
-
-    Object.assign(interview ?? {}, data);
-    const updatedInterview = await interview?.save();
-    return updatedInterview as InterviewAttributes;
+    if(interview) {
+      Object.assign(interview ?? {}, data);
+      const updatedInterview = await interview?.save({transaction: transaction});
+      return updatedInterview as InterviewAttributes;
+    } else {
+      throw new Error('Interview not found');
+    }
+    
   }
-
-  async deleteById(InterviewID: any) {
-    return Interview.destroy({
-      where: { InterviewID },
-    });
-  }
+  
+async deleteById(InterviewID: any, transaction: any):Promise<any> {
+  const affectedRows =await Interview.destroy({
+    where: { interviewID: InterviewID },
+    transaction
+  });
+  
+  return affectedRows
+}
 
   async findByApplicationID(
     applicationID: string,
@@ -170,6 +183,19 @@ export class InteviewRepository
       return feedbackDetails as any;
     }else{
       return undefined;
+    }
+  }
+  async getAllInterviewForrequisitionID(requisitionID: number, transaction: any):Promise<InterviewAttributes[] | undefined> {
+    const allInterviews = Interview.findAll({
+      where: {
+        requisitionID: requisitionID
+      },
+      transaction
+    })
+    if(allInterviews) {
+      return allInterviews as any;
+    } else {
+      return undefined
     }
   }
 }  

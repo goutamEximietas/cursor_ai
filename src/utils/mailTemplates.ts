@@ -1,6 +1,7 @@
+import { ISupportAttributes } from "database/models/support";
 import { envConfiguration } from "../configs/env.config";
 import { frontendURL, roles } from "./constants.utils";
-import { getFormattedDateForMail } from "./functions.utils";
+import { getFormattedDateForMail, getFormattedDateForSupportMail } from "./functions.utils";
 
 interface IInterviewReschedule {
     panelistName: string;
@@ -75,4 +76,44 @@ export function getHiringMangerMailTemplateOnApplicationAddition({ applicantData
     }
     </html>
     `;
+}
+
+
+export function getSupportEmailTemplate(data: ISupportAttributes) {
+    return `
+    <html>
+    <style>
+        table {
+            width: 100%;
+            table-layout: auto;
+            border-collapse: collapse;
+        }
+        td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+    </style>
+    <p>Hi All,</p>
+    <p>A new support ticket was added. Below are the high-level details for your reference.</p>
+    <table>
+        <tr>
+            <td><strong>Support ID</strong></td>
+            <td>${data?.supportID??""}</td>
+        </tr>
+        <tr>
+            <td><strong>Message</strong></td>
+            <td>${data?.message??""}</td>
+        </tr>
+        <tr>
+            <td><strong>Created By</strong></td>
+            <td>${data?.createdBy}</td>
+        </tr>
+        <tr>
+            <td><strong>Created At</strong></td>
+            <td>${getFormattedDateForSupportMail(data?.createdAt??"")??""}</td>
+        </tr>
+    </table>
+    <p>-- XceedHire</p>
+</html>`;
 }

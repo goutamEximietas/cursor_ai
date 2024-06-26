@@ -21,5 +21,6 @@ export const envConfiguration = {
   DOMAIN_NAME: process.env.DOMAIN_NAME ?? '',
   CLIENT_ID: process.env.CLIENT_ID ?? '',
   CLIENT_SECRET: process.env.CLIENT_SECRET ?? '',
-  DOMAIN_PREFIX: process.env.DOMAIN_PREFIX ?? ''
+  DOMAIN_PREFIX: process.env.DOMAIN_PREFIX ?? '',
+  SUPPORT_EMAIL:process.env.SUPPORT_EMAIL ?? '',
 };
