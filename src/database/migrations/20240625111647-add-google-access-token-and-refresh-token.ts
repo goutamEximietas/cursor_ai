@@ -2,7 +2,6 @@
 
 module.exports = {
     up: async (queryInterface: any, Sequelize: any) => {
-        // Add designation column
         await queryInterface.addColumn('Users', 'googleAccessToken', {
             type: Sequelize.STRING,
             allowNull: true,
