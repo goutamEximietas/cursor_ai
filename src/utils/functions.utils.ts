@@ -568,7 +568,7 @@ export function convertToKolkataTimestamp(isoString: any) {
     const IST_OFFSET = 5.5 * 60 * 60 * 1000; // Offset in milliseconds
 
     // Create a new date object with the IST offset
-    const istDate = new Date(utcDate.getTime() + IST_OFFSET);
+    const istDate = new Date(utcDate.getTime() - IST_OFFSET);
 
     // Return the IST timestamp
     return istDate;
