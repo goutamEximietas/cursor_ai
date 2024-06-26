@@ -35,11 +35,11 @@ export async function createGoogleMeetEvent(
     description: `You are invited to this Google Meet interview for ${designation} and the round number is ${roundNumber}.`,
     start: {
       dateTime: interviewStartTime,
-      timeZone: 'Asia/Kolkata',
+      // timeZone: 'Asia/Kolkata',
     },
     end: {
       dateTime: interviewEndTime,
-      timeZone: 'Asia/Kolkata',
+      // timeZone: 'Asia/Kolkata',
     },
     attendees: attendees,
     conferenceData: {
@@ -192,11 +192,11 @@ export async function googleCalenderEventForWalkInInterview(
     description: `You are invited to this walk in Interview for ${designation} for the round number ${roundNumber}.`,
     start: {
       dateTime: interviewStartTime,
-      timeZone: 'Asia/Kolkata',
+      // timeZone: 'Asia/Kolkata',
     },
     end: {
       dateTime: interviewEndTime,
-      timeZone: 'Asia/Kolkata',
+      // timeZone: 'Asia/Kolkata',
     },
     attendees: attendees,
     attachments: [
