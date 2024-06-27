@@ -183,7 +183,10 @@ function application() {
                         const updateOtherApplicantStatus = await applicationService.updateStatusToCloseForRemainingApplicant(requisitionId.toString(), applicationID, email);
 
                         if (!updateOtherApplicantStatus) return res.error('Unable to cancel the remaining applicant', null, 'AR-OS-4', 500);
-
+                        const cancellOtherRemainingInterview = await interviewService.cancelInterviewWithoutTransaction(requisitionId);
+                        if(!cancellOtherRemainingInterview){
+                            return res.error('Unable to cancel the remaining interview', null, 'AR-OS-23', 500);
+                        }
                         
                         
                         
@@ -427,6 +430,10 @@ function application() {
                         if (!updateRequisitionResponse) return res.error('Unable to close the requisition', null, 'AR-OS-3', 500);
                         const updateOtherApplicantStatus = await applicationService.updateStatusToCloseForRemainingApplicant(requisitionID.toString(), applicationID, user.email);
                         if (!updateOtherApplicantStatus) return res.error('Unable to cancel the remaining applicant', null, 'AR-OS-4', 500);
+                        const cancellOtherRemainingInterview = await interviewService.cancelInterviewWithoutTransaction(requisitionID);
+                        if(!cancellOtherRemainingInterview){
+                            return res.error('Unable to cancel the remaining interview', null, 'AR-OS-24', 500);
+                        }
 
                     }
                     return res.success('Successfully updated the application details', updateApplicationResponse, 200);

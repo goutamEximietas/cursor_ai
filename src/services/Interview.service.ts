@@ -385,7 +385,7 @@ class InterviewService {
   }
   public async cancelInterview(requisitionID: any, transaction: any):Promise<any> {
     try {
-      const allInterviews = await this.repository.getAllInterviewForrequisitionID(requisitionID, transaction);
+      const allInterviews = await this.repository.getAllInterviewForrequisitionID(requisitionID);
       if(!Array.isArray(allInterviews) || allInterviews.length === 0) {
         throw { statusCode: 400, message: 'RequisitionID not found' };
       }
@@ -411,6 +411,46 @@ class InterviewService {
       return true;
     } catch (error) {
       throw { statusCode: 400, message: 'Unable to delete Interview' };
+    }
+  }
+
+  public async cancelInterviewWithoutTransaction(requisitionID: any):Promise<any> {
+    try {
+      const allInterviews = await this.repository.getAllInterviewForrequisitionID(requisitionID);
+      if(!Array.isArray(allInterviews) || allInterviews.length === 0) {
+        throw { statusCode: 400, message: 'RequisitionID not found' };
+      }
+      for(const interview of allInterviews) {
+        const meetId = interview.googleMeetEventId;
+        const interviewID = interview.interviewID;
+        const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
+        const feedbackStatus = feedback.feedbackStatus;
+        if(feedbackStatus === 'PENDING') {
+          if(meetId) {
+            const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
+            if(!cancelMeetEvent) {
+              throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
+            }
+          }
+          const cancelInterview = await this.repository.deleteByIdWithoutTransaction(interviewID)
+          if(cancelInterview === 0) {
+            throw { statusCode: 400, message: 'Error while deleting Interview'}
+          }
+        }
+        
+      }
+      return true;
+    } catch (error) {
+      console.error('Error..........', error)
+      throw { statusCode: 400, message: 'Unable to delete Interview' };
+    }
+  }
+  public async getHrRecruiterDetails(email: string):Promise<any> {
+    try {
+      const recruiterDetails = await this.repository.getDetailsOfHrRecruiter(email);
+      return recruiterDetails;
+    } catch (error) {
+      throw { statusCode: 400, message: 'Unable to fetch recruiter details'}
     }
   }
 
