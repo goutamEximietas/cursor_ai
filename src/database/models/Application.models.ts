@@ -44,6 +44,7 @@ export interface ApplicationAttributes {
   experience?: number;
   resumeFileKey: resumeAttributes;
   applicationStatus: string;
+  source?:string;
   createdBy: string;
   updatedBy: string;
 }

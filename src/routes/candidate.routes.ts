@@ -39,6 +39,7 @@ function candidate() {
           permanentLocation,
           experience,
           resumeFileKey,
+          source,
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
@@ -64,7 +65,8 @@ function candidate() {
           resumeFileKey: resumeFileKey,
           createdBy: createdBy,
           updatedBy: updatedBy,
-          currentApplicationStatus:""
+          currentApplicationStatus:"",
+          source,
         };
         const response = await candidateService.createCandidate(data);
         if (!response) {
@@ -110,6 +112,7 @@ function candidate() {
             noticePeriod,
             experience,
             resumeFileKey,
+            source,
           } = req.body;
 
 
@@ -125,6 +128,7 @@ function candidate() {
             noticePeriod,
             experience,
             resumeFileKey,
+            source,
           });
           if (errorValidation?.error) {
             const errorData = errorValidation?.error.details.map((detail) => detail.message);
@@ -151,7 +155,7 @@ function candidate() {
             updatedBy,
             candidateStatus: requisitionID ? candidateStatus.ACTIVE : candidateStatus.PENDING,
             requisitions: requisitionID ? [Number(requisitionID)] : undefined,
-            currentApplicationStatus:""
+            currentApplicationStatus:"",source,
 
           };
           const candidateResponse =
@@ -201,6 +205,7 @@ function candidate() {
               applicationStatus: isScreeningRequired?(applicationStatus?.SCREENING??"SCREENING"):(applicationStatus?.SCREEN_SELECT??"SCREEN_SELECT"),
               createdBy,
               updatedBy: createdBy,
+              source,
             };
 
             const applicationResponse = await applicationService.createApplicationWithTransaction(applicationData as any, transaction);
@@ -314,6 +319,7 @@ function candidate() {
           noticePeriod,
           experience,
           resumeFileKey,
+          source,
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
@@ -338,6 +344,7 @@ function candidate() {
           experience,
           resumeFileKey,
           updatedBy,
+          source,
         };
         const updatedCandidateDetails = await candidateService.updateCandidate(
           candidateID,

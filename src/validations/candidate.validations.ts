@@ -25,5 +25,6 @@ export const candidateSchema = Joi.object({
       .valid(...allowedMimeTypes)
       .required(),
   }).required(),
+  source:Joi.string().required(),
 });
 

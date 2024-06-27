@@ -50,6 +50,7 @@ export const safeFetchAllowedAttributesForCandidate={
     candidateStatus: "candidateStatus",
     requisitions: "requisitions",
     currentApplicationStatus:"currentApplicationStatus",
+    source:"source",
     createdAt: "createdAt",
     updatedAt: "updatedAt"
 }
@@ -70,6 +71,7 @@ export const safeFetchAllowedAttributesForApplication={
     experience: "experience",
     resumeFileKey: "resumeFileKey",
     applicationStatus: "applicationStatus",
+    source:"source",
     createdBy: "createdBy",
     updatedBy: "updatedBy",
     createdAt: "createdAt",

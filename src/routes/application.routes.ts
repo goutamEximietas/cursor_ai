@@ -42,7 +42,7 @@ function application() {
                 if (!candidateDetails || candidateDetails.candidateStatus === candidateStatus.ACTIVE) {
                     return res.error("No candidate details/Candidate is already assigned to a requisition", null, 'AP-RO-3', 500);
                 }
-                const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, skills = "", experience = "", permanentLocation = "", currentLocation = "" } = (candidateDetails as any)
+                const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, skills = "", experience = "", permanentLocation = "", currentLocation = "",source="" } = (candidateDetails as any)
                 const candidateEmail = (candidateDetails as any)?.email ?? "";
                 if (!candidateEmail) {
                     return res.error("Unable to fetch Candidate email", null, 'AP-RO-4', 500);
@@ -67,6 +67,7 @@ function application() {
                     skills: skills,
                     experience: experience,
                     applicationStatus: isScreeningRequired?(applicationStatus?.SCREENING ?? "SCREENING"):applicationStatus?.SCREEN_SELECT ?? "SCREEN_SELECT",
+                    source,
                     createdBy: email,
                     updatedBy: email
                 }
@@ -254,6 +255,7 @@ function application() {
                 return res.error("Parameter application id is missing", null, 'Bad Request', 400);
             }
             const application = await applicationService.readApplication(applicationId);
+            // console.log({application})
             if (!application) {
                 return res.error("Unable to read application", null, 'AP-RO-19', 500);
             }
@@ -296,6 +298,7 @@ function application() {
                         phone: application?.phone ?? "",
                         resumeFileKey: application?.resumeFileKey ?? "",
                         applicationStatus: application?.applicationStatus ?? "",
+                        source:application?.source??"",
                         createdBy: application?.createdBy ?? "",
                         updatedBy: application?.updatedBy ?? ""
                     }
