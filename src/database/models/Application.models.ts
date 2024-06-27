@@ -47,6 +47,7 @@ export interface ApplicationAttributes {
   source?:string;
   createdBy: string;
   updatedBy: string;
+  recruiterRemark?:string;
 }
 
 // export const ApplicationModel = sequelize.define(

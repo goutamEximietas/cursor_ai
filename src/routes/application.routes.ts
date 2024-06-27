@@ -42,7 +42,7 @@ function application() {
                 if (!candidateDetails || candidateDetails.candidateStatus === candidateStatus.ACTIVE) {
                     return res.error("No candidate details/Candidate is already assigned to a requisition", null, 'AP-RO-3', 500);
                 }
-                const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, skills = "", experience = "", permanentLocation = "", currentLocation = "",source="" } = (candidateDetails as any)
+                const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, skills = "", experience = "", permanentLocation = "", currentLocation = "",source="" ,recruiterRemark=""} = (candidateDetails as any)
                 const candidateEmail = (candidateDetails as any)?.email ?? "";
                 if (!candidateEmail) {
                     return res.error("Unable to fetch Candidate email", null, 'AP-RO-4', 500);
@@ -69,7 +69,8 @@ function application() {
                     applicationStatus: isScreeningRequired?(applicationStatus?.SCREENING ?? "SCREENING"):applicationStatus?.SCREEN_SELECT ?? "SCREEN_SELECT",
                     source,
                     createdBy: email,
-                    updatedBy: email
+                    updatedBy: email,
+                    recruiterRemark,
                 }
                 const response = await applicationService.createApplication(application as any);
                 if (!response) {
@@ -299,8 +300,9 @@ function application() {
                         resumeFileKey: application?.resumeFileKey ?? "",
                         applicationStatus: application?.applicationStatus ?? "",
                         source:application?.source??"",
+                        recruiterRemark:application?.recruiterRemark ??null,
                         createdBy: application?.createdBy ?? "",
-                        updatedBy: application?.updatedBy ?? ""
+                        updatedBy: application?.updatedBy ?? "",
                     }
                     return res.success("Application fetched successfully", applicationDetails, 200);
                 }

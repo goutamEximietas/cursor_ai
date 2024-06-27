@@ -14,10 +14,10 @@ class CandidateService {
   // private interviewRepository: InteviewRepository = new InteviewRepository();
 
   //Create candidate
-  async createCandidate({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus,currentApplicationStatus,source }: ICandidates) {
+  async createCandidate({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus,currentApplicationStatus,source,recruiterRemark }: ICandidates) {
     try {    
       const newCandidate: ICandidates = {
-        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions,currentApplicationStatus,source
+        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions,currentApplicationStatus,source,recruiterRemark
       };
       const userDetails = await this.userRepository.readById((newCandidate as any).createdBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {
@@ -34,10 +34,10 @@ class CandidateService {
     }
 
   }
-  async createCandidateWithTransaction({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus,currentApplicationStatus,source }: ICandidates,transaction:any) {
+  async createCandidateWithTransaction({ name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,requisitions,candidateStatus,currentApplicationStatus,source,recruiterRemark }: ICandidates,transaction:any) {
     try {    
       const newCandidate: ICandidates = {
-        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions,currentApplicationStatus,source
+        name, email, phone, permanentLocation, currentLocation, skills, currentCTC, expectedCTC, noticePeriod, experience, resumeFileKey, createdBy, updatedBy,candidateStatus,requisitions,currentApplicationStatus,source,recruiterRemark
       };
       const userDetails = await this.userRepository.readById((newCandidate as any).createdBy);
       if (userDetails?.role !== roles.HR_RECRUITER) {

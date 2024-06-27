@@ -5998,7 +5998,6 @@
           "email",
           "expectedCTC",
           "experience",
-          "location",
           "name",
           "noticePeriod",
           "permanentLocation",
@@ -6051,10 +6050,6 @@
           },
           "resumeFileKey": {
             "$ref": "#/components/schemas/candidateorchestrate_resumeFileKey"
-          },
-          "location": {
-            "type": "string",
-            "example": "Bbbsr"
           },
           "skills": {
             "type": "array",

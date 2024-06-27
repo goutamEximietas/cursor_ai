@@ -26,5 +26,5 @@ export const candidateSchema = Joi.object({
       .required(),
   }).required(),
   source:Joi.string().required(),
+  recruiterRemark:Joi.string().optional().allow('',null),
 });
-
