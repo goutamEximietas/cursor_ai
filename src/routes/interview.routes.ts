@@ -169,6 +169,8 @@ function interview() {
           );
         }
         let newInterview: InterviewAttributes = {} as InterviewAttributes;
+        const hrRecruiterDetails = await service.getHrRecruiterDetails(createdBy);
+        // const recruiterName = hrRecruiterDetails.name;
         const feedbackID = createFeedbackResponse.feedbackID;
         const resumeFileKey = getApplicationDetails.resumeFileKey;
         const presignedUrlLink = await getS3DocumentURL({
@@ -193,6 +195,7 @@ function interview() {
         await requisitionRepository.readById(requisitionID);
         const designation = requisitionDetails?.designation ?? '';
         const feedbackLink = `https://${frontendURL[envConfiguration.ENVIRONMENT]}/add-feedback/${feedbackID}`;
+        const title = requisitionDetails?.title ?? '';
         if (isVirtualInterview === false) {
         const calenderId = await googleCalenderEventForWalkInInterview(
           oauth2Client,
@@ -204,6 +207,10 @@ function interview() {
           designation,
           resume as any,
           // feedbackLink,
+          title,
+          requisitionID,
+          applicationID,
+          hrRecruiterDetails
         );
         newInterview = {
           requisitionID,
@@ -233,6 +240,10 @@ function interview() {
           designation,
           resume as any,
           // feedbackLink,
+          title,
+          requisitionID,
+          applicationID,
+          hrRecruiterDetails
         );
         const googleMeetLink = googleMeetData.hangoutLink;
         const googleMeetEventId = googleMeetData.id;
@@ -267,53 +278,53 @@ function interview() {
           );
         }
 
-        const currentDate = new Date();
-        const givenDate = new Date(date);
-        const emailSubject = 'Interview Schedule';
-        const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date, interviewType: isVirtualInterview ? 'Virtual' : 'In-Person' });
-        panelists.forEach(async (panelist: string) => {
-          const panelistDetails = await userService.readUser(panelist);
-          const panelistEmail = panelist;
-          let formattedName = '';
-          if (!panelistDetails) {
-            const panelistEmailParts = panelist.split('@');
-            const panelistNameFromEmail =
-              panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
-            formattedName = panelistNameFromEmail
-              .split('.')
-              .map(
-                (part) =>
-                  part.charAt(0).toUpperCase() + part.slice(1).toLowerCase(),
-              )
-              .join(' ');
-          }
-          const panelistName = panelistDetails?.name ?? formattedName;
-          /**
-           * This code has to commented out in case the link to give feedback has to be sent
-           */
-          // const emailBody = sendFeedbackLinkTemplateOnInterviewSchedule({
-          //   panelistName,
-          //   startTime,
-          //   endTime,
-          //   date,
-          //   feedbackID,
-          // });
-          const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date, interviewType: isVirtualInterview ? 'Virtual' : 'In-Person' })
-          //Don't use async in the below function as it should be async function
-          if (
-            envConfiguration.ENVIRONMENT !==
-            envConfiguration.DEV_ENVIRONMENT_NAME
-          ) {
-            if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
-              await sendEmail(panelistEmail, emailSubject, emailBody);
-            }
-          }
-        });
-        if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
-          if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
-            sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
-          }
-        }
+        // const currentDate = new Date();
+        // const givenDate = new Date(date);
+        // const emailSubject = 'Interview Schedule';
+        // const emailBodyForApplicant = getApplicantMailTemplate({ applicantName, startTime, endTime, interviewLink, date, interviewType: isVirtualInterview ? 'Virtual' : 'In-Person' });
+        // panelists.forEach(async (panelist: string) => {
+        //   const panelistDetails = await userService.readUser(panelist);
+        //   const panelistEmail = panelist;
+        //   let formattedName = '';
+        //   if (!panelistDetails) {
+        //     const panelistEmailParts = panelist.split('@');
+        //     const panelistNameFromEmail =
+        //       panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+        //     formattedName = panelistNameFromEmail
+        //       .split('.')
+        //       .map(
+        //         (part) =>
+        //           part.charAt(0).toUpperCase() + part.slice(1).toLowerCase(),
+        //       )
+        //       .join(' ');
+        //   }
+        //   const panelistName = panelistDetails?.name ?? formattedName;
+        //   /**
+        //    * This code has to commented out in case the link to give feedback has to be sent
+        //    */
+        //   // const emailBody = sendFeedbackLinkTemplateOnInterviewSchedule({
+        //   //   panelistName,
+        //   //   startTime,
+        //   //   endTime,
+        //   //   date,
+        //   //   feedbackID,
+        //   // });
+        //   const emailBody = getScheduleInterviewTemplate({ panelistName, startTime, endTime, interviewLink, date, interviewType: isVirtualInterview ? 'Virtual' : 'In-Person' })
+        //   //Don't use async in the below function as it should be async function
+        //   if (
+        //     envConfiguration.ENVIRONMENT !==
+        //     envConfiguration.DEV_ENVIRONMENT_NAME
+        //   ) {
+        //     if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
+        //       await sendEmail(panelistEmail, emailSubject, emailBody);
+        //     }
+        //   }
+        // });
+        // if (envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+        //   if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
+        //     sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
+        //   }
+        // }
         // const resumeFileLink = presignedUrlLink.data;
         // const applicantEmail = getApplicationDetails?.email ?? '';
         // const applicantName = getApplicationDetails?.name ?? '';
@@ -610,9 +621,10 @@ function interview() {
             interviewDetailsResponse?.feedbackDetails ?? {};
           const feedbackID = feedbackDetails.feedbackID;
           const feedbackLink = `https://${frontendURL[envConfiguration.ENVIRONMENT]}/add-feedback/${feedbackID}`;
-
+          const hrRecruiterDetails = await service.getHrRecruiterDetails(updatedBy);
           const requisitionDetails =
             await requisitionRepository.readById(requisitionID);
+            const title = requisitionDetails?.title ?? '';
           const designation = requisitionDetails?.designation ?? '';
           const applicantEmail = getApplicationDetails?.email ?? '';
           const attendees = [...panelists, applicantEmail];
@@ -645,6 +657,10 @@ function interview() {
                   designation,
                   resume as any,
                   // feedbackLink,
+                  title,
+                  requisitionID,
+                  applicationID,
+                  hrRecruiterDetails
                 );
               meetId = recreatedEvent.id;
             } catch (error) {
@@ -683,6 +699,10 @@ function interview() {
                 designation,
                 resume as any,
                 // feedbackLink,
+                title,
+                requisitionID,
+                applicationID,
+                hrRecruiterDetails
               );
               meetId = recreatedEvent.id;
               newMeetLink = recreatedEvent.hangoutLink;
@@ -698,6 +718,12 @@ function interview() {
           } else {
             if (eventId) {
               try {
+                let modeOfInterview: string;
+                if(isVirtualInterview){
+                  modeOfInterview = 'Video Conference'
+                }else {
+                  modeOfInterview = 'WalkIn'
+                }
                 newEvent = await rescheduleGoogleMeetEvent(
                   oauth2Client,
                   eventId,
@@ -705,11 +731,17 @@ function interview() {
                   endTime,
                   date,
                   attendeesFormatted,
+                  modeOfInterview,
+                  requisitionID,
+                  applicationID,
+                  hrRecruiterDetails,
+                  resume as any
                 );
                 newMeetLink = newEvent?.hangsOutLink;
                 meetId = newEvent?.id;
               } catch (error) {
                 await transaction.rollback();
+                console.error(error);
                 return res.error(
                   'Error while rescheduling Google Meet event',
                   null,
@@ -729,6 +761,10 @@ function interview() {
                   designation,
                   resume as any,
                   // feedbackLink
+                  title,
+                  requisitionID,
+                  applicationID,
+                  hrRecruiterDetails
                 );
                 newMeetLink = newGoogleMeetEvent?.hangoutLink;
                 meetId = newGoogleMeetEvent?.id;
@@ -754,6 +790,10 @@ function interview() {
                     designation,
                     resume as any,
                     // feedbackLink,
+                    title,
+                    requisitionID,
+                    applicationID,
+                    hrRecruiterDetails
                   );
                 meetId = recreatedEvent.id;
               } catch (error) {
