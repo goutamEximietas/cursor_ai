@@ -2,7 +2,6 @@
 
 module.exports = {
     up: async (queryInterface: any, Sequelize: any) => {
-        // Add designation column
         await queryInterface.addColumn('Users', 'googleAccessToken', {
             type: Sequelize.STRING,
             allowNull: true,
@@ -16,8 +15,7 @@ module.exports = {
     },
 
     down: async (queryInterface: any, Sequelize: any) => {
-        // Remove designation column
-        await queryInterface.removeColumn('Requisitions', 'googleAccessToken');
-        await queryInterface.removeColumn('Requisitions', 'googleRefreshToken');
+        await queryInterface.removeColumn('Users', 'googleAccessToken');
+        await queryInterface.removeColumn('Users', 'googleRefreshToken');
     },
 };

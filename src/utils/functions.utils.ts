@@ -249,7 +249,7 @@ export async function createExcelSheet(applications: any[]) {
 }
 
 
-export async function createExcelSheetForRequisitionIDs(applicationsOfRequisitions: any[],requisitionDetails:string[]) {
+export async function createExcelSheetForRequisitionIDs(applicationsOfRequisitions: any[], requisitionDetails: string[]) {
     try {
         const wb = new ExcelJS.Workbook();
         const ws = wb.addWorksheet('Applications');
@@ -289,9 +289,9 @@ export async function createExcelSheetForRequisitionIDs(applicationsOfRequisitio
         // Iterate through each application
         // console.log({applicationsOfRequisitions,length:applicationsOfRequisitions.length})
         // if(!applicationsOfRequisitions.length)
-        applicationsOfRequisitions.forEach((requisition,rowIndex)=>{
+        applicationsOfRequisitions.forEach((requisition, rowIndex) => {
             // console.log(x)
-            if(requisition.length > 0){
+            if (requisition.length > 0) {
                 // console.log("true")
                 const feedbackHeaders = getFeedbackHeaders(requisition);
                 const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
@@ -303,14 +303,14 @@ export async function createExcelSheetForRequisitionIDs(applicationsOfRequisitio
                     pattern: 'solid',
                     fgColor: { argb: 'D3D3D3' } // Light Grey color
                 };
-                requisition.forEach((application:any, rowIndex:any) => {
+                requisition.forEach((application: any, rowIndex: any) => {
                     const { applicationID, name, applicationStatus, candidateID, email, phone, skills, currentCTC, expectedCTC, noticePeriod, experience, requisitionID } = application;
                     const feedbackValues = getFeedbackValues(application, feedbackHeaders);
-                    ws.addRow([findDesignationByID(requisitionDetails,requisitionID), candidateID, applicationID, name, email, phone.countryCode + phone.number, STATUS_VIEW?.[applicationStatus] ?? `Round ${applicationStatus.split("-")[0].replace("IIP", "")}-${applicationStatus.split("-")[1].toLowerCase()}`, skills.join(", "), currentCTC, expectedCTC, Number(noticePeriod), experience, ...feedbackValues]);
+                    ws.addRow([findDesignationByID(requisitionDetails, requisitionID), candidateID, applicationID, name, email, phone.countryCode + phone.number, STATUS_VIEW?.[applicationStatus] ?? `Round ${applicationStatus.split("-")[0].replace("IIP", "")}-${applicationStatus.split("-")[1].toLowerCase()}`, skills.join(", "), currentCTC, expectedCTC, Number(noticePeriod), experience, ...feedbackValues]);
                 });
             }
         })
-        
+
 
         // ws.addRow([])
         // ws.addRow([])
@@ -528,22 +528,22 @@ export const getResourceProjectionAttributes = (attributes: string[] | null | st
     }
 }
 
-export const convertToArray=(value:string[]|string)=>{
-    if(Array.isArray(value)){
+export const convertToArray = (value: string[] | string) => {
+    if (Array.isArray(value)) {
         return value;
-    }else if(value){
-        return[value];
+    } else if (value) {
+        return [value];
     }
 }
 
-const findDesignationByID = (requisitionDetails:any,requisitionID:number) =>{
+const findDesignationByID = (requisitionDetails: any, requisitionID: number) => {
     // console.log({requisitionDetails})
     for (let i = 0; i < requisitionDetails.length; i++) {
         if (requisitionDetails[i].requisitionID === requisitionID) {
-            return requisitionDetails[i].requisitionID+"-"+requisitionDetails[i].designation+"("+requisitionDetails[i].minExperience+"-"+requisitionDetails[i].maxExperience+" years"+")";
+            return requisitionDetails[i].requisitionID + "-" + requisitionDetails[i].designation + "(" + requisitionDetails[i].minExperience + "-" + requisitionDetails[i].maxExperience + " years" + ")";
         }
     }
-    return "--"; 
+    return "--";
 }
 
 export function getFormattedDateForSupportMail(date: string) {
