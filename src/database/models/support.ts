@@ -32,7 +32,7 @@ module.exports = (sequelize: any, DataTypes: any) => {
         allowNull: false,
       },
       message: {
-        type: DataTypes.STRING,
+        type: DataTypes.TEXT,
         allowNull: false,
       },
       isTicketClosed:{

@@ -17,7 +17,7 @@ class SupportService {
                 const data=response?.supportFileKey??[];
                 const emailSubject=`XceedHire-Support Ticket-#${response?.supportID??""}`;
                 const emailBody = getSupportEmailTemplate(response);
-                sendEmailWithAttachments(supportEmail,emailSubject,emailBody,data as any[])
+                sendEmailWithAttachments(supportEmail,emailSubject,emailBody,data as any[],email)
             }
         }
 
