@@ -4,6 +4,7 @@ import { IRequisition } from 'database/models/Requisition.models';
 import logger from '../logger';
 import { getEmailBodyAndSubject } from './functions.utils';
 import { getS3DocumentURL } from './aws.utils';
+import { envConfiguration } from '../configs/env.config';
 
 require('dotenv').config();
 
@@ -55,7 +56,7 @@ export const sendEmail = async (
 };
 export const sendEmails = (
   recipients: UserAttributes[],
-  response: IRequisition ,
+  response: IRequisition,
 ) => {
   let uniqueEmailObject = {};
   recipients.forEach((user: any) => {
@@ -67,7 +68,7 @@ export const sendEmails = (
 
   [...Object.values(uniqueEmailObject)].forEach(({ email, name, role }: any) => {
 
-    const {subject, body} = getEmailBodyAndSubject(response,name,role);
+    const { subject, body } = getEmailBodyAndSubject(response, name, role);
 
     sendEmail(email, subject, body)
       .then((response: any) => {
@@ -83,7 +84,7 @@ export const sendEmailWithAttachments = async (
   supportEmail: string,
   emailSubject: string,
   emailBody: string,
-  attachments: any[],
+  attachments: any[], ccEmail: string
 ) => {
   try {
     let mailAttachments = [];
@@ -135,15 +136,16 @@ ${attachmentParts}
     `;
 
     const rawEmailParams = {
-      Source: process.env.SOURCEEMAIL ?? 'careers@eximietas.design',
-      Destinations: [supportEmail],
+      Source: envConfiguration.SOURCEEMAIL ?? 'careers@eximietas.design',
+      Destinations: [supportEmail, ccEmail],
       RawMessage: {
         Data: Buffer.from(
-          `From: ${process.env.SOURCEEMAIL ?? 'careers@eximietas.design'}
+          `From: ${envConfiguration.SOURCEEMAIL ?? 'careers@eximietas.design'}
 To: ${supportEmail}
+Cc: ${ccEmail}
 Subject: ${emailSubject}
-MIME-Version: 1.0
-Content-Type: multipart/mixed; boundary="${boundary}"
+MIME - Version: 1.0
+Content - Type: multipart / mixed; boundary="${boundary}"
 
 ${emailBodyWithAttachments}`,
         ),

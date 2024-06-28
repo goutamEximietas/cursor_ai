@@ -6,18 +6,18 @@ interface supportFileKeyAttributes {
   type: string;
 }
 export interface ISupportAttributes {
-    supportID?:number;
-    supportFileKey?: supportFileKeyAttributes;
-    message?: string;
-    createdBy?:string;
-    updatedBy?:string;
-    createdAt?:string;
-    updatedAt?:string;
+  supportID?: number;
+  supportFileKey?: supportFileKeyAttributes;
+  message?: string;
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 module.exports = (sequelize: any, DataTypes: any) => {
   class Support extends Model {
-    static associate(models: any) {}
+    static associate(models: any) { }
   }
   Support.init(
     {
@@ -32,13 +32,13 @@ module.exports = (sequelize: any, DataTypes: any) => {
         allowNull: false,
       },
       message: {
-        type: DataTypes.STRING,
+        type: DataTypes.TEXT,
         allowNull: false,
       },
-      isTicketClosed:{
-        type:DataTypes.BOOLEAN,
-        allowNull:false,
-        defaultValue:false
+      isTicketClosed: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false
       },
       createdBy: {
         type: DataTypes.STRING,

@@ -1,7 +1,7 @@
 // import { google } from 'googleapis';
 import { v4 as uuid } from 'uuid';
 import { calendar as googleCalender } from '@googleapis/calendar';
-import { convertToKolkataTimestamp } from './functions.utils';
+import { convertToLocalTimeStamp, getFormattedDateForMail } from './functions.utils';
 
 export async function createGoogleMeetEvent(
   auth: any,
@@ -13,6 +13,10 @@ export async function createGoogleMeetEvent(
   designation: string,
   resumeFileKey: { key: string; type: string; name: string },
   // feedbackLink: string,
+  title: string,
+  requisitionID: any,
+  applicationId: any,
+  hrRecruiter: any,
 ) {
   const calendar = googleCalender({ version: 'v3', auth });
   const startTimeArray = startTime.split(':');
@@ -28,14 +32,16 @@ export async function createGoogleMeetEvent(
   const interviewEndTimeA: any = new Date(
     new Date(new Date(date).setHours(endHour)).setMinutes(endMinute),
   ).toISOString();
-  const interviewStartTime = convertToKolkataTimestamp(interviewStartTimeA) as any;
-  const interviewEndTime = convertToKolkataTimestamp(interviewEndTimeA) as any;
-
-  console.log({ interviewEndTime, interviewStartTime })
+  const interviewStartTime = convertToLocalTimeStamp(
+    interviewStartTimeA,
+  ) as any;
+  const interviewEndTime = convertToLocalTimeStamp(interviewEndTimeA) as any;
+  const interviewDate = getFormattedDateForMail(date);
+  // console.log({ interviewEndTime, interviewStartTime })
   const event = {
-    summary: 'Interview Schedule',
+    summary: `${designation}-${title}-Round${roundNumber}`,
     location: 'Online',
-    description: `You are invited to this Google Meet interview for ${designation} and the round number is ${roundNumber}.`,
+    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: Video Conference \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionID},\nApplicationId : ${applicationId} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -66,7 +72,7 @@ export async function createGoogleMeetEvent(
       calendarId: 'primary',
       requestBody: event,
       conferenceDataVersion: 1,
-      sendNotifications: true,//This is deprecated use sendUpdates="all"
+      sendNotifications: true, //This is deprecated use sendUpdates="all"
       supportsAttachments: true,
     });
 
@@ -86,6 +92,11 @@ export async function rescheduleGoogleMeetEvent(
   newEndTime: any,
   newDate: string,
   newAttendees: Array<Record<string, string>>,
+  modeOfInterview: string,
+  requisitionId: any,
+  applicationId: any,
+  hrRecruiter: any,
+  resumeFileKey: { key: string; type: string; name: string },
 ) {
   const calendar = googleCalender({ version: 'v3', auth });
 
@@ -109,9 +120,13 @@ export async function rescheduleGoogleMeetEvent(
   const interviewNewEndTimeA: any = new Date(
     new Date(new Date(newDate).setHours(newEndHour)).setMinutes(newEndMinute),
   ).toISOString();
-  const interviewNewStartTime = convertToKolkataTimestamp(interviewNewStartTimeA) as any;
-  const interviewNewEndTime = convertToKolkataTimestamp(interviewNewEndTimeA) as any;
-
+  const interviewNewStartTime = convertToLocalTimeStamp(
+    interviewNewStartTimeA,
+  ) as any;
+  const interviewNewEndTime = convertToLocalTimeStamp(
+    interviewNewEndTimeA,
+  ) as any;
+  const interviewdate = getFormattedDateForMail(newDate)
   if (event.data.start) {
     event.data.start.dateTime = interviewNewStartTime;
   }
@@ -119,7 +134,7 @@ export async function rescheduleGoogleMeetEvent(
     event.data.end.dateTime = interviewNewEndTime;
   }
   event.data.attendees = newAttendees;
-  // event.data.description = `You are invited to this Google Meet interview for ${designation} and the round number is ${roundNumber}`;
+  event.data.description = `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: ${modeOfInterview} \nDate and time: ${interviewdate} ${newStartTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionId},\nApplicationId : ${applicationId} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `;
   event.data.guestsCanSeeOtherGuests = false;
   event.data.guestsCanInviteOthers = false;
 
@@ -129,7 +144,7 @@ export async function rescheduleGoogleMeetEvent(
       eventId: eventId,
       requestBody: event.data,
       conferenceDataVersion: 1,
-      sendNotifications: true,//This is deprecated use sendUpdates="all"
+      sendNotifications: true, //This is deprecated use sendUpdates="all"
     });
 
     //   console.log('Event rescheduled: %s', response.data.htmlLink);
@@ -143,17 +158,14 @@ export async function rescheduleGoogleMeetEvent(
   }
 }
 
-export async function cancelGoogleMeetEvent(
-  auth: any,
-  eventId: any,
-) {
+export async function cancelGoogleMeetEvent(auth: any, eventId: any) {
   const calendar = googleCalender({ version: 'v3', auth });
 
   try {
     const response = await calendar.events.delete({
       calendarId: 'primary',
       eventId: eventId,
-      sendUpdates: "all",
+      sendUpdates: 'all',
     });
     return true;
   } catch (error) {
@@ -172,6 +184,10 @@ export async function googleCalenderEventForWalkInInterview(
   designation: string,
   resumeFileKey: { key: string; type: string; name: string },
   // feedbackLink: string,
+  title: string,
+  requisitionID: any,
+  applicationID: any,
+  hrRecruiter: any,
 ) {
   const calendar = googleCalender({ version: 'v3', auth });
   const startTimeArray = startTime.split(':');
@@ -187,16 +203,17 @@ export async function googleCalenderEventForWalkInInterview(
   const interviewEndTimeA: any = new Date(
     new Date(new Date(date).setHours(endHour)).setMinutes(endMinute),
   ).toISOString();
-  const interviewStartTime = convertToKolkataTimestamp(interviewStartTimeA) as any;
-  const interviewEndTime = convertToKolkataTimestamp(interviewEndTimeA) as any;
-
-  console.log({ test: 'WalkIn', interviewEndTime, interviewStartTime })
-
+  const interviewStartTime = convertToLocalTimeStamp(
+    interviewStartTimeA,
+  ) as any;
+  const interviewEndTime = convertToLocalTimeStamp(interviewEndTimeA) as any;
+  const interviewDate = getFormattedDateForMail(date)
+  // console.log({ test: 'WalkIn', interviewEndTime, interviewStartTime })
 
   const event = {
-    summary: 'Interview Schedule',
+    summary: `${designation}-${title}-Round${roundNumber}`,
     // location: 'Walk-In-Interview',
-    description: `You are invited to this walk in Interview for ${designation} for the round number ${roundNumber}.`,
+    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: WalkIn \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionID},\nApplicationId : ${applicationID} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -220,12 +237,11 @@ export async function googleCalenderEventForWalkInInterview(
     const response = await calendar.events.insert({
       calendarId: 'primary',
       requestBody: event,
-      sendNotifications: true,//This is deprecated use sendUpdates="all"
-      supportsAttachments: true
-    })
+      sendNotifications: true, //This is deprecated use sendUpdates="all"
+      supportsAttachments: true,
+    });
     return { id: response.data.id };
   } catch (error) {
     throw error;
   }
 }
-

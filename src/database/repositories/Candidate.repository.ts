@@ -1,4 +1,4 @@
-import { Op, Sequelize } from 'sequelize';
+import { DateOnlyDataType, Op, Sequelize } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import { candidateStatus } from '../../utils/constants.utils';// const Candidates = require("../models/candidates")
@@ -297,6 +297,22 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     );
     return { updatedRowCount, updatedRows };
     // return updatedRows[0];
+  }
+
+  async addDateOfJoiningInCandidate(candidateID:number, dateOfJoining:DateOnlyDataType, email:string){
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { dateOfJoining,updatedBy:email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };    
+    return !updatedRows[0]?false:updatedRows[0]
+
   }
 
 }

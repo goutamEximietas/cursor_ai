@@ -103,6 +103,18 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
         type: DataTypes.STRING,
         allowNull: false,
       },
+      source:{
+        type:DataTypes.STRING,
+        allowNull:false
+      },
+      recruiterRemark:{
+        type:DataTypes.STRING,
+        allowNull:true
+      },
+      dateOfJoining:{
+        type: DataTypes.DATEONLY,
+        allowNull: true,
+      },
       createdBy: {
         type: DataTypes.STRING,
         allowNull: false,
