@@ -3,11 +3,12 @@ import { FeedbackRepository } from '../database/repositories/FeedbackRepository'
 import { InterviewAttributes } from '../database/models/Interview.models';
 import { FeedbackAttributes } from '../database/models/Feedback.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
-import { applicationStatus } from '../utils/constants.utils';
+import { applicationStatus, feedbackStatus } from '../utils/constants.utils';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import CandidateService from './Candidate.service';
 import { cancelGoogleMeetEvent } from '../utils/googleMeetFunctions.utils';
 import { oauth2Client } from '../routes/users.routes';
+import { Op } from 'sequelize';
 // import { feedbackStatus } from '../utils/constants.utils';
 // import RequisitionRepository from '../database/repositories/RequisitionRepository';
 
@@ -166,25 +167,58 @@ class InterviewService {
     panelistEmail: string,
     page: number,
     pageSize: number,
+    filter: Record<string, any> = {},
+    searchQuery: any
   ): Promise<any> {
     try {
       // this.validatePaginationParameters(page, pageSize);
       const startIndex = (page) * pageSize;
       const endIndex = startIndex + pageSize;
-      const panelistInterviews =
-        await this.repository.readByPanelistEmail(panelistEmail);
+    
+      let whereForInterview: Record<string, any> = {};
+      if (filter.isVirtualInterview !== undefined) {
+        whereForInterview.isVirtualInterview = filter.isVirtualInterview;
+      }
+
+      let panelistInterviews;
+      if(filter.isVirtualInterview!== undefined){
+        panelistInterviews = await this.repository.readByPanelistEmailWithWhereClause(panelistEmail,whereForInterview);
+      }
+      else{
+        panelistInterviews = await this.repository.readByPanelistEmail(panelistEmail);
+      }     
+      
       if (!panelistInterviews || panelistInterviews?.length === 0) {
         return [];
       }
+      // console.log(panelistInterviews)
+      let whereForApplicant: Record<string, any> = {};
+      if (searchQuery) {
+        whereForApplicant = {         
+           name: { [Op.iLike]: `%${searchQuery}%` },         
+        };
+      }
       const paginatedInterviews = [];
+      // console.log(whereForApplicant)
       for (const interview of panelistInterviews) {
-        const {name, resumeFileKey} = await this.applicationRepository.getApplicantDetailsById(
-          interview.applicationID as any
+        const applicantDetails = await this.applicationRepository.getApplicantDetailsByIdWithWhereClause(
+          interview.applicationID,
+          whereForApplicant
         )
-        const feedbacks = await this.feedbackRepository.findByInterviewId(interview.interviewID);
-        const feedbackStatus = feedbacks.feedbackStatus;
-        const feedbackUpdatedBy = feedbacks?.updatedBy ?? ''
-        paginatedInterviews.push({ ...interview, name, feedbackStatus, feedbackUpdatedBy, resumeFileKey });
+        
+        let feedbacks;
+        if(filter.feedbackStatus !== undefined){
+          feedbacks = await this.feedbackRepository.findByInterviewIdWithWhereClause(interview.interviewID,{ feedbackStatus: filter.feedbackStatus });
+        }
+        else{
+          feedbacks = await this.feedbackRepository.findByInterviewId(interview.interviewID);
+        }
+         
+        if(feedbacks&&applicantDetails){
+          const feedbackStatus = feedbacks.feedbackStatus;
+          const feedbackUpdatedBy = feedbacks?.updatedBy ?? '';
+          paginatedInterviews.push({ ...interview, ...applicantDetails, feedbackStatus, feedbackUpdatedBy});
+        } 
       }
       const numberOfInterviews = paginatedInterviews.length
       const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);

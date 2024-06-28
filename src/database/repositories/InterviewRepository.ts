@@ -42,18 +42,30 @@ export class InteviewRepository
     });
     return interviewDetails as any;
   }
-  async readByPanelistEmail(
+  async readByPanelistEmailWithWhereClause(
     panelistEmail: string,
+    where:any
   ): Promise<InterviewAttributes[]> {
     const interviews = Interview.findAll({
       where: {
         interviewers: { [Op.contains]: [panelistEmail] },
+        ...where
       },
       order: [['createdAt', 'DESC']],
     });
     return interviews as any;
   }
-
+  async readByPanelistEmail(
+    panelistEmail: string,
+  ): Promise<InterviewAttributes[]> {
+    const interviews = Interview.findAll({
+      where: {
+        interviewers: { [Op.contains]: [panelistEmail] }, 
+      },
+      order: [['createdAt', 'DESC']],
+    });
+    return interviews as any;
+  }
   async createWithTransaction(data: any, transaction: any): Promise<InterviewAttributes> {
     const newInterview = await Interview.create(data, { transaction: transaction });
     return newInterview as InterviewAttributes;

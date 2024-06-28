@@ -37,6 +37,15 @@ export class FeedbackRepository implements Repository<FeedbackAttributes,string>
       });
       return feedback as any;
     }
+    async findByInterviewIdWithWhereClause(id: any, where: any):Promise<FeedbackAttributes>{
+      const feedback = await Feedback.findOne({
+        where: {
+          interviewID: id,
+          ...where
+        }
+      });
+      return feedback as any;
+    }
   
     async createWithTransaction(data: any, transaction: any):Promise<FeedbackAttributes> {
       const newFeedback =await Feedback.create(data,  { transaction: transaction });

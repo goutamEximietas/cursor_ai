@@ -205,6 +205,29 @@ class ApplicationRepository
       };
     }
   }
+
+  async getApplicantDetailsByIdWithWhereClause(
+    applicationID: any,
+    where: any
+  ): Promise<{ name: string | undefined; resumeFileKey: JSON | undefined }|undefined> {
+    const application = await ApplicationModel.findOne({
+      where: { 
+        applicationID:applicationID ,
+        ...where        
+      },
+
+    });
+
+    if (application) {
+      const appAttributes = application.toJSON() as ApplicationAttributes;
+      return {
+        name: appAttributes.name,
+        resumeFileKey: appAttributes.resumeFileKey as any,
+      };
+    } else {
+      return undefined
+    }
+  }
   async readNumberOfApplicationsByRequisitionID(
     requisitionID: string,
   ): Promise<any> {

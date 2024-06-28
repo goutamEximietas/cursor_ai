@@ -12,15 +12,32 @@ function interviews() {
           const {
             page = 0,
             pageSize = 10,
-          }: { page?: number; pageSize?: number } = req?.query ?? {
+            isVirtualInterview,
+            feedbackStatus,
+            searchQuery
+          }: { page?: number; pageSize?: number; isVirtualInterview?: boolean; feedbackStatus?: string; searchQuery?: string } = req?.query ?? {
             page: 1,
             pageSize: 10,
+            isVirtualInterview: true,
+            feedbackStatus:"" ,
+            searchQuery:""          
           };
+
+          const filter: Record<string, any> = {};
+
+          if(isVirtualInterview){
+            filter.isVirtualInterview=isVirtualInterview
+          }
+          if(feedbackStatus){
+            filter.feedbackStatus=feedbackStatus
+          }
           //  service.validatePaginationParameters(page, pageSize);
           const panelistInterviews = await service.getInterviewsForPanelist(
             email,
             Number(page),
             Number(pageSize),
+            filter,
+            searchQuery!
           );
           return res.success(
             'All interviews fetched successfully for the panelist',
