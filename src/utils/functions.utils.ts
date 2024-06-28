@@ -761,31 +761,31 @@ export function getFormattedDateForSupportMail(date: string) {
   });
 }
 
-// export function convertToLocalTimeStamp(isoString: any) {
-//   // Parse the ISO string into a Date object (assumed to be in UTC)
-//   const utcDate = new Date(isoString);
-
-//   // Asia/Kolkata is +5:30 hours from UTC
-//   const IST_OFFSET = 5.5 * 60 * 60 * 1000; // Offset in milliseconds
-
-//   // Create a new date object with the IST offset
-//   const istDate = new Date(utcDate.getTime() - IST_OFFSET);
-
-//   // Return the IST timestamp
-//   return istDate;
-// }
 export function convertToLocalTimeStamp(isoString: any) {
   // Parse the ISO string into a Date object (assumed to be in UTC)
   const utcDate = new Date(isoString);
 
-  // Convert the UTC date to the Asia/Kolkata timezone
-  const kolkataDate = toZonedTime(utcDate, 'Asia/Kolkata');
+  // Asia/Kolkata is +5:30 hours from UTC
+  const IST_OFFSET = 5.5 * 60 * 60 * 1000; // Offset in milliseconds
 
-  // Format the date as an ISO string in the Asia/Kolkata timezone
-  const formattedKolkataDate = format(
-    kolkataDate,
-    "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-    { timeZone: 'Asia/Kolkata' },
-  );
-  return formattedKolkataDate;
+  // Create a new date object with the IST offset
+  const istDate = new Date(utcDate.getTime() - IST_OFFSET);
+
+  // Return the IST timestamp
+  return istDate;
 }
+// export function convertToLocalTimeStamp(isoString: any) {
+//   // Parse the ISO string into a Date object (assumed to be in UTC)
+//   const utcDate = new Date(isoString);
+
+//   // Convert the UTC date to the Asia/Kolkata timezone
+//   const kolkataDate = toZonedTime(utcDate, 'Asia/Kolkata');
+
+//   // Format the date as an ISO string in the Asia/Kolkata timezone
+//   const formattedKolkataDate = format(
+//     kolkataDate,
+//     "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+//     { timeZone: 'Asia/Kolkata' },
+//   );
+//   return formattedKolkataDate;
+// }

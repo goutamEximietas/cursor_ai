@@ -1,7 +1,7 @@
 // import { google } from 'googleapis';
 import { v4 as uuid } from 'uuid';
 import { calendar as googleCalender } from '@googleapis/calendar';
-import { convertToLocalTimeStamp } from './functions.utils';
+import { convertToLocalTimeStamp,getFormattedDateForMail } from './functions.utils';
 
 export async function createGoogleMeetEvent(
   auth: any,
@@ -36,12 +36,12 @@ export async function createGoogleMeetEvent(
     interviewStartTimeA,
   ) as any;
   const interviewEndTime = convertToLocalTimeStamp(interviewEndTimeA) as any;
-
+  const interviewDate = getFormattedDateForMail(date);
   // console.log({ interviewEndTime, interviewStartTime })
   const event = {
     summary: `${designation}-${title}-Round${roundNumber}`,
     location: 'Online',
-    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: Video Conference \nDate and time: ${date} ${startTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionID},\nApplicationId : ${applicationId} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
+    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: Video Conference \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionID},\nApplicationId : ${applicationId} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -126,7 +126,7 @@ export async function rescheduleGoogleMeetEvent(
   const interviewNewEndTime = convertToLocalTimeStamp(
     interviewNewEndTimeA,
   ) as any;
-
+  const interviewdate = getFormattedDateForMail(newDate)
   if (event.data.start) {
     event.data.start.dateTime = interviewNewStartTime;
   }
@@ -134,7 +134,7 @@ export async function rescheduleGoogleMeetEvent(
     event.data.end.dateTime = interviewNewEndTime;
   }
   event.data.attendees = newAttendees;
-  event.data.description = `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: ${modeOfInterview} \nDate and time: ${newDate} ${newStartTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionId},\nApplicationId : ${applicationId} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `;
+  event.data.description = `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: ${modeOfInterview} \nDate and time: ${interviewdate} ${newStartTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionId},\nApplicationId : ${applicationId} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `;
   event.data.guestsCanSeeOtherGuests = false;
   event.data.guestsCanInviteOthers = false;
 
@@ -207,13 +207,13 @@ export async function googleCalenderEventForWalkInInterview(
     interviewStartTimeA,
   ) as any;
   const interviewEndTime = convertToLocalTimeStamp(interviewEndTimeA) as any;
-
+  const interviewDate = getFormattedDateForMail(date)
   // console.log({ test: 'WalkIn', interviewEndTime, interviewStartTime })
 
   const event = {
     summary: `${designation}-${title}-Round${roundNumber}`,
     // location: 'Walk-In-Interview',
-    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: WalkIn \nDate and time: ${date} ${startTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionID},\nApplicationId : ${applicationID} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
+    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: WalkIn \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionID},\nApplicationId : ${applicationID} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
