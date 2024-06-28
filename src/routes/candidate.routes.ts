@@ -39,6 +39,8 @@ function candidate() {
           permanentLocation,
           experience,
           resumeFileKey,
+          source,
+          recruiterRemark=null,
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
@@ -64,7 +66,9 @@ function candidate() {
           resumeFileKey: resumeFileKey,
           createdBy: createdBy,
           updatedBy: updatedBy,
-          currentApplicationStatus:""
+          currentApplicationStatus:"",
+          source,
+          recruiterRemark:!recruiterRemark?null:recruiterRemark,
         };
         const response = await candidateService.createCandidate(data);
         if (!response) {
@@ -96,8 +100,18 @@ function candidate() {
           const updatedBy = createdBy;
           const emailOfRequestedUser=createdBy;
 
-
           const { requisitionID } = req.body;
+
+          const errorValidation = candidateSchema?.validate(req?.body??{});
+          if (errorValidation?.error) {
+            const errorData = errorValidation?.error.details.map((detail) => detail.message);
+            return res.error(
+              'Invalid Input or missing required fields',
+              errorData,
+              'CR-PUT-1',
+              400,
+            );
+          }
           const {
             name,
             email,
@@ -110,31 +124,10 @@ function candidate() {
             noticePeriod,
             experience,
             resumeFileKey,
-          } = req.body;
+            source,
+            recruiterRemark=null,
+          } = errorValidation.value;
 
-
-          const errorValidation = candidateSchema?.validate({
-            name,
-            email,
-            phone,
-            permanentLocation,
-            currentLocation,
-            skills,
-            currentCTC,
-            expectedCTC,
-            noticePeriod,
-            experience,
-            resumeFileKey,
-          });
-          if (errorValidation?.error) {
-            const errorData = errorValidation?.error.details.map((detail) => detail.message);
-            return res.error(
-              'Invalid Input or missing required fields',
-              errorData,
-              'CR-PUT-1',
-              400,
-            );
-          }
           const candidateData: ICandidates = {
             name,
             email,
@@ -151,9 +144,11 @@ function candidate() {
             updatedBy,
             candidateStatus: requisitionID ? candidateStatus.ACTIVE : candidateStatus.PENDING,
             requisitions: requisitionID ? [Number(requisitionID)] : undefined,
-            currentApplicationStatus:""
+            currentApplicationStatus:"",source,
+            recruiterRemark:!recruiterRemark?null:recruiterRemark,
 
           };
+          // console.log({recruiterRemark1:recruiterRemark})
           const candidateResponse =
             await candidateService.createCandidateWithTransaction(candidateData, transaction);
 
@@ -169,6 +164,7 @@ function candidate() {
               201,
             );
           } else {
+            // console.log({recruiterRemark})
             // If requisitionID is provided, create both candidate and application
 
             const getInterviewRoundsDetails =
@@ -183,6 +179,7 @@ function candidate() {
             }
             // const candidateEmail = candidateDetails.email;
             const candidateID = candidateResponse.candidateID;
+            // console.log({recruiterRemark})
             const applicationData = {
               requisitionID,
               interviewRounds: interviewRounds,
@@ -201,7 +198,10 @@ function candidate() {
               applicationStatus: isScreeningRequired?(applicationStatus?.SCREENING??"SCREENING"):(applicationStatus?.SCREEN_SELECT??"SCREEN_SELECT"),
               createdBy,
               updatedBy: createdBy,
+              source,
+              recruiterRemark:!recruiterRemark?null:recruiterRemark,
             };
+            // console.log({applicationData})
 
             const applicationResponse = await applicationService.createApplicationWithTransaction(applicationData as any, transaction);
             const applicationStatusOfApplication = applicationResponse?.applicationStatus??"";
@@ -314,6 +314,8 @@ function candidate() {
           noticePeriod,
           experience,
           resumeFileKey,
+          source,
+          recruiterRemark,
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
@@ -338,6 +340,8 @@ function candidate() {
           experience,
           resumeFileKey,
           updatedBy,
+          source,
+          recruiterRemark:!recruiterRemark?null:recruiterRemark,
         };
         const updatedCandidateDetails = await candidateService.updateCandidate(
           candidateID,

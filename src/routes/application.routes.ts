@@ -10,6 +10,7 @@ import { IUser } from '../utils/interfaces';
 import { sendEmail } from '../utils/sendMail.utils';
 import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
 import { envConfiguration } from '../configs/env.config';
+import { applicationUpdateSchema } from '../validations/application.validations';
 
 function application() {
     const router = Router();
@@ -42,7 +43,7 @@ function application() {
                 if (!candidateDetails || candidateDetails.candidateStatus === candidateStatus.ACTIVE) {
                     return res.error("No candidate details/Candidate is already assigned to a requisition", null, 'AP-RO-3', 500);
                 }
-                const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, skills = "", experience = "", permanentLocation = "", currentLocation = "" } = (candidateDetails as any)
+                const { name = "", phone = {}, currentCTC = "", expectedCTC = "", noticePeriod = "", resumeFileKey = {}, skills = "", experience = "", permanentLocation = "", currentLocation = "",source="" ,recruiterRemark=""} = (candidateDetails as any)
                 const candidateEmail = (candidateDetails as any)?.email ?? "";
                 if (!candidateEmail) {
                     return res.error("Unable to fetch Candidate email", null, 'AP-RO-4', 500);
@@ -67,8 +68,10 @@ function application() {
                     skills: skills,
                     experience: experience,
                     applicationStatus: isScreeningRequired?(applicationStatus?.SCREENING ?? "SCREENING"):applicationStatus?.SCREEN_SELECT ?? "SCREEN_SELECT",
+                    source,
                     createdBy: email,
-                    updatedBy: email
+                    updatedBy: email,
+                    recruiterRemark,
                 }
                 const response = await applicationService.createApplication(application as any);
                 if (!response) {
@@ -106,9 +109,22 @@ function application() {
     // test
     router.patch('/', async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const { applicationID, status } = req?.body ?? { applicationID: "", status: "" };
+            const { applicationID, status,dateOfJoining } = req?.body ?? { applicationID: "", status: "",dateOfJoining:"" };
             if (!applicationID || !status) {
                 return res.error("Missing Fields", null, 'Bad Request', 400);
+            }
+            // console.log({dateOfJoining,status,applicationID})
+            if ([applicationStatus?.OFFERED,applicationStatus?.JOINED].includes(status)){
+                const errorValidation = applicationUpdateSchema.validate(req?.body);
+                if (errorValidation?.error) {
+                  const errorData = errorValidation?.error.details.map((detail) => detail.message);
+                  return res.error(
+                    'Invalid Input or missing required fields',
+                    errorData,
+                    'CR-POST-1-1',
+                    400,
+                  );
+                }
             }
             const application = await applicationService.readApplication(applicationID);
             if (!application) {
@@ -181,7 +197,15 @@ function application() {
                         const updateOtherApplicantStatus = await applicationService.updateStatusToCloseForRemainingApplicant(requisitionId.toString(), applicationID, email);
 
                         if (!updateOtherApplicantStatus) return res.error('Unable to cancel the remaining applicant', null, 'AR-OS-4', 500);
+                        const cancellOtherRemainingInterview = await interviewService.cancelInterviewWithoutTransaction(requisitionId);
+                        if(!cancellOtherRemainingInterview){
+                            return res.error('Unable to cancel the remaining interview', null, 'AR-OS-23', 500);
+                        }
 
+                        const updateDateOfJoining = await applicationService.updateDateOfJoiningInApplicationAndCandidate(application.applicationID,application.candidateID,dateOfJoining,email);
+                        if(!updateDateOfJoining){
+                            throw Error("Unable to update date of joining of candidate")
+                        }
                         
                         
                         
@@ -226,6 +250,10 @@ function application() {
                     const updatedApplication = await applicationService.updateApplication(applicationID, status, email);
                     if (!updatedApplication) return res.error("Error in updating Application", null, 'AP-RO-16', 500);
                     const updatedCurrentApplication = await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID,status,email);
+                    const updateDateOfJoining = await applicationService.updateDateOfJoiningInApplicationAndCandidate(application.applicationID,application.candidateID,dateOfJoining,email);
+                    if(!updateDateOfJoining){
+                        throw Error("Unable to update date of joining of candidate")
+                    }
                     // console.log({updatedCurrentApplication})
                     if(!updatedCurrentApplication){
                         throw Error("Unable to update current application status of candidate")
@@ -254,6 +282,7 @@ function application() {
                 return res.error("Parameter application id is missing", null, 'Bad Request', 400);
             }
             const application = await applicationService.readApplication(applicationId);
+            // console.log({application})
             if (!application) {
                 return res.error("Unable to read application", null, 'AP-RO-19', 500);
             }
@@ -296,8 +325,11 @@ function application() {
                         phone: application?.phone ?? "",
                         resumeFileKey: application?.resumeFileKey ?? "",
                         applicationStatus: application?.applicationStatus ?? "",
+                        source:application?.source??"",
+                        recruiterRemark:application?.recruiterRemark ??null,
+                        dateOfJoining:application?.dateOfJoining??null,
                         createdBy: application?.createdBy ?? "",
-                        updatedBy: application?.updatedBy ?? ""
+                        updatedBy: application?.updatedBy ?? "",
                     }
                     return res.success("Application fetched successfully", applicationDetails, 200);
                 }
@@ -422,6 +454,10 @@ function application() {
                         if (!updateRequisitionResponse) return res.error('Unable to close the requisition', null, 'AR-OS-3', 500);
                         const updateOtherApplicantStatus = await applicationService.updateStatusToCloseForRemainingApplicant(requisitionID.toString(), applicationID, user.email);
                         if (!updateOtherApplicantStatus) return res.error('Unable to cancel the remaining applicant', null, 'AR-OS-4', 500);
+                        const cancellOtherRemainingInterview = await interviewService.cancelInterviewWithoutTransaction(requisitionID);
+                        if(!cancellOtherRemainingInterview){
+                            return res.error('Unable to cancel the remaining interview', null, 'AR-OS-24', 500);
+                        }
 
                     }
                     return res.success('Successfully updated the application details', updateApplicationResponse, 200);

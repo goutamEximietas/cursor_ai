@@ -83,37 +83,53 @@ export function getSupportEmailTemplate(data: ISupportAttributes) {
     return `
     <html>
     <style>
-        table {
+        .container {
             width: 100%;
-            table-layout: auto;
+            display: flex;
+            flex-direction:column;
             border-collapse: collapse;
         }
-        td {
+        .row {
+            display: flex;
+            align-items:center;
+            border-bottom: 1px solid #ddd;
+        }
+        .cell-1 {
+            width:25%;
             padding: 8px;
-            border: 1px solid #ddd;
             text-align: left;
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .cell-2 {
+            flex: 3;
+            padding: 8px;
+            text-align: left;
+            background-color: #fff; 
         }
     </style>
     <p>Hi All,</p>
     <p>A new support ticket was added. Below are the high-level details for your reference.</p>
-    <table>
-        <tr>
-            <td><strong>Support ID</strong></td>
-            <td>${data?.supportID??""}</td>
+    <table class="container">
+        <tr class="row">
+            <td class="cell-1"><strong>Support ID:</strong></div>
+            <td class="cell-2">${data?.supportID ?? ""}</div>
         </tr>
-        <tr>
-            <td><strong>Message</strong></td>
-            <td>${data?.message??""}</td>
+        <tr class="row">
+            <td class="cell-1"><strong>Message:</strong></div>
+            <td class="cell-2">${data?.message ?? ""}</div>
         </tr>
-        <tr>
-            <td><strong>Created By</strong></td>
-            <td>${data?.createdBy}</td>
+        <tr class="row">
+            <td class="cell-1"><strong>Created By:</strong></div>
+            <td class="cell-2">${data?.createdBy?? ""}</div>
         </tr>
-        <tr>
-            <td><strong>Created At</strong></td>
-            <td>${getFormattedDateForSupportMail(data?.createdAt??"")??""}</td>
+        <tr class="row">
+            <td class="cell-1"><strong>Created At:</strong></div>
+            <td class="cell-2">${getFormattedDateForSupportMail(data?.createdAt ?? "") ?? ""}</div>
         </tr>
     </table>
     <p>-- XceedHire</p>
 </html>`;
 }
+
+
