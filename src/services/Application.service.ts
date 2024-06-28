@@ -2,6 +2,7 @@ import ApplicationRepository from '../database/repositories/Application.reposito
 import { ApplicationAttributes, FilterInterface } from '../database/models/Application.models';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
+import { DateOnlyDataType } from 'sequelize';
 class ApplicationService {
   private repository: ApplicationRepository = new ApplicationRepository();
   private candidateRepository: CandidateRepository = new CandidateRepository();
@@ -69,6 +70,15 @@ class ApplicationService {
 
   public async updateInterviewRounds(applicationID: string, newInterviewRoundName: string, email: string) {
     return this.repository.updateInterviewRounds(applicationID, newInterviewRoundName, email);
+  }
+
+  public async updateDateOfJoiningInApplicationAndCandidate(applicationID:number,candidateID:number,dateOfJoining:DateOnlyDataType,email:string){
+    const applicationResponse = await this.repository.addDateOfJoiningInApplication(applicationID,dateOfJoining,email);
+    const candidateResponse = await this.candidateRepository.addDateOfJoiningInCandidate(candidateID,dateOfJoining,email);
+    if(applicationResponse&&candidateResponse){
+      return true
+    }
+      return false
   }
 }
 

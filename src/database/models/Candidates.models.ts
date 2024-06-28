@@ -1,4 +1,5 @@
 
+import { DateOnlyDataType } from "sequelize";
 interface PhoneAttributes {
     countryCode: string;
     number: string;
@@ -30,5 +31,6 @@ export interface ICandidates {
   currentApplicationStatus?:string;
   source?:string;
   recruiterRemark?:string;
+  dateOfJoining?:DateOnlyDataType;
 }
 

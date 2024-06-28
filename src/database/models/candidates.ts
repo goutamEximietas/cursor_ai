@@ -125,6 +125,10 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
         type:DataTypes.STRING,
         allowNull:true
       },
+      dateOfJoining:{
+        type: DataTypes.DATEONLY,
+        allowNull: true,
+      },
     },
     {
       sequelize,

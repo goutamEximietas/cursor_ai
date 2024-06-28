@@ -50,6 +50,7 @@ export const safeFetchAllowedAttributesForCandidate={
     currentApplicationStatus:"currentApplicationStatus",
     source:"source",
     recruiterRemark:"recruiterRemark",
+    dateOfJoining:"dateOfJoining",
     createdAt: "createdAt",
     updatedAt: "updatedAt"
 }
@@ -72,6 +73,7 @@ export const safeFetchAllowedAttributesForApplication={
     applicationStatus: "applicationStatus",
     source:"source",
     recruiterRemark:"recruiterRemark",
+    dateOfJoining:"dateOfJoining",
     createdBy: "createdBy",
     updatedBy: "updatedBy",
     createdAt: "createdAt",

@@ -10,7 +10,7 @@ const {
 } = require('../modelDefinitions');
 import Repository from '../repository';
 import { applicationStatus } from '../../utils/constants.utils';
-import { Op } from 'sequelize';
+import { DateOnlyDataType, Op } from 'sequelize';
 
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string> {
@@ -172,7 +172,7 @@ class ApplicationRepository
       where: {
         ...condition,
       },
-      order: [['createdAt', 'ASC']],
+      order: [['applicationID', 'DESC']],
     });
     if (paginatedData) {
       return paginatedData as any;
@@ -302,6 +302,21 @@ class ApplicationRepository
     await application.save();
     return application as any;
   }
+  async addDateOfJoiningInApplication(applicationID:number, dateOfJoining:DateOnlyDataType, email:string){
+      const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+        { dateOfJoining,updatedBy:email },
+        {
+          where: {
+            applicationID,
+          },
+          returning: true, // This ensures that the updated rows are returned
+        },
+      );
+      // return { updatedRowCount, updatedRows };    
+      return !updatedRows[0]?false:updatedRows[0]
+  
+  }
+  
 }
 
 export default ApplicationRepository;

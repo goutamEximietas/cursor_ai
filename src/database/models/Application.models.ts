@@ -1,4 +1,4 @@
-import { Op } from 'sequelize';
+import { DateOnlyDataType, Op } from 'sequelize';
 
 export interface PhoneAttributes {
   countryCode: string;
@@ -43,6 +43,7 @@ export interface ApplicationAttributes {
   resumeFileKey: resumeAttributes;
   applicationStatus: string;
   source?:string;
+  dateOfJoining?:DateOnlyDataType;
   createdBy: string;
   updatedBy: string;
   recruiterRemark?:string;
