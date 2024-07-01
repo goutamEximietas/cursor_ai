@@ -1,7 +1,7 @@
 // import { google } from 'googleapis';
 import { v4 as uuid } from 'uuid';
 import { calendar as googleCalender } from '@googleapis/calendar';
-import { convertToLocalTimeStamp,getFormattedDateForMail } from './functions.utils';
+import { convertToLocalTimeStamp, getFormattedDateForMail } from './functions.utils';
 
 export async function createGoogleMeetEvent(
   auth: any,
@@ -170,7 +170,8 @@ export async function cancelGoogleMeetEvent(auth: any, eventId: any) {
     return true;
   } catch (error) {
     //   console.error('Error rescheduling event:', error);
-    throw error;
+    // throw error;
+    return false;
   }
 }
 

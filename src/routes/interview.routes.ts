@@ -472,6 +472,7 @@ function interview() {
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const role = (req as any)?.user?.role;
+        const userEmail = (req as any)?.user?.email;
         // if (role !== roles.HR_RECRUITER && role !== roles.PANELIST) {
         //   return res.error('Unauthorized Access', null, 'Unauthorized', 401);
         // }
@@ -480,6 +481,10 @@ function interview() {
           await service.getInterviewDetails(interviewId);
         const interviewDetails =
           interviewDetailsResponse?.interviewDetails ?? {};
+        const interviewersList = interviewDetailsResponse?.interviewDetails?.interviewers ?? [];
+        if (!interviewersList.includes(userEmail)) {
+          return res.error('Unauthorized user', null, 'IR-GI-1')
+        }
         const feedbackDetails = interviewDetailsResponse?.feedbackDetails ?? {};
         const applicationID = interviewDetails.applicationID;
         const applicationDetails =

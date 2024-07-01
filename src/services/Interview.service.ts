@@ -82,7 +82,7 @@ class InterviewService {
       //   requisitionID as any,
       // );
       const interviewRounds = application?.interviewRounds;
-      const totalRounds=interviewRounds?.length;
+      const totalRounds = interviewRounds?.length;
 
       // const totalRounds = interviewRounds?.interviewRounds?.length;
       if (roundNumber !== 1 && roundNumber !== undefined) {
@@ -96,12 +96,12 @@ class InterviewService {
         }
       }
 
-      
+
       const interview = await this.repository.createWithTransaction(newInterview, transaction);
       let newApplicationStatus = '';
       if (application?.applicationStatus === applicationStatus.SCREEN_SELECT) {
         newApplicationStatus = `IIP${roundNumber}-SCHEDULED`;
-      }else {
+      } else {
         newApplicationStatus = `IIP${roundNumber}-SCHEDULED`;
       }
       if (newApplicationStatus) {
@@ -111,10 +111,10 @@ class InterviewService {
           updatedBy as any,
           transaction
         );
-        const updatedCurrentApplication = await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application?.candidateID as number,newApplicationStatus,createdBy as string);
+        const updatedCurrentApplication = await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application?.candidateID as number, newApplicationStatus, createdBy as string);
         // console.log({updatedCurrentApplication})
-        if(!updatedCurrentApplication){
-            throw Error("Unable to update current application status of candidate")
+        if (!updatedCurrentApplication) {
+          throw Error("Unable to update current application status of candidate")
         }
       }
       return interview;
@@ -174,28 +174,28 @@ class InterviewService {
       // this.validatePaginationParameters(page, pageSize);
       const startIndex = (page) * pageSize;
       const endIndex = startIndex + pageSize;
-    
+
       let whereForInterview: Record<string, any> = {};
       if (filter.isVirtualInterview !== undefined) {
         whereForInterview.isVirtualInterview = filter.isVirtualInterview;
       }
 
       let panelistInterviews;
-      if(filter.isVirtualInterview!== undefined){
-        panelistInterviews = await this.repository.readByPanelistEmailWithWhereClause(panelistEmail,whereForInterview);
+      if (filter.isVirtualInterview !== undefined) {
+        panelistInterviews = await this.repository.readByPanelistEmailWithWhereClause(panelistEmail, whereForInterview);
       }
-      else{
+      else {
         panelistInterviews = await this.repository.readByPanelistEmail(panelistEmail);
-      }     
-      
+      }
+
       if (!panelistInterviews || panelistInterviews?.length === 0) {
         return [];
       }
       // console.log(panelistInterviews)
       let whereForApplicant: Record<string, any> = {};
       if (searchQuery) {
-        whereForApplicant = {         
-           name: { [Op.iLike]: `%${searchQuery}%` },         
+        whereForApplicant = {
+          name: { [Op.iLike]: `%${searchQuery}%` },
         };
       }
       const paginatedInterviews = [];
@@ -205,24 +205,24 @@ class InterviewService {
           interview.applicationID,
           whereForApplicant
         )
-        
+
         let feedbacks;
-        if(filter.feedbackStatus !== undefined){
-          feedbacks = await this.feedbackRepository.findByInterviewIdWithWhereClause(interview.interviewID,{ feedbackStatus: filter.feedbackStatus });
+        if (filter.feedbackStatus !== undefined) {
+          feedbacks = await this.feedbackRepository.findByInterviewIdWithWhereClause(interview.interviewID, { feedbackStatus: filter.feedbackStatus });
         }
-        else{
+        else {
           feedbacks = await this.feedbackRepository.findByInterviewId(interview.interviewID);
         }
-         
-        if(feedbacks&&applicantDetails){
+
+        if (feedbacks && applicantDetails) {
           const feedbackStatus = feedbacks.feedbackStatus;
           const feedbackUpdatedBy = feedbacks?.updatedBy ?? '';
-          paginatedInterviews.push({ ...interview, ...applicantDetails, feedbackStatus, feedbackUpdatedBy});
-        } 
+          paginatedInterviews.push({ ...interview, ...applicantDetails, feedbackStatus, feedbackUpdatedBy });
+        }
       }
       const numberOfInterviews = paginatedInterviews.length
       const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
-      return {data:paginatedResult,numberOfInterviews};
+      return { data: paginatedResult, numberOfInterviews };
     } catch (error) {
       throw new Error('Failed to fetch interview details: ');
     }
@@ -279,43 +279,48 @@ class InterviewService {
       const feedbackData = { ...newFeedback };
       let updatedApplicationStatus = '';
       const application = await this.applicationRepository.readById(applicationID as any);
-      if(application===undefined){
+      if (application === undefined) {
         throw { statusCode: 400, message: 'Application not found' };
       }
       // const requisitionId = application?.requisitionID;
       // const interviewRounds = await this.requisitionRepository.readById(
       //   requisitionId as any,
       // );
+      const interviewDetails = await this.repository.getInterviewById(interviewID as any);
+      const panelists = interviewDetails?.interviewers ?? [];
+      if (!panelists.includes(updatedBy as any)) {
+        throw { statusCode: 400, message: 'Unauthorized to give feedback' };
+      }
       const interviewRounds = application?.interviewRounds;
-      const totalRounds=interviewRounds?.length;
+      const totalRounds = interviewRounds?.length;
       // const totalRounds = interviewRounds?.interviewRounds?.length;
-      if(roundNumber === totalRounds){
+      if (roundNumber === totalRounds) {
         if (feedbackData.feedbackStatus === 'APPROVED') {
-              updatedApplicationStatus = applicationStatus.OFFER_DISCUSSION;
-            } else {
-              updatedApplicationStatus = applicationStatus.REJECT;
-            }
-      }else{
+          updatedApplicationStatus = applicationStatus.OFFER_DISCUSSION;
+        } else {
+          updatedApplicationStatus = applicationStatus.REJECT;
+        }
+      } else {
         if (feedbackData.feedbackStatus === 'APPROVED') {
-              updatedApplicationStatus = `IIP${roundNumber}-SELECTED`;
-            } else if (feedbackData.feedbackStatus === 'REJECTED') {
-              updatedApplicationStatus = applicationStatus.REJECT;
-            }
+          updatedApplicationStatus = `IIP${roundNumber}-SELECTED`;
+        } else if (feedbackData.feedbackStatus === 'REJECTED') {
+          updatedApplicationStatus = applicationStatus.REJECT;
+        }
       }
       if (updatedApplicationStatus) {
-        if(updatedApplicationStatus===applicationStatus.REJECT){
-          const email=updatedBy
-          await this.candidateService.updateRequisitionStatusOfCandidateAsPending(application.candidateID,email as string);
+        if (updatedApplicationStatus === applicationStatus.REJECT) {
+          const email = updatedBy
+          await this.candidateService.updateRequisitionStatusOfCandidateAsPending(application.candidateID, email as string);
         }
         await this.applicationRepository.updateStatus(
           applicationID as any,
           updatedApplicationStatus,
           createdBy as any,
         );
-        const updatedCurrentApplication = await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID,updatedApplicationStatus,createdBy as string);
+        const updatedCurrentApplication = await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID, updatedApplicationStatus, createdBy as string);
         // console.log({updatedCurrentApplication})
-        if(!updatedCurrentApplication){
-            throw Error("Unable to update current application status of candidate")
+        if (!updatedCurrentApplication) {
+          throw Error("Unable to update current application status of candidate")
         }
       }
       const updateFeedbackResponse = await this.feedbackRepository.updateById(
@@ -336,7 +341,7 @@ class InterviewService {
     try {
       const interviewDetails = await this.repository.readById(interviewID);
       if (!interviewDetails) {
-        throw { statusCode: 400, message: 'interviewID not found' };
+        throw { statusCode: 400, message: 'interviewID not found', code: 'IS-RFBID-1' };
       }
       const feedbackDetails = await this.readFeedbackByInterviewId(
         Number(interviewDetails.interviewID),
@@ -380,7 +385,7 @@ class InterviewService {
     const lastRoundNumber = lastFeedback?.roundNumber;
     let result = false;
     const feedbackStatus = this.getFeedbackStatusForLastRound(feedbacks, lastRoundNumber);
-    if (feedbackStatus === 'PENDING'){
+    if (feedbackStatus === 'PENDING') {
       result = true;
     }
     return result;
@@ -390,23 +395,23 @@ class InterviewService {
     lastRoundNumber: number | undefined
   ): string | undefined {
     if (!feedbacks || feedbacks.length === 0 || lastRoundNumber === undefined) {
-      return undefined; 
+      return undefined;
     }
-  
+
     const lastRoundFeedback = feedbacks.find(
       (feedback) => feedback.roundNumber === lastRoundNumber
     );
     const lastStatus = lastRoundFeedback?.feedbackStatus;
     return lastStatus;
-    
+
   }
-  
+
   public getInterviewById(
     id: string,
   ): Promise<InterviewAttributes | undefined> {
     return this.repository.getInterviewById(id);
   }
-  public getFeedbackForApplicationId(applicationID:number){
+  public getFeedbackForApplicationId(applicationID: number) {
     return this.repository.getAllFeedback(applicationID);
   }
   async getAllFeedbacksForApplication(applicationID: string): Promise<any> {
@@ -417,30 +422,28 @@ class InterviewService {
       throw { statusCode: 400, message: 'ApplicationID not found' };
     }
   }
-  public async cancelInterview(requisitionID: any, transaction: any):Promise<any> {
+  public async cancelInterview(requisitionID: any, transaction: any): Promise<any> {
     try {
-      const allInterviews = await this.repository.getAllInterviewForrequisitionID(requisitionID);
-      if(!Array.isArray(allInterviews) || allInterviews.length === 0) {
-        throw { statusCode: 400, message: 'RequisitionID not found' };
-      }
-      for(const interview of allInterviews) {
-        const meetId = interview.googleMeetEventId;
-        const interviewID = interview.interviewID;
-        const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
-        const feedbackStatus = feedback.feedbackStatus;
-        if(feedbackStatus === 'PENDING') {
-          if(meetId) {
-            const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
-            if(!cancelMeetEvent) {
-              throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
+      const allInterviews: any = await this.repository.getAllInterviewForrequisitionID(requisitionID);
+      if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
+        for (const interview of allInterviews) {
+          const meetId = interview.googleMeetEventId;
+          const interviewID = interview.interviewID;
+          const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
+          const feedbackStatus = feedback.feedbackStatus;
+          if (feedbackStatus === 'PENDING') {
+            if (meetId) {
+              const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
+              // if(!cancelMeetEvent) {
+              //   throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
+              // }
             }
-          }
-          const cancelInterview = await this.repository.deleteById(interviewID, transaction)
-          if(cancelInterview === 0) {
-            throw { statusCode: 400, message: 'Error while deleting Interview'}
+            const cancelInterview = await this.repository.deleteById(interviewID, transaction)
+            // if(cancelInterview === 0) {
+            //   throw { statusCode: 400, message: 'Error while deleting Interview'}
+            // }
           }
         }
-        
       }
       return true;
     } catch (error) {
@@ -448,43 +451,40 @@ class InterviewService {
     }
   }
 
-  public async cancelInterviewWithoutTransaction(requisitionID: any):Promise<any> {
+  public async cancelInterviewWithoutTransaction(requisitionID: any): Promise<any> {
     try {
-      const allInterviews = await this.repository.getAllInterviewForrequisitionID(requisitionID);
-      if(!Array.isArray(allInterviews) || allInterviews.length === 0) {
-        throw { statusCode: 400, message: 'RequisitionID not found' };
-      }
-      for(const interview of allInterviews) {
-        const meetId = interview.googleMeetEventId;
-        const interviewID = interview.interviewID;
-        const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
-        const feedbackStatus = feedback.feedbackStatus;
-        if(feedbackStatus === 'PENDING') {
-          if(meetId) {
-            const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
-            if(!cancelMeetEvent) {
-              throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
+      const allInterviews: any = await this.repository.getAllInterviewForrequisitionID(requisitionID);
+      if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
+        for (const interview of allInterviews) {
+          const meetId = interview.googleMeetEventId;
+          const interviewID = interview.interviewID;
+          const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
+          const feedbackStatus = feedback.feedbackStatus;
+          if (feedbackStatus === 'PENDING') {
+            if (meetId) {
+              const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
+              // if(!cancelMeetEvent) {
+              //   throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
+              // }
             }
-          }
-          const cancelInterview = await this.repository.deleteByIdWithoutTransaction(interviewID)
-          if(cancelInterview === 0) {
-            throw { statusCode: 400, message: 'Error while deleting Interview'}
+            const cancelInterview = await this.repository.deleteByIdWithoutTransaction(interviewID)
+            // if(cancelInterview === 0) {
+            //   throw { statusCode: 400, message: 'Error while deleting Interview'}
+            // }
           }
         }
-        
       }
       return true;
     } catch (error) {
-      console.error('Error..........', error)
       throw { statusCode: 400, message: 'Unable to delete Interview' };
     }
   }
-  public async getHrRecruiterDetails(email: string):Promise<any> {
+  public async getHrRecruiterDetails(email: string): Promise<any> {
     try {
       const recruiterDetails = await this.repository.getDetailsOfHrRecruiter(email);
       return recruiterDetails;
     } catch (error) {
-      throw { statusCode: 400, message: 'Unable to fetch recruiter details'}
+      throw { statusCode: 400, message: 'Unable to fetch recruiter details' }
     }
   }
 

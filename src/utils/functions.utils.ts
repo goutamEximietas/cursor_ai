@@ -477,6 +477,24 @@ export async function createExcelSheetForRequisitionIDs(
       }
     })
 
+    // ws.addRow([])
+    // ws.addRow([])
+    // ws.addRow([])
+    // const nthRow = ws.addRow(row1Values)
+    // nthRow.fill = {
+    //     type: 'pattern',
+    //     pattern: 'solid',
+    //     fgColor: { argb: 'D3D3D3' } // Light Grey color
+    // };
+    // const nthRowNumber = nthRow.number
+    // ws.views = [
+    //     {
+    //         state: 'frozen',
+    //         xSplit: 0,
+    //         ySplit: nthRowNumber, // Freeze the nth row
+    //         topLeftCell: `A${nthRowNumber + 1}` // Cell below the frozen row
+    //     }
+    // ];
 
     // Save the workbook to a buffer
     const buffer = await wb.xlsx.writeBuffer();

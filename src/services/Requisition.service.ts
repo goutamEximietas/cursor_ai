@@ -25,6 +25,13 @@ class RequisitionService {
   ): Promise<IRequisition | undefined> {
     return this.repository.readById(requisitionID);
   }
+  public getRequisitionByIdForIndividualRequisition(
+    requisitionID: string,
+    role: string,
+    userEmail: string,
+  ): Promise<IRequisition | undefined> {
+    return this.repository.readByIdAndRole(requisitionID, role, userEmail);
+  }
   public async updateStatus(
     requisitionID: string,
     status: 'APPROVED' | 'REJECTED',
