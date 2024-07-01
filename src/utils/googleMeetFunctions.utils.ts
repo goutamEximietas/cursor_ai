@@ -1,7 +1,10 @@
 // import { google } from 'googleapis';
 import { v4 as uuid } from 'uuid';
 import { calendar as googleCalender } from '@googleapis/calendar';
-import { convertToLocalTimeStamp,getFormattedDateForMail } from './functions.utils';
+import {
+  convertToLocalTimeStamp,
+  getFormattedDateForMail,
+} from './functions.utils';
 
 export async function createGoogleMeetEvent(
   auth: any,
@@ -126,7 +129,7 @@ export async function rescheduleGoogleMeetEvent(
   const interviewNewEndTime = convertToLocalTimeStamp(
     interviewNewEndTimeA,
   ) as any;
-  const interviewdate = getFormattedDateForMail(newDate)
+  const interviewdate = getFormattedDateForMail(newDate);
   if (event.data.start) {
     event.data.start.dateTime = interviewNewStartTime;
   }
@@ -170,7 +173,8 @@ export async function cancelGoogleMeetEvent(auth: any, eventId: any) {
     return true;
   } catch (error) {
     //   console.error('Error rescheduling event:', error);
-    throw error;
+    // throw error;
+    return false;
   }
 }
 
@@ -207,7 +211,7 @@ export async function googleCalenderEventForWalkInInterview(
     interviewStartTimeA,
   ) as any;
   const interviewEndTime = convertToLocalTimeStamp(interviewEndTimeA) as any;
-  const interviewDate = getFormattedDateForMail(date)
+  const interviewDate = getFormattedDateForMail(date);
   // console.log({ test: 'WalkIn', interviewEndTime, interviewStartTime })
 
   const event = {
