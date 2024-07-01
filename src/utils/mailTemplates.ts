@@ -73,7 +73,7 @@ export function getHiringMangerMailTemplateOnApplicationAddition({ applicantData
     ${roleOfHiringManager === roles.HIRING_MANAGER
             ? `<div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${applicantData.requisitionID}?page=0'>here</a> to select/reject the application.</p><p>-- XceedHire</p></div>`
             : `<div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${applicantData.requisitionID}?page=0'>here</a> to view the application details.</p><p>-- XceedHire</p></div>`
-        }
+    }
     </html>
     `;
 }
@@ -121,7 +121,7 @@ export function getSupportEmailTemplate(data: ISupportAttributes) {
         </tr>
         <tr class="row">
             <td class="cell-1"><strong>Created By:</strong></div>
-            <td class="cell-2">${data?.createdBy ?? ""}</div>
+            <td class="cell-2">${data?.createdBy?? ""}</div>
         </tr>
         <tr class="row">
             <td class="cell-1"><strong>Created At:</strong></div>

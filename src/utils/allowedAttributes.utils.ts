@@ -1,4 +1,4 @@
-export const safeFetchAllowedAttributesForRequisition = {
+export const safeFetchAllowedAttributesForRequisition={
     requisitionID: "requisitionID",
     jobDescriptionFileKey: "jobDescriptionFileKey",
     hiringManager: "hiringManager",
@@ -25,13 +25,13 @@ export const safeFetchAllowedAttributesForRequisition = {
     isScreeningRequired: "isScreeningRequired",
     client: "client",
     project: "project",
-    tags: "tags",
+    tags:"tags",
     createdBy: "createdBy",
     updatedBy: "updatedBy",
     createdAt: "createdAt",
     updatedAt: "updatedAt"
 }
-export const safeFetchAllowedAttributesForCandidate = {
+export const safeFetchAllowedAttributesForCandidate={
     candidateID: "candidateID",
     name: "name",
     email: "email",
@@ -47,14 +47,14 @@ export const safeFetchAllowedAttributesForCandidate = {
     isCandidateValid: "isCandidateValid",
     candidateStatus: "candidateStatus",
     requisitions: "requisitions",
-    currentApplicationStatus: "currentApplicationStatus",
-    source: "source",
-    recruiterRemark: "recruiterRemark",
-    dateOfJoining: "dateOfJoining",
+    currentApplicationStatus:"currentApplicationStatus",
+    source:"source",
+    recruiterRemark:"recruiterRemark",
+    dateOfJoining:"dateOfJoining",
     createdAt: "createdAt",
     updatedAt: "updatedAt"
 }
-export const safeFetchAllowedAttributesForApplication = {
+export const safeFetchAllowedAttributesForApplication={
     applicationID: "applicationID",
     requisitionID: "requisitionID",
     candidateID: "candidateID",
@@ -71,9 +71,9 @@ export const safeFetchAllowedAttributesForApplication = {
     experience: "experience",
     resumeFileKey: "resumeFileKey",
     applicationStatus: "applicationStatus",
-    source: "source",
-    recruiterRemark: "recruiterRemark",
-    dateOfJoining: "dateOfJoining",
+    source:"source",
+    recruiterRemark:"recruiterRemark",
+    dateOfJoining:"dateOfJoining",
     createdBy: "createdBy",
     updatedBy: "updatedBy",
     createdAt: "createdAt",

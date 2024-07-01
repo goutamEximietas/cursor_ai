@@ -1,6 +1,6 @@
 import Repository from '../repository';
-import { InterviewAttributes } from '../models/Interview.models';
-import { FeedbackAttributes } from '../models/Feedback.models';
+import {InterviewAttributes } from '../models/Interview.models';
+import {  FeedbackAttributes } from '../models/Feedback.models';
 import { feedbackStatus } from '../../utils/constants.utils';
 import { Op } from 'sequelize';
 import { UserAttributes } from '../models/User.models';
@@ -10,7 +10,8 @@ const { Interview, Feedback, User } = require("../modelDefinitions")
 
 
 export class InteviewRepository
-  implements Repository<InterviewAttributes, string> {
+  implements Repository<InterviewAttributes, string>
+{
   create(entity: InterviewAttributes): Promise<InterviewAttributes | undefined> {
     throw new Error('Method not implemented.');
   }
@@ -43,7 +44,7 @@ export class InteviewRepository
   }
   async readByPanelistEmailWithWhereClause(
     panelistEmail: string,
-    where: any
+    where:any
   ): Promise<InterviewAttributes[]> {
     const interviews = Interview.findAll({
       where: {
@@ -59,7 +60,7 @@ export class InteviewRepository
   ): Promise<InterviewAttributes[]> {
     const interviews = Interview.findAll({
       where: {
-        interviewers: { [Op.contains]: [panelistEmail] },
+        interviewers: { [Op.contains]: [panelistEmail] }, 
       },
       order: [['createdAt', 'DESC']],
     });
@@ -76,35 +77,35 @@ export class InteviewRepository
       where: {
         interviewID: InterviewID,
       },
-
-      transaction
+      
+        transaction
     });
-    if (interview) {
+    if(interview) {
       Object.assign(interview ?? {}, data);
-      const updatedInterview = await interview?.save({ transaction: transaction });
+      const updatedInterview = await interview?.save({transaction: transaction});
       return updatedInterview as InterviewAttributes;
     } else {
       throw new Error('Interview not found');
     }
-
+    
   }
+  
+async deleteById(InterviewID: any, transaction: any):Promise<any> {
+  const affectedRows =await Interview.destroy({
+    where: { interviewID: InterviewID },
+    transaction
+  });
+  
+  return affectedRows
+}
 
-  async deleteById(InterviewID: any, transaction: any): Promise<any> {
-    const affectedRows = await Interview.destroy({
-      where: { interviewID: InterviewID },
-      transaction
-    });
-
-    return affectedRows
-  }
-
-  async deleteByIdWithoutTransaction(InterviewID: any): Promise<any> {
-    const affectedRows = await Interview.destroy({
-      where: { interviewID: InterviewID },
-    });
-
-    return affectedRows
-  }
+async deleteByIdWithoutTransaction(InterviewID: any):Promise<any> {
+  const affectedRows =await Interview.destroy({
+    where: { interviewID: InterviewID },
+  });
+  
+  return affectedRows
+}
 
   async findByApplicationID(
     applicationID: string,
@@ -193,25 +194,25 @@ export class InteviewRepository
       return undefined;
     }
   }
-  async getAllFeedback(id: number): Promise<FeedbackAttributes[] | undefined> {
+  async getAllFeedback(id:number): Promise<FeedbackAttributes[] | undefined>  {
     const feedbackDetails = Feedback.findAll({
-      where: {
-        applicationID: id
+      where:{
+        applicationID:id
       }
     })
-    if (feedbackDetails) {
+    if(feedbackDetails){
       return feedbackDetails as any;
-    } else {
+    }else{
       return undefined;
     }
   }
-  async getAllInterviewForrequisitionID(requisitionID: number): Promise<InterviewAttributes[] | undefined> {
+  async getAllInterviewForrequisitionID(requisitionID: number):Promise<InterviewAttributes[] | undefined> {
     const allInterviews = Interview.findAll({
       where: {
         requisitionID: requisitionID
       },
     })
-    if (allInterviews) {
+    if(allInterviews) {
       return allInterviews as any;
     } else {
       return undefined

@@ -90,9 +90,9 @@ function interview() {
         }
         const getApplicationDetails =
           await applicationRepository.readById(applicationID);
-        if (!getApplicationDetails) {
-          await transaction.rollback();
-          return res.error(
+        if (!getApplicationDetails){
+            await transaction.rollback();
+            return res.error(
             'Unable to get the application details',
             null,
             'IN-PO-5',
@@ -174,12 +174,12 @@ function interview() {
         const feedbackID = createFeedbackResponse.feedbackID;
         const resumeFileKey = getApplicationDetails.resumeFileKey;
         const presignedUrlLink = await getS3DocumentURL({
-          Key: resumeFileKey.key,
-          Expires: 24 * 60 * 60 * 7, //7 days max for presigned url cannot be more than that
+        Key: resumeFileKey.key,
+        Expires: 24 * 60 * 60 * 7, //7 days max for presigned url cannot be more than that
         });
         if (!presignedUrlLink.success) {
           await transaction.rollback();
-          throw new Error('Unable to get the presigned url link.');
+        throw new Error('Unable to get the presigned url link.');
         }
         const resumeFileLink = presignedUrlLink.data;
         const applicantEmail = getApplicationDetails?.email ?? '';
@@ -187,85 +187,85 @@ function interview() {
         const attendees = [...panelists, applicantEmail];
         const attendeesFormatted = attendees?.map((email) => ({ email }));
         const resume = {
-          key: resumeFileLink,
-          type: resumeFileKey.type,
-          name: applicantName,
+        key: resumeFileLink,
+        type: resumeFileKey.type,
+        name: applicantName,
         };
         const requisitionDetails =
-          await requisitionRepository.readById(requisitionID);
+        await requisitionRepository.readById(requisitionID);
         const designation = requisitionDetails?.designation ?? '';
         const feedbackLink = `https://${frontendURL[envConfiguration.ENVIRONMENT]}/add-feedback/${feedbackID}`;
         const title = requisitionDetails?.title ?? '';
         if (isVirtualInterview === false) {
-          const calenderId = await googleCalenderEventForWalkInInterview(
-            oauth2Client,
-            startTime,
-            endTime,
-            attendeesFormatted,
-            date,
-            roundNumber,
-            designation,
-            resume as any,
-            // feedbackLink,
-            title,
-            requisitionID,
-            applicationID,
-            hrRecruiterDetails
-          );
-          newInterview = {
-            requisitionID,
-            applicationID,
-            roundNumber,
-            interviewID: response.interviewID,
-            roundName,
-            interviewStartTime: startTime,
-            interviewEndTime: endTime,
-            date,
-            interviewers: panelists,
-            isVirtualInterview,
-            interviewLink,
-            createdBy: createdBy,
-            updatedBy: updatedBy,
-            googleMeetEventId: calenderId.id as any,//Uncomment this when google meet link is sent
-            // googleMeetEventId: "",
-          };
+        const calenderId = await googleCalenderEventForWalkInInterview(
+          oauth2Client,
+          startTime,
+          endTime,
+          attendeesFormatted,
+          date,
+          roundNumber,
+          designation,
+          resume as any,
+          // feedbackLink,
+          title,
+          requisitionID,
+          applicationID,
+          hrRecruiterDetails
+        );
+        newInterview = {
+          requisitionID,
+          applicationID,
+          roundNumber,
+          interviewID: response.interviewID,
+          roundName,
+          interviewStartTime: startTime,
+          interviewEndTime: endTime,
+          date,
+          interviewers: panelists,
+          isVirtualInterview,
+          interviewLink,
+          createdBy: createdBy,
+          updatedBy: updatedBy,
+          googleMeetEventId: calenderId.id as any,//Uncomment this when google meet link is sent
+          // googleMeetEventId: "",
+        };
         } else {
-          const googleMeetData = await createGoogleMeetEvent(
-            oauth2Client,
-            startTime,
-            endTime,
-            attendeesFormatted,
-            date,
-            roundNumber,
-            designation,
-            resume as any,
-            // feedbackLink,
-            title,
-            requisitionID,
-            applicationID,
-            hrRecruiterDetails
-          );
-          const googleMeetLink = googleMeetData.hangoutLink;
-          const googleMeetEventId = googleMeetData.id;
+        const googleMeetData = await createGoogleMeetEvent(
+          oauth2Client,
+          startTime,
+          endTime,
+          attendeesFormatted,
+          date,
+          roundNumber,
+          designation,
+          resume as any,
+          // feedbackLink,
+          title,
+          requisitionID,
+          applicationID,
+          hrRecruiterDetails
+        );
+        const googleMeetLink = googleMeetData.hangoutLink;
+        const googleMeetEventId = googleMeetData.id;
 
-          newInterview = {
-            requisitionID,
-            applicationID,
-            roundNumber,
-            interviewID: response.interviewID,
-            roundName,
-            interviewStartTime: startTime,
-            interviewEndTime: endTime,
-            date,
-            interviewLink: googleMeetLink as any,//Uncomment when google meet link works
-            // interviewLink,
-            interviewers: panelists,
-            createdBy: createdBy,
-            updatedBy: updatedBy,
-            googleMeetEventId: googleMeetEventId as any,
-            // googleMeetEventId: "",
-            isVirtualInterview,
-          };
+        newInterview = {
+          requisitionID,
+          applicationID,
+          roundNumber,
+          interviewID: response.interviewID,
+          roundName,
+          interviewStartTime: startTime,
+          interviewEndTime: endTime,
+          date,
+          interviewLink: googleMeetLink as any,//Uncomment when google meet link works
+          // interviewLink,
+          interviewers: panelists,
+          createdBy: createdBy,
+          updatedBy: updatedBy,
+          googleMeetEventId: googleMeetEventId as any,
+          // googleMeetEventId: "",
+          isVirtualInterview,
+        };
         }
         const updatedResponse = await service.updateInterview(newInterview, transaction);
         if (!updatedResponse) {
@@ -472,6 +472,7 @@ function interview() {
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const role = (req as any)?.user?.role;
+        const userEmail = (req as any)?.user?.email;
         // if (role !== roles.HR_RECRUITER && role !== roles.PANELIST) {
         //   return res.error('Unauthorized Access', null, 'Unauthorized', 401);
         // }
@@ -480,6 +481,10 @@ function interview() {
           await service.getInterviewDetails(interviewId);
         const interviewDetails =
           interviewDetailsResponse?.interviewDetails ?? {};
+        const interviewersList = interviewDetailsResponse?.interviewDetails?.interviewers ?? [];
+        if (!interviewersList.includes(userEmail)) {
+          return res.error('Unauthorized user', null, 'IR-GI-1')
+        }
         const feedbackDetails = interviewDetailsResponse?.feedbackDetails ?? {};
         const applicationID = interviewDetails.applicationID;
         const applicationDetails =
@@ -582,7 +587,7 @@ function interview() {
 
         if (
           new Date(date).getDate() !==
-          new Date(oldInterviewDate as Date).getDate() ||
+            new Date(oldInterviewDate as Date).getDate() ||
           compareTimes(oldInterviewEndTime as string, endTime) ||
           compareTimes(oldInterviewStartTime as string, startTime) ||
           oldInterviewers !== panelists ||
@@ -590,9 +595,9 @@ function interview() {
         ) {
           const getApplicationDetails =
             await applicationRepository.readById(applicationID);
-          if (!getApplicationDetails) {
-            await transaction.rollback();
-            return res.error(
+          if (!getApplicationDetails){ 
+              await transaction.rollback();
+              return res.error(
               'Unable to get the application details',
               null,
               'IN-PATCH-3',
@@ -624,7 +629,7 @@ function interview() {
           const hrRecruiterDetails = await service.getHrRecruiterDetails(updatedBy);
           const requisitionDetails =
             await requisitionRepository.readById(requisitionID);
-          const title = requisitionDetails?.title ?? '';
+            const title = requisitionDetails?.title ?? '';
           const designation = requisitionDetails?.designation ?? '';
           const applicantEmail = getApplicationDetails?.email ?? '';
           const attendees = [...panelists, applicantEmail];
@@ -719,9 +724,9 @@ function interview() {
             if (eventId) {
               try {
                 let modeOfInterview: string;
-                if (isVirtualInterview) {
+                if(isVirtualInterview){
                   modeOfInterview = 'Video Conference'
-                } else {
+                }else {
                   modeOfInterview = 'WalkIn'
                 }
                 newEvent = await rescheduleGoogleMeetEvent(

@@ -174,7 +174,6 @@ class InterviewService {
       // this.validatePaginationParameters(page, pageSize);
       const startIndex = (page) * pageSize;
       const endIndex = startIndex + pageSize;
-
       let whereForInterview: Record<string, any> = {};
       if (filter.isVirtualInterview !== undefined) {
         whereForInterview.isVirtualInterview = filter.isVirtualInterview;
@@ -286,6 +285,11 @@ class InterviewService {
       // const interviewRounds = await this.requisitionRepository.readById(
       //   requisitionId as any,
       // );
+      const interviewDetails = await this.repository.getInterviewById(interviewID as any);
+      const panelists = interviewDetails?.interviewers ?? [];
+      if (!panelists.includes(updatedBy as any)) {
+        throw { statusCode: 400, message: 'Unauthorized to give feedback' };
+      }
       const interviewRounds = application?.interviewRounds;
       const totalRounds = interviewRounds?.length;
       // const totalRounds = interviewRounds?.interviewRounds?.length;
@@ -336,7 +340,7 @@ class InterviewService {
     try {
       const interviewDetails = await this.repository.readById(interviewID);
       if (!interviewDetails) {
-        throw { statusCode: 400, message: 'interviewID not found' };
+        throw { statusCode: 400, message: 'interviewID not found', code: 'IS-RFBID-1' };
       }
       const feedbackDetails = await this.readFeedbackByInterviewId(
         Number(interviewDetails.interviewID),
@@ -419,28 +423,26 @@ class InterviewService {
   }
   public async cancelInterview(requisitionID: any, transaction: any): Promise<any> {
     try {
-      const allInterviews = await this.repository.getAllInterviewForrequisitionID(requisitionID);
-      if (!Array.isArray(allInterviews) || allInterviews.length === 0) {
-        throw { statusCode: 400, message: 'RequisitionID not found' };
-      }
-      for (const interview of allInterviews) {
-        const meetId = interview.googleMeetEventId;
-        const interviewID = interview.interviewID;
-        const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
-        const feedbackStatus = feedback.feedbackStatus;
-        if (feedbackStatus === 'PENDING') {
-          if (meetId) {
-            const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
-            if (!cancelMeetEvent) {
-              throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
+      const allInterviews: any = await this.repository.getAllInterviewForrequisitionID(requisitionID);
+      if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
+        for (const interview of allInterviews) {
+          const meetId = interview.googleMeetEventId;
+          const interviewID = interview.interviewID;
+          const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
+          const feedbackStatus = feedback.feedbackStatus;
+          if (feedbackStatus === 'PENDING') {
+            if (meetId) {
+              const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
+              // if(!cancelMeetEvent) {
+              //   throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
+              // }
             }
-          }
-          const cancelInterview = await this.repository.deleteById(interviewID, transaction)
-          if (cancelInterview === 0) {
-            throw { statusCode: 400, message: 'Error while deleting Interview' }
+            const cancelInterview = await this.repository.deleteById(interviewID, transaction)
+            // if(cancelInterview === 0) {
+            //   throw { statusCode: 400, message: 'Error while deleting Interview'}
+            // }
           }
         }
-
       }
       return true;
     } catch (error) {
@@ -450,32 +452,29 @@ class InterviewService {
 
   public async cancelInterviewWithoutTransaction(requisitionID: any): Promise<any> {
     try {
-      const allInterviews = await this.repository.getAllInterviewForrequisitionID(requisitionID);
-      if (!Array.isArray(allInterviews) || allInterviews.length === 0) {
-        throw { statusCode: 400, message: 'RequisitionID not found' };
-      }
-      for (const interview of allInterviews) {
-        const meetId = interview.googleMeetEventId;
-        const interviewID = interview.interviewID;
-        const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
-        const feedbackStatus = feedback.feedbackStatus;
-        if (feedbackStatus === 'PENDING') {
-          if (meetId) {
-            const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
-            if (!cancelMeetEvent) {
-              throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
+      const allInterviews: any = await this.repository.getAllInterviewForrequisitionID(requisitionID);
+      if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
+        for (const interview of allInterviews) {
+          const meetId = interview.googleMeetEventId;
+          const interviewID = interview.interviewID;
+          const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
+          const feedbackStatus = feedback.feedbackStatus;
+          if (feedbackStatus === 'PENDING') {
+            if (meetId) {
+              const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
+              // if(!cancelMeetEvent) {
+              //   throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
+              // }
             }
-          }
-          const cancelInterview = await this.repository.deleteByIdWithoutTransaction(interviewID)
-          if (cancelInterview === 0) {
-            throw { statusCode: 400, message: 'Error while deleting Interview' }
+            const cancelInterview = await this.repository.deleteByIdWithoutTransaction(interviewID)
+            // if(cancelInterview === 0) {
+            //   throw { statusCode: 400, message: 'Error while deleting Interview'}
+            // }
           }
         }
-
       }
       return true;
     } catch (error) {
-      console.error('Error..........', error)
       throw { statusCode: 400, message: 'Unable to delete Interview' };
     }
   }
