@@ -55,7 +55,7 @@ function requisition() {
         const userEmail = (req as any)?.user?.email ?? ''
         const requisitionID: string = req?.params?.requisitionID ?? '';
         const response: IRequisition | undefined =
-          await service.getRequisitionByIdForIndividualRequisition(requisitionID, role, userEmail); //get the requisition details
+          await service.getRequisitionById(requisitionID); //get the requisition details
 
         if (!response) {
           return res.error("No such requisition found", null, 'RR-GRID-1', 400);
