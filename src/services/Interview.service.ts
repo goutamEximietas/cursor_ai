@@ -336,7 +336,7 @@ class InterviewService {
     try {
       const interviewDetails = await this.repository.readById(interviewID);
       if (!interviewDetails) {
-        throw { statusCode: 400, message: 'interviewID not found' };
+        throw { statusCode: 400, message: 'interviewID not found', code: 'IS-RFBID-1' };
       }
       const feedbackDetails = await this.readFeedbackByInterviewId(
         Number(interviewDetails.interviewID),
@@ -475,7 +475,6 @@ class InterviewService {
       }
       return true;
     } catch (error) {
-      console.error('Error..........', error)
       throw { statusCode: 400, message: 'Unable to delete Interview' };
     }
   }

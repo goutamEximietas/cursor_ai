@@ -4,7 +4,8 @@ import { Op } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
 import {
   applicationStatus,
-  requisitionStatus
+  requisitionStatus,
+  roles
 } from '../../utils/constants.utils';
 import { IBusinessUnit } from '../models/BusinessUnit.models';
 // const BusinessUnitModelDefinition = require("../models/businessunit")
@@ -30,6 +31,46 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         requisitionID: Number(requisitionID),
         isRequisitionDeleted: false,
       },
+    });
+    return responseData as IRequisition;
+
+    // return data[0]; //change it to get responses from database
+  }
+  async readByIdAndRole(requisitionID: string, role: string, userEmail: string): Promise<IRequisition | undefined> {
+    let whereClause = {};
+    if ([roles.FINANCE, roles.HEAD_HR].includes(role)) {
+      whereClause = {
+        requisitionID: Number(requisitionID),
+        isRequisitionDeleted: false,
+      };
+    } else if ([roles.BU_OWNER].includes(role)) {
+      const buDetails = await this.getBusinessUnits(userEmail);
+      const businessUnits = buDetails.map((item) => item.businessUnit);
+      whereClause = {
+        requisitionID: Number(requisitionID),
+        isRequisitionDeleted: false,
+        [Op.or]: [
+          { businessUnit: { [Op.in]: [...(businessUnits ?? [])] } },
+          { hiringManager: userEmail },
+        ]
+      }
+    }
+    else {
+      whereClause = {
+        requisitionID: Number(requisitionID),
+        isRequisitionDeleted: false,
+        [Op.or]: [
+          { hiringManager: userEmail },
+          { createdBy: userEmail },
+          { hrRecruiters: { [Op.contains]: [userEmail] } },
+          { panelists: { [Op.contains]: [userEmail] } }
+        ],
+
+      };
+    }
+    // const responseData = await Requisition.findByPk(requisitionID);
+    const responseData = await Requisition.findOne({
+      where: { ...whereClause }
     });
     return responseData as IRequisition;
 

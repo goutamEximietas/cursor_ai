@@ -51,9 +51,11 @@ function requisition() {
     async (req: Request, res: Response, next: NextFunction) => {
       //to get the details of each requisition by id.
       try {
+        const role = (req as any)?.user?.role ?? '';
+        const userEmail = (req as any)?.user?.email ?? ''
         const requisitionID: string = req?.params?.requisitionID ?? '';
         const response: IRequisition | undefined =
-          await service.getRequisitionById(requisitionID); //get the requisition details
+          await service.getRequisitionByIdForIndividualRequisition(requisitionID, role, userEmail); //get the requisition details
 
         if (!response) {
           return res.error("No such requisition found", null, 'RR-GRID-1', 400);
@@ -351,7 +353,6 @@ function requisition() {
         201,
       );
     } catch (err: any) {
-      console.log({err})
       await transaction.rollback(); // Rollback the transaction if there is an error
       next(err);
     }
