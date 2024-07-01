@@ -41,7 +41,7 @@ export async function createGoogleMeetEvent(
   const event = {
     summary: `${designation}-${title}-Round${roundNumber}`,
     location: 'Online',
-    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: Video Conference \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionID},\nApplicationId : ${applicationId} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
+    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: Video Conference \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -134,7 +134,7 @@ export async function rescheduleGoogleMeetEvent(
     event.data.end.dateTime = interviewNewEndTime;
   }
   event.data.attendees = newAttendees;
-  event.data.description = `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: ${modeOfInterview} \nDate and time: ${interviewdate} ${newStartTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionId},\nApplicationId : ${applicationId} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `;
+  event.data.description = `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: ${modeOfInterview} \nDate and time: ${interviewdate} ${newStartTime} \nName of the Interviewee: ${resumeFileKey.name} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `;
   event.data.guestsCanSeeOtherGuests = false;
   event.data.guestsCanInviteOthers = false;
 
@@ -214,7 +214,7 @@ export async function googleCalenderEventForWalkInInterview(
   const event = {
     summary: `${designation}-${title}-Round${roundNumber}`,
     // location: 'Walk-In-Interview',
-    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: WalkIn \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionID},\nApplicationId : ${applicationID} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
+    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: WalkIn \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
