@@ -126,7 +126,7 @@ export async function rescheduleGoogleMeetEvent(
   const interviewNewEndTime = convertToLocalTimeStamp(
     interviewNewEndTimeA,
   ) as any;
-  const interviewdate = getFormattedDateForMail(newDate)
+  const interviewdate = getFormattedDateForMail(newDate);
   if (event.data.start) {
     event.data.start.dateTime = interviewNewStartTime;
   }
@@ -134,7 +134,7 @@ export async function rescheduleGoogleMeetEvent(
     event.data.end.dateTime = interviewNewEndTime;
   }
   event.data.attendees = newAttendees;
-  event.data.description = `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: ${modeOfInterview} \nDate and time: ${interviewdate} ${newStartTime} \nName of the Interviewee: ${resumeFileKey.name} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `;
+  event.data.description = `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: ${modeOfInterview} \nDate and time: ${interviewdate} ${newStartTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionId},\nApplicationId : ${applicationId} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `;
   event.data.guestsCanSeeOtherGuests = false;
   event.data.guestsCanInviteOthers = false;
 

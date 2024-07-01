@@ -174,7 +174,6 @@ class InterviewService {
       // this.validatePaginationParameters(page, pageSize);
       const startIndex = (page) * pageSize;
       const endIndex = startIndex + pageSize;
-
       let whereForInterview: Record<string, any> = {};
       if (filter.isVirtualInterview !== undefined) {
         whereForInterview.isVirtualInterview = filter.isVirtualInterview;
