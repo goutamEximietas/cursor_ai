@@ -55,6 +55,16 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         ]
       }
     }
+    else if ([roles.HIRING_MANAGER].includes(role)){
+      whereClause = {
+        requisitionID: Number(requisitionID),
+        isRequisitionDeleted: false,
+        [Op.or]: [
+          { hiringManager: userEmail },
+          { createdBy: userEmail },
+        ]
+      }
+    }
     else {
       whereClause = {
         requisitionID: Number(requisitionID),

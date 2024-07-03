@@ -25,7 +25,7 @@ class RequisitionService {
   ): Promise<IRequisition | undefined> {
     return this.repository.readById(requisitionID);
   }
-  public getRequisitionByIdForIndividualRequisition(
+  public getRequisitionByIdForIndividualRoles(
     requisitionID: string,
     role: string,
     userEmail: string,

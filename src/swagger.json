@@ -1907,6 +1907,16 @@
             "schema": {
               "type": "string"
             }
+          },{
+            "name": "clone",
+            "in": "query",
+            "description": "if you are searching a requisition for clone, then pass true here",
+            "required": false,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -1965,6 +1975,18 @@
                     "updatedAt": "2024-06-24T08:37:37.161Z",
                     "numberOfApplications": 0
                   }
+                }
+              }
+            }
+          },"400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "No such requisition found",
+                  "data": null,
+                  "code": "RR-GRID-1"
                 }
               }
             }

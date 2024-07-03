@@ -54,8 +54,14 @@ function requisition() {
         const role = (req as any)?.user?.role ?? '';
         const userEmail = (req as any)?.user?.email ?? ''
         const requisitionID: string = req?.params?.requisitionID ?? '';
-        const response: IRequisition | undefined =
-          await service.getRequisitionById(requisitionID); //get the requisition details
+        const isSearchingForClone:boolean= req?.query?.clone==='true';
+        let response:IRequisition|undefined;
+        if(isSearchingForClone===true){
+          response=await service.getRequisitionById(requisitionID); //get the requisition details
+        }
+        else{
+          response = await service.getRequisitionByIdForIndividualRoles(requisitionID,role,userEmail);
+        }
 
         if (!response) {
           return res.error("No such requisition found", null, 'RR-GRID-1', 400);
