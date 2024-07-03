@@ -1,12 +1,7 @@
-// import { JobDetails } from '../database/models/JobDetails.models';
-// import { Skills } from '../database/models/Skills.models';
 import { Router, Request, Response, NextFunction } from 'express';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { ILocation } from '../database/models/Location.models';
 import auth from './middleware/auth.middleware';
-// const Location = require("../database/models/location")
-// const JobDetails = require("../database/models/jobdetails")
-// const BusinessUnit = require("../database/models/businessunit")
 const { Skills, JobDetails, BusinessUnit, Location, User } = require('../database/modelDefinitions')
 import UserService from '../services/User.service';
 import ClientService from '../services/Client.service';
@@ -14,6 +9,8 @@ import SkillService from '../services/Skill.service';
 import { Op } from 'sequelize';
 import { skillSchema } from '../validations/skills.validations';
 import TagService from '../services/Tags.service';
+import SourceService from '../services/Source.service';
+import { sourceSchema } from '../validations/source.validations';
 
 
 function masterRoutes() {
@@ -21,8 +18,9 @@ function masterRoutes() {
     const userService = new UserService();
     const clientService = new ClientService();
     const skillService = new SkillService();
-   
     const tagService = new TagService();
+    const sourceService = new SourceService();
+
     router.get('/skills', async (req: Request, res: Response,next:NextFunction) => {
         try {
             const {searchQuery} = req?.query??{searchQuery:""};
@@ -66,7 +64,7 @@ function masterRoutes() {
             // console.log(value)
             const {skills} = value??{skills:[]}
             const response = await skillService.bulkCreate(skills);
-            return res.success("Skills added Successfully",response)
+            return res.success("Skills added successfully",response)
         }catch(error){
             next(error);
         }
@@ -246,7 +244,7 @@ function masterRoutes() {
         try {
             const buDetails = await userService.getAllBusinessUnitDetails();
             // console.log(buDetails)
-            return res.success("Business Unit details fetched Successfully", buDetails)
+            return res.success("Business Unit details fetched successfully", buDetails)
         } catch (error) {
             next(error)
         }
@@ -276,16 +274,53 @@ function masterRoutes() {
             const { searchQuery } = req?.query ?? { searchQuery: '' };
             if (searchQuery) {
                 const allTags = await tagService.readAllTagsWithSearchQuery(searchQuery as string);
-                return res.success('Tags fetched Successfully', allTags);
+                return res.success('Tags fetched successfully', allTags);
             } else {
               const allTags = await tagService.readAllTags();
-              return res.success('Tags fetched Successfully', allTags);
+              return res.success('Tags fetched successfully', allTags);
             }
           } catch (error) {
             next(error);
           }
         },
       );
+
+      router.get('/sources',auth,async (req: Request, res: Response, next: NextFunction) => {
+        //to get all the sources
+        try {
+          const { searchQuery } = req?.query ?? { searchQuery: '' };
+          if (searchQuery) {
+              const allSources = await sourceService.getSourceWithSearchQuery(searchQuery as string);
+              return res.success('Sources fetched successfully', allSources);
+          } else {
+            const allSources = await sourceService.getAllSources();
+            return res.success('Sources fetched successfully', allSources);
+          }
+        } catch (error) {
+          next(error);
+        }
+      },
+    );
+    router.post('/source',auth,async (req: Request,res: Response,next: NextFunction)=>{
+        try{
+            const { error, value } = sourceSchema.validate(req?.body); //joi validations for userInput
+            if (error) {
+              const errorData = error.details.map((detail) => detail.message);
+              return res.error(
+                'The request body is invalid or missing required fields',
+                errorData,
+                'M-POST-2',
+                400,
+              );
+            }
+            // console.log(value)
+            const {source} = value??{source:""}
+            const response = await sourceService.create(source);
+            return res.success("Source added successfully",response)
+        }catch(error){
+            next(error);
+        }
+    })
 
     return router;
 

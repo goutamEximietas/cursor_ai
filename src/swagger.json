@@ -156,13 +156,6 @@
                       "message": "Some error",
                       "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
                     }
-                  },
-                  "errorExample2": {
-                    "summary": "Skill already present in database",
-                    "value": {
-                      "success": false,
-                      "message": "All inputted skills are already present in database"
-                    }
                   }
                 }
               }
@@ -502,7 +495,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Business Units fetched Successfully",
+            "description": "Business Units fetched successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -554,7 +547,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Locations fetched Successfully",
+            "description": "Locations fetched successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -731,12 +724,12 @@
         "description": "this route fetch Business Units and the names of BU_OWNER",
         "responses": {
           "200": {
-            "description": "Business Unit details fetched Successfully",
+            "description": "Business Unit details fetched successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Business Unit details fetched Successfully",
+                  "message": "Business Unit details fetched successfully",
                   "data": [
                     {
                       "name": "Priyajit Nayak",
@@ -823,12 +816,12 @@
         ],
         "responses": {
           "200": {
-            "description": "Client details fetched Successfully",
+            "description": "Client details fetched successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Client details fetched Successfully",
+                  "message": "Client details fetched successfully",
                   "data": [
                     {
                       "client": "abc company",
@@ -916,12 +909,12 @@
         ],
         "responses": {
           "200": {
-            "description": "Tags fetched Successfully",
+            "description": "Tags fetched successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Tags fetched Successfully",
+                  "message": "Tags fetched successfully",
                   "data": [
                     "tag1",
                     "tag2"
@@ -961,6 +954,155 @@
                   "success": false,
                   "message": "Some error",
                   "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      }
+    },"/master/sources": {
+      "get": {
+        "tags": [
+          "master"
+        ],
+        "summary": "Fetch all sources",
+        "description": "To get all the sources from source table. We can use search query to find specific ones.",
+        "parameters": [
+          {
+            "name": "searchQuery",
+            "in": "query",
+            "description": "Search query to fetch sources",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sources fetched successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Sources fetched successfully",
+                  "data": [
+                      "HR-Recruiter has added",
+                      "Source1",
+                      "Source2"
+                  ]
+              }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "master"
+        ],
+        "summary": "To add a source",
+        "description": "this route is to be used to add source to Source table",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/master_sources_body"
+              },
+              "examples": {
+                "sourceExample": {
+                  "summary": "A sample source",
+                  "value": {
+                    "source":"Test"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Source added successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Source added successfully",
+                  "data": {
+                      "source": "Test"
+                  }
+              }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "success": false,
+                      "message": "Unauthorized - Token not provided",
+                      "code": "AM-A-1"
+                    }
+                  },
+                  "tokenExpired": {
+                    "value": {
+                      "success": false,
+                      "message": "Invalid Token",
+                      "code": "AM-A-2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "errorExample1": {
+                    "summary": "General server error with error stack",
+                    "value": {
+                      "success": false,
+                      "message": "Some error",
+                      "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                    }
+                  },"source already exist": {
+                    "summary": "Source already exist",
+                    "value": {
+                      "success": false,
+                      "data": null,
+                      "message": "Source already exist"
+                  }
+                  }
                 }
               }
             }
@@ -6918,6 +7060,11 @@
             }
           }
         }
+      },"master_sources_body": {
+        "required": [
+          "source"
+        ],
+        "type": "string"
       },
       "requisitionID_cancel_body": {
         "type": "object",

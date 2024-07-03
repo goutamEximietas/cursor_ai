@@ -485,6 +485,20 @@ function application() {
             if(!application) {
                 return res.error("Unable to read application", null, 'AP-RO-19', 500);
             }
+            if([
+                applicationStatus.ABSCONDED,
+                applicationStatus.CANCELLED,
+                applicationStatus.DID_NOT_JOIN,
+                applicationStatus.JOINED,
+                applicationStatus.OFFERED,
+                applicationStatus.OFFER_DECLINED,
+                applicationStatus.SCREENING,
+                applicationStatus.SCREEN_REJECT,
+                applicationStatus.REJECT,
+              ].includes(application?.applicationStatus)){
+                return res.error("Unable to add new interview rounds at this stage", null, 'AP-RO-20', 500);
+            }
+
             const response = await applicationService.updateInterviewRounds(applicationID, newInterviewRoundName, email);
             if(response){
                 return res.success('Successfully Updated the interview rounds for Application', response, 200);

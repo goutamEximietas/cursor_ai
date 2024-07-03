@@ -16,6 +16,7 @@ const UsersModelDefinition = require('./models/user');
 const ClientModelDefinition = require('./models/client');
 const supportModelDefinition = require('./models/support');
 const TagsModelDefinition = require('./models/tags');
+const SourceModelDefinition = require('./models/source');
 
 
 exports.Application = ApplicationModelDefinition(sequelize, DataTypes);
@@ -31,3 +32,4 @@ exports.User = UsersModelDefinition(sequelize, DataTypes);
 exports.Client = ClientModelDefinition(sequelize, DataTypes);
 exports.Support = supportModelDefinition(sequelize,DataTypes)
 exports.Tag = TagsModelDefinition(sequelize, DataTypes);
+exports.Source = SourceModelDefinition(sequelize, DataTypes);
