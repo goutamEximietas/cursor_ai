@@ -351,151 +351,28 @@ export async function createExcelSheetForRequisitionIDs(
         ws.getColumn(index + 1).width = col.length + 20;
       else ws.getColumn(index + 1).width = col.length; // Adjust width as needed
     });
-    // ws.views = [
-    //     {
-    //         state: 'frozen',
-    //         xSplit: 0,
-    //         ySplit: 1, // Freeze the first row
-    //         topLeftCell: 'A2' // Cell below the frozen row
-    //     }
-    // ];
-
-    // Iterate through each application
-    // console.log({applicationsOfRequisitions,length:applicationsOfRequisitions.length})
-    // if(!applicationsOfRequisitions.length)
-    applicationsOfRequisitions.forEach((requisition, rowIndex) => {
-      // console.log(x)
-      if (requisition.length > 0) {
-        // console.log("true")
-        const feedbackHeaders = getFeedbackHeaders(requisition);
-        const updatedFeedbackHeaders = feedbackHeaders.map(
-          (str) => str + ' Status',
-        );
-        const feedbackRemarkHeaders = getFeedbackRemarkHeaders(requisition);
-        const nthRowValues = [
-          'Requisition ID',
-          'Candidate ID',
-          'ApplicationID',
-          'Name',
-          'Email',
-          'Phone',
-          'Application Status',
-          'Skills',
-          'Current CTC',
-          'Expected CTC',
-          'Notice Period',
-          'Experience',
-          ...updatedFeedbackHeaders,
-          ...feedbackRemarkHeaders,
-        ];
-        const nthRow = ws.addRow(nthRowValues);
-        nthRow.fill = {
-          type: 'pattern',
-          pattern: 'solid',
-          fgColor: { argb: 'D3D3D3' }, // Light Grey color
-        };
-        requisition.forEach((application: any, rowIndex: any) => {
-          const {
-            applicationID,
-            name,
-            applicationStatus,
-            candidateID,
-            email,
-            phone,
-            skills,
-            currentCTC,
-            expectedCTC,
-            noticePeriod,
-            experience,
-            requisitionID,
-          } = application;
-          const feedbackValues = getFeedbackValues(
-            application,
-            feedbackHeaders,
-          );
-          ws.addRow([
-            findDesignationByID(requisitionDetails, requisitionID),
-            candidateID,
-            applicationID,
-            name,
-            email,
-            phone.countryCode + phone.number,
-            STATUS_VIEW?.[applicationStatus] ??
-              `Round ${applicationStatus.split('-')[0].replace('IIP', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
-            skills.join(', '),
-            currentCTC,
-            expectedCTC,
-            Number(noticePeriod),
-            experience,
-            ...feedbackValues,
-          ]);
-        });
-      }
-    });
-
-    // ws.addRow([])
-    // ws.addRow([])
-    // ws.addRow([])
-    // const nthRow = ws.addRow(row1Values)
-    // nthRow.fill = {
-    //     type: 'pattern',
-    //     pattern: 'solid',
-    //     fgColor: { argb: 'D3D3D3' } // Light Grey color
-    // };
-    // const nthRowNumber = nthRow.number
-    // ws.views = [
-    //     {
-    //         state: 'frozen',
-    //         xSplit: 0,
-    //         ySplit: nthRowNumber, // Freeze the nth row
-    //         topLeftCell: `A${nthRowNumber + 1}` // Cell below the frozen row
-    //     }
-    // ];
-
         // Iterate through each application
-        // console.log({applicationsOfRequisitions,length:applicationsOfRequisitions.length})
-        // if(!applicationsOfRequisitions.length)
-        applicationsOfRequisitions.forEach((requisition, rowIndex) => {
-            // console.log(x)
-            if (requisition.length > 0) {
-                // console.log("true")
-                const feedbackHeaders = getFeedbackHeaders(requisition);
-                const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
-                const feedbackRemarkHeaders = getFeedbackRemarkHeaders(requisition);
-                const nthRowValues = ['Requisition ID', 'Candidate ID', 'ApplicationID', 'Name', 'Email', 'Phone', 'Application Status', 'Skills', 'Current CTC', 'Expected CTC', 'Notice Period', 'Experience', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
-                const nthRow = ws.addRow(nthRowValues)
-                nthRow.fill = {
-                    type: 'pattern',
-                    pattern: 'solid',
-                    fgColor: { argb: 'D3D3D3' } // Light Grey color
-                };
-                requisition.forEach((application: any, rowIndex: any) => {
-                    const { applicationID, name, applicationStatus, candidateID, email, phone, skills, currentCTC, expectedCTC, noticePeriod, experience, requisitionID } = application;
-                    const feedbackValues = getFeedbackValues(application, feedbackHeaders);
-                    ws.addRow([findDesignationByID(requisitionDetails, requisitionID), candidateID, applicationID, name, email, phone.countryCode + phone.number, STATUS_VIEW?.[applicationStatus] ?? `Round ${applicationStatus.split("-")[0].replace("IIP", "")}-${applicationStatus.split("-")[1].toLowerCase()}`, skills.join(", "), currentCTC, expectedCTC, Number(noticePeriod), experience, ...feedbackValues]);
-                });
-            }
-        })
-
-
-        // ws.addRow([])
-        // ws.addRow([])
-        // ws.addRow([])
-        // const nthRow = ws.addRow(row1Values)
-        // nthRow.fill = {
-        //     type: 'pattern',
-        //     pattern: 'solid',
-        //     fgColor: { argb: 'D3D3D3' } // Light Grey color
-        // };
-        // const nthRowNumber = nthRow.number
-        // ws.views = [
-        //     {
-        //         state: 'frozen',
-        //         xSplit: 0,
-        //         ySplit: nthRowNumber, // Freeze the nth row
-        //         topLeftCell: `A${nthRowNumber + 1}` // Cell below the frozen row
-        //     }
-        // ];
+    applicationsOfRequisitions.forEach((requisition, rowIndex) => {
+        // console.log(x)
+        if (requisition.length > 0) {
+            // console.log("true")
+            const feedbackHeaders = getFeedbackHeaders(requisition);
+            const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
+            const feedbackRemarkHeaders = getFeedbackRemarkHeaders(requisition);
+            const nthRowValues = ['Requisition ID', 'Candidate ID', 'ApplicationID', 'Name', 'Email', 'Phone', 'Application Status', 'Skills', 'Current CTC', 'Expected CTC', 'Notice Period', 'Experience', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
+            const nthRow = ws.addRow(nthRowValues)
+            nthRow.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'D3D3D3' } // Light Grey color
+            };
+            requisition.forEach((application: any, rowIndex: any) => {
+                const { applicationID, name, applicationStatus, candidateID, email, phone, skills, currentCTC, expectedCTC, noticePeriod, experience, requisitionID } = application;
+                const feedbackValues = getFeedbackValues(application, feedbackHeaders);
+                ws.addRow([findDesignationByID(requisitionDetails, requisitionID), candidateID, applicationID, name, email, phone.countryCode + phone.number, STATUS_VIEW?.[applicationStatus] ?? `Round ${applicationStatus.split("-")[0].replace("IIP", "")}-${applicationStatus.split("-")[1].toLowerCase()}`, skills.join(", "), currentCTC, expectedCTC, Number(noticePeriod), experience, ...feedbackValues]);
+            });
+        }
+    })
 
         // Save the workbook to a buffer
         const buffer = await wb.xlsx.writeBuffer();
