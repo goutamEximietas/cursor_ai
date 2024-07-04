@@ -54,7 +54,7 @@ export const clientStatus = {
 export const envMapper: { [key: string]: string } = {
   development: 'dev',
   staging: 'stage',
-  production: 'xceedhire', //To be changed later as per production URL
+  production: 'xceedhire',
   local: '',
 };
 const getDomainAndRoutePrefix = () => {
@@ -62,13 +62,10 @@ const getDomainAndRoutePrefix = () => {
 };
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
-  // development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
   development: `${getDomainAndRoutePrefix()}/user/authentication`,
-  // staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
   staging: `${getDomainAndRoutePrefix()}/user/authentication`,
   production:
     'https://xceedhireprod.eximietasdesign.online/user/authentication',
-  // production: `${getDomainAndRoutePrefix()}/user/authentication`,
   local: 'http://localhost:5000/user/authenticate',
 };
 
@@ -77,7 +74,6 @@ export const callbackURL: { [key: string]: string } = {
   staging: `${getDomainAndRoutePrefix()}/auth/google/callback`,
   production:
     'https://xceedhireprod.eximietasdesign.online/auth/google/callback',
-  // production: `${getDomainAndRoutePrefix()}/auth//google/callback`,
   local: 'http://localhost:5000/auth/google/callback',
 };
 

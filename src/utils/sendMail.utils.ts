@@ -20,7 +20,7 @@ const SES_CONFIG: {
     accessKeyId: process.env.ACCESSKEYID,
     secretAccessKey: process.env.SECRETKEYID,
   },
-  region: process.env.AWS_REGION || 'us-east-1', // Replace 'us-east-1' with your default region
+  region: process.env.AWS_REGION || 'us-east-1',
 };
 
 const AWS_SES = new SESClient(SES_CONFIG);
@@ -55,7 +55,7 @@ export const sendEmail = async (
     return response;
   } catch (error) {
     logger.error('Error sending email:', error);
-    throw error; // Re-throw the error to handle it at the calling site if needed.
+    throw error; //TODO: Re-throw the error to handle it at the calling site if needed.
   }
 };
 export const sendEmails = (

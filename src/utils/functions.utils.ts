@@ -9,7 +9,6 @@ import {
 } from './constants.utils';
 import * as crypto from 'crypto';
 
-// import { User } from '../database/models/User.models';
 const User = require('../database/models/User.models');
 import { envConfiguration } from '../configs/env.config';
 
@@ -233,7 +232,7 @@ export async function createExcelSheet(applications: any[]) {
     ];
     ws.getRow(1).values = row1Values;
 
-    // Set background color of all headers to purple
+    // TODO: Set background color of all headers to purple
     ws.getRow(1).fill = {
       type: 'pattern',
       pattern: 'solid',
@@ -242,10 +241,10 @@ export async function createExcelSheet(applications: any[]) {
     const allColumns = row1Values;
     allColumns.forEach((col, index) => {
       if (col === 'Name' || 'Phone')
-        ws.getColumn(index + 1).width = col.length + 10; // Adjust width as needed
+        ws.getColumn(index + 1).width = col.length + 10;
       else if (col === 'Interview Rounds' || 'Email' || 'Skills')
         ws.getColumn(index + 1).width = col.length + 20;
-      else ws.getColumn(index + 1).width = col.length; // Adjust width as needed
+      else ws.getColumn(index + 1).width = col.length;
     });
     ws.views = [
       {
@@ -335,21 +334,13 @@ export async function createExcelSheetForRequisitionIDs(
       ...updatedFeedbackHeaders,
       ...feedbackRemarkHeaders,
     ];
-    // ws.getRow(1).values = row1Values;
-
-    // Set background color of all headers to purple
-    // ws.getRow(1).fill = {
-    //     type: 'pattern',
-    //     pattern: 'solid',
-    //     fgColor: { argb: 'D3D3D3' } // Light Grey color
-    // };
     const allColumns = row1Values;
     allColumns.forEach((col, index) => {
       if (col === 'Name' || 'Phone')
-        ws.getColumn(index + 1).width = col.length + 10; // Adjust width as needed
+        ws.getColumn(index + 1).width = col.length + 10;
       else if (col === 'Interview Rounds' || 'Email' || 'Skills')
         ws.getColumn(index + 1).width = col.length + 20;
-      else ws.getColumn(index + 1).width = col.length; // Adjust width as needed
+      else ws.getColumn(index + 1).width = col.length;
     });
     // Iterate through each application
     applicationsOfRequisitions.forEach((requisition, rowIndex) => {
@@ -475,8 +466,6 @@ function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
     } else {
       feedbackValues.push(undefined);
     }
-
-    // console.log(STATUS_VIEW[feedback.feedbackStatus]);
   });
 
   // Add overallRemarks after all feedbackStatus values
@@ -528,9 +517,9 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
     const allColumns = row1Values;
     allColumns.forEach((col, index) => {
       if (col === 'Title') {
-        ws.getColumn(index + 1).width = 40; // Adjust width as needed
+        ws.getColumn(index + 1).width = 40;
       } else {
-        ws.getColumn(index + 1).width = col.length + 5; // Adjust width as needed
+        ws.getColumn(index + 1).width = col.length + 5;
       }
     });
     ws.views = [
@@ -634,15 +623,25 @@ export function getFormattedDateForMail(date: string) {
   });
 }
 
-export const areAllLettersCapital = (sentence: string) => {
-  // Remove non-alphabetic characters and check if the remaining string is all uppercase
+/**
+ *
+ * @param {string} sentence
+ * @returns {boolean}
+ */
+export const areAllLettersCapital = (sentence: string): boolean => {
   return /^[A-Z\s]*$/.test(sentence);
 };
 
+/**
+ * Function used for projection
+ * @param {string[]|null|string} attributes
+ * @param {Record<string,string>} safeFetchAllowedAttributes
+ * @returns {string[]}
+ */
 export const getResourceProjectionAttributes = (
   attributes: string[] | null | string,
   safeFetchAllowedAttributes: Record<string, string>,
-) => {
+): string[] => {
   if (Array.isArray(attributes)) {
     return attributes;
   } else if (attributes) {
@@ -664,7 +663,6 @@ const findDesignationByID = (
   requisitionDetails: any,
   requisitionID: number,
 ) => {
-  // console.log({requisitionDetails})
   for (let i = 0; i < requisitionDetails.length; i++) {
     if (requisitionDetails[i].requisitionID === requisitionID) {
       return (
@@ -698,33 +696,11 @@ export function getFormattedDateForSupportMail(date: string) {
 }
 
 export function convertToLocalTimeStamp(isoString: any) {
-  // Parse the ISO string into a Date object (assumed to be in UTC)
   const utcDate = new Date(isoString);
-
-  // Asia/Kolkata is +5:30 hours from UTC
   const IST_OFFSET = 5.5 * 60 * 60 * 1000; // Offset in milliseconds
-
-  // Create a new date object with the IST offset
   const istDate = new Date(utcDate.getTime() - IST_OFFSET);
-
-  // Return the IST timestamp
   return istDate;
 }
-// export function convertToLocalTimeStamp(isoString: any) {
-//   // Parse the ISO string into a Date object (assumed to be in UTC)
-//   const utcDate = new Date(isoString);
-
-//   // Convert the UTC date to the Asia/Kolkata timezone
-//   const kolkataDate = toZonedTime(utcDate, 'Asia/Kolkata');
-
-//   // Format the date as an ISO string in the Asia/Kolkata timezone
-//   const formattedKolkataDate = format(
-//     kolkataDate,
-//     "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-//     { timeZone: 'Asia/Kolkata' },
-//   );
-//   return formattedKolkataDate;
-// }
 
 export function getTokenFromHeader(authHeader: string) {
   try {
