@@ -17,7 +17,7 @@ import { IUser } from 'utils/interfaces';
 import auth from './middleware/auth.middleware';
 import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
 import { Auth } from 'googleapis';
-import { getTokenFromHeader } from 'utils/functions.utils';
+import { getTokenFromHeader } from '../utils/functions.utils';
 
 require('dotenv').config();
 
