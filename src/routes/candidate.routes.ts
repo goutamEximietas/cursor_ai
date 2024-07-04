@@ -4,7 +4,11 @@ import { ICandidates } from '../database/models/Candidates.models';
 import { candidateSchema } from '../validations/candidate.validations';
 import auth from './middleware/auth.middleware';
 import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
-import { applicationStatus, candidateStatus, requisitionStatus } from '../utils/constants.utils';
+import {
+  applicationStatus,
+  candidateStatus,
+  requisitionStatus,
+} from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
 import RequisitionService from '../services/Requisition.service';
 import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
@@ -40,11 +44,13 @@ function candidate() {
           experience,
           resumeFileKey,
           source,
-          recruiterRemark=null,
+          recruiterRemark = null,
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
-          const errorData = errorValidation?.error.details.map((detail) => detail.message);
+          const errorData = errorValidation?.error.details.map(
+            (detail) => detail.message,
+          );
           return res.error(
             'Invalid Input or missing required fields',
             errorData,
@@ -66,9 +72,9 @@ function candidate() {
           resumeFileKey: resumeFileKey,
           createdBy: createdBy,
           updatedBy: updatedBy,
-          currentApplicationStatus:"",
+          currentApplicationStatus: '',
           source,
-          recruiterRemark:!recruiterRemark?null:recruiterRemark,
+          recruiterRemark: !recruiterRemark ? null : recruiterRemark,
         };
         const response = await candidateService.createCandidate(data);
         if (!response) {
@@ -93,18 +99,19 @@ function candidate() {
     async (req: Request, res: Response, next: NextFunction) => {
       // const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
 
-
       try {
         await sequelize.transaction(async (transaction: any) => {
           const createdBy = (req as any)?.user?.email ?? '';
           const updatedBy = createdBy;
-          const emailOfRequestedUser=createdBy;
+          const emailOfRequestedUser = createdBy;
 
           const { requisitionID } = req.body;
 
-          const errorValidation = candidateSchema?.validate(req?.body??{});
+          const errorValidation = candidateSchema?.validate(req?.body ?? {});
           if (errorValidation?.error) {
-            const errorData = errorValidation?.error.details.map((detail) => detail.message);
+            const errorData = errorValidation?.error.details.map(
+              (detail) => detail.message,
+            );
             return res.error(
               'Invalid Input or missing required fields',
               errorData,
@@ -125,7 +132,7 @@ function candidate() {
             experience,
             resumeFileKey,
             source,
-            recruiterRemark=null,
+            recruiterRemark = null,
           } = errorValidation.value;
 
           const candidateData: ICandidates = {
@@ -142,15 +149,20 @@ function candidate() {
             resumeFileKey,
             createdBy,
             updatedBy,
-            candidateStatus: requisitionID ? candidateStatus.ACTIVE : candidateStatus.PENDING,
+            candidateStatus: requisitionID
+              ? candidateStatus.ACTIVE
+              : candidateStatus.PENDING,
             requisitions: requisitionID ? [Number(requisitionID)] : undefined,
-            currentApplicationStatus:"",source,
-            recruiterRemark:!recruiterRemark?null:recruiterRemark,
-
+            currentApplicationStatus: '',
+            source,
+            recruiterRemark: !recruiterRemark ? null : recruiterRemark,
           };
           // console.log({recruiterRemark1:recruiterRemark})
           const candidateResponse =
-            await candidateService.createCandidateWithTransaction(candidateData, transaction);
+            await candidateService.createCandidateWithTransaction(
+              candidateData,
+              transaction,
+            );
 
           if (!candidateResponse) {
             throw Error('Error while creating Candidate profile');
@@ -169,13 +181,21 @@ function candidate() {
 
             const getInterviewRoundsDetails =
               await requisitionService.getRequisitionById(requisitionID);
-            const hiringManagerEmail = getInterviewRoundsDetails?.hiringManager ?? '';
+            const hiringManagerEmail =
+              getInterviewRoundsDetails?.hiringManager ?? '';
             const requisitionTitle = getInterviewRoundsDetails?.title ?? '';
-            const isScreeningRequired = getInterviewRoundsDetails?.isScreeningRequired ?? true;
+            const isScreeningRequired =
+              getInterviewRoundsDetails?.isScreeningRequired ?? true;
             const interviewRounds =
               getInterviewRoundsDetails?.interviewRounds ?? [];
-            if (getInterviewRoundsDetails?.requisitionStatus !== requisitionStatus.ACTIVE) {
-              throw { statusCode: 500, message: "Application cannot be created at this state" }
+            if (
+              getInterviewRoundsDetails?.requisitionStatus !==
+              requisitionStatus.ACTIVE
+            ) {
+              throw {
+                statusCode: 500,
+                message: 'Application cannot be created at this state',
+              };
             }
             // const candidateEmail = candidateDetails.email;
             const candidateID = candidateResponse.candidateID;
@@ -195,35 +215,64 @@ function candidate() {
               currentLocation,
               skills,
               experience,
-              applicationStatus: isScreeningRequired?(applicationStatus?.SCREENING??"SCREENING"):(applicationStatus?.SCREEN_SELECT??"SCREEN_SELECT"),
+              applicationStatus: isScreeningRequired
+                ? applicationStatus?.SCREENING ?? 'SCREENING'
+                : applicationStatus?.SCREEN_SELECT ?? 'SCREEN_SELECT',
               createdBy,
               updatedBy: createdBy,
               source,
-              recruiterRemark:!recruiterRemark?null:recruiterRemark,
+              recruiterRemark: !recruiterRemark ? null : recruiterRemark,
             };
             // console.log({applicationData})
 
-            const applicationResponse = await applicationService.createApplicationWithTransaction(applicationData as any, transaction);
-            const applicationStatusOfApplication = applicationResponse?.applicationStatus??"";
+            const applicationResponse =
+              await applicationService.createApplicationWithTransaction(
+                applicationData as any,
+                transaction,
+              );
+            const applicationStatusOfApplication =
+              applicationResponse?.applicationStatus ?? '';
             if (!applicationResponse) {
               throw Error('Error in creating the application');
             }
-            const updatedCurrentApplicationStatus = await candidateService.updateCurrentApplicationStatusOfCandidate(candidateID as number,applicationStatusOfApplication,emailOfRequestedUser,transaction)
+            const updatedCurrentApplicationStatus =
+              await candidateService.updateCurrentApplicationStatusOfCandidate(
+                candidateID as number,
+                applicationStatusOfApplication,
+                emailOfRequestedUser,
+                transaction,
+              );
             // console.log({updatedCurrentApplicationStatus})
-            if(!updatedCurrentApplicationStatus){
-              throw Error('Error in updating currentApplicationStatus of candidate');
+            if (!updatedCurrentApplicationStatus) {
+              throw Error(
+                'Error in updating currentApplicationStatus of candidate',
+              );
             }
             // const updatedCandidateDetails = await candidateService.updateRequisitionsOfCandidate(candidateID as any,requisitionID)
             // console.log(updatedCandidateDetails)
             // await t.commit(); // Commit the transaction if everything is successful
-            if(isScreeningRequired){
-              const getHiringMangerName = await requisitionService.getDetailsOfHiringManager(hiringManagerEmail);
-              const getHiringManagerRole = await userService.readUser(hiringManagerEmail);
+            if (isScreeningRequired) {
+              const getHiringMangerName =
+                await requisitionService.getDetailsOfHiringManager(
+                  hiringManagerEmail,
+                );
+              const getHiringManagerRole =
+                await userService.readUser(hiringManagerEmail);
               const roleInDBOfHiringManager = getHiringManagerRole?.role ?? '';
-              const emailBodyForManager = getHiringMangerMailTemplateOnApplicationAddition({ applicantData: applicationResponse, requisitionTitle, hiringMangerName: getHiringMangerName, roleOfHiringManager: roleInDBOfHiringManager })
-              const emailSubject = 'New application screening details'
+              const emailBodyForManager =
+                getHiringMangerMailTemplateOnApplicationAddition({
+                  applicantData: applicationResponse,
+                  requisitionTitle,
+                  hiringMangerName: getHiringMangerName,
+                  roleOfHiringManager: roleInDBOfHiringManager,
+                });
+              const emailSubject = 'New application screening details';
               if (envConfiguration.ENVIRONMENT !== 'development') {
-                sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
+                sendEmail(
+                  hiringManagerEmail,
+                  emailSubject,
+                  emailBodyForManager,
+                );
               }
             }
             return res.success(
@@ -235,14 +284,13 @@ function candidate() {
               201,
             );
           }
-        })
+        });
       } catch (error) {
         // await t.rollback(); // Rollback the transaction if there is an error
         next(error);
       }
     },
   );
-
 
   //Creating presigned url
   router.get(
@@ -261,18 +309,32 @@ function candidate() {
       }
     },
   );
-  router.get('/:input/exists', auth, async (req: Request, res: Response, next: NextFunction) => {
-    const { input } = req.params;
-    const getDetails = await candidateService.getCandidateDetailsByEmailPhone(input);
-    if (!getDetails) {
-      return res.error('Candidate Does not exist', {
-        status: false
-      }, 'CA-RO-1', 500);
-    }
-    return res.success("Candidate exists with this input!", {
-      status: true
-    }, 200);
-  })
+  router.get(
+    '/:input/exists',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      const { input } = req.params;
+      const getDetails =
+        await candidateService.getCandidateDetailsByEmailPhone(input);
+      if (!getDetails) {
+        return res.error(
+          'Candidate Does not exist',
+          {
+            status: false,
+          },
+          'CA-RO-1',
+          500,
+        );
+      }
+      return res.success(
+        'Candidate exists with this input!',
+        {
+          status: true,
+        },
+        200,
+      );
+    },
+  );
 
   //get api for individual candidates
   router.get(
@@ -282,7 +344,8 @@ function candidate() {
       try {
         const candidateID: string = req?.params?.candidateID ?? '';
         // const getCandidateDetails =await candidateService.getCandidateDetails(candidateID);
-        const getCandidateDetails = await candidateService.getCandidateAndApplications(candidateID);
+        const getCandidateDetails =
+          await candidateService.getCandidateAndApplications(candidateID);
         return res.success(
           'Candidate details fetched successfully',
           getCandidateDetails ?? {},
@@ -319,7 +382,9 @@ function candidate() {
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
-          const errorData = errorValidation?.error.details.map((detail) => detail.message);
+          const errorData = errorValidation?.error.details.map(
+            (detail) => detail.message,
+          );
           return res.error(
             'Invalid Input or missing required fields',
             errorData,
@@ -341,7 +406,7 @@ function candidate() {
           resumeFileKey,
           updatedBy,
           source,
-          recruiterRemark:!recruiterRemark?null:recruiterRemark,
+          recruiterRemark: !recruiterRemark ? null : recruiterRemark,
         };
         const updatedCandidateDetails = await candidateService.updateCandidate(
           candidateID,
@@ -371,7 +436,9 @@ function candidate() {
         if (getCandidateDetails && 'resumeFileKey' in getCandidateDetails) {
           key = getCandidateDetails?.resumeFileKey?.key ?? '';
         }
-        const getPresignedResponse = await getS3DocumentURL({ Key: key });
+        const getPresignedResponse = await getS3DocumentURL({
+          Key: key,
+        });
         if (!getPresignedResponse?.data) {
           throw Error('Cannot create download link');
         }
@@ -407,6 +474,5 @@ function candidate() {
   );
   return router;
 }
-
 
 export default candidate;

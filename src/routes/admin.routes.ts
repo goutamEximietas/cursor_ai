@@ -41,13 +41,8 @@ function adminRoutes() {
         }
         let allUserEmails = await userService.getAllUserEmails();
         allUserEmails = new Set(allUserEmails);
-        if(allUserEmails.has(email)){
-          return res.error(
-            'Email already Exists',
-            null,
-            'IN-PO-2',
-            400,
-          );
+        if (allUserEmails.has(email)) {
+          return res.error('Email already Exists', null, 'IN-PO-2', 400);
         }
         const newUser: UserAttributes = {
           email,
@@ -86,23 +81,36 @@ function adminRoutes() {
       }
     },
   );
-  router.get('/:email/exists',auth, async(req: Request,res: Response, next: NextFunction) => {
-    try {
-      const { email } = req.params;
-      let allUserEmails = await userService.getAllUserEmails();
-      allUserEmails = new Set(allUserEmails);
-      if(!allUserEmails.has(email)) {
-        return res.error('Email does not exists', {
-          status: false
-        }, 'AD-PO-5', 500);
+  router.get(
+    '/:email/exists',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const { email } = req.params;
+        let allUserEmails = await userService.getAllUserEmails();
+        allUserEmails = new Set(allUserEmails);
+        if (!allUserEmails.has(email)) {
+          return res.error(
+            'Email does not exists',
+            {
+              status: false,
+            },
+            'AD-PO-5',
+            500,
+          );
+        }
+        return res.success(
+          'Email already exists',
+          {
+            status: true,
+          },
+          200,
+        );
+      } catch (error) {
+        next(error);
       }
-      return res.success("Email already exists", {
-        status: true
-      }, 200);
-    } catch (error) {
-      next(error)
-    }
-  })
+    },
+  );
   router.post(
     '/addBusinessUnit',
     auth,

@@ -9,13 +9,13 @@ module.exports = {
       allowNull: true,
     });
     await queryInterface.addColumn('Applications', 'dateOfJoining', {
-        type: Sequelize.DATEONLY,
-        allowNull: true,
-      });
+      type: Sequelize.DATEONLY,
+      allowNull: true,
+    });
   },
 
   down: async (queryInterface: any, Sequelize: any) => {
-    // Remove dateOfJoining column in candidate and application 
+    // Remove dateOfJoining column in candidate and application
     await queryInterface.removeColumn('Candidates', 'dateOfJoining');
     await queryInterface.removeColumn('Applications', 'dateOfJoining');
   },

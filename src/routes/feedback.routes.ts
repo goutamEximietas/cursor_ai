@@ -30,7 +30,9 @@ function feedback() {
           allowUnknown: true,
         });
         if (errorValidation?.error) {
-          const errorData = errorValidation?.error.details.map((detail) => detail.message);
+          const errorData = errorValidation?.error.details.map(
+            (detail) => detail.message,
+          );
           return res.error(
             'Invalid Input or missing required fields',
             errorData,
@@ -49,7 +51,10 @@ function feedback() {
           feedbackID,
           updatedBy,
         };
-        const savedFeedback = await service.updateFeedback({ ...feedbackData, updatedBy, });
+        const savedFeedback = await service.updateFeedback({
+          ...feedbackData,
+          updatedBy,
+        });
         if (!savedFeedback) {
           return res.error(
             'Error while creating Feedback',

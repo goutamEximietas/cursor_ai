@@ -3,10 +3,10 @@ import Repository from '../repository';
 
 const { Source } = require('../modelDefinitions');
 
-class SourceRepository implements Repository<ISource,string> {
+class SourceRepository implements Repository<ISource, string> {
   async read(): Promise<ISource[] | undefined> {
     // throw new Error('Method not implemented.');
-    return (await Source.findAll() as any[]);
+    return (await Source.findAll()) as any[];
   }
   readById(id: string): Promise<ISource | undefined> {
     throw new Error('Method not implemented.');
@@ -14,12 +14,12 @@ class SourceRepository implements Repository<ISource,string> {
   update(entity: ISource): Promise<ISource | undefined> {
     throw new Error('Method not implemented.');
   }
-  async create(entity:ISource): Promise<ISource | undefined> {
+  async create(entity: ISource): Promise<ISource | undefined> {
     // throw new Error('Method not implemented.');
-    try{
+    try {
       const response = await Source.create(entity);
       return response;
-    }catch(error){
+    } catch (error) {
       return undefined;
     }
   }
@@ -31,7 +31,7 @@ class SourceRepository implements Repository<ISource,string> {
     return Source.findAll({
       where: {
         ...where,
-      }
+      },
     });
   }
 }

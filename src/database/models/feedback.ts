@@ -18,7 +18,7 @@ interface FeedbackAttributes {
   updatedBy: string | null;
 }
 
-module.exports = (sequelize: Sequelize, DataTypes:any) => {
+module.exports = (sequelize: Sequelize, DataTypes: any) => {
   class Feedback extends Model<FeedbackAttributes> {
     static associate(models: any) {
       // define association here
@@ -56,7 +56,7 @@ module.exports = (sequelize: Sequelize, DataTypes:any) => {
         get() {
           const rawValue = this.getDataValue('feedback');
           try {
-            return JSON.parse(rawValue as unknown as string) ;
+            return JSON.parse(rawValue as unknown as string);
           } catch (error) {
             // Handle parsing error or return the raw value as needed
             return rawValue;

@@ -1,4 +1,4 @@
-import { feedbackStatus } from "../../utils/constants.utils";
+import { feedbackStatus } from '../../utils/constants.utils';
 
 interface skillAttributes {
   skillName: string;
@@ -19,8 +19,5 @@ export interface FeedbackAttributes {
   feedbackStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   createdAt?: string;
   createdBy?: string;
-  updatedBy?: string | null
+  updatedBy?: string | null;
 }
-
-
-

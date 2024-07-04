@@ -18,7 +18,6 @@ import * as swaggerDocument from '../swagger.json';
 import swaggerUi from 'swagger-ui-express';
 import supportRoutes from './support.routes';
 
-
 export function useRoutes(app: Application, initialPath: string = '/') {
   app.use(`${initialPath}`, userRoute());
   app.use(`${initialPath}/application`, auth, applicationRoute());
@@ -32,9 +31,8 @@ export function useRoutes(app: Application, initialPath: string = '/') {
   app.use(`${initialPath}/reports`, auth, reportRoute());
 
   app.use(`${initialPath}/candidates`, candidatesRoute());
-  app.use(`${initialPath}/master`, masterRoutes()); 
-  app.use(`${initialPath}/support`,auth, supportRoutes()); 
-
+  app.use(`${initialPath}/master`, masterRoutes());
+  app.use(`${initialPath}/support`, auth, supportRoutes());
 
   // Swagger documentation route
   app.use(
@@ -51,5 +49,4 @@ export function useRoutes(app: Application, initialPath: string = '/') {
       res.status(404).send('404 Page Not Found');
     }
   });
-
 }

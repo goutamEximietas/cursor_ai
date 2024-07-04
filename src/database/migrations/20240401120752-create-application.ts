@@ -1,80 +1,78 @@
 'use strict';
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up(queryInterface:any, Sequelize:any) {
+  async up(queryInterface: any, Sequelize: any) {
     await queryInterface.createTable('Applications', {
       applicationID: {
         allowNull: false,
         autoIncrement: true,
         primaryKey: true,
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
       },
       requisitionID: {
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
       },
       interviewRounds: {
-        type:  Sequelize.ARRAY(Sequelize.STRING)
+        type: Sequelize.ARRAY(Sequelize.STRING),
       },
       candidateID: {
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
       },
       name: {
-        type: Sequelize.STRING
+        type: Sequelize.STRING,
       },
       email: {
-        type: Sequelize.STRING
+        type: Sequelize.STRING,
       },
       phone: {
-        type: Sequelize.JSON
+        type: Sequelize.JSON,
       },
       currentLocation: {
-        type: Sequelize.STRING
+        type: Sequelize.STRING,
       },
       permanentLocation: {
-        type: Sequelize.STRING
+        type: Sequelize.STRING,
       },
       skills: {
-        type: Sequelize.ARRAY(Sequelize.STRING)
+        type: Sequelize.ARRAY(Sequelize.STRING),
       },
       currentCTC: {
-        type: Sequelize.FLOAT
+        type: Sequelize.FLOAT,
       },
       expectedCTC: {
-        type: Sequelize.FLOAT
+        type: Sequelize.FLOAT,
       },
       noticePeriod: {
-        type: Sequelize.DECIMAL
+        type: Sequelize.DECIMAL,
       },
       experience: {
-        type: Sequelize.FLOAT
+        type: Sequelize.FLOAT,
       },
       resumeFileKey: {
-        type: Sequelize.JSON
+        type: Sequelize.JSON,
       },
       applicationStatus: {
-        type: Sequelize.STRING
+        type: Sequelize.STRING,
       },
       createdBy: {
-        type: Sequelize.STRING
+        type: Sequelize.STRING,
       },
       updatedBy: {
-        type: Sequelize.STRING
+        type: Sequelize.STRING,
       },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
-
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
       updatedAt: {
         allowNull: false,
         type: Sequelize.DATE,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
-
-      }
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+      },
     });
   },
-  async down(queryInterface:any, Sequelize:any) {
+  async down(queryInterface: any, Sequelize: any) {
     await queryInterface.dropTable('Applications');
-  }
+  },
 };

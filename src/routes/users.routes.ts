@@ -2,30 +2,33 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import { UserAttributes } from '../database/models/User.models';
 import UserService from '../services/User.service';
-const OAuth2Strategy = require("passport-google-oauth2").Strategy
-import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils'
+const OAuth2Strategy = require('passport-google-oauth2').Strategy;
+import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils';
 import { envConfiguration } from '../configs/env.config';
 import passport from 'passport';
 import { JwtPayload } from 'jsonwebtoken';
-import { DOMAIN_NAME, callbackURL, envMapper, successRedirectURLForCallback } from '../utils/constants.utils';
+import {
+  DOMAIN_NAME,
+  callbackURL,
+  envMapper,
+  successRedirectURLForCallback,
+} from '../utils/constants.utils';
 import { IUser } from 'utils/interfaces';
 import auth from './middleware/auth.middleware';
 import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
 import { Auth } from 'googleapis';
-
+import { getTokenFromHeader } from 'utils/functions.utils';
 
 require('dotenv').config();
-
 
 const userService = new UserService();
 const clientId = envConfiguration.CLIENT_ID;
 const clientSecret = envConfiguration.CLIENT_SECRET;
-
 export const oauth2Client = new Auth.OAuth2Client(
   clientId,
   clientSecret,
-  callbackURL[process?.env?.NODE_ENV ?? ''],
-  // 'http://localhost:5000/auth/google/callback'
+  // callbackURL[process?.env?.NODE_ENV ?? ''],
+  'http://localhost:5000/auth/google/callback',
 );
 
 passport.use(
@@ -34,12 +37,11 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      // callbackURL: "http://localhost:5000/auth/google/callback",
-      callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
+      callbackURL: 'http://localhost:5000/auth/google/callback',
+      // callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
       scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
       access_type: 'offline',
       prompt: 'consent',
-
     },
     async (
       accessToken: string,
@@ -53,8 +55,14 @@ passport.use(
           refresh_token: refreshToken,
         });
         const userDetails = await userService.readUser(profile.email);
-        const updatedUserDetails = { ...userDetails, googleAccessToken: accessToken, googleRefreshToken: refreshToken }
-        const updatedUserResponse = await userService.updateGoogleTokenOfUser(updatedUserDetails as any);
+        const updatedUserDetails = {
+          ...userDetails,
+          googleAccessToken: accessToken,
+          googleRefreshToken: refreshToken,
+        };
+        const updatedUserResponse = await userService.updateGoogleTokenOfUser(
+          updatedUserDetails as any,
+        );
         // oauth2Client.on('tokens', (tokens) => {
         //   if (tokens.refresh_token) {
         //     console.log(tokens.refresh_token);
@@ -78,8 +86,6 @@ passport.deserializeUser((user: any, done: (a: any, b: object) => {}) => {
   done(null, user);
 });
 
-
-
 function user() {
   const router = Router();
   const service = new UserService();
@@ -87,9 +93,7 @@ function user() {
   router.get('/auth/google', (req, res) => {
     const authUrl = oauth2Client.generateAuthUrl({
       access_type: 'offline',
-      scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar',
-
-      ],
+      scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
       prompt: 'consent',
       include_granted_scopes: true,
     });
@@ -100,8 +104,9 @@ function user() {
     '/auth/google/callback',
     passport.authenticate('google', {
       prompt: 'select_account',
-      // successRedirect: `http://localhost:5000/user/authentication`,
-      successRedirect: successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
+      successRedirect: `http://localhost:5000/user/authentication`,
+      // successRedirect:
+      // successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
     }),
   );
@@ -178,7 +183,10 @@ function user() {
           }
           const domainName = req.hostname;
           if (domainName.includes('localhost')) {
-            res.header('Authorization', accessTokenResponse?.data?.token ?? '');
+            res.header(
+              'Authorization',
+              `Bearer ${accessTokenResponse?.data?.token ?? ''}`,
+            );
             res.cookie(
               'refreshToken',
               refreshTokenResponse?.data?.token ?? '',
@@ -202,7 +210,10 @@ function user() {
 
             res.redirect(`http://localhost:3000/home`);
           } else if (!domainName.includes('localhost')) {
-            res.header('Authorization', accessTokenResponse?.data?.token ?? '');
+            res.header(
+              'Authorization',
+              `Bearer ${accessTokenResponse?.data?.token ?? ''}`,
+            );
             res.cookie(
               'refreshToken',
               refreshTokenResponse?.data?.token ?? '',
@@ -236,12 +247,11 @@ function user() {
     },
   );
 
-
   router.post(
     '/token/refresh',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const { refreshToken } = req?.body ?? { refreshToken: "" };
+        const { refreshToken } = req?.body ?? { refreshToken: '' };
         if (!refreshToken) {
           return res.error(
             'No refresh token found in body',
@@ -256,15 +266,20 @@ function user() {
           data: string | JwtPayload | null;
         } | null = verifyJWTToken(
           refreshToken,
-          envConfiguration?.REFRESH_TOKEN_SECRET ?? "",
+          envConfiguration?.REFRESH_TOKEN_SECRET ?? '',
         );
         if (!decodedToken || !decodedToken?.success) {
           return res.error('Refresh token Expired', null, 'UR-RT-2', 401);
         }
         const payload = decodedToken?.data as JwtPayload;
-        const { email = "", role = "", isUserValid = "", name = "" } = payload;
+        const { email = '', role = '', isUserValid = '', name = '' } = payload;
         if (!email || !role || !isUserValid || !name) {
-          return res.error("Something is missing from payload", null, 'INTERNAL_SERVER_ERROR', 500)
+          return res.error(
+            'Something is missing from payload',
+            null,
+            'INTERNAL_SERVER_ERROR',
+            500,
+          );
         }
         let userDetails = await service.readUser(email);
         if (!userDetails) {
@@ -286,19 +301,29 @@ function user() {
         };
         const accessTokenResponse = generateJWTToken({
           payload: newPayload,
-          secret: envConfiguration?.JWT_SECRET ?? "",
+          secret: envConfiguration?.JWT_SECRET ?? '',
           type: 'access',
         });
-        if (!accessTokenResponse?.success ?? "") {
-          return res.error('Unable to generate access token', null, 'UR-RT-4', 500);
+        if (!accessTokenResponse?.success ?? '') {
+          return res.error(
+            'Unable to generate access token',
+            null,
+            'UR-RT-4',
+            500,
+          );
         }
         const refreshTokenResponse = generateJWTToken({
           payload: newPayload,
-          secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? "",
+          secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? '',
           type: 'refresh',
         });
-        if (!refreshTokenResponse?.success ?? "") {
-          return res.error('Unable to generate refresh token', null, 'UR-RT-5', 500);
+        if (!refreshTokenResponse?.success ?? '') {
+          return res.error(
+            'Unable to generate refresh token',
+            null,
+            'UR-RT-5',
+            500,
+          );
         }
         userDetails['token'] = refreshTokenResponse?.data?.token ?? '';
         const response: UserAttributes | undefined =
@@ -307,20 +332,16 @@ function user() {
           throw new Error('Error while updating user!');
         }
         const tokenData = {
-          accessToken: accessTokenResponse?.data?.token ?? "",
-          refreshToken: refreshTokenResponse?.data?.token ?? "",
+          accessToken: accessTokenResponse?.data?.token ?? '',
+          refreshToken: refreshTokenResponse?.data?.token ?? '',
         };
-        res.cookie(
-          'refreshToken',
-          refreshTokenResponse?.data?.token ?? '',
-          {
-            // httpOnly: true,
-            maxAge: 3600 * 1000 * 24 * 4, //4days
-            domain: process.env.DOMAIN_NAME,
-            secure: true,
-            // sameSite: 'strict',
-          },
-        );
+        res.cookie('refreshToken', refreshTokenResponse?.data?.token ?? '', {
+          // httpOnly: true,
+          maxAge: 3600 * 1000 * 24 * 4, //4days
+          domain: process.env.DOMAIN_NAME,
+          secure: true,
+          // sameSite: 'strict',
+        });
         res.cookie('accessToken', accessTokenResponse?.data?.token ?? '', {
           // httpOnly: true,
           maxAge: 3600 * 1000 * 24 * 4, //4days
@@ -349,7 +370,8 @@ function user() {
         if (!userDetails) {
           throw new Error('Error while Reading user!');
         }
-        const currentAccessToken = req?.headers?.authorization ?? '';
+        const authHeader = req?.headers?.authorization ?? '';
+        const currentAccessToken = getTokenFromHeader(authHeader);
         if (currentAccessToken !== '') {
           const allTokens = getAllTokens();
           addToken(currentAccessToken, allTokens);
@@ -357,21 +379,29 @@ function user() {
         // if (refreshToken !== userDetails.token) throw Error('Invalid refresh token')
         userDetails.token = null;
         const updateTokenResponse = await service.updateUser(userDetails);
-        if (!updateTokenResponse) return res.error('Unable to update the user token', null, 'UR-LO-1', 500)
-        res.clearCookie('accessToken',
-          {
-            expires: new Date(1),
-            domain: DOMAIN_NAME,
-            secure: true,
-            path: "/"
-          });
+        if (!updateTokenResponse)
+          return res.error(
+            'Unable to update the user token',
+            null,
+            'UR-LO-1',
+            500,
+          );
+        res.clearCookie('accessToken', {
+          expires: new Date(1),
+          domain: DOMAIN_NAME,
+          secure: true,
+          path: '/',
+        });
         res.clearCookie('refreshToken', {
           path: '/',
           expires: new Date(1),
           domain: DOMAIN_NAME,
           secure: true,
         });
-        res.clearCookie('connect.sid', { path: '/', domain: DOMAIN_NAME });
+        res.clearCookie('connect.sid', {
+          path: '/',
+          domain: DOMAIN_NAME,
+        });
         res.success('Logged out successfully', null, 200);
       } catch (error) {
         next(error);

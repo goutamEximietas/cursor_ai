@@ -1,16 +1,16 @@
 'use strict';
 
-import { Sequelize } from "sequelize";
+import { Sequelize } from 'sequelize';
 
 const { Model } = require('sequelize');
-module.exports = (sequelize:Sequelize, DataTypes:any) => {
+module.exports = (sequelize: Sequelize, DataTypes: any) => {
   class Candidates extends Model {
     /**
      * Helper method for defining associations.
      * This method is not a part of Sequelize lifecycle.
      * The `models/index` file will call this method automatically.
      */
-    static associate(models:any) {
+    static associate(models: any) {
       // define association here
     }
   }
@@ -36,14 +36,14 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
         allowNull: false,
         unique: true,
         get() {
-          const thisReference:any=this;
-          const value=(thisReference.getDataValue('phone') as any);
+          const thisReference: any = this;
+          const value = thisReference.getDataValue('phone') as any;
           return typeof value !== 'undefined'
             ? JSON.parse(value)
             : { default: 'Undefined' };
         },
         set(value: any) {
-          const thisReference:any=this;
+          const thisReference: any = this;
           thisReference.setDataValue('phone', JSON.stringify(value));
         },
       },
@@ -79,18 +79,18 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
         type: DataTypes.JSONB,
         allowNull: false,
         get: function () {
-          const thisReference:any=this;
+          const thisReference: any = this;
           const value = thisReference.getDataValue('resumeFileKey') as any;
           return typeof value !== 'undefined'
             ? JSON.parse(value)
             : { default: 'Undefined' };
         },
         set: function (value: any) {
-          const thisReference:any=this;
+          const thisReference: any = this;
           thisReference.setDataValue('resumeFileKey', JSON.stringify(value));
         },
       },
-      
+
       isCandidateValid: {
         type: DataTypes.BOOLEAN,
         defaultValue: true,
@@ -107,25 +107,25 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
       candidateStatus: {
         type: DataTypes.ENUM('PENDING', 'ACTIVE'),
         allowNull: false,
-        defaultValue: 'PENDING'
+        defaultValue: 'PENDING',
       },
       requisitions: {
         type: DataTypes.ARRAY(DataTypes.INTEGER),
-        allowNull:true
+        allowNull: true,
       },
       currentApplicationStatus: {
         type: DataTypes.STRING,
         allowNull: false,
       },
-      source:{
-        type:DataTypes.STRING,
-        allowNull:false
+      source: {
+        type: DataTypes.STRING,
+        allowNull: false,
       },
-      recruiterRemark:{
-        type:DataTypes.STRING,
-        allowNull:true
+      recruiterRemark: {
+        type: DataTypes.STRING,
+        allowNull: true,
       },
-      dateOfJoining:{
+      dateOfJoining: {
         type: DataTypes.DATEONLY,
         allowNull: true,
       },

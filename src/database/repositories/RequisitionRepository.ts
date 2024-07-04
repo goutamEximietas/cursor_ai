@@ -5,12 +5,17 @@ import { UserAttributes } from '../../database/models/User.models';
 import {
   applicationStatus,
   requisitionStatus,
-  roles
+  roles,
 } from '../../utils/constants.utils';
 import { IBusinessUnit } from '../models/BusinessUnit.models';
 // const BusinessUnitModelDefinition = require("../models/businessunit")
 // const BusinessUnit = BusinessUnitModelDefinition(sequelize,DataTypes)
-const { BusinessUnit, User, Requisition, Application: ApplicationModel } = require("../modelDefinitions")
+const {
+  BusinessUnit,
+  User,
+  Requisition,
+  Application: ApplicationModel,
+} = require('../modelDefinitions');
 
 import { IRequisition } from '../models/Requisition.models';
 // const Requisition =  require("../models/requisition")
@@ -36,7 +41,11 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
     // return data[0]; //change it to get responses from database
   }
-  async readByIdAndRole(requisitionID: string, role: string, userEmail: string): Promise<IRequisition | undefined> {
+  async readByIdAndRole(
+    requisitionID: string,
+    role: string,
+    userEmail: string,
+  ): Promise<IRequisition | undefined> {
     let whereClause = {};
     if ([roles.FINANCE, roles.HEAD_HR].includes(role)) {
       whereClause = {
@@ -52,20 +61,15 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         [Op.or]: [
           { businessUnit: { [Op.in]: [...(businessUnits ?? [])] } },
           { hiringManager: userEmail },
-        ]
-      }
-    }
-    else if ([roles.HIRING_MANAGER].includes(role)){
+        ],
+      };
+    } else if ([roles.HIRING_MANAGER].includes(role)) {
       whereClause = {
         requisitionID: Number(requisitionID),
         isRequisitionDeleted: false,
-        [Op.or]: [
-          { hiringManager: userEmail },
-          { createdBy: userEmail },
-        ]
-      }
-    }
-    else {
+        [Op.or]: [{ hiringManager: userEmail }, { createdBy: userEmail }],
+      };
+    } else {
       whereClause = {
         requisitionID: Number(requisitionID),
         isRequisitionDeleted: false,
@@ -73,14 +77,13 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           { hiringManager: userEmail },
           { createdBy: userEmail },
           { hrRecruiters: { [Op.contains]: [userEmail] } },
-          { panelists: { [Op.contains]: [userEmail] } }
+          { panelists: { [Op.contains]: [userEmail] } },
         ],
-
       };
     }
     // const responseData = await Requisition.findByPk(requisitionID);
     const responseData = await Requisition.findOne({
-      where: { ...whereClause }
+      where: { ...whereClause },
     });
     return responseData as IRequisition;
 
@@ -91,8 +94,13 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     // return responseData as IRequisition;
     throw new Error('Method not implemented.');
   }
-  async createOne(entity: IRequisition, transaction: any): Promise<IRequisition> {
-    const responseData = await Requisition.create(entity as Omit<any, string>, { transaction: transaction });
+  async createOne(
+    entity: IRequisition,
+    transaction: any,
+  ): Promise<IRequisition> {
+    const responseData = await Requisition.create(entity as Omit<any, string>, {
+      transaction: transaction,
+    });
     return responseData as IRequisition;
   }
   async update(entity: IRequisition): Promise<IRequisition> {
@@ -116,13 +124,15 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           requisitionStatus: requisitionStatus.PENDING,
           hrApprovalStatus: requisitionStatus.PENDING,
           buApprovalStatus: requisitionStatus.PENDING,
-          financeApprovalStatus: requisitionStatus.PENDING
+          financeApprovalStatus: requisitionStatus.PENDING,
         },
         returning: true, // include this option to return the updated rows
       },
     );
     if (affectedRowCount == 0) {
-      return Promise.resolve('Requisition with this ID not found/ Unable to delete requisition');
+      return Promise.resolve(
+        'Requisition with this ID not found/ Unable to delete requisition',
+      );
     }
     await ApplicationModel.update(
       { applicationStatus: applicationStatus.CANCELLED },
@@ -141,7 +151,8 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async findRequisitionWithWhereClause(
     pageSize: number = 1,
     offset: number = 1,
-    where: any, attributes: Array<string> | null
+    where: any,
+    attributes: Array<string> | null,
   ) {
     return Requisition.findAll({
       limit: pageSize,
@@ -149,7 +160,10 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: {
         ...where,
       },
-      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition),
+      attributes: getResourceProjectionAttributes(
+        attributes,
+        safeFetchAllowedAttributesForRequisition,
+      ),
       order: [['requisitionID', 'DESC']],
     });
   }
@@ -159,7 +173,10 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: {
         ...where,
       },
-      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition),
+      attributes: getResourceProjectionAttributes(
+        attributes,
+        safeFetchAllowedAttributesForRequisition,
+      ),
       order: [['requisitionID', 'DESC']],
     });
   }
@@ -168,13 +185,16 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: {
         ...where,
       },
-      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForRequisition)
+      attributes: getResourceProjectionAttributes(
+        attributes,
+        safeFetchAllowedAttributesForRequisition,
+      ),
     });
   }
 
   async findAll() {
     return Requisition.findAll({
-      attributes: ['title', 'requisitionID']
+      attributes: ['title', 'requisitionID'],
     });
   }
 
@@ -183,7 +203,10 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     status: string,
   ): Promise<IRequisition | undefined | string> {
     return Requisition.update(
-      { requisitionStatus: status, terminationReason: "A candidate has been selected" },
+      {
+        requisitionStatus: status,
+        terminationReason: 'A candidate has been selected',
+      },
       { where: { requisitionID } },
     );
   }
@@ -191,7 +214,8 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async updateByID(
     requisitionID: string,
     requisitionObject: Record<any, any>,
-    email: string, transaction: any
+    email: string,
+    transaction: any,
   ): Promise<IRequisition | string> {
     try {
       const existingRequisition: IRequisition | null =
@@ -207,13 +231,14 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         return Promise.resolve('Requisition with this ID not found');
       }
 
-      Object.keys(requisitionObject).forEach((keys: any) => existingRequisition[keys] = requisitionObject[keys])
+      Object.keys(requisitionObject).forEach(
+        (keys: any) => (existingRequisition[keys] = requisitionObject[keys]),
+      );
 
       // Update the fields based on requisitionObject
       if (requisitionObject.skills) {
         existingRequisition.skills = requisitionObject.skills;
       }
-
 
       if (requisitionObject.panelists) {
         existingRequisition.panelists = requisitionObject.panelists;
@@ -228,31 +253,36 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       return existingRequisition as IRequisition;
     } catch (error) {
       // console.log({ error })
-      throw { statusCode: 500, message: "Error updating requisition" }
+      throw { statusCode: 500, message: 'Error updating requisition' };
       // return Promise.resolve('Error updating requisition');
     }
   }
 
   async updateAllByID(
     requisitionID: string,
-    requisitionObject: IRequisition, transaction: any
+    requisitionObject: IRequisition,
+    transaction: any,
     //email: string,
   ): Promise<IRequisition | string> {
     try {
-      let existingRequisition: IRequisition | null =
-        (await Requisition.findOne({
+      let existingRequisition: IRequisition | null = (await Requisition.findOne(
+        {
           where: {
             requisitionID: Number(requisitionID),
             isRequisitionDeleted: false,
             //createdBy: email,
           },
-        })) as IRequisition | null;
+        },
+      )) as IRequisition | null;
       if (!existingRequisition) {
         return Promise.resolve('Requisition with this ID not found');
       }
       // Update the fields based on requisitionObject
       if (requisitionObject) {
-        existingRequisition = { ...existingRequisition.dataValues, ...requisitionObject };
+        existingRequisition = {
+          ...existingRequisition.dataValues,
+          ...requisitionObject,
+        };
       }
       //await existingRequisition.save();
       return existingRequisition as IRequisition;
@@ -265,7 +295,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async assignHrRecruiter(
     requisitionToUpdate: IRequisition,
     hrRecruiters: string[],
-    email: string
+    email: string,
   ): Promise<IRequisition | string | undefined> {
     // if (requisitionToUpdate.requisitionStatus === requisitionStatus.APPROVED) {
     //   requisitionToUpdate.requisitionStatus = requisitionStatus.ACTIVE as any;
@@ -288,10 +318,14 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async assignHrRecruiterOnApprovingRequisition(
     requisitionToUpdate: IRequisition,
     hrRecruiters: string[],
-    email: string
+    email: string,
   ): Promise<IRequisition | string | undefined> {
-    if (requisitionToUpdate.requisitionStatus === requisitionStatus.REJECTED || requisitionToUpdate.requisitionStatus === requisitionStatus.CLOSED || requisitionToUpdate.requisitionStatus === requisitionStatus.CANCELLED) {
-      return Promise.resolve('HR recruiter cannot be assigned')
+    if (
+      requisitionToUpdate.requisitionStatus === requisitionStatus.REJECTED ||
+      requisitionToUpdate.requisitionStatus === requisitionStatus.CLOSED ||
+      requisitionToUpdate.requisitionStatus === requisitionStatus.CANCELLED
+    ) {
+      return Promise.resolve('HR recruiter cannot be assigned');
     }
     requisitionToUpdate.hrRecruiters = hrRecruiters;
     requisitionToUpdate.updatedBy = email;
@@ -316,11 +350,17 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     if (user === null) {
       return Promise.resolve('User with this role not found');
     }
-    const userDetails = { name: user.name, email: user.email, role: user.role };
+    const userDetails = {
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
     return userDetails as UserAttributes;
   }
 
-  async getDetailsOfHiringManager(email: string): Promise<UserAttributes | string> {
+  async getDetailsOfHiringManager(
+    email: string,
+  ): Promise<UserAttributes | string> {
     const user = (await User.findOne({
       where: {
         email: email,
@@ -330,7 +370,11 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     if (user === null) {
       return Promise.resolve('User with this role not found');
     }
-    const userDetails = { name: user.name, email: user.email, role: user.role };
+    const userDetails = {
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
     return userDetails as UserAttributes;
   }
 
@@ -355,27 +399,28 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     })) as IBusinessUnit[];
   }
 
-
   //for reports
   async readAllRequisition() {
-    const allRequisitionDetails = await Requisition.findAll({ where: { isRequisitionDeleted: false } });
+    const allRequisitionDetails = await Requisition.findAll({
+      where: { isRequisitionDeleted: false },
+    });
     return allRequisitionDetails;
   }
   async getNumberOfRequisitionsForHiringManager(email: string) {
     const requisitionCount = await Requisition.count({
       where: {
         hiringManager: email,
-        isRequisitionDeleted: false
-      }
+        isRequisitionDeleted: false,
+      },
     });
 
-    return requisitionCount
+    return requisitionCount;
   }
   async getNumberOfRequisitions() {
     const requisitionCount = await Requisition.count({
       where: {
-        isRequisitionDeleted: false
-      }
+        isRequisitionDeleted: false,
+      },
     });
 
     return requisitionCount;
@@ -393,7 +438,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     const requisitionCount = await Requisition.count({
       where: {
         ...where,
-      }
+      },
     });
 
     return requisitionCount;
@@ -402,16 +447,16 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     const requisitionCount = await Requisition.count({
       where: {
         ...where,
-      }
+      },
     });
     return requisitionCount;
   }
   async getRequisitionByBusinessUnits(businessUnit: string) {
     const requisitionDetailsOfBu = await Requisition.findAll({
-      where: { businessUnit, isRequisitionDeleted: false, },
+      where: { businessUnit, isRequisitionDeleted: false },
       // attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]fffff
     });
-    return requisitionDetailsOfBu
+    return requisitionDetailsOfBu;
   }
 
   async readRequisitionsByEmails(email: string) {
@@ -420,23 +465,30 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         [Op.or]: [
           { hiringManager: email },
           { createdBy: email },
-          { hrRecruiters: { [Op.contains]: [email] } }
-        ]
-      }
-    })
+          { hrRecruiters: { [Op.contains]: [email] } },
+        ],
+      },
+    });
     return requisitionsByEmail;
   }
 
   async cancelRequisition(
     requisitionID: string,
-    reason: string, email: string, transaction: any
+    reason: string,
+    email: string,
+    transaction: any,
   ): Promise<IRequisition | undefined | string> {
     // console.log({requisitionID,reason})
     const [affectedRowCount, affectedRows] = await Requisition.update(
-      { requisitionStatus: "CANCELLED", terminationReason: reason, updatedBy: email },
+      {
+        requisitionStatus: 'CANCELLED',
+        terminationReason: reason,
+        updatedBy: email,
+      },
       {
         where: { requisitionID: Number(requisitionID) },
-        returning: true, transaction: transaction,
+        returning: true,
+        transaction: transaction,
       },
     );
     if (affectedRowCount == 0) {
@@ -445,60 +497,66 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return affectedRows;
   }
 
-  async getAllRequisitionsOfBU_OWNER(businessUnits:string[]){
+  async getAllRequisitionsOfBU_OWNER(businessUnits: string[]) {
     const requisitions = await Requisition.findAll({
       where: {
-          businessUnit: {
-              [Op.in]: businessUnits
-          },
-          isRequisitionDeleted: false 
+        businessUnit: {
+          [Op.in]: businessUnits,
+        },
+        isRequisitionDeleted: false,
       },
-      attributes: ['requisitionID']
-  });
-  
+      attributes: ['requisitionID'],
+    });
+
     const requisitionIDs = JSON.parse(JSON.stringify(requisitions));
-    return requisitionIDs.map((data:any)=>data.requisitionID)    
+    return requisitionIDs.map((data: any) => data.requisitionID);
   }
 
-  async getAllRequisitionsOfHiringManager(email:string){
-    const requisitions= await Requisition.findAll({
+  async getAllRequisitionsOfHiringManager(email: string) {
+    const requisitions = await Requisition.findAll({
       where: {
         isRequisitionDeleted: false,
-        hiringManager:email,      
-      },attributes:['requisitionID']
-    })
+        hiringManager: email,
+      },
+      attributes: ['requisitionID'],
+    });
     const requisitionIDs = JSON.parse(JSON.stringify(requisitions));
-    return requisitionIDs.map((data:any)=>data.requisitionID)    
+    return requisitionIDs.map((data: any) => data.requisitionID);
   }
 
-  async getAllRequisitionsOfHrRecruiter(email:string){
-    const requisitions= await Requisition.findAll({
+  async getAllRequisitionsOfHrRecruiter(email: string) {
+    const requisitions = await Requisition.findAll({
       where: {
         isRequisitionDeleted: false,
-        hrRecruiters:{[Op.contains]:[email]},      
-      },attributes:['requisitionID']
-    })
+        hrRecruiters: { [Op.contains]: [email] },
+      },
+      attributes: ['requisitionID'],
+    });
     // console.log({requisitions})
     const requisitionIDs = JSON.parse(JSON.stringify(requisitions));
-      return requisitionIDs.map((data:any)=>data.requisitionID);    
+    return requisitionIDs.map((data: any) => data.requisitionID);
   }
 
-  async getNameAndRequisitionID(requisitionIDs:string[]){
+  async getNameAndRequisitionID(requisitionIDs: string[]) {
     const requisitions = await Requisition.findAll({
       where: {
-          requisitionID: {
-              [Op.in]: requisitionIDs
-          },
-          isRequisitionDeleted: false 
+        requisitionID: {
+          [Op.in]: requisitionIDs,
+        },
+        isRequisitionDeleted: false,
       },
-      attributes: ['requisitionID','designation','minExperience','maxExperience']
-  });
-  
+      attributes: [
+        'requisitionID',
+        'designation',
+        'minExperience',
+        'maxExperience',
+      ],
+    });
+
     const dataToReturn = JSON.parse(JSON.stringify(requisitions));
     // return dataToReturn.map((data:any)=>{data.requisitionID})
     return dataToReturn;
   }
-
 }
 
 export default RequisitionRepository;

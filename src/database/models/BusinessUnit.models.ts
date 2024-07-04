@@ -1,7 +1,4 @@
-export interface IBusinessUnit{
-    businessUnit?: string;
-    email?: string;
+export interface IBusinessUnit {
+  businessUnit?: string;
+  email?: string;
 }
-
-
-

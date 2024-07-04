@@ -27,15 +27,15 @@ interface RequisitionAttributes {
   rejectionMessage: any | null;
   createdBy: string;
   updatedBy: string;
-  designation:string;
-  terminationReason:string;
-  client:string;
-  project:string;
-  isScreeningRequired:boolean;
-  tags:string;
+  designation: string;
+  terminationReason: string;
+  client: string;
+  project: string;
+  isScreeningRequired: boolean;
+  tags: string;
 }
 
-module.exports = (sequelize: Sequelize, DataTypes:any) => {
+module.exports = (sequelize: Sequelize, DataTypes: any) => {
   class Requisition extends Model<RequisitionAttributes> {
     static associate(models: any) {
       // Define associations here
@@ -153,29 +153,29 @@ module.exports = (sequelize: Sequelize, DataTypes:any) => {
         allowNull: true,
         defaultValue: null,
       },
-      designation:{
+      designation: {
         type: DataTypes.STRING,
         allowNull: false,
       },
-      terminationReason:{
-        type:DataTypes.STRING,
-        allowNull:true,
-        defaultValue:null,
+      terminationReason: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        defaultValue: null,
       },
-      client:{
-        type:DataTypes.STRING,
-        allowNull:true,
+      client: {
+        type: DataTypes.STRING,
+        allowNull: true,
       },
-      project:{
-        type:DataTypes.STRING,
-        allowNull:true,
+      project: {
+        type: DataTypes.STRING,
+        allowNull: true,
       },
-      isScreeningRequired:{
+      isScreeningRequired: {
         type: DataTypes.BOOLEAN,
         allowNull: false,
         defaultValue: true,
       },
-      tags:{
+      tags: {
         type: DataTypes.ARRAY(DataTypes.STRING),
         allowNull: true,
       },

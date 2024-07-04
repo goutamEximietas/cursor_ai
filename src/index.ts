@@ -21,7 +21,7 @@ app = App({ app });
 
 const port = Number(envConfiguration?.PORT ?? 5000);
 
-app.use(express.json())
+app.use(express.json());
 // app.use('/requisitions',requisitionRoutes); //routes for requisitions
 
 // dbConnection();

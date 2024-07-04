@@ -13,7 +13,8 @@ import { applicationStatus } from '../../utils/constants.utils';
 import { DateOnlyDataType, Op } from 'sequelize';
 
 class ApplicationRepository
-  implements Repository<ApplicationAttributes, string> {
+  implements Repository<ApplicationAttributes, string>
+{
   read(): Promise<ApplicationAttributes[] | undefined> {
     throw new Error('Method not implemented.');
   }
@@ -72,7 +73,6 @@ class ApplicationRepository
       },
     );
     return { updatedRowCount, updatedRows };
-
   }
   async create(
     entity: ApplicationAttributes,
@@ -89,10 +89,13 @@ class ApplicationRepository
     }
   }
   async createWithTransaction(
-    entity: ApplicationAttributes, transaction: any
+    entity: ApplicationAttributes,
+    transaction: any,
   ): Promise<ApplicationAttributes | undefined> {
     try {
-      const response = await ApplicationModel.create(entity as any, { transaction: transaction });
+      const response = await ApplicationModel.create(entity as any, {
+        transaction: transaction,
+      });
       if (response) {
         return response.toJSON() as ApplicationAttributes;
       } else {
@@ -131,7 +134,7 @@ class ApplicationRepository
     const updateApplication = await ApplicationModel.update(
       { applicationStatus: status, updatedBy: email },
       { where: { applicationID: id } },
-      transaction
+      transaction,
     );
     if (updateApplication) {
       return updateApplication as any;
@@ -208,14 +211,15 @@ class ApplicationRepository
 
   async getApplicantDetailsByIdWithWhereClause(
     applicationID: any,
-    where: any
-  ): Promise<{ name: string | undefined; resumeFileKey: JSON | undefined }|undefined> {
+    where: any,
+  ): Promise<
+    { name: string | undefined; resumeFileKey: JSON | undefined } | undefined
+  > {
     const application = await ApplicationModel.findOne({
-      where: { 
-        applicationID:applicationID ,
-        ...where        
+      where: {
+        applicationID: applicationID,
+        ...where,
       },
-
     });
 
     if (application) {
@@ -225,7 +229,7 @@ class ApplicationRepository
         resumeFileKey: appAttributes.resumeFileKey as any,
       };
     } else {
-      return undefined
+      return undefined;
     }
   }
   async readNumberOfApplicationsByRequisitionID(
@@ -244,10 +248,24 @@ class ApplicationRepository
     try {
       const data = await ApplicationModel.findAll({
         where: { requisitionID: Number(requisitionID) },
-        attributes: ['applicationID', 'name', 'applicationStatus', 'candidateID', 'email', 'phone', 'skills', 'currentCTC', 'expectedCTC', 'noticePeriod', 'experience', 'requisitionID', 'interviewRounds'],
+        attributes: [
+          'applicationID',
+          'name',
+          'applicationStatus',
+          'candidateID',
+          'email',
+          'phone',
+          'skills',
+          'currentCTC',
+          'expectedCTC',
+          'noticePeriod',
+          'experience',
+          'requisitionID',
+          'interviewRounds',
+        ],
         // include: [
         //   {
-        //     model: Feedback,  
+        //     model: Feedback,
         //     attributes: ['roundName', 'overallRemarks', 'feedbackStatus'],
         //     required: true,
         //     // all:true,
@@ -257,28 +275,44 @@ class ApplicationRepository
         //   },
         // ],
       });
-      const applicationIds: any = data.map((app: any) => app?.dataValues?.applicationID);
+      const applicationIds: any = data.map(
+        (app: any) => app?.dataValues?.applicationID,
+      );
       const feedbacks = await Feedback.findAll({
         where: { applicationID: applicationIds },
-        attributes: ['applicationID', 'roundName', 'overallRemarks', 'feedbackStatus'],
+        attributes: [
+          'applicationID',
+          'roundName',
+          'overallRemarks',
+          'feedbackStatus',
+        ],
       });
       const applicationsWithFeedbacks = data.map((application: any) => {
         const applicationID = application.dataValues.applicationID;
-        const applicationFeedbacks = feedbacks.filter((feedback: any) => feedback.dataValues.applicationID === applicationID);
+        const applicationFeedbacks = feedbacks.filter(
+          (feedback: any) =>
+            feedback.dataValues.applicationID === applicationID,
+        );
         return {
           ...application.dataValues,
           Feedbacks: applicationFeedbacks,
         };
       });
-      return applicationsWithFeedbacks
+      return applicationsWithFeedbacks;
     } catch (err) {
       return [];
     }
   }
-  async readApplicationsByRequisitionIDAndCandidateID(requisitionID: string, candidateID: string) {
+  async readApplicationsByRequisitionIDAndCandidateID(
+    requisitionID: string,
+    candidateID: string,
+  ) {
     const data = await ApplicationModel.findAll({
-      where: { requisitionID: Number(requisitionID), candidateID: Number(candidateID) }
-    })
+      where: {
+        requisitionID: Number(requisitionID),
+        candidateID: Number(candidateID),
+      },
+    });
     // console.log(data)
     return data;
   }
@@ -290,10 +324,18 @@ class ApplicationRepository
     });
     return applicationData;
   }
-  async closeAllApplications(requisitionID: string, email: string, transaction: any) { //to close all the applications when requisition is cancelled
+  async closeAllApplications(
+    requisitionID: string,
+    email: string,
+    transaction: any,
+  ) {
+    //to close all the applications when requisition is cancelled
 
     const [updatedRowCount, updatedRows] = await ApplicationModel.update(
-      { applicationStatus: applicationStatus.CANCELLED, updatedBy: email },
+      {
+        applicationStatus: applicationStatus.CANCELLED,
+        updatedBy: email,
+      },
       {
         where: {
           requisitionID: Number(requisitionID),
@@ -303,9 +345,12 @@ class ApplicationRepository
       },
     );
     return { updatedRowCount, updatedRows };
-
   }
-  async updateInterviewRounds(applicationID: string, newInterviewRoundName: string, email: string): Promise<ApplicationAttributes | undefined> {
+  async updateInterviewRounds(
+    applicationID: string,
+    newInterviewRoundName: string,
+    email: string,
+  ): Promise<ApplicationAttributes | undefined> {
     const application = await ApplicationModel.findOne({
       where: { applicationID },
     });
@@ -314,32 +359,39 @@ class ApplicationRepository
       throw new Error('Application not found');
     }
 
-
     // const existingInterviewRounds = Array.isArray(application.interviewRounds) ? application.interviewRounds : [];
     const existingInterviewRounds = application.interviewRounds;
     const additionalRounds = application.additionalInterviewRounds;
     // Append new interview rounds to the existing interviewRounds array and the additional interview round array
-    application.interviewRounds = [...existingInterviewRounds, newInterviewRoundName];
-    application.additionalInterviewRounds = [...additionalRounds, newInterviewRoundName];
+    application.interviewRounds = [
+      ...existingInterviewRounds,
+      newInterviewRoundName,
+    ];
+    application.additionalInterviewRounds = [
+      ...additionalRounds,
+      newInterviewRoundName,
+    ];
     application.updatedBy = email;
     await application.save();
     return application as any;
   }
-  async addDateOfJoiningInApplication(applicationID:number, dateOfJoining:DateOnlyDataType, email:string){
-      const [updatedRowCount, updatedRows] = await ApplicationModel.update(
-        { dateOfJoining,updatedBy:email },
-        {
-          where: {
-            applicationID,
-          },
-          returning: true, // This ensures that the updated rows are returned
+  async addDateOfJoiningInApplication(
+    applicationID: number,
+    dateOfJoining: DateOnlyDataType,
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { dateOfJoining, updatedBy: email },
+      {
+        where: {
+          applicationID,
         },
-      );
-      // return { updatedRowCount, updatedRows };    
-      return !updatedRows[0]?false:updatedRows[0]
-  
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows[0] ? false : updatedRows[0];
   }
-  
 }
 
 export default ApplicationRepository;

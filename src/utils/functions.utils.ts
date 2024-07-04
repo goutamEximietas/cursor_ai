@@ -351,41 +351,88 @@ export async function createExcelSheetForRequisitionIDs(
         ws.getColumn(index + 1).width = col.length + 20;
       else ws.getColumn(index + 1).width = col.length; // Adjust width as needed
     });
-        // Iterate through each application
+    // Iterate through each application
     applicationsOfRequisitions.forEach((requisition, rowIndex) => {
-        // console.log(x)
-        if (requisition.length > 0) {
-            // console.log("true")
-            const feedbackHeaders = getFeedbackHeaders(requisition);
-            const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
-            const feedbackRemarkHeaders = getFeedbackRemarkHeaders(requisition);
-            const nthRowValues = ['Requisition ID', 'Candidate ID', 'ApplicationID', 'Name', 'Email', 'Phone', 'Application Status', 'Skills', 'Current CTC', 'Expected CTC', 'Notice Period', 'Experience', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
-            const nthRow = ws.addRow(nthRowValues)
-            nthRow.fill = {
-                type: 'pattern',
-                pattern: 'solid',
-                fgColor: { argb: 'D3D3D3' } // Light Grey color
-            };
-            requisition.forEach((application: any, rowIndex: any) => {
-                const { applicationID, name, applicationStatus, candidateID, email, phone, skills, currentCTC, expectedCTC, noticePeriod, experience, requisitionID } = application;
-                const feedbackValues = getFeedbackValues(application, feedbackHeaders);
-                ws.addRow([findDesignationByID(requisitionDetails, requisitionID), candidateID, applicationID, name, email, phone.countryCode + phone.number, STATUS_VIEW?.[applicationStatus] ?? `Round ${applicationStatus.split("-")[0].replace("IIP", "")}-${applicationStatus.split("-")[1].toLowerCase()}`, skills.join(", "), currentCTC, expectedCTC, Number(noticePeriod), experience, ...feedbackValues]);
-            });
-        }
-    })
+      // console.log(x)
+      if (requisition.length > 0) {
+        // console.log("true")
+        const feedbackHeaders = getFeedbackHeaders(requisition);
+        const updatedFeedbackHeaders = feedbackHeaders.map(
+          (str) => str + ' Status',
+        );
+        const feedbackRemarkHeaders = getFeedbackRemarkHeaders(requisition);
+        const nthRowValues = [
+          'Requisition ID',
+          'Candidate ID',
+          'ApplicationID',
+          'Name',
+          'Email',
+          'Phone',
+          'Application Status',
+          'Skills',
+          'Current CTC',
+          'Expected CTC',
+          'Notice Period',
+          'Experience',
+          ...updatedFeedbackHeaders,
+          ...feedbackRemarkHeaders,
+        ];
+        const nthRow = ws.addRow(nthRowValues);
+        nthRow.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'D3D3D3' }, // Light Grey color
+        };
+        requisition.forEach((application: any, rowIndex: any) => {
+          const {
+            applicationID,
+            name,
+            applicationStatus,
+            candidateID,
+            email,
+            phone,
+            skills,
+            currentCTC,
+            expectedCTC,
+            noticePeriod,
+            experience,
+            requisitionID,
+          } = application;
+          const feedbackValues = getFeedbackValues(
+            application,
+            feedbackHeaders,
+          );
+          ws.addRow([
+            findDesignationByID(requisitionDetails, requisitionID),
+            candidateID,
+            applicationID,
+            name,
+            email,
+            phone.countryCode + phone.number,
+            STATUS_VIEW?.[applicationStatus] ??
+              `Round ${applicationStatus.split('-')[0].replace('IIP', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
+            skills.join(', '),
+            currentCTC,
+            expectedCTC,
+            Number(noticePeriod),
+            experience,
+            ...feedbackValues,
+          ]);
+        });
+      }
+    });
 
-        // Save the workbook to a buffer
-        const buffer = await wb.xlsx.writeBuffer();
-        return buffer
-
-    } catch (err) {
-        // console.log({err})
-        return {
-            success: false,
-            data: null,
-            message: 'Error while generating report'
-        }
-    }
+    // Save the workbook to a buffer
+    const buffer = await wb.xlsx.writeBuffer();
+    return buffer;
+  } catch (err) {
+    // console.log({err})
+    return {
+      success: false,
+      data: null,
+      message: 'Error while generating report',
+    };
+  }
 }
 
 // Function to get feedback headers
@@ -606,22 +653,35 @@ export const getResourceProjectionAttributes = (
 };
 
 export const convertToArray = (value: string[] | string) => {
-    if (Array.isArray(value)) {
-        return value;
-    } else if (value) {
-        return [value];
-    }
-}
+  if (Array.isArray(value)) {
+    return value;
+  } else if (value) {
+    return [value];
+  }
+};
 
-const findDesignationByID = (requisitionDetails: any, requisitionID: number) => {
-    // console.log({requisitionDetails})
-    for (let i = 0; i < requisitionDetails.length; i++) {
-        if (requisitionDetails[i].requisitionID === requisitionID) {
-            return requisitionDetails[i].requisitionID + "-" + requisitionDetails[i].designation + "(" + requisitionDetails[i].minExperience + "-" + requisitionDetails[i].maxExperience + " years" + ")";
-        }
+const findDesignationByID = (
+  requisitionDetails: any,
+  requisitionID: number,
+) => {
+  // console.log({requisitionDetails})
+  for (let i = 0; i < requisitionDetails.length; i++) {
+    if (requisitionDetails[i].requisitionID === requisitionID) {
+      return (
+        requisitionDetails[i].requisitionID +
+        '-' +
+        requisitionDetails[i].designation +
+        '(' +
+        requisitionDetails[i].minExperience +
+        '-' +
+        requisitionDetails[i].maxExperience +
+        ' years' +
+        ')'
+      );
     }
-    return "--";
-}
+  }
+  return '--';
+};
 
 export function getFormattedDateForSupportMail(date: string) {
   return new Date(date).toLocaleString(undefined, {
@@ -665,3 +725,20 @@ export function convertToLocalTimeStamp(isoString: any) {
 //   );
 //   return formattedKolkataDate;
 // }
+
+export function getTokenFromHeader(authHeader: string) {
+  try {
+    const tokenParts = authHeader.split(' ');
+    if (
+      tokenParts.length !== 2 ||
+      tokenParts[0] !== 'Bearer' ||
+      tokenParts[1].length === 0
+    ) {
+      return '';
+    } else {
+      return tokenParts[1];
+    }
+  } catch (error) {
+    return '';
+  }
+}

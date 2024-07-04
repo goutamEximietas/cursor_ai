@@ -10,10 +10,10 @@ module.exports = {
       },
       projects: {
         type: Sequelize.ARRAY(Sequelize.STRING),
-        allowNull:true
+        allowNull: true,
       },
       clientStatus: {
-        type: Sequelize.ENUM('ACTIVE', 'INACTIVE')
+        type: Sequelize.ENUM('ACTIVE', 'INACTIVE'),
       },
     });
   },

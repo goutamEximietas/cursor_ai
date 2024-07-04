@@ -2,7 +2,7 @@
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up(queryInterface:any, Sequelize:any) {
+  async up(queryInterface: any, Sequelize: any) {
     await queryInterface.changeColumn('Candidates', 'phone', {
       type: Sequelize.JSONB,
       allowNull: false,
@@ -21,9 +21,15 @@ module.exports = {
     });
   },
 
-  async down(queryInterface:any, Sequelize:any) {
-    await queryInterface.removeIndex('Candidates', 'candidate_unique_phone_index');
-    await queryInterface.removeIndex('Candidates', 'candidate_unique_email_index');
+  async down(queryInterface: any, Sequelize: any) {
+    await queryInterface.removeIndex(
+      'Candidates',
+      'candidate_unique_phone_index',
+    );
+    await queryInterface.removeIndex(
+      'Candidates',
+      'candidate_unique_email_index',
+    );
 
     await queryInterface.changeColumn('Candidates', 'phone', {
       type: Sequelize.JSON,
@@ -32,5 +38,5 @@ module.exports = {
     await queryInterface.changeColumn('Candidates', 'email', {
       type: Sequelize.STRING,
     });
-  }
+  },
 };

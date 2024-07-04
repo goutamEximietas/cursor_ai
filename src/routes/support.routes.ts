@@ -6,7 +6,7 @@ import { supportSchema } from '../validations/support.validations';
 function supportRoutes() {
   const router = Router();
   const service: SupportService = new SupportService();
-  
+
   router.get(
     '/createPresignedURL',
     async (req: Request, res: Response, next: NextFunction) => {
@@ -25,7 +25,10 @@ function supportRoutes() {
 
   router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { role, email } = (req as any)?.user ?? { role: '', email: '' };
+      const { role, email } = (req as any)?.user ?? {
+        role: '',
+        email: '',
+      };
 
       const { error, value } = supportSchema.validate(req?.body);
       if (error) {
@@ -38,7 +41,10 @@ function supportRoutes() {
         );
       }
 
-      const {supportFileKey,message}=value??{supportFileKey:[],message:""}
+      const { supportFileKey, message } = value ?? {
+        supportFileKey: [],
+        message: '',
+      };
       const responseFromDb = await service.create(
         { supportFileKey, message },
         email,
