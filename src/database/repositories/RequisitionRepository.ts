@@ -1,5 +1,3 @@
-// import { DataTypes } from 'sequelize';
-// import { ApplicationModel } from '../../database/models/Application.models';
 import { Op } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
 import {
@@ -8,8 +6,7 @@ import {
   roles,
 } from '../../utils/constants.utils';
 import { IBusinessUnit } from '../models/BusinessUnit.models';
-// const BusinessUnitModelDefinition = require("../models/businessunit")
-// const BusinessUnit = BusinessUnitModelDefinition(sequelize,DataTypes)
+
 const {
   BusinessUnit,
   User,
@@ -17,14 +14,16 @@ const {
   Application: ApplicationModel,
 } = require('../modelDefinitions');
 
+import {
+  requisitionAttributes,
+  safeFetchAllowedAttributesForRequisition,
+} from '../../utils/allowedAttributes.utils';
+import {
+  getResourceProjectionAttributes,
+  getResourceProjectionAttributesAccordingToRole,
+} from '../../utils/functions.utils';
 import { IRequisition } from '../models/Requisition.models';
-// const Requisition =  require("../models/requisition")
 import Repository from '../repository';
-import { getResourceProjectionAttributes } from '../../utils/functions.utils';
-import { safeFetchAllowedAttributesForRequisition } from '../../utils/allowedAttributes.utils';
-
-// import { string } from 'joi';
-
 class RequisitionRepository implements Repository<IRequisition, string> {
   read(): Promise<IRequisition[] | undefined> {
     throw new Error('Method not implemented.');
@@ -77,7 +76,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           { hiringManager: userEmail },
           { createdBy: userEmail },
           { hrRecruiters: { [Op.contains]: [userEmail] } },
-          { panelists: { [Op.contains]: [userEmail] } },
+          // { panelists: { [Op.contains]: [userEmail] } }
         ],
       };
     }
@@ -153,6 +152,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     offset: number = 1,
     where: any,
     attributes: Array<string> | null,
+    userRole: string,
   ) {
     return Requisition.findAll({
       limit: pageSize,
@@ -160,22 +160,29 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: {
         ...where,
       },
-      attributes: getResourceProjectionAttributes(
+      attributes: getResourceProjectionAttributesAccordingToRole(
+        requisitionAttributes,
         attributes,
-        safeFetchAllowedAttributesForRequisition,
+        userRole,
       ),
       order: [['requisitionID', 'DESC']],
     });
   }
-  async findAllWithoutPagination(where: any, attributes: Array<string> | null) {
+
+  async findAllWithoutPagination(
+    where: any,
+    attributes: Array<string> | null,
+    userRole: string,
+  ) {
     // console.log({ where, attributes })
     return Requisition.findAll({
       where: {
         ...where,
       },
-      attributes: getResourceProjectionAttributes(
+      attributes: getResourceProjectionAttributesAccordingToRole(
+        requisitionAttributes,
         attributes,
-        safeFetchAllowedAttributesForRequisition,
+        userRole,
       ),
       order: [['requisitionID', 'DESC']],
     });

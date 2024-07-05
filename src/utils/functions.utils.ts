@@ -1,5 +1,7 @@
 //functions
+import * as crypto from 'crypto';
 import ExcelJS, { Worksheet } from 'exceljs';
+import { envConfiguration } from '../configs/env.config';
 import { IRequisition } from '../database/models/Requisition.models';
 import {
   applicationStatus,
@@ -7,10 +9,8 @@ import {
   roles,
   STATUS_VIEW,
 } from './constants.utils';
-import * as crypto from 'crypto';
 
 const User = require('../database/models/User.models');
-import { envConfiguration } from '../configs/env.config';
 
 export let panelistEmails: any;
 export async function fetchPanelistEmails() {
@@ -648,6 +648,32 @@ export const getResourceProjectionAttributes = (
     return [attributes];
   } else {
     return Object.keys(safeFetchAllowedAttributes);
+  }
+};
+
+export const getResourceProjectionAttributesAccordingToRole = (
+  resourceAttributes: Record<string, string[]>,
+  attributes: string[] | null | string,
+  userRole: string,
+) => {
+  // console.log({attributes,userRole});
+
+  if (userRole in resourceAttributes) {
+    const maxAttributes = resourceAttributes[userRole];
+
+    if (Array.isArray(attributes)) {
+      // Return only the requested attributes that are allowed for the user's role
+      return attributes.filter((attr) => maxAttributes.includes(attr));
+    } else if (attributes) {
+      // Return the single attribute if it is allowed for the user's role
+      return maxAttributes.includes(attributes) ? [attributes] : [];
+    } else {
+      // Return all allowed attributes for the user's role
+      return maxAttributes;
+    }
+  } else {
+    // Return an empty array if the user role is not recognized
+    return [];
   }
 };
 

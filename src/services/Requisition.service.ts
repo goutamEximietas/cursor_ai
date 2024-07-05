@@ -1,17 +1,16 @@
-import RequisitionRepository from '../database/repositories/RequisitionRepository';
+import { UserAttributes } from 'database/models/User.models';
+import { Op } from 'sequelize';
+import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { IRequisition } from '../database/models/Requisition.models';
+import ApplicationRepository from '../database/repositories/Application.repository';
+import { CandidateRepository } from '../database/repositories/Candidate.repository';
+import RequisitionRepository from '../database/repositories/RequisitionRepository';
+import UserRepository from '../database/repositories/UserRepository';
 import {
   approvalStatus,
   requisitionStatus,
   roles,
 } from '../utils/constants.utils';
-import { IBusinessUnit } from '../database/models/BusinessUnit.models';
-import { Op } from 'sequelize';
-import UserRepository from '../database/repositories/UserRepository';
-import { UserAttributes } from 'database/models/User.models';
-import ApplicationRepository from '../database/repositories/Application.repository';
-import { CandidateRepository } from '../database/repositories/Candidate.repository';
-import { statusSchema } from 'validations/requisition.validations';
 import InterviewService from './Interview.service';
 class RequisitionService {
   private repository: RequisitionRepository = new RequisitionRepository();
@@ -52,7 +51,7 @@ class RequisitionService {
     if (requisitionToUpdate.requisitionStatus === requisitionStatus.CANCELLED) {
       return Promise.resolve('Requisition is already cancelled');
     }
-    if (status === approvalStatus.REJECTED) {
+    if (status === requisitionStatus.REJECTED) {
       if (role === roles.HEAD_HR) {
         requisitionToUpdate.rejectionMessage = {
           ...requisitionToUpdate.rejectionMessage,
@@ -73,6 +72,8 @@ class RequisitionService {
             ...requisitionToUpdate.rejectionMessage,
             bu: message,
           };
+        } else {
+          return Promise.resolve('Invalid BU_OWNER');
         }
       }
     }
@@ -84,12 +85,6 @@ class RequisitionService {
         }
       } else {
         return Promise.resolve('HR has already updated the status');
-      }
-    } else if (role === roles.BU_OWNER) {
-      if (requisitionToUpdate.buApprovalStatus === approvalStatus.PENDING) {
-        requisitionToUpdate.buApprovalStatus = status;
-      } else {
-        return Promise.resolve('BU has already updated the status');
       }
     } else if (role === roles.FINANCE) {
       if (
@@ -112,8 +107,11 @@ class RequisitionService {
         } else {
           return Promise.resolve('BU has already updated the status');
         }
+      } else {
+        return Promise.resolve('Invalid BU_OWNER');
       }
     }
+
     requisitionToUpdate.updatedBy = email;
     requisitionToUpdate.updatedAt = new Date();
     const statusArray = [];
@@ -468,12 +466,14 @@ class RequisitionService {
           offset,
           where,
           attributes,
+          role,
         );
       } else {
         const where = await constructWhereClause();
         paginatedData = await this.repository.findAllWithoutPagination(
           where,
           attributes,
+          role,
         );
       }
 

@@ -1,9 +1,9 @@
 // auth
-import { Request, Response, NextFunction } from 'express';
-import { verifyJWTToken } from '../../utils/jwt.utils';
+import { NextFunction, Request, Response } from 'express';
 import { envConfiguration } from '../../configs/env.config';
-import { isTokenInvalid } from '../../utils/revokedTokens.utils';
 import { getTokenFromHeader } from '../../utils/functions.utils';
+import { verifyJWTToken } from '../../utils/jwt.utils';
+import { isTokenInvalid } from '../../utils/revokedTokens.utils';
 
 const auth = (req: Request, res: Response, next: NextFunction) => {
   try {

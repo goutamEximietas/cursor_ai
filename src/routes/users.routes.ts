@@ -1,23 +1,18 @@
 //user routes
 import { NextFunction, Request, Response, Router } from 'express';
+import { Auth } from 'googleapis';
+import { JwtPayload } from 'jsonwebtoken';
+import passport from 'passport';
+import { IUser } from 'utils/interfaces';
+import { envConfiguration } from '../configs/env.config';
 import { UserAttributes } from '../database/models/User.models';
 import UserService from '../services/User.service';
-const OAuth2Strategy = require('passport-google-oauth2').Strategy;
-import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils';
-import { envConfiguration } from '../configs/env.config';
-import passport from 'passport';
-import { JwtPayload } from 'jsonwebtoken';
-import {
-  DOMAIN_NAME,
-  callbackURL,
-  envMapper,
-  successRedirectURLForCallback,
-} from '../utils/constants.utils';
-import { IUser } from 'utils/interfaces';
-import auth from './middleware/auth.middleware';
-import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
-import { Auth } from 'googleapis';
+import { DOMAIN_NAME, envMapper } from '../utils/constants.utils';
 import { getTokenFromHeader } from '../utils/functions.utils';
+import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils';
+import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
+import auth from './middleware/auth.middleware';
+const OAuth2Strategy = require('passport-google-oauth2').Strategy;
 
 require('dotenv').config();
 
