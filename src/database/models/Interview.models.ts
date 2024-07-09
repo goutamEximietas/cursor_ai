@@ -1,7 +1,6 @@
-
 // import { DataTypes } from 'sequelize';
 // import { sequelize } from "../connection.database";
-export interface InterviewAttributes{
+export interface InterviewAttributes {
   interviewID?: number;
   requisitionID?: number;
   applicationID?: number;

@@ -43,14 +43,13 @@ export const generateJWTToken = ({
 };
 export const verifyJWTToken = (token: string, secret: string) => {
   try {
-
     const decodedToken = Jwt.verify(token, secret);
     return {
       success: true,
       message: 'JWT Token verified successfully',
       data: decodedToken,
     };
-  } catch (error: any) {    
+  } catch (error: any) {
     if (error.name === 'TokenExpiredError') {
       return null;
     } else if (error.name === 'JsonWebTokenError') {

@@ -1,19 +1,20 @@
 import { DateOnlyDataType, Op, Sequelize } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
-import { candidateStatus } from '../../utils/constants.utils';// const Candidates = require("../models/candidates")
+import { candidateStatus } from '../../utils/constants.utils'; // const Candidates = require("../models/candidates")
 import { getResourceProjectionAttributes } from '../../utils/functions.utils';
 import { safeFetchAllowedAttributesForCandidate } from '../../utils/allowedAttributes.utils';
-const { Candidate: Candidates, Application, Feedback
-} = require("../modelDefinitions")
+const {
+  Candidate: Candidates,
+  Application,
+  Feedback,
+} = require('../modelDefinitions');
 
 export class CandidateRepository implements Repository<ICandidates, string> {
-
-
   async read(): Promise<ICandidates[]> {
     const allCandidates = await Candidates.findAll({
       where: {
-        isCandidateValid: true
+        isCandidateValid: true,
       },
       order: [['createdAt', 'ASC']],
     });
@@ -24,38 +25,52 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     const candidateDetails = await Candidates.findOne({
       where: {
         isCandidateValid: true,
-        candidateID: candidateID
-      }
+        candidateID: candidateID,
+      },
     });
     return candidateDetails as any;
   }
-  async readByEmailPhone(email: string, phone: string): Promise<ICandidates | undefined> {
-
+  async readByEmailPhone(
+    email: string,
+    phone: string,
+  ): Promise<ICandidates | undefined> {
+    console.log({ email });
     const candidateDetails = await Candidates.findOne({
       where: {
         [Op.or]: [
           {
-            email: email.trim()
+            email: email.trim(),
           },
+          //TODO: remove the below object when the db has been changed for phone number
           {
             phone: JSON.stringify({
-              countryCode: "+91",
-              number: phone.trim()
-            })
-          }
-        ]
+              countryCode: '+91',
+              number: phone.trim(),
+            }),
+          },
+          {
+            phone: {
+              countryCode: '+91',
+              number: phone.trim(),
+            },
+          },
+        ],
       },
     });
     return candidateDetails as any;
   }
 
-
   async create(entity: any): Promise<ICandidates> {
     const newCandidate = await Candidates.create(entity);
     return newCandidate as ICandidates;
   }
-  async createWithTransaction(entity: any, transaction: any): Promise<ICandidates> {
-    const newCandidate = await Candidates.create(entity, { transaction: transaction });
+  async createWithTransaction(
+    entity: any,
+    transaction: any,
+  ): Promise<ICandidates> {
+    const newCandidate = await Candidates.create(entity, {
+      transaction: transaction,
+    });
     return newCandidate as ICandidates;
   }
   update(entity: ICandidates): Promise<ICandidates> {
@@ -64,12 +79,15 @@ export class CandidateRepository implements Repository<ICandidates, string> {
   delete(entity: ICandidates): ICandidates {
     throw new Error('Method not implemented.');
   }
-  async updateById(candidateID: any, entity: any): Promise<ICandidates | undefined> {
+  async updateById(
+    candidateID: any,
+    entity: any,
+  ): Promise<ICandidates | undefined> {
     const candidate = await Candidates.findOne({
       where: {
         candidateID: candidateID,
-        isCandidateValid: true
-      }
+        isCandidateValid: true,
+      },
     });
 
     Object.assign(candidate ?? {}, entity);
@@ -82,41 +100,48 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       where: {
         candidateID,
         isCandidateValid: true,
-        candidateStatus: candidateStatus.PENDING
-      }
+        candidateStatus: candidateStatus.PENDING,
+      },
     });
 
     if (!candidate) {
-      throw { statusCode: 500, message: 'Candidate ID does not exist/Candidate is in a requisition' };
+      throw {
+        statusCode: 500,
+        message: 'Candidate ID does not exist/Candidate is in a requisition',
+      };
     }
 
     (candidate as any).isCandidateValid = false;
     await candidate.save();
     // return isDeleted as ICandidates;
-
   }
-  async getCandidatesAndApplications(candidateID: any): Promise<ICandidates | undefined> {
+  async getCandidatesAndApplications(
+    candidateID: any,
+  ): Promise<ICandidates | undefined> {
     const candidateDetails = await Candidates.findOne({
       where: {
         candidateID,
-        isCandidateValid: true
-      }
+        isCandidateValid: true,
+      },
     });
     if (!candidateDetails) {
-      throw { statusCode: 500, message: 'Candidate with this candidate ID does not exist' };
+      throw {
+        statusCode: 500,
+        message: 'Candidate with this candidate ID does not exist',
+      };
     }
     const applications = await Application.findAll({
       where: {
-        candidateID: candidateID
-      }
+        candidateID: candidateID,
+      },
     });
     // const applicationIDs:Array<number> =applications?.map((application:any) =>application?.dataValues?.candidateID);
 
     for (const application of applications) {
       const feedbacks = await Feedback.findAll({
         where: {
-          applicationID: application.applicationID
-        }
+          applicationID: application.applicationID,
+        },
       });
       application.dataValues.feedbacks = feedbacks;
     }
@@ -126,7 +151,8 @@ export class CandidateRepository implements Repository<ICandidates, string> {
 
   async updateStatusAndRequisitionsInCandidate(
     candidateID: number,
-    requisitionID: number, email: string
+    requisitionID: number,
+    email: string,
   ) {
     try {
       // console.log({ candidateID, requisitionID });
@@ -147,22 +173,24 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       // console.log(res)
       if (!res) {
         return Promise.resolve('Candidate with this ID not found');
-      }
-      else {
-        return res as ICandidates
+      } else {
+        return res as ICandidates;
       }
     } catch (error) {
-      throw error
+      throw error;
     }
   }
 
-  async updateRequisitionStatusOfCandidateAsPending(candidateID: number, email: string) {
+  async updateRequisitionStatusOfCandidateAsPending(
+    candidateID: number,
+    email: string,
+  ) {
     try {
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
           // currentApplicationStatus:"",
-          updatedBy: email
+          updatedBy: email,
         },
         {
           where: {
@@ -173,12 +201,11 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       // console.log(res)
       if (!res) {
         return Promise.resolve('Candidate with this ID not found');
-      }
-      else {
-        return res as ICandidates
+      } else {
+        return res as ICandidates;
       }
     } catch (error) {
-      throw error
+      throw error;
     }
   }
 
@@ -188,46 +215,50 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
-          currentApplicationStatus:"CANCELLED",
-          updatedBy: email
+          currentApplicationStatus: 'CANCELLED',
+          updatedBy: email,
         },
         {
           where: {
             candidateID: {
-              [Op.in]: candidateIDs.map((id: any) => Number(id))
-            }
-          }
-        }
+              [Op.in]: candidateIDs.map((id: any) => Number(id)),
+            },
+          },
+        },
       );
       return res;
     } catch (error) {
       // Handle error
-      console.error("Error occurred while updating candidate status:", error);
+      console.error('Error occurred while updating candidate status:', error);
       throw error;
     }
   }
-  async updateCandidateStatusWithTransaction(candidateIDs: Array<number>, email: string, transaction: any) {
+  async updateCandidateStatusWithTransaction(
+    candidateIDs: Array<number>,
+    email: string,
+    transaction: any,
+  ) {
     try {
       // console.log({candidateIDs});
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
-          currentApplicationStatus:"CANCELLED",
-          updatedBy: email
+          currentApplicationStatus: 'CANCELLED',
+          updatedBy: email,
         },
         {
           where: {
             candidateID: {
-              [Op.in]: candidateIDs.map((id: any) => Number(id))
-            }
+              [Op.in]: candidateIDs.map((id: any) => Number(id)),
+            },
           },
-          transaction: transaction
-        }
+          transaction: transaction,
+        },
       );
       return res;
     } catch (error) {
       // Handle error
-      console.error("Error occurred while updating candidate status:", error);
+      console.error('Error occurred while updating candidate status:', error);
       throw error;
     }
   }
@@ -236,7 +267,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     limit: number = 10,
     offset: number = 0,
     where: any,
-    attributes: Array<string> | null
+    attributes: Array<string> | null,
   ) {
     // console.log({limit,offset})
     return Candidates.findAll({
@@ -245,36 +276,50 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       where: {
         ...where,
       },
-      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForCandidate),
+      attributes: getResourceProjectionAttributes(
+        attributes,
+        safeFetchAllowedAttributesForCandidate,
+      ),
       order: [['candidateID', 'ASC']],
     });
   }
-  async findAllCandidatesWithoutPagination(where: any, attributes: Array<string> | null) {
+  async findAllCandidatesWithoutPagination(
+    where: any,
+    attributes: Array<string> | null,
+  ) {
     return Candidates.findAll({
       where: {
         ...where,
       },
-      attributes: getResourceProjectionAttributes(attributes, safeFetchAllowedAttributesForCandidate),
+      attributes: getResourceProjectionAttributes(
+        attributes,
+        safeFetchAllowedAttributesForCandidate,
+      ),
     });
   }
 
   async getNumberOfCandidates() {
     const candidateCount = await Candidates.count({
       where: {
-        isCandidateValid: true
-      }
+        isCandidateValid: true,
+      },
     });
 
     return candidateCount;
   }
 
-  async updateCurrentApplicationStatusOfCandidate(candidateID:number,status:string,email:string,transaction:any){
+  async updateCurrentApplicationStatusOfCandidate(
+    candidateID: number,
+    status: string,
+    email: string,
+    transaction: any,
+  ) {
     const [updatedRowCount, updatedRows] = await Candidates.update(
-      { currentApplicationStatus: status,updatedBy:email },
+      { currentApplicationStatus: status, updatedBy: email },
       {
         where: {
           candidateID,
-          isCandidateValid:true 
+          isCandidateValid: true,
         },
         returning: true, // This ensures that the updated rows are returned
         transaction,
@@ -283,10 +328,14 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     return { updatedRowCount, updatedRows };
     // return updatedRows[0];
   }
-  async updateCurrentApplicationStatusOfCandidateWithoutTransaction(candidateID:number,status:string,email:string){
+  async updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+    candidateID: number,
+    status: string,
+    email: string,
+  ) {
     // console.log({candidateID,status,email});
     const [updatedRowCount, updatedRows] = await Candidates.update(
-      { currentApplicationStatus: status,updatedBy:email },
+      { currentApplicationStatus: status, updatedBy: email },
       {
         where: {
           candidateID,
@@ -299,9 +348,13 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     // return updatedRows[0];
   }
 
-  async addDateOfJoiningInCandidate(candidateID:number, dateOfJoining:DateOnlyDataType, email:string){
+  async addDateOfJoiningInCandidate(
+    candidateID: number,
+    dateOfJoining: DateOnlyDataType,
+    email: string,
+  ) {
     const [updatedRowCount, updatedRows] = await Candidates.update(
-      { dateOfJoining,updatedBy:email },
+      { dateOfJoining, updatedBy: email },
       {
         where: {
           candidateID,
@@ -310,14 +363,9 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         returning: true, // This ensures that the updated rows are returned
       },
     );
-    // return { updatedRowCount, updatedRows };    
-    return !updatedRows[0]?false:updatedRows[0]
-
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows[0] ? false : updatedRows[0];
   }
-
 }
 
 // export default  CandidateRepository();
-
-
-

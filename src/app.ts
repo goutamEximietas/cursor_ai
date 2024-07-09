@@ -4,7 +4,10 @@ import { Express } from 'express';
 import session from 'express-session';
 import passport from 'passport';
 import { envConfiguration } from './configs/env.config';
-import { successRedirectURLForCallback, callbackURL } from './utils/constants.utils'
+import {
+  successRedirectURLForCallback,
+  callbackURL,
+} from './utils/constants.utils';
 import dbConnection from './database/index.database';
 import ErrorResponseHandler from './handlers/ErrorResponseHandler';
 import logger from './logger';
@@ -12,6 +15,7 @@ import customResponseMiddleware from './routes/middleware/customResponse.middlew
 import { fetchPanelistEmails } from './utils/functions.utils';
 require('dotenv').config();
 import { useRoutes } from './routes/index.routes';
+import bodyParser from 'body-parser';
 interface IApp {
   app: Express;
 }
@@ -24,27 +28,30 @@ function App(params: IApp): Express {
   // pre-route middlewares
   app.use(customResponseMiddleware);
 
-  app.use(cors({
-    origin: true,
-    // origin: [
-    //   '*',
-    //   `https://dev.${process.env.DOMAIN_NAME}`,
-    //   `https://stage.${process.env.DOMAIN_NAME}`,
-    //   'http://localhost:3000',
-    //   `https://dev.${process.env.DOMAIN_NAME}`,
-    //   `https://xceedhire.${process.env.DOMAIN_NAME}`,
-    //   `https://xceedhire.eximietasdesign.online`,
-    //   `https://www.xceedhire.eximietasdesign.online`,
-    // ],
-    methods: "GET,POST,PUT,DELETE,PATCH",
-    credentials: true
-  }))
-  app.use(cookieParser())
-  app.use(session({
-    secret: envConfiguration.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: true,
-  }),
+  app.use(
+    cors({
+      origin: true,
+      // origin: [
+      //   '*',
+      //   `https://dev.${process.env.DOMAIN_NAME}`,
+      //   `https://stage.${process.env.DOMAIN_NAME}`,
+      //   'http://localhost:3000',
+      //   `https://dev.${process.env.DOMAIN_NAME}`,
+      //   `https://xceedhire.${process.env.DOMAIN_NAME}`,
+      //   `https://xceedhire.eximietasdesign.online`,
+      //   `https://www.xceedhire.eximietasdesign.online`,
+      // ],
+      methods: 'GET,POST,PUT,DELETE,PATCH',
+      credentials: true,
+    }),
+  );
+  app.use(cookieParser());
+  app.use(
+    session({
+      secret: envConfiguration.SESSION_SECRET,
+      resave: false,
+      saveUninitialized: true,
+    }),
   );
   app.use(passport.initialize());
   app.use(passport.session());
@@ -53,7 +60,6 @@ function App(params: IApp): Express {
   let initialRoute = envConfiguration.PREFIX_ROUTE;
 
   useRoutes(app, initialRoute);
-
 
   // post-route middlewares
   app.use(ErrorResponseHandler);

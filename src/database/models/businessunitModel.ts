@@ -1,11 +1,9 @@
 'use strict';
 
-import { Sequelize } from "sequelize";
+import { Sequelize } from 'sequelize';
 
-const {
-  Model
-} = require('sequelize');
-module.exports = (sequelize:Sequelize, DataTypes:any) => {
+const { Model } = require('sequelize');
+module.exports = (sequelize: Sequelize, DataTypes: any) => {
   // console.log(DataTypes)
   class BusinessUnit extends Model {
     /**
@@ -13,24 +11,27 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
      * This method is not a part of Sequelize lifecycle.
      * The `models/index` file will call this method automatically.
      */
-    static associate(models:any) {
+    static associate(models: any) {
       // define association here
     }
   }
-  BusinessUnit.init({
-    businessUnit: {
-      type: DataTypes.STRING,
-      allowNull: false,
-      primaryKey: true
+  BusinessUnit.init(
+    {
+      businessUnit: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        primaryKey: true,
+      },
+      email: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
     },
-    email: {
-      type: DataTypes.STRING,
-      allowNull: false
-    }
-  }, {
-    sequelize,
-    modelName: 'BusinessUnit',
-    timestamps: false
-  });
+    {
+      sequelize,
+      modelName: 'BusinessUnit',
+      timestamps: false,
+    },
+  );
   return BusinessUnit;
 };

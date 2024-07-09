@@ -1,21 +1,21 @@
-import { envConfiguration } from "../configs/env.config";
+import { envConfiguration } from '../configs/env.config';
 
 //constants file
 require('dotenv').config();
 export const roles = {
-  HR_RECRUITER: "HR_RECRUITER",
-  HIRING_MANAGER: "HIRING_MANAGER",
-  BU_OWNER: "BU_OWNER",
-  FINANCE: "FINANCE",
-  HEAD_HR: "HEAD_HR",
-  PANELIST: "PANELIST",
+  HR_RECRUITER: 'HR_RECRUITER',
+  HIRING_MANAGER: 'HIRING_MANAGER',
+  BU_OWNER: 'BU_OWNER',
+  FINANCE: 'FINANCE',
+  HEAD_HR: 'HEAD_HR',
+  PANELIST: 'PANELIST',
 };
 
 export const approvalStatus = {
-  PENDING: "PENDING",
-  APPROVED: "APPROVED",
-  REJECTED: "REJECTED"
-}
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+};
 
 export const requisitionStatus = {
   PENDING: 'PENDING',
@@ -25,7 +25,6 @@ export const requisitionStatus = {
   REJECTED: 'REJECTED',
   CANCELLED: 'CANCELLED',
 };
-
 
 export const applicationStatus = {
   SCREENING: 'SCREENING',
@@ -45,40 +44,38 @@ export const feedbackStatus = {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
   REJECTED: 'REJECTED',
-}
+};
 
 export const clientStatus = {
-  ACTIVE: "ACTIVE",
-  INACTIVE: "INACTIVE"
-}
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+};
 
 export const envMapper: { [key: string]: string } = {
   development: 'dev',
   staging: 'stage',
-  production: 'xceedhire', //To be changed later as per production URL
-  local: ''
+  production: 'xceedhire',
+  local: '',
 };
 const getDomainAndRoutePrefix = () => {
   return `https://${envConfiguration.DOMAIN_PREFIX}.${envConfiguration.DOMAIN_NAME}${envConfiguration.PREFIX_ROUTE}`;
-}
+};
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
-  // development: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
   development: `${getDomainAndRoutePrefix()}/user/authentication`,
-  // staging: `https://bifrost.stovl.co.in${envConfiguration.PREFIX_ROUTE}/user/authentication`,
   staging: `${getDomainAndRoutePrefix()}/user/authentication`,
-  production: "https://xceedhireprod.eximietasdesign.online/user/authentication",
-  // production: `${getDomainAndRoutePrefix()}/user/authentication`,
-  local: "http://localhost:5000/user/authenticate"
+  production:
+    'https://xceedhireprod.eximietasdesign.online/user/authentication',
+  local: 'http://localhost:5000/user/authenticate',
 };
 
 export const callbackURL: { [key: string]: string } = {
   development: `${getDomainAndRoutePrefix()}/auth/google/callback`,
   staging: `${getDomainAndRoutePrefix()}/auth/google/callback`,
-  production: "https://xceedhireprod.eximietasdesign.online/auth/google/callback",
-  // production: `${getDomainAndRoutePrefix()}/auth//google/callback`,
-  local: "http://localhost:5000/auth/google/callback"
-}
+  production:
+    'https://xceedhireprod.eximietasdesign.online/auth/google/callback',
+  local: 'http://localhost:5000/auth/google/callback',
+};
 
 export const PROD_FRONTEND_URL = 'xceedhire.eximietasdesign.online';
 export const DEV_FRONTEND_URL = 'dev.stovl.co.in';
@@ -88,22 +85,22 @@ export const frontendURL: { [key: string]: string } = {
   development: DEV_FRONTEND_URL,
   staging: STAGE_FRONTEND_URL,
   production: PROD_FRONTEND_URL,
-}
+};
 
 export const DOMAIN_NAME = envConfiguration.DOMAIN_NAME;
 
 export const STATUS_VIEW: Record<string, string> = {
-  SCREENING: "Screening in progress",
-  SCREEN_SELECT: "Screening Selected",
-  SCREEN_REJECT: "Screening Rejected",
-  OFFERED: "Offered",
-  DID_NOT_JOIN: "Did not join",
-  JOINED: "Joined",
-  CANCELLED: "Cancelled",
-  OFFER_DECLINED: "Offer Declined",
-  REJECTED: "Rejected",
-  REJECT: "Interview Rejected",
-  OFFER_DISCUSSION: "Offer discussion",
+  SCREENING: 'Screening in progress',
+  SCREEN_SELECT: 'Screening Selected',
+  SCREEN_REJECT: 'Screening Rejected',
+  OFFERED: 'Offered',
+  DID_NOT_JOIN: 'Did not join',
+  JOINED: 'Joined',
+  CANCELLED: 'Cancelled',
+  OFFER_DECLINED: 'Offer Declined',
+  REJECTED: 'Rejected',
+  REJECT: 'Interview Rejected',
+  OFFER_DISCUSSION: 'Offer discussion',
   PENDING: 'Pending',
   APPROVED: 'Approved',
   ABSCONDED: 'Absconded',
@@ -111,5 +108,5 @@ export const STATUS_VIEW: Record<string, string> = {
 
 export const candidateStatus = {
   PENDING: 'PENDING',
-  ACTIVE: 'ACTIVE'
-}
+  ACTIVE: 'ACTIVE',
+};

@@ -7,11 +7,11 @@ import { approvalStatus, requisitionStatus } from '../../utils/constants.utils';
 // }
 
 interface IRejectionMessage {
-  hr?:string;
-  bu?:string;
-  finance?:string;
+  hr?: string;
+  bu?: string;
+  finance?: string;
 }
-interface IJobDescription{
+interface IJobDescription {
   key: string;
   type: string;
 }
@@ -26,34 +26,34 @@ export interface IRequisition {
   title?: string;
   skills?: string[];
   businessUnit?: string;
-  minExperience?:Number;
-  maxExperience?:Number;
+  minExperience?: Number;
+  maxExperience?: Number;
   panelists?: string[];
   interviewRounds?: string[];
   requisitionStory?: string;
   location?: string[];
   hrRecruiters?: string[];
-  requisitionStatus?:'PENDING'
+  requisitionStatus?:
+    | 'PENDING'
     | 'APPROVED'
     | 'ACTIVE'
     | 'CLOSED'
     | 'REJECTED'
-    |'CANCELLED';
+    | 'CANCELLED';
   hrApprovalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   buApprovalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   financeApprovalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
   isRequisitionDeleted?: boolean;
-  rejectionMessage?:IRejectionMessage;
-  numberOfApplications?:Number;
+  rejectionMessage?: IRejectionMessage;
+  numberOfApplications?: Number;
   designation?: string;
   terminationReason?: string;
-  client?:string;
-  project?:string;
-  isScreeningRequired?:boolean;
-  tags?:string;
+  client?: string;
+  project?: string;
+  isScreeningRequired?: boolean;
+  tags?: string;
   createdAt?: Date;
   updatedAt?: Date;
   createdBy?: string;
   updatedBy?: string;
-  
 }

@@ -31,22 +31,25 @@ class InterviewService {
   private candidateService = new CandidateService();
 
   // methods
-  async createInterview({
-    requisitionID,
-    applicationID,
-    roundName,
-    roundNumber,
-    interviewStartTime,
-    interviewEndTime,
-    date,
-    interviewLink,
-    interviewers,
-    createdAt,
-    createdBy,
-    updatedBy,
-    googleMeetEventId,
-    isVirtualInterview
-  }: InterviewAttributes, transaction: any) {
+  async createInterview(
+    {
+      requisitionID,
+      applicationID,
+      roundName,
+      roundNumber,
+      interviewStartTime,
+      interviewEndTime,
+      date,
+      interviewLink,
+      interviewers,
+      createdAt,
+      createdBy,
+      updatedBy,
+      googleMeetEventId,
+      isVirtualInterview,
+    }: InterviewAttributes,
+    transaction: any,
+  ) {
     try {
       const newInterview: InterviewAttributes = {
         requisitionID,
@@ -62,7 +65,7 @@ class InterviewService {
         createdBy,
         updatedBy,
         googleMeetEventId,
-        isVirtualInterview
+        isVirtualInterview,
       };
 
       const application = await this.applicationRepository.readById(
@@ -73,7 +76,10 @@ class InterviewService {
         application?.applicationStatus === applicationStatus.REJECT ||
         application?.applicationStatus === applicationStatus.SCREENING
       ) {
-        throw { statusCode: 400, message: 'Interview can not be created' };
+        throw {
+          statusCode: 400,
+          message: 'Interview can not be created',
+        };
       }
       const feedbacks = await this.feedbackRepository.findByApplicationID(
         applicationID as any,
@@ -96,8 +102,10 @@ class InterviewService {
         }
       }
 
-
-      const interview = await this.repository.createWithTransaction(newInterview, transaction);
+      const interview = await this.repository.createWithTransaction(
+        newInterview,
+        transaction,
+      );
       let newApplicationStatus = '';
       if (application?.applicationStatus === applicationStatus.SCREEN_SELECT) {
         newApplicationStatus = `IIP${roundNumber}-SCHEDULED`;
@@ -109,12 +117,19 @@ class InterviewService {
           applicationID as any,
           newApplicationStatus,
           updatedBy as any,
-          transaction
+          transaction,
         );
-        const updatedCurrentApplication = await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application?.candidateID as number, newApplicationStatus, createdBy as string);
+        const updatedCurrentApplication =
+          await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+            application?.candidateID as number,
+            newApplicationStatus,
+            createdBy as string,
+          );
         // console.log({updatedCurrentApplication})
         if (!updatedCurrentApplication) {
-          throw Error("Unable to update current application status of candidate")
+          throw Error(
+            'Unable to update current application status of candidate',
+          );
         }
       }
       return interview;
@@ -122,23 +137,26 @@ class InterviewService {
       throw error;
     }
   }
-  async updateInterview({
-    requisitionID,
-    applicationID,
-    roundName,
-    interviewID,
-    roundNumber,
-    interviewStartTime,
-    interviewEndTime,
-    date,
-    interviewLink,
-    interviewers,
-    isVirtualInterview,
-    createdAt,
-    createdBy,
-    updatedBy,
-    googleMeetEventId
-  }: InterviewAttributes, transaction: any): Promise<any> {
+  async updateInterview(
+    {
+      requisitionID,
+      applicationID,
+      roundName,
+      interviewID,
+      roundNumber,
+      interviewStartTime,
+      interviewEndTime,
+      date,
+      interviewLink,
+      interviewers,
+      isVirtualInterview,
+      createdAt,
+      createdBy,
+      updatedBy,
+      googleMeetEventId,
+    }: InterviewAttributes,
+    transaction: any,
+  ): Promise<any> {
     try {
       const updatedInterview: InterviewAttributes = {
         requisitionID,
@@ -155,9 +173,13 @@ class InterviewService {
         createdAt,
         createdBy,
         updatedBy,
-        googleMeetEventId
+        googleMeetEventId,
       };
-      const response = await this.repository.updateById(interviewID, updatedInterview, transaction);
+      const response = await this.repository.updateById(
+        interviewID,
+        updatedInterview,
+        transaction,
+      );
       return response;
     } catch (error) {
       throw error;
@@ -168,12 +190,13 @@ class InterviewService {
     page: number,
     pageSize: number,
     filter: Record<string, any> = {},
-    searchQuery: any
+    searchQuery: any,
   ): Promise<any> {
     try {
       // this.validatePaginationParameters(page, pageSize);
-      const startIndex = (page) * pageSize;
+      const startIndex = page * pageSize;
       const endIndex = startIndex + pageSize;
+
       let whereForInterview: Record<string, any> = {};
       if (filter.isVirtualInterview !== undefined) {
         whereForInterview.isVirtualInterview = filter.isVirtualInterview;
@@ -181,10 +204,14 @@ class InterviewService {
 
       let panelistInterviews;
       if (filter.isVirtualInterview !== undefined) {
-        panelistInterviews = await this.repository.readByPanelistEmailWithWhereClause(panelistEmail, whereForInterview);
-      }
-      else {
-        panelistInterviews = await this.repository.readByPanelistEmail(panelistEmail);
+        panelistInterviews =
+          await this.repository.readByPanelistEmailWithWhereClause(
+            panelistEmail,
+            whereForInterview,
+          );
+      } else {
+        panelistInterviews =
+          await this.repository.readByPanelistEmail(panelistEmail);
       }
 
       if (!panelistInterviews || panelistInterviews?.length === 0) {
@@ -200,26 +227,37 @@ class InterviewService {
       const paginatedInterviews = [];
       // console.log(whereForApplicant)
       for (const interview of panelistInterviews) {
-        const applicantDetails = await this.applicationRepository.getApplicantDetailsByIdWithWhereClause(
-          interview.applicationID,
-          whereForApplicant
-        )
+        const applicantDetails =
+          await this.applicationRepository.getApplicantDetailsByIdWithWhereClause(
+            interview.applicationID,
+            whereForApplicant,
+          );
 
         let feedbacks;
         if (filter.feedbackStatus !== undefined) {
-          feedbacks = await this.feedbackRepository.findByInterviewIdWithWhereClause(interview.interviewID, { feedbackStatus: filter.feedbackStatus });
-        }
-        else {
-          feedbacks = await this.feedbackRepository.findByInterviewId(interview.interviewID);
+          feedbacks =
+            await this.feedbackRepository.findByInterviewIdWithWhereClause(
+              interview.interviewID,
+              { feedbackStatus: filter.feedbackStatus },
+            );
+        } else {
+          feedbacks = await this.feedbackRepository.findByInterviewId(
+            interview.interviewID,
+          );
         }
 
         if (feedbacks && applicantDetails) {
           const feedbackStatus = feedbacks.feedbackStatus;
           const feedbackUpdatedBy = feedbacks?.updatedBy ?? '';
-          paginatedInterviews.push({ ...interview, ...applicantDetails, feedbackStatus, feedbackUpdatedBy });
+          paginatedInterviews.push({
+            ...interview,
+            ...applicantDetails,
+            feedbackStatus,
+            feedbackUpdatedBy,
+          });
         }
       }
-      const numberOfInterviews = paginatedInterviews.length
+      const numberOfInterviews = paginatedInterviews.length;
       const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
       return { data: paginatedResult, numberOfInterviews };
     } catch (error) {
@@ -232,7 +270,10 @@ class InterviewService {
   ): Promise<void> {
     try {
       if (isNaN(page) || isNaN(pageSize) || page <= 0 || pageSize <= 0) {
-        throw { statusCode: 400, message: 'Invalid pagination parameters' };
+        throw {
+          statusCode: 400,
+          message: 'Invalid pagination parameters',
+        };
       }
       return;
     } catch (err) {
@@ -277,7 +318,9 @@ class InterviewService {
       };
       const feedbackData = { ...newFeedback };
       let updatedApplicationStatus = '';
-      const application = await this.applicationRepository.readById(applicationID as any);
+      const application = await this.applicationRepository.readById(
+        applicationID as any,
+      );
       if (application === undefined) {
         throw { statusCode: 400, message: 'Application not found' };
       }
@@ -285,10 +328,15 @@ class InterviewService {
       // const interviewRounds = await this.requisitionRepository.readById(
       //   requisitionId as any,
       // );
-      const interviewDetails = await this.repository.getInterviewById(interviewID as any);
+      const interviewDetails = await this.repository.getInterviewById(
+        interviewID as any,
+      );
       const panelists = interviewDetails?.interviewers ?? [];
       if (!panelists.includes(updatedBy as any)) {
-        throw { statusCode: 400, message: 'Unauthorized to give feedback' };
+        throw {
+          statusCode: 400,
+          message: 'Unauthorized to give feedback',
+        };
       }
       const interviewRounds = application?.interviewRounds;
       const totalRounds = interviewRounds?.length;
@@ -308,18 +356,28 @@ class InterviewService {
       }
       if (updatedApplicationStatus) {
         if (updatedApplicationStatus === applicationStatus.REJECT) {
-          const email = updatedBy
-          await this.candidateService.updateRequisitionStatusOfCandidateAsPending(application.candidateID, email as string);
+          const email = updatedBy;
+          await this.candidateService.updateRequisitionStatusOfCandidateAsPending(
+            application.candidateID,
+            email as string,
+          );
         }
         await this.applicationRepository.updateStatus(
           applicationID as any,
           updatedApplicationStatus,
           createdBy as any,
         );
-        const updatedCurrentApplication = await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(application.candidateID, updatedApplicationStatus, createdBy as string);
+        const updatedCurrentApplication =
+          await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+            application.candidateID,
+            updatedApplicationStatus,
+            createdBy as string,
+          );
         // console.log({updatedCurrentApplication})
         if (!updatedCurrentApplication) {
-          throw Error("Unable to update current application status of candidate")
+          throw Error(
+            'Unable to update current application status of candidate',
+          );
         }
       }
       const updateFeedbackResponse = await this.feedbackRepository.updateById(
@@ -340,12 +398,20 @@ class InterviewService {
     try {
       const interviewDetails = await this.repository.readById(interviewID);
       if (!interviewDetails) {
-        throw { statusCode: 400, message: 'interviewID not found', code: 'IS-RFBID-1' };
+        throw {
+          statusCode: 400,
+          message: 'interviewID not found',
+          code: 'IS-RFBID-1',
+        };
       }
       const feedbackDetails = await this.readFeedbackByInterviewId(
         Number(interviewDetails.interviewID),
       );
-      return { interviewDetails, feedbackDetails, feedbackUpdatedBy: feedbackDetails?.updatedBy ?? '' };
+      return {
+        interviewDetails,
+        feedbackDetails,
+        feedbackUpdatedBy: feedbackDetails?.updatedBy ?? '',
+      };
     } catch (error: any) {
       throw error;
     }
@@ -383,7 +449,10 @@ class InterviewService {
     const lastFeedback = sortedFeedbacks[sortedFeedbacks.length - 1];
     const lastRoundNumber = lastFeedback?.roundNumber;
     let result = false;
-    const feedbackStatus = this.getFeedbackStatusForLastRound(feedbacks, lastRoundNumber);
+    const feedbackStatus = this.getFeedbackStatusForLastRound(
+      feedbacks,
+      lastRoundNumber,
+    );
     if (feedbackStatus === 'PENDING') {
       result = true;
     }
@@ -391,18 +460,17 @@ class InterviewService {
   }
   private getFeedbackStatusForLastRound(
     feedbacks: FeedbackAttributes[] | undefined,
-    lastRoundNumber: number | undefined
+    lastRoundNumber: number | undefined,
   ): string | undefined {
     if (!feedbacks || feedbacks.length === 0 || lastRoundNumber === undefined) {
       return undefined;
     }
 
     const lastRoundFeedback = feedbacks.find(
-      (feedback) => feedback.roundNumber === lastRoundNumber
+      (feedback) => feedback.roundNumber === lastRoundNumber,
     );
     const lastStatus = lastRoundFeedback?.feedbackStatus;
     return lastStatus;
-
   }
 
   public getInterviewById(
@@ -415,29 +483,41 @@ class InterviewService {
   }
   async getAllFeedbacksForApplication(applicationID: string): Promise<any> {
     try {
-      const feedbacks = await this.feedbackRepository.findByApplicationID(applicationID);
+      const feedbacks =
+        await this.feedbackRepository.findByApplicationID(applicationID);
       return feedbacks;
     } catch (error) {
       throw { statusCode: 400, message: 'ApplicationID not found' };
     }
   }
-  public async cancelInterview(requisitionID: any, transaction: any): Promise<any> {
+  public async cancelInterview(
+    requisitionID: any,
+    transaction: any,
+  ): Promise<any> {
     try {
-      const allInterviews: any = await this.repository.getAllInterviewForrequisitionID(requisitionID);
+      const allInterviews: any =
+        await this.repository.getAllInterviewForrequisitionID(requisitionID);
       if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
         for (const interview of allInterviews) {
           const meetId = interview.googleMeetEventId;
           const interviewID = interview.interviewID;
-          const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
+          const feedback =
+            await this.feedbackRepository.findByInterviewId(interviewID);
           const feedbackStatus = feedback.feedbackStatus;
           if (feedbackStatus === 'PENDING') {
             if (meetId) {
-              const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
+              const cancelMeetEvent = await cancelGoogleMeetEvent(
+                oauth2Client,
+                meetId,
+              );
               // if(!cancelMeetEvent) {
               //   throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
               // }
             }
-            const cancelInterview = await this.repository.deleteById(interviewID, transaction)
+            const cancelInterview = await this.repository.deleteById(
+              interviewID,
+              transaction,
+            );
             // if(cancelInterview === 0) {
             //   throw { statusCode: 400, message: 'Error while deleting Interview'}
             // }
@@ -450,23 +530,31 @@ class InterviewService {
     }
   }
 
-  public async cancelInterviewWithoutTransaction(requisitionID: any): Promise<any> {
+  public async cancelInterviewWithoutTransaction(
+    requisitionID: any,
+  ): Promise<any> {
     try {
-      const allInterviews: any = await this.repository.getAllInterviewForrequisitionID(requisitionID);
+      const allInterviews: any =
+        await this.repository.getAllInterviewForrequisitionID(requisitionID);
       if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
         for (const interview of allInterviews) {
           const meetId = interview.googleMeetEventId;
           const interviewID = interview.interviewID;
-          const feedback = await this.feedbackRepository.findByInterviewId(interviewID);
+          const feedback =
+            await this.feedbackRepository.findByInterviewId(interviewID);
           const feedbackStatus = feedback.feedbackStatus;
           if (feedbackStatus === 'PENDING') {
             if (meetId) {
-              const cancelMeetEvent = await cancelGoogleMeetEvent(oauth2Client, meetId)
+              const cancelMeetEvent = await cancelGoogleMeetEvent(
+                oauth2Client,
+                meetId,
+              );
               // if(!cancelMeetEvent) {
               //   throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
               // }
             }
-            const cancelInterview = await this.repository.deleteByIdWithoutTransaction(interviewID)
+            const cancelInterview =
+              await this.repository.deleteByIdWithoutTransaction(interviewID);
             // if(cancelInterview === 0) {
             //   throw { statusCode: 400, message: 'Error while deleting Interview'}
             // }
@@ -480,13 +568,16 @@ class InterviewService {
   }
   public async getHrRecruiterDetails(email: string): Promise<any> {
     try {
-      const recruiterDetails = await this.repository.getDetailsOfHrRecruiter(email);
+      const recruiterDetails =
+        await this.repository.getDetailsOfHrRecruiter(email);
       return recruiterDetails;
     } catch (error) {
-      throw { statusCode: 400, message: 'Unable to fetch recruiter details' }
+      throw {
+        statusCode: 400,
+        message: 'Unable to fetch recruiter details',
+      };
     }
   }
-
 }
 
 export default InterviewService;

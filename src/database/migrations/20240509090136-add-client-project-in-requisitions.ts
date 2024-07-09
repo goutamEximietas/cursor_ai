@@ -28,14 +28,14 @@ module.exports = {
   },
 
   down: async (queryInterface: any, Sequelize: any) => {
-      //remove foreign key constraints
-      await queryInterface.removeConstraint(
-        'Requisitions',
-        'fk_client_requisitions',
-      );
-      // Remove client column
-      await queryInterface.removeColumn('Requisitions', 'client');
-      // Remove project column
-      await queryInterface.removeColumn('Requisitions', 'project');
+    //remove foreign key constraints
+    await queryInterface.removeConstraint(
+      'Requisitions',
+      'fk_client_requisitions',
+    );
+    // Remove client column
+    await queryInterface.removeColumn('Requisitions', 'client');
+    // Remove project column
+    await queryInterface.removeColumn('Requisitions', 'project');
   },
 };

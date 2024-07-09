@@ -1,4 +1,7 @@
 import { Application } from 'express';
+import swaggerUi from 'swagger-ui-express';
+import { envConfiguration } from '../configs/env.config';
+import * as swaggerDocument from '../swagger.json';
 import applicationRoute from './application.routes';
 import applicationsroute from './applications.routes';
 import candidateRoute from './candidate.routes';
@@ -11,13 +14,9 @@ import auth from './middleware/auth.middleware';
 import reportRoute from './reports.routes';
 import requisitionRoute from './requisition.routes';
 import requisitionsRoute from './requisitions.routes';
-import userRoute from './users.routes';
-import adminRoutes from './admin.routes';
-require('dotenv').config();
-import * as swaggerDocument from '../swagger.json';
-import swaggerUi from 'swagger-ui-express';
 import supportRoutes from './support.routes';
-
+import userRoute from './users.routes';
+require('dotenv').config();
 
 export function useRoutes(app: Application, initialPath: string = '/') {
   app.use(`${initialPath}`, userRoute());
@@ -32,24 +31,27 @@ export function useRoutes(app: Application, initialPath: string = '/') {
   app.use(`${initialPath}/reports`, auth, reportRoute());
 
   app.use(`${initialPath}/candidates`, candidatesRoute());
-  app.use(`${initialPath}/master`, masterRoutes()); 
-  app.use(`${initialPath}/support`,auth, supportRoutes()); 
-
+  app.use(`${initialPath}/master`, auth, masterRoutes());
+  app.use(`${initialPath}/support`, auth, supportRoutes());
 
   // Swagger documentation route
-  app.use(
-    `${initialPath}/api-docs`,
-    swaggerUi.serve,
-    swaggerUi.setup(swaggerDocument),
-  );
+  if (envConfiguration.ENVIRONMENT !== envConfiguration.PROD_ENVIRONMENT_NAME) {
+    app.use(
+      `${initialPath}/api-docs`,
+      swaggerUi.serve,
+      swaggerUi.setup(swaggerDocument),
+    );
+  }
   // 404 Error handling
   app.use((req, res, next) => {
     // console.log({ req })
     if (req.originalUrl === `${initialPath}` || req.originalUrl === `/`) {
-      res.redirect(`${initialPath}/api-docs`);
+      if (
+        envConfiguration.ENVIRONMENT !== envConfiguration.PROD_ENVIRONMENT_NAME
+      )
+        res.redirect(`${initialPath}/api-docs`);
     } else {
       res.status(404).send('404 Page Not Found');
     }
   });
-
 }

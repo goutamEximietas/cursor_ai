@@ -1,19 +1,19 @@
 'use strict';
 
-import { Sequelize } from "sequelize";
+import { Sequelize } from 'sequelize';
 
 const { Model } = require('sequelize');
 const User = require('./user');
 const Requisition = require('./requisition');
 const Candidates = require('./candidates');
-module.exports = (sequelize:Sequelize, DataTypes:any) => {
+module.exports = (sequelize: Sequelize, DataTypes: any) => {
   class Application extends Model {
     /**
      * Helper method for defining associations.
      * This method is not a part of Sequelize lifecycle.
      * The `models/index` file will call this method automatically.
      */
-    static associate(models:any) {
+    static associate(models: any) {
       // define association here
     }
   }
@@ -84,34 +84,34 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
         allowNull: false,
       },
       resumeFileKey: {
-              type: DataTypes.JSONB,
-              allowNull: false,
-              get: function () {
-                const thisReference:any=this;
+        type: DataTypes.JSONB,
+        allowNull: false,
+        get: function () {
+          const thisReference: any = this;
 
-                const value = thisReference.getDataValue('resumeFileKey');
-                return typeof value !== 'undefined'
-                  ? JSON.parse(value as string)
-                  : { default: 'Undefined' };
-              },
-              set: function (value: any) {
-                const thisReference:any=this;
-                thisReference.setDataValue('resumeFileKey', JSON.stringify(value));
-              },
-            },
+          const value = thisReference.getDataValue('resumeFileKey');
+          return typeof value !== 'undefined'
+            ? JSON.parse(value as string)
+            : { default: 'Undefined' };
+        },
+        set: function (value: any) {
+          const thisReference: any = this;
+          thisReference.setDataValue('resumeFileKey', JSON.stringify(value));
+        },
+      },
       applicationStatus: {
         type: DataTypes.STRING,
         allowNull: false,
       },
-      source:{
-        type:DataTypes.STRING,
-        allowNull:false
+      source: {
+        type: DataTypes.STRING,
+        allowNull: false,
       },
-      recruiterRemark:{
-        type:DataTypes.STRING,
-        allowNull:true
+      recruiterRemark: {
+        type: DataTypes.STRING,
+        allowNull: true,
       },
-      dateOfJoining:{
+      dateOfJoining: {
         type: DataTypes.DATEONLY,
         allowNull: true,
       },
@@ -129,6 +129,6 @@ module.exports = (sequelize:Sequelize, DataTypes:any) => {
       modelName: 'Application',
     },
   );
-  
+
   return Application;
 };

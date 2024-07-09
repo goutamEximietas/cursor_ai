@@ -1,4 +1,8 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { envConfiguration } from '../configs/env.config';
 import { v4 as uuidV4 } from 'uuid';
@@ -39,98 +43,97 @@ export async function createPresignedURL(expiresIn = 3600) {
 }
 
 export async function getS3DocumentURL({
-    Key,
-    bucketName = awsBucketName,
-    Expires = 60 * 10,
-  }: {
-    Key: string;
-    bucketName?: string;
-    Expires?: number;
-  }) {
+  Key,
+  bucketName = awsBucketName,
+  Expires = 60 * 10,
+}: {
+  Key: string;
+  bucketName?: string;
+  Expires?: number;
+}) {
+  try {
+    const urlParams = {
+      Bucket: bucketName,
+      Key,
+    };
+    const command = new GetObjectCommand(urlParams);
+    const getS3DocumentURL = await getSignedUrl(s3Client, command, {
+      expiresIn: Expires,
+    });
+    return {
+      success: true,
+      message: 'Found URL successfully',
+      data: getS3DocumentURL,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: 'Something went wrong',
+      data: null,
+    };
+  }
+}
+export async function createPresignedURLForRequisition(expiresIn = 3600) {
+  try {
+    const params = {
+      Bucket: awsBucketName,
+      Key: `jobDescription/${uuidV4()}-${Date.now()}-requisition`,
+    };
     try {
-      const urlParams = {
-        Bucket: bucketName,
-        Key,
-      };
-      const command = new GetObjectCommand(urlParams);
-      const getS3DocumentURL = await getSignedUrl(s3Client, command, {
-        expiresIn: Expires,
+      const command = new PutObjectCommand(params);
+      const url = await getSignedUrl(s3Client, command, {
+        expiresIn,
       });
       return {
         success: true,
-        message: 'Found URL successfully',
-        data: getS3DocumentURL,
+        message:
+          'Successfully created pre-signed upload url, use this link to upload your file to our server within 15 minutes.',
+        data: { preSignedUrl: url, Key: params.Key },
       };
-    } catch (err) {
-      return {
-        success: false,
-        message: 'Something went wrong',
-        data: null,
-      };
-    }
-  }
-  export async function createPresignedURLForRequisition(expiresIn = 3600) {
-    try {
-      const params = {
-        Bucket: awsBucketName,
-        Key: `jobDescription/${uuidV4()}-${Date.now()}-requisition`,
-      };
-      try {
-        const command = new PutObjectCommand(params);
-        const url = await getSignedUrl(s3Client, command, {
-          expiresIn,
-        });
-        return {
-          success: true,
-          message:
-            'Successfully created pre-signed upload url, use this link to upload your file to our server within 15 minutes.',
-          data: { preSignedUrl: url, Key: params.Key },
-        };
-      } catch (error: any) {
-        return {
-          success: false,
-          message: error?.message ?? 'Failed to create pre-signed upload url.',
-          data: error,
-        };
-      }
     } catch (error: any) {
       return {
         success: false,
-        message: 'Uncaught error at server',
+        message: error?.message ?? 'Failed to create pre-signed upload url.',
         data: error,
       };
     }
+  } catch (error: any) {
+    return {
+      success: false,
+      message: 'Uncaught error at server',
+      data: error,
+    };
   }
-  export async function createPresignedUrlForSupport(expiresIn = 3600) {
+}
+export async function createPresignedUrlForSupport(expiresIn = 3600) {
+  try {
+    const params = {
+      Bucket: awsBucketName,
+      Key: `support/${uuidV4()}-${Date.now()}`,
+    };
     try {
-      const params = {
-        Bucket: awsBucketName,
-        Key: `support/${uuidV4()}-${Date.now()}`,
+      const command = new PutObjectCommand(params);
+      const url = await getSignedUrl(s3Client, command, {
+        expiresIn,
+      });
+      return {
+        success: true,
+        message:
+          'Successfully created pre-signed upload url, use this link to upload your file to our server within 15 minutes.',
+        data: { preSignedUrl: url, Key: params.Key },
       };
-      try {
-        const command = new PutObjectCommand(params);
-        const url = await getSignedUrl(s3Client, command, {
-          expiresIn,
-        });
-        return {
-          success: true,
-          message:
-            'Successfully created pre-signed upload url, use this link to upload your file to our server within 15 minutes.',
-          data: { preSignedUrl: url, Key: params.Key },
-        };
-      } catch (error: any) {
-        return {
-          success: false,
-          message: error?.message ?? 'Failed to create pre-signed upload url.',
-          data: error,
-        };
-      }
     } catch (error: any) {
       return {
         success: false,
-        message: 'Uncaught error at server',
+        message: error?.message ?? 'Failed to create pre-signed upload url.',
         data: error,
       };
     }
+  } catch (error: any) {
+    return {
+      success: false,
+      message: 'Uncaught error at server',
+      data: error,
+    };
   }
-  
+}

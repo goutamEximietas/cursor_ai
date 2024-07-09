@@ -1,5 +1,8 @@
 import ApplicationRepository from '../database/repositories/Application.repository';
-import { ApplicationAttributes, FilterInterface } from '../database/models/Application.models';
+import {
+  ApplicationAttributes,
+  FilterInterface,
+} from '../database/models/Application.models';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import { DateOnlyDataType } from 'sequelize';
@@ -8,7 +11,6 @@ class ApplicationService {
   private candidateRepository: CandidateRepository = new CandidateRepository();
   private feedbackRepository: FeedbackRepository = new FeedbackRepository();
 
-
   // methods
   public createApplication(
     entity: ApplicationAttributes,
@@ -16,9 +18,10 @@ class ApplicationService {
     return this.repository.create(entity);
   }
   public createApplicationWithTransaction(
-    entity: ApplicationAttributes,transaction:any
+    entity: ApplicationAttributes,
+    transaction: any,
   ): Promise<ApplicationAttributes | undefined> {
-    return this.repository.createWithTransaction(entity,transaction);
+    return this.repository.createWithTransaction(entity, transaction);
   }
   public readApplication(id: string) {
     return this.repository.readById(id);
@@ -27,9 +30,9 @@ class ApplicationService {
     status: string,
     page: number,
     pageSize: number,
-    condition: FilterInterface
+    condition: FilterInterface,
   ) {
-    return this.repository.readByStatus(status, page, pageSize,condition);
+    return this.repository.readByStatus(status, page, pageSize, condition);
   }
   public updateApplication(id: string, status: string, email: string) {
     return this.repository.updateStatus(id, status, email);
@@ -37,39 +40,93 @@ class ApplicationService {
   public readApplicationByRequisitionIdAndFilter(
     page: number,
     pageSize: number,
-    condition: FilterInterface
+    condition: FilterInterface,
   ) {
-    return this.repository.readByRequisitionIdAndFilter(page, pageSize,condition);
+    return this.repository.readByRequisitionIdAndFilter(
+      page,
+      pageSize,
+      condition,
+    );
   }
   public readNumberOfApplicationsByRequisitionID(requisitionID: string) {
     return this.repository.readNumberOfApplicationsByRequisitionID(
       requisitionID,
     );
   }
-  public async updateStatusToCloseForRemainingApplicant(requisitionID: string, applicationID: string,email:string) {
-    try{
-    const {updatedRows} = await this.repository.closeApplications(
+  public async updateStatusToCloseForRemainingApplicant(
+    requisitionID: string,
+    applicationID: string,
+    email: string,
+  ) {
+    try {
+      const { updatedRows } = await this.repository.closeApplications(
+        requisitionID,
+        applicationID,
+      );
+      const candidateIds: Array<number> = updatedRows?.map(
+        (row: any) => row?.dataValues?.candidateID,
+      );
+      await this.candidateRepository.updateCandidateStatus(candidateIds, email);
+      return updatedRows;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  public readApplicationsByRequisitionIDAndCandidateID(
+    requisitionID: string,
+    candidateID: string,
+  ) {
+    return this.repository.readApplicationsByRequisitionIDAndCandidateID(
       requisitionID,
-      applicationID,
+      candidateID,
     );
-    const candidateIds:Array<number> = updatedRows?.map((row:any) =>row?.dataValues?.candidateID);
-    await this.candidateRepository.updateCandidateStatus(candidateIds,email);
-    return updatedRows;
-  }catch(error){
-    throw error;
-  }
   }
 
-  public readApplicationsByRequisitionIDAndCandidateID(requisitionID:string,candidateID:string){
-    return this.repository.readApplicationsByRequisitionIDAndCandidateID(requisitionID,candidateID)
+  public updateFeedbackWhenApplicantAbsconds(
+    feedbackID: number,
+    overallRemarks: string,
+  ) {
+    return this.feedbackRepository.updateFeedbackWhenApplicantAbsconds(
+      feedbackID,
+      overallRemarks,
+    );
   }
 
-  public updateFeedbackWhenApplicantAbsconds(feedbackID:number,overallRemarks:string){
-    return this.feedbackRepository.updateFeedbackWhenApplicantAbsconds(feedbackID,overallRemarks);
+  public async updateInterviewRounds(
+    applicationID: string,
+    newInterviewRoundName: string,
+    email: string,
+  ) {
+    return this.repository.updateInterviewRounds(
+      applicationID,
+      newInterviewRoundName,
+      email,
+    );
   }
 
-  public async updateInterviewRounds(applicationID: string, newInterviewRoundName: string, email: string) {
-    return this.repository.updateInterviewRounds(applicationID, newInterviewRoundName, email);
+  public async updateDateOfJoiningInApplicationAndCandidate(
+    applicationID: number,
+    candidateID: number,
+    dateOfJoining: DateOnlyDataType,
+    email: string,
+  ) {
+    const applicationResponse =
+      await this.repository.addDateOfJoiningInApplication(
+        applicationID,
+        dateOfJoining,
+        email,
+      );
+    const candidateResponse =
+      await this.candidateRepository.addDateOfJoiningInCandidate(
+        candidateID,
+        dateOfJoining,
+        email,
+      );
+    if (applicationResponse && candidateResponse) {
+      return true;
+    }
+    return false;
   }
 
   public async updateDateOfJoiningInApplicationAndCandidate(applicationID:number,candidateID:number,dateOfJoining:DateOnlyDataType,email:string){

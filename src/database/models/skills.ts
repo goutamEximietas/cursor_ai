@@ -18,7 +18,7 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
     },
     {
       sequelize,
-      timestamps:false,
+      timestamps: false,
       modelName: 'Skills',
     },
   );

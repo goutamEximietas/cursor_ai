@@ -37,10 +37,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         unique: true,
         get() {
           const thisReference: any = this;
-          const value = (thisReference.getDataValue('phone') as any);
-          // console.log({value:typeof value})
+          const value = thisReference.getDataValue('phone') as any;
           return typeof value !== 'undefined'
-            ? typeof value === 'string' ? JSON.parse(value) : value
+            ? typeof value === 'string'
+              ? JSON.parse(value)
+              : value
             : { default: 'Undefined' };
         },
       },
@@ -79,7 +80,9 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
           const thisReference: any = this;
           const value = thisReference.getDataValue('resumeFileKey') as any;
           return typeof value !== 'undefined'
-            ? typeof value === 'string' ? JSON.parse(value) : value
+            ? typeof value === 'string'
+              ? JSON.parse(value)
+              : value
             : { default: 'Undefined' };
         },
       },

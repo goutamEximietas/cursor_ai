@@ -15,7 +15,9 @@
     "execute": "npm run migrate:up && npm run start",
     "migrate:undo": "npx sequelize-cli db:migrate:undo",
     "clear:db": "npx sequelize-cli db:migrate:undo:all",
-    "generate": "sequelize migration:generate --name"
+    "generate": "sequelize migration:generate --name",
+    "prepare": "husky",
+    "lint-staged": "lint-staged"
   },
   "keywords": [],
   "author": "",
@@ -64,6 +66,9 @@
     "@types/supertest": "^6.0.2",
     "@types/swagger-ui-express": "^4.1.6",
     "@types/uuid": "^9.0.8",
+    "eslint": "^9.6.0",
+    "husky": "^9.0.11",
+    "lint-staged": "^15.2.7",
     "nodemon": "^3.0.3",
     "prettier": "^3.2.5",
     "sequelize-cli": "^6.6.2",

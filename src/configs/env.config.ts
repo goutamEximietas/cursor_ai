@@ -12,6 +12,7 @@ export const envConfiguration = {
   AWS_REGION: process.env.AWS_REGION,
   AWS_BUCKET_NAME: process.env.AWS_BUCKET_NAME,
   DEV_ENVIRONMENT_NAME: 'development',
+  PROD_ENVIRONMENT_NAME: 'production',
   SESSION_SECRET: process.env?.SESSION_SECRET ?? 'Testing',
   DIALECT: process.env.DB_DIALECT ?? 'postgres',
   DB_HOST: process.env.DB_HOST ?? '',
@@ -22,6 +23,6 @@ export const envConfiguration = {
   CLIENT_ID: process.env.CLIENT_ID ?? '',
   CLIENT_SECRET: process.env.CLIENT_SECRET ?? '',
   DOMAIN_PREFIX: process.env.DOMAIN_PREFIX ?? '',
-  SUPPORT_EMAIL:process.env.SUPPORT_EMAIL ?? '',
-  SOURCEEMAIL:process.env.SOURCEEMAIL??'',
+  SUPPORT_EMAIL: process.env.SUPPORT_EMAIL ?? '',
+  SOURCEEMAIL: process.env.SOURCEEMAIL ?? '',
 };

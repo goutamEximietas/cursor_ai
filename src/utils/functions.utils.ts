@@ -1,5 +1,7 @@
 //functions
+import * as crypto from 'crypto';
 import ExcelJS, { Worksheet } from 'exceljs';
+import { envConfiguration } from '../configs/env.config';
 import { IRequisition } from '../database/models/Requisition.models';
 import {
   applicationStatus,
@@ -7,11 +9,8 @@ import {
   roles,
   STATUS_VIEW,
 } from './constants.utils';
-import * as crypto from 'crypto';
 
-// import { User } from '../database/models/User.models';
 const User = require('../database/models/User.models');
-import { envConfiguration } from '../configs/env.config';
 
 export let panelistEmails: any;
 export async function fetchPanelistEmails() {
@@ -233,7 +232,7 @@ export async function createExcelSheet(applications: any[]) {
     ];
     ws.getRow(1).values = row1Values;
 
-    // Set background color of all headers to purple
+    // TODO: Set background color of all headers to purple
     ws.getRow(1).fill = {
       type: 'pattern',
       pattern: 'solid',
@@ -242,10 +241,10 @@ export async function createExcelSheet(applications: any[]) {
     const allColumns = row1Values;
     allColumns.forEach((col, index) => {
       if (col === 'Name' || 'Phone')
-        ws.getColumn(index + 1).width = col.length + 10; // Adjust width as needed
+        ws.getColumn(index + 1).width = col.length + 10;
       else if (col === 'Interview Rounds' || 'Email' || 'Skills')
         ws.getColumn(index + 1).width = col.length + 20;
-      else ws.getColumn(index + 1).width = col.length; // Adjust width as needed
+      else ws.getColumn(index + 1).width = col.length;
     });
     ws.views = [
       {
@@ -281,7 +280,7 @@ export async function createExcelSheet(applications: any[]) {
         email,
         phone.countryCode + phone.number,
         STATUS_VIEW?.[applicationStatus] ??
-        `Round ${applicationStatus.split('-')[0].replace('IIP', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
+          `Round ${applicationStatus.split('-')[0].replace('IIP', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
         skills.join(', '),
         currentCTC,
         expectedCTC,
@@ -335,34 +334,15 @@ export async function createExcelSheetForRequisitionIDs(
       ...updatedFeedbackHeaders,
       ...feedbackRemarkHeaders,
     ];
-    // ws.getRow(1).values = row1Values;
-
-    // Set background color of all headers to purple
-    // ws.getRow(1).fill = {
-    //     type: 'pattern',
-    //     pattern: 'solid',
-    //     fgColor: { argb: 'D3D3D3' } // Light Grey color
-    // };
     const allColumns = row1Values;
     allColumns.forEach((col, index) => {
       if (col === 'Name' || 'Phone')
-        ws.getColumn(index + 1).width = col.length + 10; // Adjust width as needed
+        ws.getColumn(index + 1).width = col.length + 10;
       else if (col === 'Interview Rounds' || 'Email' || 'Skills')
         ws.getColumn(index + 1).width = col.length + 20;
-      else ws.getColumn(index + 1).width = col.length; // Adjust width as needed
+      else ws.getColumn(index + 1).width = col.length;
     });
-    // ws.views = [
-    //     {
-    //         state: 'frozen',
-    //         xSplit: 0,
-    //         ySplit: 1, // Freeze the first row
-    //         topLeftCell: 'A2' // Cell below the frozen row
-    //     }
-    // ];
-
     // Iterate through each application
-    // console.log({applicationsOfRequisitions,length:applicationsOfRequisitions.length})
-    // if(!applicationsOfRequisitions.length)
     applicationsOfRequisitions.forEach((requisition, rowIndex) => {
       // console.log(x)
       if (requisition.length > 0) {
@@ -421,7 +401,7 @@ export async function createExcelSheetForRequisitionIDs(
             email,
             phone.countryCode + phone.number,
             STATUS_VIEW?.[applicationStatus] ??
-            `Round ${applicationStatus.split('-')[0].replace('IIP', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
+              `Round ${applicationStatus.split('-')[0].replace('IIP', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
             skills.join(', '),
             currentCTC,
             expectedCTC,
@@ -433,81 +413,16 @@ export async function createExcelSheetForRequisitionIDs(
       }
     });
 
-    // ws.addRow([])
-    // ws.addRow([])
-    // ws.addRow([])
-    // const nthRow = ws.addRow(row1Values)
-    // nthRow.fill = {
-    //     type: 'pattern',
-    //     pattern: 'solid',
-    //     fgColor: { argb: 'D3D3D3' } // Light Grey color
-    // };
-    // const nthRowNumber = nthRow.number
-    // ws.views = [
-    //     {
-    //         state: 'frozen',
-    //         xSplit: 0,
-    //         ySplit: nthRowNumber, // Freeze the nth row
-    //         topLeftCell: `A${nthRowNumber + 1}` // Cell below the frozen row
-    //     }
-    // ];
-
-    // Iterate through each application
-    // console.log({applicationsOfRequisitions,length:applicationsOfRequisitions.length})
-    // if(!applicationsOfRequisitions.length)
-    applicationsOfRequisitions.forEach((requisition, rowIndex) => {
-      // console.log(x)
-      if (requisition.length > 0) {
-        // console.log("true")
-        const feedbackHeaders = getFeedbackHeaders(requisition);
-        const updatedFeedbackHeaders = feedbackHeaders.map(str => str + ' Status');
-        const feedbackRemarkHeaders = getFeedbackRemarkHeaders(requisition);
-        const nthRowValues = ['Requisition ID', 'Candidate ID', 'ApplicationID', 'Name', 'Email', 'Phone', 'Application Status', 'Skills', 'Current CTC', 'Expected CTC', 'Notice Period', 'Experience', ...updatedFeedbackHeaders, ...feedbackRemarkHeaders];
-        const nthRow = ws.addRow(nthRowValues)
-        nthRow.fill = {
-          type: 'pattern',
-          pattern: 'solid',
-          fgColor: { argb: 'D3D3D3' } // Light Grey color
-        };
-        requisition.forEach((application: any, rowIndex: any) => {
-          const { applicationID, name, applicationStatus, candidateID, email, phone, skills, currentCTC, expectedCTC, noticePeriod, experience, requisitionID } = application;
-          const feedbackValues = getFeedbackValues(application, feedbackHeaders);
-          ws.addRow([findDesignationByID(requisitionDetails, requisitionID), candidateID, applicationID, name, email, phone.countryCode + phone.number, STATUS_VIEW?.[applicationStatus] ?? `Round ${applicationStatus.split("-")[0].replace("IIP", "")}-${applicationStatus.split("-")[1].toLowerCase()}`, skills.join(", "), currentCTC, expectedCTC, Number(noticePeriod), experience, ...feedbackValues]);
-        });
-      }
-    })
-
-
-    // ws.addRow([])
-    // ws.addRow([])
-    // ws.addRow([])
-    // const nthRow = ws.addRow(row1Values)
-    // nthRow.fill = {
-    //     type: 'pattern',
-    //     pattern: 'solid',
-    //     fgColor: { argb: 'D3D3D3' } // Light Grey color
-    // };
-    // const nthRowNumber = nthRow.number
-    // ws.views = [
-    //     {
-    //         state: 'frozen',
-    //         xSplit: 0,
-    //         ySplit: nthRowNumber, // Freeze the nth row
-    //         topLeftCell: `A${nthRowNumber + 1}` // Cell below the frozen row
-    //     }
-    // ];
-
     // Save the workbook to a buffer
     const buffer = await wb.xlsx.writeBuffer();
-    return buffer
-
+    return buffer;
   } catch (err) {
     // console.log({err})
     return {
       success: false,
       data: null,
-      message: 'Error while generating report'
-    }
+      message: 'Error while generating report',
+    };
   }
 }
 
@@ -551,8 +466,6 @@ function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
     } else {
       feedbackValues.push(undefined);
     }
-
-    // console.log(STATUS_VIEW[feedback.feedbackStatus]);
   });
 
   // Add overallRemarks after all feedbackStatus values
@@ -604,9 +517,9 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
     const allColumns = row1Values;
     allColumns.forEach((col, index) => {
       if (col === 'Title') {
-        ws.getColumn(index + 1).width = 40; // Adjust width as needed
+        ws.getColumn(index + 1).width = 40;
       } else {
-        ws.getColumn(index + 1).width = col.length + 5; // Adjust width as needed
+        ws.getColumn(index + 1).width = col.length + 5;
       }
     });
     ws.views = [
@@ -710,15 +623,25 @@ export function getFormattedDateForMail(date: string) {
   });
 }
 
-export const areAllLettersCapital = (sentence: string) => {
-  // Remove non-alphabetic characters and check if the remaining string is all uppercase
+/**
+ *
+ * @param {string} sentence
+ * @returns {boolean}
+ */
+export const areAllLettersCapital = (sentence: string): boolean => {
   return /^[A-Z\s]*$/.test(sentence);
 };
 
+/**
+ * Function used for projection
+ * @param {string[]|null|string} attributes
+ * @param {Record<string,string>} safeFetchAllowedAttributes
+ * @returns {string[]}
+ */
 export const getResourceProjectionAttributes = (
   attributes: string[] | null | string,
   safeFetchAllowedAttributes: Record<string, string>,
-) => {
+): string[] => {
   if (Array.isArray(attributes)) {
     return attributes;
   } else if (attributes) {
@@ -728,23 +651,61 @@ export const getResourceProjectionAttributes = (
   }
 };
 
+export const getResourceProjectionAttributesAccordingToRole = (
+  resourceAttributes: Record<string, string[]>,
+  attributes: string[] | null | string,
+  userRole: string,
+) => {
+  // console.log({attributes,userRole});
+
+  if (userRole in resourceAttributes) {
+    const maxAttributes = resourceAttributes[userRole];
+
+    if (Array.isArray(attributes)) {
+      // Return only the requested attributes that are allowed for the user's role
+      return attributes.filter((attr) => maxAttributes.includes(attr));
+    } else if (attributes) {
+      // Return the single attribute if it is allowed for the user's role
+      return maxAttributes.includes(attributes) ? [attributes] : [];
+    } else {
+      // Return all allowed attributes for the user's role
+      return maxAttributes;
+    }
+  } else {
+    // Return an empty array if the user role is not recognized
+    return [];
+  }
+};
+
 export const convertToArray = (value: string[] | string) => {
   if (Array.isArray(value)) {
     return value;
   } else if (value) {
     return [value];
   }
-}
+};
 
-const findDesignationByID = (requisitionDetails: any, requisitionID: number) => {
-  // console.log({requisitionDetails})
+const findDesignationByID = (
+  requisitionDetails: any,
+  requisitionID: number,
+) => {
   for (let i = 0; i < requisitionDetails.length; i++) {
     if (requisitionDetails[i].requisitionID === requisitionID) {
-      return requisitionDetails[i].requisitionID + "-" + requisitionDetails[i].designation + "(" + requisitionDetails[i].minExperience + "-" + requisitionDetails[i].maxExperience + " years" + ")";
+      return (
+        requisitionDetails[i].requisitionID +
+        '-' +
+        requisitionDetails[i].designation +
+        '(' +
+        requisitionDetails[i].minExperience +
+        '-' +
+        requisitionDetails[i].maxExperience +
+        ' years' +
+        ')'
+      );
     }
   }
-  return "--";
-}
+  return '--';
+};
 
 export function getFormattedDateForSupportMail(date: string) {
   return new Date(date).toLocaleString(undefined, {
@@ -761,30 +722,25 @@ export function getFormattedDateForSupportMail(date: string) {
 }
 
 export function convertToLocalTimeStamp(isoString: any) {
-  // Parse the ISO string into a Date object (assumed to be in UTC)
   const utcDate = new Date(isoString);
-
-  // Asia/Kolkata is +5:30 hours from UTC
   const IST_OFFSET = 5.5 * 60 * 60 * 1000; // Offset in milliseconds
-
-  // Create a new date object with the IST offset
   const istDate = new Date(utcDate.getTime() - IST_OFFSET);
-
-  // Return the IST timestamp
   return istDate;
 }
-// export function convertToLocalTimeStamp(isoString: any) {
-//   // Parse the ISO string into a Date object (assumed to be in UTC)
-//   const utcDate = new Date(isoString);
 
-//   // Convert the UTC date to the Asia/Kolkata timezone
-//   const kolkataDate = toZonedTime(utcDate, 'Asia/Kolkata');
-
-//   // Format the date as an ISO string in the Asia/Kolkata timezone
-//   const formattedKolkataDate = format(
-//     kolkataDate,
-//     "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-//     { timeZone: 'Asia/Kolkata' },
-//   );
-//   return formattedKolkataDate;
-// }
+export function getTokenFromHeader(authHeader: string) {
+  try {
+    const tokenParts = authHeader.split(' ');
+    if (
+      tokenParts.length !== 2 ||
+      tokenParts[0] !== 'Bearer' ||
+      tokenParts[1].length === 0
+    ) {
+      return '';
+    } else {
+      return tokenParts[1];
+    }
+  } catch (error) {
+    return '';
+  }
+}

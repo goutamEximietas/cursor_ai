@@ -156,13 +156,6 @@
                       "message": "Some error",
                       "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
                     }
-                  },
-                  "errorExample2": {
-                    "summary": "Skill already present in database",
-                    "value": {
-                      "success": false,
-                      "message": "All inputted skills are already present in database"
-                    }
                   }
                 }
               }
@@ -171,7 +164,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -502,7 +495,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Business Units fetched Successfully",
+            "description": "Business Units fetched successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -554,7 +547,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Locations fetched Successfully",
+            "description": "Locations fetched successfully",
             "content": {
               "application/json": {
                 "example": {
@@ -731,12 +724,12 @@
         "description": "this route fetch Business Units and the names of BU_OWNER",
         "responses": {
           "200": {
-            "description": "Business Unit details fetched Successfully",
+            "description": "Business Unit details fetched successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Business Unit details fetched Successfully",
+                  "message": "Business Unit details fetched successfully",
                   "data": [
                     {
                       "name": "Priyajit Nayak",
@@ -796,7 +789,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -823,12 +816,12 @@
         ],
         "responses": {
           "200": {
-            "description": "Client details fetched Successfully",
+            "description": "Client details fetched successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Client details fetched Successfully",
+                  "message": "Client details fetched successfully",
                   "data": [
                     {
                       "client": "abc company",
@@ -889,7 +882,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -916,16 +909,13 @@
         ],
         "responses": {
           "200": {
-            "description": "Tags fetched Successfully",
+            "description": "Tags fetched successfully",
             "content": {
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "Tags fetched Successfully",
-                  "data": [
-                    "tag1",
-                    "tag2"
-                  ]
+                  "message": "Tags fetched successfully",
+                  "data": ["tag1", "tag2"]
                 }
               }
             }
@@ -968,7 +958,150 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/master/sources": {
+      "get": {
+        "tags": ["master"],
+        "summary": "Fetch all sources",
+        "description": "To get all the sources from source table. We can use search query to find specific ones.",
+        "parameters": [
+          {
+            "name": "searchQuery",
+            "in": "query",
+            "description": "Search query to fetch sources",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sources fetched successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Sources fetched successfully",
+                  "data": ["HR-Recruiter has added", "Source1", "Source2"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "Some error",
+                  "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": ["master"],
+        "summary": "To add a source",
+        "description": "this route is to be used to add source to Source table",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/master_sources_body"
+              },
+              "examples": {
+                "sourceExample": {
+                  "summary": "A sample source",
+                  "value": {
+                    "source": "Test"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Source added successfully",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": true,
+                  "message": "Source added successfully",
+                  "data": {
+                    "source": "Test"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "success": false,
+                      "message": "Unauthorized - Token not provided",
+                      "code": "AM-A-1"
+                    }
+                  },
+                  "tokenExpired": {
+                    "value": {
+                      "success": false,
+                      "message": "Invalid Token",
+                      "code": "AM-A-2"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "errorExample1": {
+                    "summary": "General server error with error stack",
+                    "value": {
+                      "success": false,
+                      "message": "Some error",
+                      "stack": "Error: Some error\n    at C:\\Projects\\xceedhire-backend\\src\\routes\\requisition.routes.ts:66:13\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:144:13)\n    at Route.dispatch (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\route.js:114:3)\n    at Layer.handle [as handle_request] (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\layer.js:95:5)\n    at C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:284:15\n    at Function.process_params (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:346:12)\n    at next (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:280:10)\n    at Function.handle (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:175:3)\n    at router (C:\\Projects\\xceedhire-backend\\node_modules\\express\\lib\\router\\index.js:47:12)"
+                    }
+                  },
+                  "source already exist": {
+                    "summary": "Source already exist",
+                    "value": {
+                      "success": false,
+                      "data": null,
+                      "message": "Source already exist"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
           }
         ]
       }
@@ -1278,7 +1411,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       },
@@ -1421,7 +1554,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -1884,7 +2017,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -1906,6 +2039,17 @@
             "explode": false,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "clone",
+            "in": "query",
+            "description": "if you are searching a requisition for clone, then pass true here",
+            "required": false,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -1969,6 +2113,19 @@
               }
             }
           },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "success": false,
+                  "message": "No such requisition found",
+                  "data": null,
+                  "code": "RR-GRID-1"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -2007,7 +2164,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       },
@@ -2140,7 +2297,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       },
@@ -2494,7 +2651,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -2657,7 +2814,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -2807,7 +2964,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -2850,7 +3007,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -2905,7 +3062,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -2995,10 +3152,7 @@
                       "client": "ABC2",
                       "project": "modernization",
                       "isScreeningRequired": true,
-                      "tags": [
-                        "tag1",
-                        "tag2"
-                      ],
+                      "tags": ["tag1", "tag2"],
                       "createdBy": "debasis.das@eximietas.design",
                       "updatedBy": "debasis.das@eximietas.design",
                       "createdAt": "2024-05-24T06:36:24.422Z",
@@ -3060,7 +3214,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -3088,43 +3242,40 @@
             "content": {
               "application/json": {
                 "example": {
-    "success": true,
-    "message": "Candidate added successfully!",
-    "data": {
-        "phone": {
-            "countryCode": "+91",
-            "number": "4181128327"
-        },
-        "resumeFileKey": {
-            "key": "key",
-            "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        },
-        "isCandidateValid": true,
-        "candidateStatus": "PENDING",
-        "candidateID": 760,
-        "name": "John Doe",
-        "email": "john@example.com",
-        "permanentLocation": "Bbsr",
-        "currentLocation": "Bbsr",
-        "skills": [
-            "nodejs",
-            "reactjs"
-        ],
-        "currentCTC": 100000,
-        "expectedCTC": 120000,
-        "noticePeriod": 20,
-        "experience": 8.9,
-        "createdBy": "debasis.das@eximietas.design",
-        "updatedBy": "debasis.das@eximietas.design",
-        "requisitions": null,
-        "currentApplicationStatus": "",
-        "source": "Some source",
-        "recruiterRemark": null,
-        "dateOfJoining": null,
-        "updatedAt": "2024-06-27T09:32:47.480Z",
-        "createdAt": "2024-06-27T09:32:47.480Z"
-    }
-}
+                  "success": true,
+                  "message": "Candidate added successfully!",
+                  "data": {
+                    "phone": {
+                      "countryCode": "+91",
+                      "number": "4181128327"
+                    },
+                    "resumeFileKey": {
+                      "key": "key",
+                      "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    },
+                    "isCandidateValid": true,
+                    "candidateStatus": "PENDING",
+                    "candidateID": 760,
+                    "name": "John Doe",
+                    "email": "john@example.com",
+                    "permanentLocation": "Bbsr",
+                    "currentLocation": "Bbsr",
+                    "skills": ["nodejs", "reactjs"],
+                    "currentCTC": 100000,
+                    "expectedCTC": 120000,
+                    "noticePeriod": 20,
+                    "experience": 8.9,
+                    "createdBy": "debasis.das@eximietas.design",
+                    "updatedBy": "debasis.das@eximietas.design",
+                    "requisitions": null,
+                    "currentApplicationStatus": "",
+                    "source": "Some source",
+                    "recruiterRemark": null,
+                    "dateOfJoining": null,
+                    "updatedAt": "2024-06-27T09:32:47.480Z",
+                    "createdAt": "2024-06-27T09:32:47.480Z"
+                  }
+                }
               }
             }
           },
@@ -3176,7 +3327,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -3263,7 +3414,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -3465,178 +3616,159 @@
             "content": {
               "application/json": {
                 "example": {
-    "success": true,
-    "message": "Candidates fetched successfully",
-    "data": {
-        "data": [
-            {
-                "phone": {
-                    "countryCode": "+91",
-                    "number": "5080092127"
-                },
-                "resumeFileKey": {
-                    "key": "key",
-                    "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                },
-                "candidateID": 703,
-                "name": "John Doe",
-                "email": "john@exa3mple.com",
-                "permanentLocation": "Bbsr",
-                "currentLocation": "Bbsr",
-                "skills": [
-                    "nodejs",
-                    "reactjs"
-                ],
-                "currentCTC": 100000,
-                "expectedCTC": 120000,
-                "noticePeriod": 20,
-                "experience": 8.9,
-                "isCandidateValid": true,
-                "candidateStatus": "PENDING",
-                "requisitions": null,
-                "currentApplicationStatus": "",
-                "source": "",
-                "recruiterRemark": null,
-                "dateOfJoining": null,
-                "createdAt": "2024-06-25T06:42:01.000Z",
-                "updatedAt": "2024-06-25T06:42:01.000Z"
-            },
-            {
-                "phone": {
-                    "countryCode": "+91",
-                    "number": "5080022127"
-                },
-                "resumeFileKey": {
-                    "key": "key",
-                    "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                },
-                "candidateID": 705,
-                "name": "John Doe",
-                "email": "john@exa3mp2le.com",
-                "permanentLocation": "Bbsr",
-                "currentLocation": "Bbsr",
-                "skills": [
-                    "nodejs",
-                    "reactjs"
-                ],
-                "currentCTC": 100000,
-                "expectedCTC": 120000,
-                "noticePeriod": 20,
-                "experience": 8.9,
-                "isCandidateValid": true,
-                "candidateStatus": "PENDING",
-                "requisitions": null,
-                "currentApplicationStatus": "",
-                "source": "Naukri",
-                "recruiterRemark": null,
-                "dateOfJoining": null,
-                "createdAt": "2024-06-25T06:50:43.453Z",
-                "updatedAt": "2024-06-25T06:50:43.453Z"
-            },
-            {
-                "phone": {
-                    "countryCode": "+91",
-                    "number": "9319883383"
-                },
-                "resumeFileKey": {
-                    "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-                    "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                },
-                "candidateID": 708,
-                "name": "Ayusman parida",
-                "email": "ayuas2@eawaple.com",
-                "permanentLocation": "Bbbsr",
-                "currentLocation": "Bbbsr",
-                "skills": [
-                    "ghgf",
-                    "ytytf"
-                ],
-                "currentCTC": 100000,
-                "expectedCTC": 120000,
-                "noticePeriod": 2,
-                "experience": 8.9,
-                "isCandidateValid": true,
-                "candidateStatus": "ACTIVE",
-                "requisitions": [
-                    245
-                ],
-                "currentApplicationStatus": "SCREENING",
-                "source": "LinkedIn",
-                "recruiterRemark": null,
-                "dateOfJoining": null,
-                "createdAt": "2024-06-25T06:58:49.505Z",
-                "updatedAt": "2024-06-25T06:58:49.642Z"
-            },
-            {
-                "phone": {
-                    "countryCode": "+91",
-                    "number": "9319983383"
-                },
-                "resumeFileKey": {
-                    "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-                    "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                },
-                "candidateID": 709,
-                "name": "Ayusman parida",
-                "email": "ayuas2@eawaaple.com",
-                "permanentLocation": "Bbbsr",
-                "currentLocation": "Bbbsr",
-                "skills": [
-                    "ghgf",
-                    "ytytf"
-                ],
-                "currentCTC": 100000,
-                "expectedCTC": 120000,
-                "noticePeriod": 2,
-                "experience": 8.9,
-                "isCandidateValid": true,
-                "candidateStatus": "PENDING",
-                "requisitions": null,
-                "currentApplicationStatus": "",
-                "source": "LinkedIn",
-                "recruiterRemark": null,
-                "dateOfJoining": null,
-                "createdAt": "2024-06-25T07:17:18.519Z",
-                "updatedAt": "2024-06-25T07:17:18.519Z"
-            },
-            {
-                "phone": {
-                    "countryCode": "+91",
-                    "number": "9219983383"
-                },
-                "resumeFileKey": {
-                    "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-                    "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                },
-                "candidateID": 710,
-                "name": "Ayusman parida",
-                "email": "ayuas2@eawaaaple.com",
-                "permanentLocation": "Bbbsr",
-                "currentLocation": "Bbbsr",
-                "skills": [
-                    "ghgf",
-                    "ytytf"
-                ],
-                "currentCTC": 100000,
-                "expectedCTC": 120000,
-                "noticePeriod": 2,
-                "experience": 8.9,
-                "isCandidateValid": true,
-                "candidateStatus": "ACTIVE",
-                "requisitions": [
-                    245
-                ],
-                "currentApplicationStatus": "SCREENING",
-                "source": "LinkedIn",
-                "recruiterRemark": null,
-                "dateOfJoining": null,
-                "createdAt": "2024-06-25T07:17:35.966Z",
-                "updatedAt": "2024-06-25T07:17:36.098Z"
-            }
-        ],
-        "totalNumberOfCandidates": 38
-    }
-}
+                  "success": true,
+                  "message": "Candidates fetched successfully",
+                  "data": {
+                    "data": [
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "5080092127"
+                        },
+                        "resumeFileKey": {
+                          "key": "key",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 703,
+                        "name": "John Doe",
+                        "email": "john@exa3mple.com",
+                        "permanentLocation": "Bbsr",
+                        "currentLocation": "Bbsr",
+                        "skills": ["nodejs", "reactjs"],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 20,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "candidateStatus": "PENDING",
+                        "requisitions": null,
+                        "currentApplicationStatus": "",
+                        "source": "",
+                        "recruiterRemark": null,
+                        "dateOfJoining": null,
+                        "createdAt": "2024-06-25T06:42:01.000Z",
+                        "updatedAt": "2024-06-25T06:42:01.000Z"
+                      },
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "5080022127"
+                        },
+                        "resumeFileKey": {
+                          "key": "key",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 705,
+                        "name": "John Doe",
+                        "email": "john@exa3mp2le.com",
+                        "permanentLocation": "Bbsr",
+                        "currentLocation": "Bbsr",
+                        "skills": ["nodejs", "reactjs"],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 20,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "candidateStatus": "PENDING",
+                        "requisitions": null,
+                        "currentApplicationStatus": "",
+                        "source": "Naukri",
+                        "recruiterRemark": null,
+                        "dateOfJoining": null,
+                        "createdAt": "2024-06-25T06:50:43.453Z",
+                        "updatedAt": "2024-06-25T06:50:43.453Z"
+                      },
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "9319883383"
+                        },
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 708,
+                        "name": "Ayusman parida",
+                        "email": "ayuas2@eawaple.com",
+                        "permanentLocation": "Bbbsr",
+                        "currentLocation": "Bbbsr",
+                        "skills": ["ghgf", "ytytf"],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "candidateStatus": "ACTIVE",
+                        "requisitions": [245],
+                        "currentApplicationStatus": "SCREENING",
+                        "source": "LinkedIn",
+                        "recruiterRemark": null,
+                        "dateOfJoining": null,
+                        "createdAt": "2024-06-25T06:58:49.505Z",
+                        "updatedAt": "2024-06-25T06:58:49.642Z"
+                      },
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "9319983383"
+                        },
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 709,
+                        "name": "Ayusman parida",
+                        "email": "ayuas2@eawaaple.com",
+                        "permanentLocation": "Bbbsr",
+                        "currentLocation": "Bbbsr",
+                        "skills": ["ghgf", "ytytf"],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "candidateStatus": "PENDING",
+                        "requisitions": null,
+                        "currentApplicationStatus": "",
+                        "source": "LinkedIn",
+                        "recruiterRemark": null,
+                        "dateOfJoining": null,
+                        "createdAt": "2024-06-25T07:17:18.519Z",
+                        "updatedAt": "2024-06-25T07:17:18.519Z"
+                      },
+                      {
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "9219983383"
+                        },
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "candidateID": 710,
+                        "name": "Ayusman parida",
+                        "email": "ayuas2@eawaaaple.com",
+                        "permanentLocation": "Bbbsr",
+                        "currentLocation": "Bbbsr",
+                        "skills": ["ghgf", "ytytf"],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": 2,
+                        "experience": 8.9,
+                        "isCandidateValid": true,
+                        "candidateStatus": "ACTIVE",
+                        "requisitions": [245],
+                        "currentApplicationStatus": "SCREENING",
+                        "source": "LinkedIn",
+                        "recruiterRemark": null,
+                        "dateOfJoining": null,
+                        "createdAt": "2024-06-25T07:17:35.966Z",
+                        "updatedAt": "2024-06-25T07:17:36.098Z"
+                      }
+                    ],
+                    "totalNumberOfCandidates": 38
+                  }
+                }
               }
             }
           },
@@ -3655,7 +3787,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -3685,85 +3817,75 @@
             "content": {
               "application/json": {
                 "example": {
-    "success": true,
-    "message": "Candidate details fetched successfully",
-    "data": {
-        "candidateID": 755,
-        "name": "Ayusman parida",
-        "email": "by@aa3wa1l.com",
-        "phone": {
-            "countryCode": "+91",
-            "number": "1213511384"
-        },
-        "permanentLocation": "Bbbsr",
-        "currentLocation": "Bbbsr",
-        "skills": [
-            "ghgf",
-            "ytytf"
-        ],
-        "currentCTC": 100000,
-        "expectedCTC": 120000,
-        "noticePeriod": 2,
-        "experience": 8.9,
-        "resumeFileKey": {
-            "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-            "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        },
-        "isCandidateValid": true,
-        "createdBy": "debasis.das@eximietas.design",
-        "updatedBy": "debasis.das@eximietas.design",
-        "candidateStatus": "ACTIVE",
-        "requisitions": [
-            245
-        ],
-        "currentApplicationStatus": "SCREENING",
-        "source": "HR-Recruiter has added",
-        "recruiterRemark": null,
-        "dateOfJoining": null,
-        "createdAt": "2024-06-26T05:33:04.946Z",
-        "updatedAt": "2024-06-26T05:33:05.064Z",
-        "applications": [
-            {
-                "resumeFileKey": {
-                    "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-                    "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                },
-                "applicationID": 110,
-                "requisitionID": 245,
-                "interviewRounds": [
-                    "L1 Technical"
-                ],
-                "additionalInterviewRounds": [],
-                "candidateID": 755,
-                "name": "Ayusman parida",
-                "email": "by@aa3wa1l.com",
-                "phone": {
-                    "countryCode": "+91",
-                    "number": "1213511384"
-                },
-                "currentLocation": "Bbbsr",
-                "permanentLocation": "Bbbsr",
-                "skills": [
-                    "ghgf",
-                    "ytytf"
-                ],
-                "currentCTC": 100000,
-                "expectedCTC": 120000,
-                "noticePeriod": "2",
-                "experience": 8.9,
-                "applicationStatus": "SCREENING",
-                "source": "HR-Recruiter has added",
-                "recruiterRemark": null,
-                "dateOfJoining": null,
-                "createdBy": "debasis.das@eximietas.design",
-                "updatedBy": "debasis.das@eximietas.design",
-                "createdAt": "2024-06-26T05:33:05.011Z",
-                "updatedAt": "2024-06-26T05:33:05.011Z",
-                "feedbacks": []
-            }
-        ]
-    }
-}
+                  "success": true,
+                  "message": "Candidate details fetched successfully",
+                  "data": {
+                    "candidateID": 755,
+                    "name": "Ayusman parida",
+                    "email": "by@aa3wa1l.com",
+                    "phone": {
+                      "countryCode": "+91",
+                      "number": "1213511384"
+                    },
+                    "permanentLocation": "Bbbsr",
+                    "currentLocation": "Bbbsr",
+                    "skills": ["ghgf", "ytytf"],
+                    "currentCTC": 100000,
+                    "expectedCTC": 120000,
+                    "noticePeriod": 2,
+                    "experience": 8.9,
+                    "resumeFileKey": {
+                      "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                      "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    },
+                    "isCandidateValid": true,
+                    "createdBy": "debasis.das@eximietas.design",
+                    "updatedBy": "debasis.das@eximietas.design",
+                    "candidateStatus": "ACTIVE",
+                    "requisitions": [245],
+                    "currentApplicationStatus": "SCREENING",
+                    "source": "HR-Recruiter has added",
+                    "recruiterRemark": null,
+                    "dateOfJoining": null,
+                    "createdAt": "2024-06-26T05:33:04.946Z",
+                    "updatedAt": "2024-06-26T05:33:05.064Z",
+                    "applications": [
+                      {
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        },
+                        "applicationID": 110,
+                        "requisitionID": 245,
+                        "interviewRounds": ["L1 Technical"],
+                        "additionalInterviewRounds": [],
+                        "candidateID": 755,
+                        "name": "Ayusman parida",
+                        "email": "by@aa3wa1l.com",
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "1213511384"
+                        },
+                        "currentLocation": "Bbbsr",
+                        "permanentLocation": "Bbbsr",
+                        "skills": ["ghgf", "ytytf"],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": "2",
+                        "experience": 8.9,
+                        "applicationStatus": "SCREENING",
+                        "source": "HR-Recruiter has added",
+                        "recruiterRemark": null,
+                        "dateOfJoining": null,
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-06-26T05:33:05.011Z",
+                        "updatedAt": "2024-06-26T05:33:05.011Z",
+                        "feedbacks": []
+                      }
+                    ]
+                  }
+                }
               }
             }
           },
@@ -3782,7 +3904,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       },
@@ -3820,45 +3942,40 @@
             "content": {
               "application/json": {
                 "example": {
-    "success": true,
-    "message": "Candidate details updated successfully",
-    "data": {
-        "phone": {
-            "countryCode": "+91",
-            "number": "5010199937"
-        },
-        "resumeFileKey": {
-            "key": "asdajsd-saduki",
-            "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        },
-        "candidateID": 718,
-        "name": "John Doe",
-        "email": "abc@test.email",
-        "permanentLocation": "blr",
-        "currentLocation": "Bbbsr",
-        "skills": [
-            "Nodejs",
-            "React"
-        ],
-        "currentCTC": 100000,
-        "expectedCTC": 120000,
-        "noticePeriod": 2,
-        "experience": 9,
-        "isCandidateValid": true,
-        "createdBy": "debasis.das@eximietas.design",
-        "updatedBy": "debasis.das@eximietas.design",
-        "candidateStatus": "ACTIVE",
-        "requisitions": [
-            245
-        ],
-        "currentApplicationStatus": "SCREENING",
-        "source": "naukri",
-        "recruiterRemark": null,
-        "dateOfJoining": null,
-        "createdAt": "2024-06-25T09:42:07.830Z",
-        "updatedAt": "2024-06-27T09:48:25.547Z"
-    }
-}
+                  "success": true,
+                  "message": "Candidate details updated successfully",
+                  "data": {
+                    "phone": {
+                      "countryCode": "+91",
+                      "number": "5010199937"
+                    },
+                    "resumeFileKey": {
+                      "key": "asdajsd-saduki",
+                      "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    },
+                    "candidateID": 718,
+                    "name": "John Doe",
+                    "email": "abc@test.email",
+                    "permanentLocation": "blr",
+                    "currentLocation": "Bbbsr",
+                    "skills": ["Nodejs", "React"],
+                    "currentCTC": 100000,
+                    "expectedCTC": 120000,
+                    "noticePeriod": 2,
+                    "experience": 9,
+                    "isCandidateValid": true,
+                    "createdBy": "debasis.das@eximietas.design",
+                    "updatedBy": "debasis.das@eximietas.design",
+                    "candidateStatus": "ACTIVE",
+                    "requisitions": [245],
+                    "currentApplicationStatus": "SCREENING",
+                    "source": "naukri",
+                    "recruiterRemark": null,
+                    "dateOfJoining": null,
+                    "createdAt": "2024-06-25T09:42:07.830Z",
+                    "updatedAt": "2024-06-27T09:48:25.547Z"
+                  }
+                }
               }
             }
           },
@@ -3910,7 +4027,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       },
@@ -3973,7 +4090,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -4031,7 +4148,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -4082,7 +4199,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -4127,7 +4244,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -4217,91 +4334,85 @@
             "content": {
               "application/json": {
                 "example": {
-    "success": true,
-    "message": "Applications fetched successfully",
-    "data": [
-        {
-            "applicationID": 112,
-            "requisitionID": 246,
-            "interviewRounds": [
-                "HR"
-            ],
-            "additionalInterviewRounds": [],
-            "candidateID": 758,
-            "name": "Ayusman parida",
-            "email": "aa@abc.com",
-            "phone": {
-                "countryCode": "+91",
-                "number": "1111111112"
-            },
-            "currentLocation": "Bbbsr",
-            "permanentLocation": "Bbbsr",
-            "skills": [
-                "ghgf",
-                "ytytf"
-            ],
-            "currentCTC": 100000,
-            "expectedCTC": 120000,
-            "noticePeriod": "2",
-            "experience": 8.9,
-            "resumeFileKey": "{\"key\":\"aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate\",\"type\":\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"}",
-            "applicationStatus": "CANCELLED",
-            "source": "HR-Recruiter has added",
-            "recruiterRemark": null,
-            "dateOfJoining": null,
-            "createdBy": "debasis.das@eximietas.design",
-            "updatedBy": "debasis.das@eximietas.design",
-            "createdAt": "2024-06-26T09:29:43.278Z",
-            "updatedAt": "2024-06-26T09:58:03.318Z",
-            "feedbacks": []
-        },
-        {
-            "applicationID": 111,
-            "requisitionID": 246,
-            "interviewRounds": [
-                "HR"
-            ],
-            "additionalInterviewRounds": [],
-            "candidateID": 757,
-            "name": "Ayusman parida",
-            "email": "ay@abc.com",
-            "phone": {
-                "countryCode": "+91",
-                "number": "1111111111"
-            },
-            "currentLocation": "Bbbsr",
-            "permanentLocation": "Bbbsr",
-            "skills": [
-                "ghgf",
-                "ytytf"
-            ],
-            "currentCTC": 100000,
-            "expectedCTC": 120000,
-            "noticePeriod": "2",
-            "experience": 8.9,
-            "resumeFileKey": "{\"key\":\"aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate\",\"type\":\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"}",
-            "applicationStatus": "JOINED",
-            "source": "HR-Recruiter has added",
-            "recruiterRemark": null,
-            "dateOfJoining": "2023-02-01",
-            "createdBy": "debasis.das@eximietas.design",
-            "updatedBy": "debasis.das@eximietas.design",
-            "createdAt": "2024-06-26T09:29:21.751Z",
-            "updatedAt": "2024-06-26T09:58:03.442Z",
-            "feedbacks": [
-                {
-                    "feedbackID": 66,
-                    "interviewID": 66,
-                    "applicationID": 111,
-                    "roundName": "HR",
-                    "roundNumber": 1,
-                    "feedback": "{\"questionAsked\":\"what your name round 1L1\",\"answers\":\"debasis\",\"skillScore\":{\"node\":3,\"java\":3}}",
-                    "overallRemarks": "good",
-                    "feedbackStatus": "APPROVED",
-                    "createdBy": "debasis.das@eximietas.design",
-                    "updatedBy": "debasis.das@eximietas.design",
-                    "createdAt": "2024-06-26T09:46:53.439Z",
-                    "updatedAt": "2024-06-26T09:49:39.408Z"
+                  "success": true,
+                  "message": "Applications fetched successfully",
+                  "data": [
+                    {
+                      "applicationID": 112,
+                      "requisitionID": 246,
+                      "interviewRounds": ["HR"],
+                      "additionalInterviewRounds": [],
+                      "candidateID": 758,
+                      "name": "Ayusman parida",
+                      "email": "aa@abc.com",
+                      "phone": {
+                        "countryCode": "+91",
+                        "number": "1111111112"
+                      },
+                      "currentLocation": "Bbbsr",
+                      "permanentLocation": "Bbbsr",
+                      "skills": ["ghgf", "ytytf"],
+                      "currentCTC": 100000,
+                      "expectedCTC": 120000,
+                      "noticePeriod": "2",
+                      "experience": 8.9,
+                      "resumeFileKey": "{\"key\":\"aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate\",\"type\":\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"}",
+                      "applicationStatus": "CANCELLED",
+                      "source": "HR-Recruiter has added",
+                      "recruiterRemark": null,
+                      "dateOfJoining": null,
+                      "createdBy": "debasis.das@eximietas.design",
+                      "updatedBy": "debasis.das@eximietas.design",
+                      "createdAt": "2024-06-26T09:29:43.278Z",
+                      "updatedAt": "2024-06-26T09:58:03.318Z",
+                      "feedbacks": []
+                    },
+                    {
+                      "applicationID": 111,
+                      "requisitionID": 246,
+                      "interviewRounds": ["HR"],
+                      "additionalInterviewRounds": [],
+                      "candidateID": 757,
+                      "name": "Ayusman parida",
+                      "email": "ay@abc.com",
+                      "phone": {
+                        "countryCode": "+91",
+                        "number": "1111111111"
+                      },
+                      "currentLocation": "Bbbsr",
+                      "permanentLocation": "Bbbsr",
+                      "skills": ["ghgf", "ytytf"],
+                      "currentCTC": 100000,
+                      "expectedCTC": 120000,
+                      "noticePeriod": "2",
+                      "experience": 8.9,
+                      "resumeFileKey": "{\"key\":\"aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate\",\"type\":\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"}",
+                      "applicationStatus": "JOINED",
+                      "source": "HR-Recruiter has added",
+                      "recruiterRemark": null,
+                      "dateOfJoining": "2023-02-01",
+                      "createdBy": "debasis.das@eximietas.design",
+                      "updatedBy": "debasis.das@eximietas.design",
+                      "createdAt": "2024-06-26T09:29:21.751Z",
+                      "updatedAt": "2024-06-26T09:58:03.442Z",
+                      "feedbacks": [
+                        {
+                          "feedbackID": 66,
+                          "interviewID": 66,
+                          "applicationID": 111,
+                          "roundName": "HR",
+                          "roundNumber": 1,
+                          "feedback": "{\"questionAsked\":\"what your name round 1L1\",\"answers\":\"debasis\",\"skillScore\":{\"node\":3,\"java\":3}}",
+                          "overallRemarks": "good",
+                          "feedbackStatus": "APPROVED",
+                          "createdBy": "debasis.das@eximietas.design",
+                          "updatedBy": "debasis.das@eximietas.design",
+                          "createdAt": "2024-06-26T09:46:53.439Z",
+                          "updatedAt": "2024-06-26T09:49:39.408Z"
+                        }
+                      ]
+                    }
+                  ]
                 }
             ]
         }
@@ -4347,7 +4458,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -4375,46 +4486,41 @@
             "content": {
               "application/json": {
                 "example": {
-    "success": true,
-    "message": "Application created successfully",
-    "data": {
-        "resumeFileKey": {
-            "key": "key",
-            "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        },
-        "applicationID": 114,
-        "requisitionID": 245,
-        "interviewRounds": [
-            "L1 Technical"
-        ],
-        "candidateID": 703,
-        "name": "John Doe",
-        "email": "john@exa3mple.com",
-        "phone": {
-            "countryCode": "+91",
-            "number": "5080092127"
-        },
-        "currentCTC": 100000,
-        "expectedCTC": 120000,
-        "noticePeriod": "20",
-        "permanentLocation": "Bbsr",
-        "currentLocation": "Bbsr",
-        "skills": [
-            "nodejs",
-            "reactjs"
-        ],
-        "experience": 8.9,
-        "applicationStatus": "SCREENING",
-        "source": "",
-        "createdBy": "debasis.das@eximietas.design",
-        "updatedBy": "debasis.das@eximietas.design",
-        "recruiterRemark": null,
-        "updatedAt": "2024-06-27T10:01:13.885Z",
-        "createdAt": "2024-06-27T10:01:13.885Z",
-        "additionalInterviewRounds": [],
-        "dateOfJoining": null
-    }
-}
+                  "success": true,
+                  "message": "Application created successfully",
+                  "data": {
+                    "resumeFileKey": {
+                      "key": "key",
+                      "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    },
+                    "applicationID": 114,
+                    "requisitionID": 245,
+                    "interviewRounds": ["L1 Technical"],
+                    "candidateID": 703,
+                    "name": "John Doe",
+                    "email": "john@exa3mple.com",
+                    "phone": {
+                      "countryCode": "+91",
+                      "number": "5080092127"
+                    },
+                    "currentCTC": 100000,
+                    "expectedCTC": 120000,
+                    "noticePeriod": "20",
+                    "permanentLocation": "Bbsr",
+                    "currentLocation": "Bbsr",
+                    "skills": ["nodejs", "reactjs"],
+                    "experience": 8.9,
+                    "applicationStatus": "SCREENING",
+                    "source": "",
+                    "createdBy": "debasis.das@eximietas.design",
+                    "updatedBy": "debasis.das@eximietas.design",
+                    "recruiterRemark": null,
+                    "updatedAt": "2024-06-27T10:01:13.885Z",
+                    "createdAt": "2024-06-27T10:01:13.885Z",
+                    "additionalInterviewRounds": [],
+                    "dateOfJoining": null
+                  }
+                }
               }
             }
           },
@@ -4455,7 +4561,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       },
@@ -4466,13 +4572,13 @@
         "summary": "update application status",
         "description": "this route can only be accessed by the hiring manager and hr recruiter and hiring manager can change the status from screen to SCREEN_SELECT or SCREEN_REJECT and hr recruiter can change the status from OFFERED to JOINED or DID_NOT_JOIN, and can also change the status to ASCONDED,OFFER_DECLINED. HEAD_HR can change the status form OFFER_DISCUSSION to OFFERED",
         "requestBody": {
-            "description":"dateOfJoining is required only in case of JOINED or OFFERED",
+          "description": "dateOfJoining is required only in case of JOINED or OFFERED",
           "content": {
             "application/json": {
               "example": {
                 "applicationID": 2,
                 "status": "SCREEN_SELECT",
-                "dateOfJoining":"2024-05-20"
+                "dateOfJoining": "2024-05-20"
               }
             }
           },
@@ -4495,13 +4601,11 @@
             "content": {
               "application/json": {
                 "example": {
-    "success": false,
-    "message": "Invalid Input or missing required fields",
-    "data": [
-        "\"dateOfJoining\" is required"
-    ],
-    "code": "CR-POST-1-1"
-}
+                  "success": false,
+                  "message": "Invalid Input or missing required fields",
+                  "data": ["\"dateOfJoining\" is required"],
+                  "code": "CR-POST-1-1"
+                }
               }
             }
           },
@@ -4530,7 +4634,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -4561,33 +4665,31 @@
             "content": {
               "application/json": {
                 "example": {
-    "success": true,
-    "message": "Application fetched successfully",
-    "data": {
-        "applicationId": 111,
-        "requisitionID": 246,
-        "interviewRounds": [
-            "HR"
-        ],
-        "candidateID": 757,
-        "name": "Ayusman parida",
-        "email": "ay@abc.com",
-        "phone": {
-            "countryCode": "+91",
-            "number": "1111111111"
-        },
-        "resumeFileKey": {
-            "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-            "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        },
-        "applicationStatus": "JOINED",
-        "source": "HR-Recruiter has added",
-        "recruiterRemark": null,
-        "dateOfJoining": "2023-02-01",
-        "createdBy": "debasis.das@eximietas.design",
-        "updatedBy": "debasis.das@eximietas.design"
-    }
-}
+                  "success": true,
+                  "message": "Application fetched successfully",
+                  "data": {
+                    "applicationId": 111,
+                    "requisitionID": 246,
+                    "interviewRounds": ["HR"],
+                    "candidateID": 757,
+                    "name": "Ayusman parida",
+                    "email": "ay@abc.com",
+                    "phone": {
+                      "countryCode": "+91",
+                      "number": "1111111111"
+                    },
+                    "resumeFileKey": {
+                      "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                      "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    },
+                    "applicationStatus": "JOINED",
+                    "source": "HR-Recruiter has added",
+                    "recruiterRemark": null,
+                    "dateOfJoining": "2023-02-01",
+                    "createdBy": "debasis.das@eximietas.design",
+                    "updatedBy": "debasis.das@eximietas.design"
+                  }
+                }
               }
             }
           },
@@ -4628,7 +4730,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -4659,83 +4761,81 @@
             "content": {
               "application/json": {
                 "example": {
-    "success": true,
-    "message": "Interviews fetched successfully",
-    "data": [
-        {
-            "dataValues": {
-                "feedbackID": 66,
-                "interviewID": 66,
-                "applicationID": 111,
-                "roundName": "HR",
-                "roundNumber": 1,
-                "feedback": "{\"questionAsked\":\"what your name round 1L1\",\"answers\":\"debasis\",\"skillScore\":{\"node\":3,\"java\":3}}",
-                "overallRemarks": "good",
-                "feedbackStatus": "APPROVED",
-                "createdBy": "debasis.das@eximietas.design",
-                "updatedBy": "debasis.das@eximietas.design",
-                "createdAt": "2024-06-26T09:46:53.439Z",
-                "updatedAt": "2024-06-26T09:49:39.408Z"
-            },
-            "_previousDataValues": {
-                "feedbackID": 66,
-                "interviewID": 66,
-                "applicationID": 111,
-                "roundName": "HR",
-                "roundNumber": 1,
-                "feedback": "{\"questionAsked\":\"what your name round 1L1\",\"answers\":\"debasis\",\"skillScore\":{\"node\":3,\"java\":3}}",
-                "overallRemarks": "good",
-                "feedbackStatus": "APPROVED",
-                "createdBy": "debasis.das@eximietas.design",
-                "updatedBy": "debasis.das@eximietas.design",
-                "createdAt": "2024-06-26T09:46:53.439Z",
-                "updatedAt": "2024-06-26T09:49:39.408Z"
-            },
-            "uniqno": 1,
-            "_changed": {},
-            "_options": {
-                "isNewRecord": false,
-                "_schema": null,
-                "_schemaDelimiter": "",
-                "raw": true,
-                "attributes": [
-                    "feedbackID",
-                    "interviewID",
-                    "applicationID",
-                    "roundName",
-                    "roundNumber",
-                    "feedback",
-                    "overallRemarks",
-                    "feedbackStatus",
-                    "createdBy",
-                    "updatedBy",
-                    "createdAt",
-                    "updatedAt"
-                ]
-            },
-            "isNewRecord": false,
-            "feedbackUpdatedBy": "debasis.das@eximietas.design",
-            "requisitionID": 246,
-            "interviewID": 66,
-            "applicationID": 111,
-            "roundName": "HR",
-            "roundNumber": 1,
-            "interviewStartTime": "15:00:00",
-            "interviewEndTime": "16:00:00",
-            "date": "2024-05-01T00:00:00.000Z",
-            "interviewLink": "",
-            "isVirtualInterview": true,
-            "eventID": "",
-            "interviewers": [
-                "debasis.das@eximietas.design"
-            ],
-            "createdBy": "debasis.das@eximietas.design",
-            "updatedBy": "debasis.das@eximietas.design",
-            "createdAt": "2024-06-26T09:46:53.254Z",
-            "feedbackStatus": "APPROVED"
-        }
-    ]
-}
+                  "success": true,
+                  "message": "Interviews fetched successfully",
+                  "data": [
+                    {
+                      "dataValues": {
+                        "feedbackID": 66,
+                        "interviewID": 66,
+                        "applicationID": 111,
+                        "roundName": "HR",
+                        "roundNumber": 1,
+                        "feedback": "{\"questionAsked\":\"what your name round 1L1\",\"answers\":\"debasis\",\"skillScore\":{\"node\":3,\"java\":3}}",
+                        "overallRemarks": "good",
+                        "feedbackStatus": "APPROVED",
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-06-26T09:46:53.439Z",
+                        "updatedAt": "2024-06-26T09:49:39.408Z"
+                      },
+                      "_previousDataValues": {
+                        "feedbackID": 66,
+                        "interviewID": 66,
+                        "applicationID": 111,
+                        "roundName": "HR",
+                        "roundNumber": 1,
+                        "feedback": "{\"questionAsked\":\"what your name round 1L1\",\"answers\":\"debasis\",\"skillScore\":{\"node\":3,\"java\":3}}",
+                        "overallRemarks": "good",
+                        "feedbackStatus": "APPROVED",
+                        "createdBy": "debasis.das@eximietas.design",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-06-26T09:46:53.439Z",
+                        "updatedAt": "2024-06-26T09:49:39.408Z"
+                      },
+                      "uniqno": 1,
+                      "_changed": {},
+                      "_options": {
+                        "isNewRecord": false,
+                        "_schema": null,
+                        "_schemaDelimiter": "",
+                        "raw": true,
+                        "attributes": [
+                          "feedbackID",
+                          "interviewID",
+                          "applicationID",
+                          "roundName",
+                          "roundNumber",
+                          "feedback",
+                          "overallRemarks",
+                          "feedbackStatus",
+                          "createdBy",
+                          "updatedBy",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      "isNewRecord": false,
+                      "feedbackUpdatedBy": "debasis.das@eximietas.design",
+                      "requisitionID": 246,
+                      "interviewID": 66,
+                      "applicationID": 111,
+                      "roundName": "HR",
+                      "roundNumber": 1,
+                      "interviewStartTime": "15:00:00",
+                      "interviewEndTime": "16:00:00",
+                      "date": "2024-05-01T00:00:00.000Z",
+                      "interviewLink": "",
+                      "isVirtualInterview": true,
+                      "eventID": "",
+                      "interviewers": ["debasis.das@eximietas.design"],
+                      "createdBy": "debasis.das@eximietas.design",
+                      "updatedBy": "debasis.das@eximietas.design",
+                      "createdAt": "2024-06-26T09:46:53.254Z",
+                      "feedbackStatus": "APPROVED"
+                    }
+                  ]
+                }
               }
             }
           },
@@ -4765,7 +4865,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -4783,84 +4883,85 @@
             "content": {
               "application/json": {
                 "example": {
-    "success": true,
-    "message": "All interviews fetched successfully for the panelist",
-    "data": {
-        "data": [
-            {
-                "dataValues": {
-                    "interviewID": 66,
-                    "requisitionID": 246,
-                    "applicationID": 111,
-                    "roundName": "HR",
-                    "roundNumber": 1,
-                    "interviewStartTime": "15:00:00",
-                    "interviewEndTime": "16:00:00",
-                    "date": "2024-05-01T00:00:00.000Z",
-                    "interviewLink": "",
-                    "interviewers": [
-                        "debasis.das@eximietas.design"
+                  "success": true,
+                  "message": "All interviews fetched successfully for the panelist",
+                  "data": {
+                    "data": [
+                      {
+                        "dataValues": {
+                          "interviewID": 66,
+                          "requisitionID": 246,
+                          "applicationID": 111,
+                          "roundName": "HR",
+                          "roundNumber": 1,
+                          "interviewStartTime": "15:00:00",
+                          "interviewEndTime": "16:00:00",
+                          "date": "2024-05-01T00:00:00.000Z",
+                          "interviewLink": "",
+                          "interviewers": ["debasis.das@eximietas.design"],
+                          "createdBy": "debasis.das@eximietas.design",
+                          "updatedBy": "debasis.das@eximietas.design",
+                          "googleMeetEventId": "",
+                          "isVirtualInterview": true,
+                          "createdAt": "2024-06-26T09:46:53.254Z",
+                          "updatedAt": "2024-06-26T09:46:53.523Z"
+                        },
+                        "_previousDataValues": {
+                          "interviewID": 66,
+                          "requisitionID": 246,
+                          "applicationID": 111,
+                          "roundName": "HR",
+                          "roundNumber": 1,
+                          "interviewStartTime": "15:00:00",
+                          "interviewEndTime": "16:00:00",
+                          "date": "2024-05-01T00:00:00.000Z",
+                          "interviewLink": "",
+                          "interviewers": ["debasis.das@eximietas.design"],
+                          "createdBy": "debasis.das@eximietas.design",
+                          "updatedBy": "debasis.das@eximietas.design",
+                          "googleMeetEventId": "",
+                          "isVirtualInterview": true,
+                          "createdAt": "2024-06-26T09:46:53.254Z",
+                          "updatedAt": "2024-06-26T09:46:53.523Z"
+                        },
+                        "uniqno": 1,
+                        "_changed": {},
+                        "_options": {
+                          "isNewRecord": false,
+                          "_schema": null,
+                          "_schemaDelimiter": "",
+                          "raw": true,
+                          "attributes": [
+                            "interviewID",
+                            "requisitionID",
+                            "applicationID",
+                            "roundName",
+                            "roundNumber",
+                            "interviewStartTime",
+                            "interviewEndTime",
+                            "date",
+                            "interviewLink",
+                            "interviewers",
+                            "createdBy",
+                            "updatedBy",
+                            "googleMeetEventId",
+                            "isVirtualInterview",
+                            "createdAt",
+                            "updatedAt"
+                          ]
+                        },
+                        "isNewRecord": false,
+                        "name": "Ayusman parida",
+                        "feedbackStatus": "APPROVED",
+                        "feedbackUpdatedBy": "debasis.das@eximietas.design",
+                        "resumeFileKey": {
+                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
+                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        }
+                      }
                     ],
-                    "createdBy": "debasis.das@eximietas.design",
-                    "updatedBy": "debasis.das@eximietas.design",
-                    "googleMeetEventId": "",
-                    "isVirtualInterview": true,
-                    "createdAt": "2024-06-26T09:46:53.254Z",
-                    "updatedAt": "2024-06-26T09:46:53.523Z"
-                },
-                "_previousDataValues": {
-                    "interviewID": 66,
-                    "requisitionID": 246,
-                    "applicationID": 111,
-                    "roundName": "HR",
-                    "roundNumber": 1,
-                    "interviewStartTime": "15:00:00",
-                    "interviewEndTime": "16:00:00",
-                    "date": "2024-05-01T00:00:00.000Z",
-                    "interviewLink": "",
-                    "interviewers": [
-                        "debasis.das@eximietas.design"
-                    ],
-                    "createdBy": "debasis.das@eximietas.design",
-                    "updatedBy": "debasis.das@eximietas.design",
-                    "googleMeetEventId": "",
-                    "isVirtualInterview": true,
-                    "createdAt": "2024-06-26T09:46:53.254Z",
-                    "updatedAt": "2024-06-26T09:46:53.523Z"
-                },
-                "uniqno": 1,
-                "_changed": {},
-                "_options": {
-                    "isNewRecord": false,
-                    "_schema": null,
-                    "_schemaDelimiter": "",
-                    "raw": true,
-                    "attributes": [
-                        "interviewID",
-                        "requisitionID",
-                        "applicationID",
-                        "roundName",
-                        "roundNumber",
-                        "interviewStartTime",
-                        "interviewEndTime",
-                        "date",
-                        "interviewLink",
-                        "interviewers",
-                        "createdBy",
-                        "updatedBy",
-                        "googleMeetEventId",
-                        "isVirtualInterview",
-                        "createdAt",
-                        "updatedAt"
-                    ]
-                },
-                "isNewRecord": false,
-                "name": "Ayusman parida",
-                "feedbackStatus": "APPROVED",
-                "feedbackUpdatedBy": "debasis.das@eximietas.design",
-                "resumeFileKey": {
-                    "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-                    "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    "numberOfInterviews": 1
+                  }
                 }
             }
         ],
@@ -4896,7 +4997,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -4997,7 +5098,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -5104,7 +5205,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -5185,7 +5286,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -5282,7 +5383,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -5375,7 +5476,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -5447,7 +5548,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -5493,7 +5594,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -5623,7 +5724,7 @@
         },
         "security": [
           {
-            "authorization": []
+            "BearerAuth": []
           }
         ]
       }
@@ -6440,10 +6541,7 @@
             "items": {
               "type": "string"
             },
-            "example": [
-              "Java",
-              "Python"
-            ]
+            "example": ["Java", "Python"]
           },
           "businessUnit": {
             "type": "string",
@@ -6458,19 +6556,14 @@
             "items": {
               "type": "string"
             },
-            "example": [
-              "jane.smith@example.com"
-            ]
+            "example": ["jane.smith@example.com"]
           },
           "interviewRounds": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "example": [
-              "Technical Round",
-              "Managerial Round"
-            ]
+            "example": ["Technical Round", "Managerial Round"]
           },
           "maxExperience": {
             "type": "integer",
@@ -6489,10 +6582,7 @@
             "items": {
               "type": "string"
             },
-            "example": [
-              "San Francisco",
-              "New York"
-            ]
+            "example": ["San Francisco", "New York"]
           },
           "requisitionStory": {
             "type": "string",
@@ -6779,10 +6869,10 @@
               "type": "string"
             }
           },
-          "source":{
+          "source": {
             "type": "string"
           },
-          "recruiterRemark":{
+          "recruiterRemark": {
             "type": "string"
           }
         }
@@ -6897,6 +6987,9 @@
           }
         }
       },
+      "master_sources_body": {
+        "type": "string"
+      },
       "requisitionID_cancel_body": {
         "type": "object",
         "properties": {
@@ -6907,11 +7000,10 @@
       }
     },
     "securitySchemes": {
-      "authorization": {
-        "type": "apiKey",
-        "description": "authentication token is accepted here",
-        "name": "authorization",
-        "in": "header"
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }
