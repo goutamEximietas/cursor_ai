@@ -34,17 +34,25 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     email: string,
     phone: string,
   ): Promise<ICandidates | undefined> {
+    console.log({ email });
     const candidateDetails = await Candidates.findOne({
       where: {
         [Op.or]: [
           {
             email: email.trim(),
           },
+          //TODO: remove the below object when the db has been changed for phone number
           {
             phone: JSON.stringify({
               countryCode: '+91',
               number: phone.trim(),
             }),
+          },
+          {
+            phone: {
+              countryCode: '+91',
+              number: phone.trim(),
+            },
           },
         ],
       },

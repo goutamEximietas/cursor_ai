@@ -163,7 +163,6 @@ function candidate() {
               candidateData,
               transaction,
             );
-
           if (!candidateResponse) {
             throw Error('Error while creating Candidate profile');
           }

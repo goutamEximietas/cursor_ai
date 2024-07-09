@@ -3,7 +3,7 @@ import UserRepository from '../database/repositories/UserRepository';
 import { ICandidates } from '../database/models/Candidates.models';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
 import { roles } from '../utils/constants.utils';
-import { Op } from 'sequelize';
+import { Op, Sequelize } from 'sequelize';
 // const dbDetails = require("../../models/index.js")
 // const sequelize=dbDetails.sequelize;
 // import { InteviewRepository } from '../database/repositories/InterviewRepository';
@@ -64,7 +64,16 @@ class CandidateService {
           message: 'You are not authorized to create an applicant profile',
         };
       }
-
+      const isExistingData = await this.repository.readByEmailPhone(
+        email as string,
+        phone?.number as string,
+      );
+      if (isExistingData) {
+        throw {
+          statusCode: 409,
+          message: 'Candidate with the same email or phone exists',
+        };
+      }
       return await this.repository.create(newCandidate);
     } catch (error: any) {
       if (error?.name === 'SequelizeUniqueConstraintError') {
@@ -129,6 +138,16 @@ class CandidateService {
           message: 'You are not authorized to create an applicant profile',
         };
       }
+      const isExistingData = await this.repository.readByEmailPhone(
+        email as string,
+        phone?.number as string,
+      );
+      if (isExistingData) {
+        throw {
+          statusCode: 409,
+          message: 'Candidate with the same email or phone exists',
+        };
+      }
 
       return await this.repository.createWithTransaction(
         newCandidate,
@@ -182,7 +201,6 @@ class CandidateService {
       if (!candidateArray || candidateArray.length === 0) {
         return { data: [], totalNumberOfCandidates: 0 };
       }
-      // console.log(filters)
 
       // Apply filtering
       const filteredCandidates = candidateArray.filter((candidate) => {
@@ -290,7 +308,6 @@ class CandidateService {
     //to add requisitionID in candidate and update status
     try {
       const candidateDetails = await this.repository.readById(candidateID);
-      // console.log(candidateDetails)
       if (!candidateDetails) throw 'Candidate with this ID does not exist';
       const updatedCandidateDetails =
         await this.repository.updateStatusAndRequisitionsInCandidate(
@@ -309,7 +326,6 @@ class CandidateService {
   ) {
     try {
       const candidateDetails = await this.repository.readById(candidateID);
-      // console.log(candidateDetails)
       if (!candidateDetails) throw 'Candidate with this ID does not exist';
       const updatedCandidateDetails =
         await this.repository.updateRequisitionStatusOfCandidateAsPending(
@@ -335,7 +351,6 @@ class CandidateService {
         email,
         transaction,
       );
-    // console.log({updatedRowCount,updatedRows})
     if (updatedRowCount !== 0) {
       return updatedRows[0] ? true : false;
     } else return false;
@@ -351,7 +366,6 @@ class CandidateService {
         status,
         email,
       );
-    // console.log({updatedRowCount,updatedRows})
     if (updatedRowCount !== 0) {
       return updatedRows[0] ? true : false;
     } else return false;
@@ -378,9 +392,9 @@ class CandidateService {
             { candidateID: parseInt(searchQuery, 10) || null },
             { name: { [Op.iLike]: `%${searchQuery}%` } },
             { email: { [Op.iLike]: `%${searchQuery}%` } },
-            // { '$phone.number$': { [Op.iLike]: `%${searchQuery}%` } },
-            // { currentLocation: { [Op.iLike]: `%${searchQuery}%` } },
-            // { permanentLocation: { [Op.iLike]: `%${searchQuery}%` } },
+            Sequelize.where(Sequelize.literal(`phone->>'number'`), {
+              [Op.iLike]: `%${searchQuery}%`,
+            }),
           ],
         };
 

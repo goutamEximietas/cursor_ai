@@ -38,7 +38,6 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         get() {
           const thisReference: any = this;
           const value = thisReference.getDataValue('phone') as any;
-          // console.log({value:typeof value})
           return typeof value !== 'undefined'
             ? typeof value === 'string'
               ? JSON.parse(value)
