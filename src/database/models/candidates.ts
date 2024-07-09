@@ -38,13 +38,12 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         get() {
           const thisReference: any = this;
           const value = thisReference.getDataValue('phone') as any;
+          // console.log({value:typeof value})
           return typeof value !== 'undefined'
-            ? JSON.parse(value)
+            ? typeof value === 'string'
+              ? JSON.parse(value)
+              : value
             : { default: 'Undefined' };
-        },
-        set(value: any) {
-          const thisReference: any = this;
-          thisReference.setDataValue('phone', JSON.stringify(value));
         },
       },
       permanentLocation: {
@@ -82,15 +81,12 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
           const thisReference: any = this;
           const value = thisReference.getDataValue('resumeFileKey') as any;
           return typeof value !== 'undefined'
-            ? JSON.parse(value)
+            ? typeof value === 'string'
+              ? JSON.parse(value)
+              : value
             : { default: 'Undefined' };
         },
-        set: function (value: any) {
-          const thisReference: any = this;
-          thisReference.setDataValue('resumeFileKey', JSON.stringify(value));
-        },
       },
-
       isCandidateValid: {
         type: DataTypes.BOOLEAN,
         defaultValue: true,
@@ -136,18 +132,5 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       timestamps: true,
     },
   );
-  // Candidates.belongsTo(User, {
-  //   foreignKey: 'createdBy',
-  //   targetKey: 'email',
-  //   onDelete: 'CASCADE',
-  // });
-  // User.hasMany(Candidates, { foreignKey: 'createdBy' });
-
-  // Candidates.belongsTo(User, {
-  //   foreignKey: 'updatedBy',
-  //   targetKey: 'email',
-  //   onDelete: 'CASCADE',
-  // });
-  // User.hasMany(Candidates, { foreignKey: 'updatedBy' });
   return Candidates;
 };

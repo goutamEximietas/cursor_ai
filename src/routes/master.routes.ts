@@ -28,7 +28,7 @@ function masterRoutes() {
 
   router.get(
     '/skills',
-    auth,
+
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const { searchQuery } = req?.query ?? { searchQuery: '' };
@@ -63,7 +63,7 @@ function masterRoutes() {
 
   router.post(
     '/skills',
-    auth,
+
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const { error, value } = skillSchema.validate(req?.body); //joi validations for userInput
@@ -267,7 +267,7 @@ function masterRoutes() {
 
   router.get(
     '/buDetails',
-    auth,
+
     async (req: Request, res: Response, next: NextFunction) => {
       //to get the name,email and businessunits of BU_OWNER
       try {
@@ -285,7 +285,7 @@ function masterRoutes() {
 
   router.get(
     '/clientDetails',
-    auth,
+
     async (req: Request, res: Response, next: NextFunction) => {
       //to get all the clients and projects
       try {
@@ -312,7 +312,7 @@ function masterRoutes() {
 
   router.get(
     '/tags',
-    auth,
+
     async (req: Request, res: Response, next: NextFunction) => {
       //to get all the tags
       try {
@@ -334,7 +334,7 @@ function masterRoutes() {
 
   router.get(
     '/sources',
-    auth,
+
     async (req: Request, res: Response, next: NextFunction) => {
       //to get all the sources
       try {
@@ -355,7 +355,7 @@ function masterRoutes() {
   );
   router.post(
     '/source',
-    auth,
+
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const { error, value } = sourceSchema.validate(req?.body); //joi validations for userInput

@@ -50,14 +50,16 @@ passport.use(
           refresh_token: refreshToken,
         });
         const userDetails = await userService.readUser(profile.email);
-        const updatedUserDetails = {
-          ...userDetails,
-          googleAccessToken: accessToken,
-          googleRefreshToken: refreshToken,
-        };
-        const updatedUserResponse = await userService.updateGoogleTokenOfUser(
-          updatedUserDetails as any,
-        );
+        if (userDetails) {
+          const updatedUserDetails = {
+            ...userDetails,
+            googleAccessToken: accessToken,
+            googleRefreshToken: refreshToken,
+          };
+          const updatedUserResponse = await userService.updateGoogleTokenOfUser(
+            updatedUserDetails as any,
+          );
+        }
         // oauth2Client.on('tokens', (tokens) => {
         //   if (tokens.refresh_token) {
         //     console.log(tokens.refresh_token);

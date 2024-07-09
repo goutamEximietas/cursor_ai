@@ -273,10 +273,8 @@ class CandidateService {
       const candidateDetails =
         await this.repository.getCandidatesAndApplications(candidateID);
       if (candidateDetails) {
-        candidateDetails.phone = JSON.parse(candidateDetails?.phone as any);
-        candidateDetails.resumeFileKey = JSON.parse(
-          candidateDetails?.resumeFileKey as any,
-        );
+        candidateDetails.phone = candidateDetails?.phone as any;
+        candidateDetails.resumeFileKey = candidateDetails?.resumeFileKey as any;
         return candidateDetails;
       }
     } catch (error: any) {
