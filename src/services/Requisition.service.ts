@@ -137,6 +137,10 @@ class RequisitionService {
     return this.repository.closedStatus(requisitionID, status);
   }
 
+  public async getBuNamesByEmail(email: string): Promise<IBusinessUnit[]> {
+    return this.repository.getBusinessUnits(email);
+  }
+
   // public async getRequisitionsByRole(role: string, email: string, page: number, pageSize: number, filter: Record<string, any> = {}, searchQuery: string,attributes:string[]): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
   //   // return this.repository.readByRole(role, email, page, pageSize);
   //   try {

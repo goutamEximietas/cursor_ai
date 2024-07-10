@@ -376,8 +376,18 @@ function application() {
             if (!requisitionDetails) {
                 return res.error("Unable to fetch the requisition details", null, 'AP-RO-30', 500);
             }
+            const businessUnitOfRequisition = requisitionDetails?.businessUnit ?? '';
+            const businessUnitsOfRequestedUser = await requisitionService.getBuNamesByEmail(email);
+            const businessUnitsOfUser = businessUnitsOfRequestedUser.map((buObject) => {
+                return buObject?.businessUnit ?? '';
+            })
+            console.log({ businessUnitsOfRequestedUser, businessUnitsOfUser });
             // && (requisitionDetails?.hrRecruiters ?? []).includes(email)
-            if ((role === roles?.HIRING_MANAGER) || (role === roles?.HR_RECRUITER) || role === roles.HEAD_HR || role === roles.FINANCE) {
+            //Add Case Bu Owner changes check if role is bu owner and the requisition hiring manager is assigned to the email
+            if ((role === roles?.HIRING_MANAGER) || (role === roles?.HR_RECRUITER)
+                || role === roles.HEAD_HR
+                || role === roles.FINANCE
+                || (role === roles?.BU_OWNER && businessUnitsOfUser.includes(businessUnitOfRequisition))) {
                 const interviews = await interviewService.readApplicationById(applicationId);
                 if (!interviews) {
                     return res.error("Unable to read interview", null, 'AP-RO-31', 500);
