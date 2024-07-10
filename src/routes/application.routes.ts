@@ -381,7 +381,6 @@ function application() {
             const businessUnitsOfUser = businessUnitsOfRequestedUser.map((buObject) => {
                 return buObject?.businessUnit ?? '';
             })
-            console.log({ businessUnitsOfRequestedUser, businessUnitsOfUser });
             // && (requisitionDetails?.hrRecruiters ?? []).includes(email)
             //Add Case Bu Owner changes check if role is bu owner and the requisition hiring manager is assigned to the email
             if ((role === roles?.HIRING_MANAGER) || (role === roles?.HR_RECRUITER)
