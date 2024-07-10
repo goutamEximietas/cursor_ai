@@ -763,7 +763,6 @@ function interview() {
                 meetId = newEvent?.id;
               } catch (error) {
                 await transaction.rollback();
-                console.error(error);
                 return res.error(
                   'Error while rescheduling Google Meet event',
                   null,

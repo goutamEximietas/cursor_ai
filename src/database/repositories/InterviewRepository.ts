@@ -56,23 +56,10 @@ export class InteviewRepository
   }
   async readByPanelistEmail(
     panelistEmail: string,
-    where:any
   ): Promise<InterviewAttributes[]> {
     const interviews = Interview.findAll({
       where: {
         interviewers: { [Op.contains]: [panelistEmail] },
-        ...where
-      },
-      order: [['createdAt', 'DESC']],
-    });
-    return interviews as any;
-  }
-  async readByPanelistEmail(
-    panelistEmail: string,
-  ): Promise<InterviewAttributes[]> {
-    const interviews = Interview.findAll({
-      where: {
-        interviewers: { [Op.contains]: [panelistEmail] }, 
       },
       order: [['createdAt', 'DESC']],
     });
@@ -127,14 +114,6 @@ export class InteviewRepository
 
     return affectedRows;
   }
-
-async deleteByIdWithoutTransaction(InterviewID: any):Promise<any> {
-  const affectedRows =await Interview.destroy({
-    where: { interviewID: InterviewID },
-  });
-  
-  return affectedRows
-}
 
   async findByApplicationID(
     applicationID: string,

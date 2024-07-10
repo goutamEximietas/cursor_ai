@@ -128,15 +128,6 @@ class ApplicationService {
     }
     return false;
   }
-
-  public async updateDateOfJoiningInApplicationAndCandidate(applicationID:number,candidateID:number,dateOfJoining:DateOnlyDataType,email:string){
-    const applicationResponse = await this.repository.addDateOfJoiningInApplication(applicationID,dateOfJoining,email);
-    const candidateResponse = await this.candidateRepository.addDateOfJoiningInCandidate(candidateID,dateOfJoining,email);
-    if(applicationResponse&&candidateResponse){
-      return true
-    }
-      return false
-  }
 }
 
 export default ApplicationService;
