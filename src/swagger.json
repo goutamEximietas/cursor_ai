@@ -6646,6 +6646,7 @@
         }
       }
     },
+
     "securitySchemes": {
       "BearerAuth": {
         "type": "http",
