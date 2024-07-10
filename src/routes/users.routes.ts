@@ -7,7 +7,12 @@ import { IUser } from 'utils/interfaces';
 import { envConfiguration } from '../configs/env.config';
 import { UserAttributes } from '../database/models/User.models';
 import UserService from '../services/User.service';
-import { DOMAIN_NAME, envMapper } from '../utils/constants.utils';
+import {
+  callbackURL,
+  DOMAIN_NAME,
+  envMapper,
+  successRedirectURLForCallback,
+} from '../utils/constants.utils';
 import { getTokenFromHeader } from '../utils/functions.utils';
 import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils';
 import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
@@ -22,8 +27,8 @@ const clientSecret = envConfiguration.CLIENT_SECRET;
 export const oauth2Client = new Auth.OAuth2Client(
   clientId,
   clientSecret,
-  // callbackURL[process?.env?.NODE_ENV ?? ''],
-  'http://localhost:5000/auth/google/callback',
+  callbackURL[process?.env?.NODE_ENV ?? ''],
+  // 'http://localhost:5000/auth/google/callback',
 );
 
 passport.use(
@@ -32,8 +37,8 @@ passport.use(
       clientID: clientId,
       clientSecret: clientSecret,
       session: false,
-      callbackURL: 'http://localhost:5000/auth/google/callback',
-      // callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
+      // callbackURL: 'http://localhost:5000/auth/google/callback',
+      callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
       scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
       access_type: 'offline',
       prompt: 'consent',
@@ -101,9 +106,9 @@ function user() {
     '/auth/google/callback',
     passport.authenticate('google', {
       prompt: 'select_account',
-      successRedirect: `http://localhost:5000/user/authentication`,
-      // successRedirect:
-      // successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
+      // successRedirect: `http://localhost:5000/user/authentication`,
+      successRedirect:
+        successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
     }),
   );
