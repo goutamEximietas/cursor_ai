@@ -3,6 +3,7 @@ import { Model, Sequelize, DataTypes } from 'sequelize';
 
 export interface SkillsAttributes {
   skill: string;
+  aliases?: string[];
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -15,6 +16,7 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
   Skills.init(
     {
       skill: { type: DataTypes.STRING, primaryKey: true },
+      aliases: { type: DataTypes.ARRAY(DataTypes.STRING), allowNull: true },
     },
     {
       sequelize,

@@ -78,9 +78,9 @@ function masterRoutes() {
           );
         }
         // console.log(value)
-        const { skills } = value ?? { skills: [] };
-        const response = await skillService.bulkCreate(skills);
-        return res.success('Skills added successfully', response);
+        const { skill, aliases } = value ?? { skills: '', aliases: [] };
+        const response = await skillService.create(skill, aliases);
+        return res.success('Skill added successfully', response);
       } catch (error) {
         next(error);
       }
