@@ -1741,6 +1741,28 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "the order in which you want to sort (ASC/DESC)",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderKey",
+            "in": "query",
+            "description": "Key for which you want to sort (eg: requisitionID)",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3364,6 +3386,28 @@
             "name": "currentApplicationStatus",
             "in": "query",
             "description": "current application status of a candidate",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "the order in which you want to sort (ASC/DESC)",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderKey",
+            "in": "query",
+            "description": "Key for which you want to sort (eg: candidateID)",
             "required": false,
             "style": "form",
             "explode": true,

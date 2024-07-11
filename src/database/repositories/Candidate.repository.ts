@@ -2,8 +2,11 @@ import { DateOnlyDataType, Op, Sequelize } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import { candidateStatus } from '../../utils/constants.utils'; // const Candidates = require("../models/candidates")
-import { getResourceProjectionAttributes } from '../../utils/functions.utils';
-import { safeFetchAllowedAttributesForCandidate } from '../../utils/allowedAttributes.utils';
+import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
+import {
+  candidateAttributes,
+  safeFetchAllowedAttributesForCandidate,
+} from '../../utils/allowedAttributes.utils';
 const {
   Candidate: Candidates,
   Application,
@@ -268,32 +271,38 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     offset: number = 0,
     where: any,
     attributes: Array<string> | null,
+    order: string,
+    orderKey: string,
+    role: string,
   ) {
-    // console.log({limit,offset})
+    // console.log({orderKey,order})
     return Candidates.findAll({
       limit: limit,
       offset: offset,
       where: {
         ...where,
       },
-      attributes: getResourceProjectionAttributes(
+      attributes: getResourceProjectionAttributesAccordingToRole(
+        candidateAttributes,
         attributes,
-        safeFetchAllowedAttributesForCandidate,
+        role,
       ),
-      order: [['candidateID', 'ASC']],
+      order: [[orderKey, order]],
     });
   }
   async findAllCandidatesWithoutPagination(
     where: any,
     attributes: Array<string> | null,
+    role: string,
   ) {
     return Candidates.findAll({
       where: {
         ...where,
       },
-      attributes: getResourceProjectionAttributes(
+      attributes: getResourceProjectionAttributesAccordingToRole(
+        candidateAttributes,
         attributes,
-        safeFetchAllowedAttributesForCandidate,
+        role,
       ),
     });
   }

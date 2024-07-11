@@ -26,6 +26,8 @@ function requisitions() {
       client,
       project,
       tags,
+      order = 'DESC',
+      orderKey = 'requisitionID',
     }: {
       page?: number;
       pageSize?: number;
@@ -44,6 +46,8 @@ function requisitions() {
       client?: string;
       project?: string;
       tags?: string[];
+      order?: string;
+      orderKey?: string;
     } = req?.query ?? {
       page: null,
       pageSize: null,
@@ -62,6 +66,8 @@ function requisitions() {
       client: null,
       project: null,
       tags: null,
+      order: null,
+      orderKey: null,
     };
 
     const { f = null }: { f?: string[] | null } = req.query;
@@ -148,6 +154,8 @@ function requisitions() {
           filter,
           searchQuery!,
           f as any,
+          order,
+          orderKey,
         );
       const totalNumberOfRequisitions = await service.getNumberOfRequisitions(
         email,

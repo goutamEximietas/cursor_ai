@@ -4,7 +4,7 @@ const { Tag } = require('../modelDefinitions');
 class TagRepository implements Repository<ITags, string> {
   async read(): Promise<ITags[] | undefined> {
     // throw new Error('Method not implemented.');
-    return await Tag.findAll();
+    return await Tag.findAll({ order: [['tag', 'ASC']] });
   }
   readById(id: string): Promise<ITags | undefined> {
     throw new Error('Method not implemented.');
@@ -29,6 +29,7 @@ class TagRepository implements Repository<ITags, string> {
       where: {
         ...where,
       },
+      order: [['tag', 'ASC']],
     });
   }
 }

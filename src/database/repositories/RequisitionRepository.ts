@@ -153,7 +153,10 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     where: any,
     attributes: Array<string> | null,
     userRole: string,
+    order: string,
+    orderKey: string,
   ) {
+    // console.log({order,orderKey})
     return Requisition.findAll({
       limit: pageSize,
       offset: offset,
@@ -165,7 +168,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         attributes,
         userRole,
       ),
-      order: [['requisitionID', 'DESC']],
+      order: [[orderKey, order]],
     });
   }
 

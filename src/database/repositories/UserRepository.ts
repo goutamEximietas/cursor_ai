@@ -108,13 +108,14 @@ class UserRepository implements Repository<UserAttributes, string> {
   > {
     try {
       const businessUnitDetails = await BusinessUnit.findAll({
+        order: [['email', 'ASC']],
         attributes: ['email', 'businessUnit'],
       });
       const buEmails = businessUnitDetails.map((bu: any) => bu.email);
 
       const userDataPromises = buEmails.map(async (email: string) => {
         const user = await User.findOne({
-          where: { email, role: roles.BU_OWNER },
+          where: { email },
           attributes: ['name', 'email'],
         });
         return user ? { name: user.name, email: user.email } : null;

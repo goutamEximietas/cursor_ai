@@ -1,7 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { ILocation } from '../database/models/Location.models';
-import auth from './middleware/auth.middleware';
 const {
   Skills,
   JobDetails,
@@ -46,7 +45,9 @@ function masterRoutes() {
             skills: skillData,
           });
         } else {
-          const skills = (await Skills.findAll()) as any[];
+          const skills = (await Skills.findAll({
+            order: [['skill', 'ASC']],
+          })) as any[];
           const skillData = skills?.map((skillIndex) => skillIndex?.skill);
           res.status(200).json({
             success: true,
@@ -94,6 +95,7 @@ function masterRoutes() {
           where: {
             designation: { [Op.iLike]: `%${searchQuery}%` },
           },
+          order: [['designation', 'ASC']], // Sort by designation in ascending order
         });
         res.status(200).json({
           success: true,
@@ -101,7 +103,9 @@ function masterRoutes() {
           jobDetails: response,
         });
       } else {
-        const jobDetails = await JobDetails.findAll();
+        const jobDetails = await JobDetails.findAll({
+          order: [['designation', 'ASC']], // Sort by designation in ascending order
+        });
         res.status(200).json({
           success: true,
           message: 'Job Details fetched successfully',
@@ -121,6 +125,7 @@ function masterRoutes() {
           where: {
             businessUnit: { [Op.iLike]: `%${searchQuery}%` },
           },
+          order: [['businessUnit', 'ASC']],
         });
         const businessUnitData = response.map(
           (businessUnitIndex: any) => businessUnitIndex.businessUnit,
@@ -132,7 +137,9 @@ function masterRoutes() {
           data: businessUnitData,
         });
       } else {
-        const businessUnits = (await BusinessUnit.findAll()) as IBusinessUnit[];
+        const businessUnits = (await BusinessUnit.findAll({
+          order: [['businessUnit', 'ASC']],
+        })) as IBusinessUnit[];
         const businessUnitData = businessUnits.map(
           (businessUnitIndex) => businessUnitIndex.businessUnit,
         );
@@ -155,6 +162,7 @@ function masterRoutes() {
           where: {
             location: { [Op.iLike]: `%${searchQuery}%` },
           },
+          order: [['location', 'ASC']],
         });
         const locationData = response.map(
           (locationIndex: any) => locationIndex.location,
@@ -166,7 +174,9 @@ function masterRoutes() {
           data: locationData,
         });
       } else {
-        const locations = (await Location.findAll()) as unknown as ILocation[];
+        const locations = (await Location.findAll({
+          order: [['location', 'ASC']],
+        })) as unknown as ILocation[];
         const locationData = locations.map(
           (locationIndex) => locationIndex.location,
         );
@@ -191,6 +201,7 @@ function masterRoutes() {
           role: {
             [Op.in]: roles,
           },
+          order: [['email', 'ASC']],
         },
         attributes: ['name', 'email'],
       });
@@ -229,6 +240,7 @@ function masterRoutes() {
               },
             ],
           },
+          order: [['email', 'ASC']],
           attributes: ['name', 'email'],
         });
         // console.log({response})
@@ -242,6 +254,7 @@ function masterRoutes() {
           where: {
             role: role,
           },
+          order: [['email', 'ASC']],
           attributes: ['name', 'email'],
         });
 
@@ -312,7 +325,6 @@ function masterRoutes() {
 
   router.get(
     '/tags',
-
     async (req: Request, res: Response, next: NextFunction) => {
       //to get all the tags
       try {

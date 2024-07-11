@@ -37,6 +37,7 @@ class SkillRepository implements Repository<SkillsAttributes, string> {
       where: {
         ...where,
       },
+      order: [['skill', 'ASC']],
     });
   }
 }

@@ -13,6 +13,8 @@ function candidates() {
     auth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
         const {
           page,
           pageSize,
@@ -26,6 +28,8 @@ function candidates() {
           searchQuery,
           currentApplicationStatus,
           name,
+          order = 'DESC',
+          orderKey = 'candidateID',
         }: {
           page?: number;
           pageSize?: number;
@@ -39,6 +43,8 @@ function candidates() {
           searchQuery?: string;
           currentApplicationStatus?: string;
           name?: string;
+          order?: string;
+          orderKey?: string;
         } = req?.query ?? {
           page: null,
           pageSize: null,
@@ -52,8 +58,10 @@ function candidates() {
           searchQuery: '',
           name: null,
           currentApplicationStatus: null,
+          order: null,
+          orderKey: null,
         };
-
+        // console.log({order,orderKey,searchQuery})
         const { f = null }: { f?: string[] | null } = req.query;
 
         const filter: Record<string, any> = {};
@@ -107,6 +115,9 @@ function candidates() {
           filter,
           searchQuery!,
           f as any,
+          order!,
+          orderKey!,
+          role,
         );
 
         return res.success('Candidates fetched successfully', data);

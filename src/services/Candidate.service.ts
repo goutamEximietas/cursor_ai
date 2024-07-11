@@ -377,6 +377,9 @@ class CandidateService {
     filters: Record<string, any> = {},
     searchQuery: any,
     attributes: string[],
+    order: string,
+    orderKey: string,
+    role: string,
   ): Promise<any> {
     try {
       let paginatedData: ICandidates[] = [];
@@ -412,12 +415,16 @@ class CandidateService {
           offset,
           where,
           attributes,
+          order,
+          orderKey,
+          role,
         );
       } else {
         paginatedData =
           await this.repository.findAllCandidatesWithoutPagination(
             where,
             attributes,
+            role,
           );
       }
 
@@ -426,7 +433,7 @@ class CandidateService {
 
       return { data: paginatedData, totalNumberOfCandidates };
     } catch (error: any) {
-      throw error;
+      return [];
     }
   }
 }

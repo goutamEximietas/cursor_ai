@@ -8,6 +8,7 @@ class ClientRepository implements Repository<IClients, string> {
     // throw new Error('Method not implemented.');
     return await Client.findAll({
       where: { clientStatus: clientStatus.ACTIVE },
+      order: [['client', 'ASC']],
     });
   }
   readById(id: string): Promise<IClients | undefined> {
@@ -90,6 +91,7 @@ class ClientRepository implements Repository<IClients, string> {
       where: {
         ...where,
       },
+      order: [['client', 'ASC']],
     });
   }
 }
