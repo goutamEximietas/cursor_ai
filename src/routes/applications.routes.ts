@@ -71,10 +71,13 @@ function applications() {
           whereClause.experience[Op.lte] = Number(maxExperience);
         }
       }
-      // let totalNumberOfApplications=0;
-      // if(requisitionID){
-      //   totalNumberOfApplications = await applicationService.readNumberOfApplicationsByRequisitionID(requisitionID);
-      // }
+      let totalNumberOfApplications = 0;
+      if (requisitionID) {
+        totalNumberOfApplications =
+          await applicationService.readNumberOfApplicationsByRequisitionID(
+            requisitionID,
+          );
+      }
       // console.log(totalNumberOfApplications)
       if (!requisitionID) {
         return res.error('Missing requisition id', null, 'Bad Request', 400);
@@ -144,7 +147,7 @@ function applications() {
             }
             return res.success(
               'Applications fetched successfully',
-              allApplications,
+              { data: allApplications, totalNumberOfApplications },
               200,
             );
           }
@@ -219,7 +222,7 @@ function applications() {
             }
             return res.success(
               'Applications fetched successfully',
-              allApplications,
+              { data: allApplications, totalNumberOfApplications },
               200,
             );
           }
@@ -291,7 +294,7 @@ function applications() {
           }
           return res.success(
             'Applications fetched successfully',
-            allApplications,
+            { data: allApplications, totalNumberOfApplications },
             200,
           );
         } else {
