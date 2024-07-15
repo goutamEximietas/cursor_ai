@@ -429,7 +429,7 @@ class CandidateService {
       }
 
       const totalNumberOfCandidates =
-        await this.repository.getNumberOfCandidates();
+        await this.repository.countCandidatesWithWhereClause(where);
 
       return { data: paginatedData, totalNumberOfCandidates };
     } catch (error: any) {

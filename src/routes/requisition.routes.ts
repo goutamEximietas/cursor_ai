@@ -61,6 +61,9 @@ function requisition() {
         const requisitionID: string = req?.params?.requisitionID ?? '';
         const isSearchingForClone: boolean = req?.query?.clone === 'true';
         let response: IRequisition | undefined;
+        if (role === roles.PANELIST) {
+          return res.error('Forbidden', null, 'RQ-GE-1', 403);
+        }
         if (isSearchingForClone === true) {
           response = await service.getRequisitionById(requisitionID); //get the requisition details
         } else {

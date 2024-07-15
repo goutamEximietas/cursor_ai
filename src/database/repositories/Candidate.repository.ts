@@ -265,7 +265,11 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       throw error;
     }
   }
-
+  async countCandidatesWithWhereClause(
+    where: Record<string, any>,
+  ): Promise<number> {
+    return await Candidates.count({ where });
+  }
   async findCandidatesWithWhereClause(
     limit: number = 10,
     offset: number = 0,
@@ -307,15 +311,15 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     });
   }
 
-  async getNumberOfCandidates() {
-    const candidateCount = await Candidates.count({
-      where: {
-        isCandidateValid: true,
-      },
-    });
+  // async getNumberOfCandidates() {
+  //   const candidateCount = await Candidates.count({
+  //     where: {
+  //       isCandidateValid: true,
+  //     },
+  //   });
 
-    return candidateCount;
-  }
+  //   return candidateCount;
+  // }
 
   async updateCurrentApplicationStatusOfCandidate(
     candidateID: number,

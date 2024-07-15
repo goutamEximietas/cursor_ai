@@ -145,7 +145,7 @@ function requisitions() {
     // const role:string = "HR_RECRUITER"??""; //we will get the role from the user auth token
     // const email: string = "john@example.com"??""; //email from auth token
     try {
-      const data: IRequisition[] | undefined =
+      const data: { data: IRequisition[]; totalNumberOfRequisitions: number } =
         await service.getRequisitionsByRole(
           role,
           email,
@@ -157,21 +157,15 @@ function requisitions() {
           order,
           orderKey,
         );
-      const totalNumberOfRequisitions = await service.getNumberOfRequisitions(
-        email,
-        role,
-      );
+      // const totalNumberOfRequisitions = await service.getNumberOfRequisitions(
+      //   email,
+      //   role,
+      // );
       // console.log(numberOfRequisitions)
-      if (!data?.length)
-        return res.success('No requisitions found', {
-          data: [],
-          totalNumberOfRequisitions,
-        });
+      // if (!data?.length)
+      //   return res.success('No requisitions found',[]);
       // return res.success('Requisitions fetched successfully',data);
-      return res.success('Requisitions fetched successfully', {
-        data,
-        totalNumberOfRequisitions,
-      }); //use this to get the total number of requisitions
+      return res.success('Requisitions fetched successfully', data); //use this to get the total number of requisitions
     } catch (err) {
       next(err);
     }

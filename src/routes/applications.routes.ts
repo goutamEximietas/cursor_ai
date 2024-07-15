@@ -20,6 +20,9 @@ function applications() {
       if (!role || !email) {
         return res.error('Role and email is not valid', null, 'AP-ROS-1', 500);
       }
+      if (role === roles.PANELIST) {
+        return res.error('Forbidden', null, 'AP-GA-1', 403);
+      }
       const {
         status = '',
         requisitionID,

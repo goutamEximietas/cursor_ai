@@ -4671,79 +4671,57 @@
                   "data": {
                     "data": [
                       {
-                        "dataValues": {
-                          "interviewID": 66,
-                          "requisitionID": 246,
-                          "applicationID": 111,
-                          "roundName": "HR",
-                          "roundNumber": 1,
-                          "interviewStartTime": "15:00:00",
-                          "interviewEndTime": "16:00:00",
-                          "date": "2024-05-01T00:00:00.000Z",
-                          "interviewLink": "",
-                          "interviewers": ["debasis.das@eximietas.design"],
-                          "createdBy": "debasis.das@eximietas.design",
-                          "updatedBy": "debasis.das@eximietas.design",
-                          "googleMeetEventId": "",
-                          "isVirtualInterview": true,
-                          "createdAt": "2024-06-26T09:46:53.254Z",
-                          "updatedAt": "2024-06-26T09:46:53.523Z"
-                        },
-                        "_previousDataValues": {
-                          "interviewID": 66,
-                          "requisitionID": 246,
-                          "applicationID": 111,
-                          "roundName": "HR",
-                          "roundNumber": 1,
-                          "interviewStartTime": "15:00:00",
-                          "interviewEndTime": "16:00:00",
-                          "date": "2024-05-01T00:00:00.000Z",
-                          "interviewLink": "",
-                          "interviewers": ["debasis.das@eximietas.design"],
-                          "createdBy": "debasis.das@eximietas.design",
-                          "updatedBy": "debasis.das@eximietas.design",
-                          "googleMeetEventId": "",
-                          "isVirtualInterview": true,
-                          "createdAt": "2024-06-26T09:46:53.254Z",
-                          "updatedAt": "2024-06-26T09:46:53.523Z"
-                        },
-                        "uniqno": 1,
-                        "_changed": {},
-                        "_options": {
-                          "isNewRecord": false,
-                          "_schema": null,
-                          "_schemaDelimiter": "",
-                          "raw": true,
-                          "attributes": [
-                            "interviewID",
-                            "requisitionID",
-                            "applicationID",
-                            "roundName",
-                            "roundNumber",
-                            "interviewStartTime",
-                            "interviewEndTime",
-                            "date",
-                            "interviewLink",
-                            "interviewers",
-                            "createdBy",
-                            "updatedBy",
-                            "googleMeetEventId",
-                            "isVirtualInterview",
-                            "createdAt",
-                            "updatedAt"
-                          ]
-                        },
-                        "isNewRecord": false,
-                        "name": "Ayusman parida",
-                        "feedbackStatus": "APPROVED",
-                        "feedbackUpdatedBy": "debasis.das@eximietas.design",
+                        "interviewID": 6,
+                        "requisitionID": 20,
+                        "applicationID": 6,
+                        "roundName": "l1",
+                        "roundNumber": 1,
+                        "interviewStartTime": "13:05:00",
+                        "interviewEndTime": "13:10:00",
+                        "date": "2024-06-26T18:30:00.000Z",
+                        "interviewLink": "https://meet.google.com/ixq-nrzm-ban",
+                        "interviewers": ["anusikta.mohanty@eximietas.design"],
+                        "createdBy": "anusikta.mohanty@eximietas.design",
+                        "updatedBy": "anusikta.mohanty@eximietas.design",
+                        "googleMeetEventId": "aaaaaaaaaaaaaaaaaaaihsgl0uva2c",
+                        "isVirtualInterview": true,
+                        "createdAt": "2024-06-27T07:40:27.986Z",
+                        "updatedAt": "2024-06-27T07:40:29.658Z",
+                        "name": "Madhusmita Nath",
                         "resumeFileKey": {
-                          "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
-                          "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                        }
+                          "key": "test",
+                          "type": "application/pdf"
+                        },
+                        "feedbackStatus": "APPROVED",
+                        "feedbackUpdatedBy": "anusikta.mohanty@eximietas.design"
+                      },
+                      {
+                        "interviewID": 3,
+                        "requisitionID": 10,
+                        "applicationID": 2,
+                        "roundName": "l1",
+                        "roundNumber": 1,
+                        "interviewStartTime": "20:55:00",
+                        "interviewEndTime": "21:05:00",
+                        "date": "2024-06-25T18:30:00.000Z",
+                        "interviewLink": "https://meet.google.com/ikv-abgx-qpf",
+                        "interviewers": ["anusikta.mohanty@eximietas.design"],
+                        "createdBy": "anusikta.mohanty@eximietas.design",
+                        "updatedBy": "anusikta.mohanty@eximietas.design",
+                        "googleMeetEventId": "jsgh11vqqkr4aaaaaaaaaaaaaa",
+                        "isVirtualInterview": true,
+                        "createdAt": "2024-06-26T15:28:14.010Z",
+                        "updatedAt": "2024-06-26T15:28:15.545Z",
+                        "name": "Madhusmita Nath",
+                        "resumeFileKey": {
+                          "key": "test",
+                          "type": "application/pdf"
+                        },
+                        "feedbackStatus": "REJECTED",
+                        "feedbackUpdatedBy": "anusikta.mohanty@eximietas.design"
                       }
                     ],
-                    "numberOfInterviews": 1
+                    "numberOfInterviews": 2
                   }
                 }
               }

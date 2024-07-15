@@ -146,10 +146,11 @@ class RequisitionService {
     attributes: string[],
     order: string,
     orderKey: string,
-  ): Promise<IRequisition[]> {
+  ): Promise<{ data: IRequisition[]; totalNumberOfRequisitions: number }> {
     try {
       // console.log({ role, email, page, pageSize, filter, searchQuery, attributes })
       let paginatedData: IRequisition[] = [];
+      let totalCount: number = 0;
 
       const buildSearchQueryWhereClause = () => {
         return {
@@ -158,6 +159,7 @@ class RequisitionService {
             { requisitionID: parseInt(searchQuery, 10) || null },
             { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
             { title: { [Op.iLike]: `%${searchQuery}%` } },
+            { designation: { [Op.iLike]: `%${searchQuery}%` } },
             { grade: { [Op.iLike]: `%${searchQuery}%` } },
             { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
             { band: { [Op.iLike]: `%${searchQuery}%` } },
@@ -190,13 +192,9 @@ class RequisitionService {
                 where,
                 {
                   [Op.or]: [
+                    { '$Requisition.hiringManager$': email },
                     {
-                      '$Requisition.hiringManager$': email,
-                    },
-                    {
-                      '$Requisition.businessUnit$': {
-                        [Op.in]: businessUnits,
-                      },
+                      '$Requisition.businessUnit$': { [Op.in]: businessUnits },
                     },
                   ],
                 },
@@ -227,11 +225,7 @@ class RequisitionService {
                 {
                   [Op.or]: [
                     { createdBy: email },
-                    {
-                      hrRecruiters: {
-                        [Op.contains]: [email],
-                      },
-                    },
+                    { hrRecruiters: { [Op.contains]: [email] } },
                   ],
                 },
               ],
@@ -247,9 +241,12 @@ class RequisitionService {
         return where;
       };
 
+      const where = await constructWhereClause();
+
       if (page !== undefined && pageSize !== undefined) {
         const offset = page * pageSize;
-        const where = await constructWhereClause();
+        totalCount =
+          await this.repository.countRequisitionWithWhereClause(where);
         paginatedData = await this.repository.findRequisitionWithWhereClause(
           pageSize,
           offset,
@@ -260,7 +257,8 @@ class RequisitionService {
           orderKey,
         );
       } else {
-        const where = await constructWhereClause();
+        totalCount =
+          await this.repository.countRequisitionWithWhereClause(where);
         paginatedData = await this.repository.findAllWithoutPagination(
           where,
           attributes,
@@ -268,9 +266,9 @@ class RequisitionService {
         );
       }
 
-      return paginatedData;
+      return { data: paginatedData, totalNumberOfRequisitions: totalCount };
     } catch (err) {
-      return [];
+      return { data: [], totalNumberOfRequisitions: 0 };
     }
   }
 

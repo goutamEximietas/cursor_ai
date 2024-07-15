@@ -250,7 +250,7 @@ class InterviewService {
           const feedbackStatus = feedbacks.feedbackStatus;
           const feedbackUpdatedBy = feedbacks?.updatedBy ?? '';
           paginatedInterviews.push({
-            ...interview,
+            ...JSON.parse(JSON.stringify(interview)),
             ...applicantDetails,
             feedbackStatus,
             feedbackUpdatedBy,

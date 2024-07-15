@@ -3,6 +3,7 @@ import CandidateService from '../services/Candidate.service';
 // import { Candidates } from '../database/models/Candidates.models';
 import auth from './middleware/auth.middleware';
 import { Op } from 'sequelize';
+import { roles } from '../utils/constants.utils';
 
 function candidates() {
   const router = Router();
@@ -15,6 +16,9 @@ function candidates() {
       try {
         const user: any = req?.user ?? '';
         const role: string = user?.role ?? '';
+        if (role === roles.PANELIST) {
+          return res.error('Forbidden', null, 'CA-GA-1', 403);
+        }
         const {
           page,
           pageSize,

@@ -40,6 +40,12 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
     // return data[0]; //change it to get responses from database
   }
+  async countRequisitionWithWhereClause(
+    where: Record<string, any>,
+  ): Promise<number> {
+    return await Requisition.count({ where });
+  }
+
   async readByIdAndRole(
     requisitionID: string,
     role: string,
