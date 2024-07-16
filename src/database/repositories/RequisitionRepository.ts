@@ -40,6 +40,12 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
     // return data[0]; //change it to get responses from database
   }
+  async countRequisitionWithWhereClause(
+    where: Record<string, any>,
+  ): Promise<number> {
+    return await Requisition.count({ where });
+  }
+
   async readByIdAndRole(
     requisitionID: string,
     role: string,
@@ -153,7 +159,10 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     where: any,
     attributes: Array<string> | null,
     userRole: string,
+    order: string,
+    orderKey: string,
   ) {
+    // console.log({order,orderKey})
     return Requisition.findAll({
       limit: pageSize,
       offset: offset,
@@ -165,7 +174,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         attributes,
         userRole,
       ),
-      order: [['requisitionID', 'DESC']],
+      order: [[orderKey, order]],
     });
   }
 

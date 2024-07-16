@@ -20,6 +20,9 @@ function applications() {
       if (!role || !email) {
         return res.error('Role and email is not valid', null, 'AP-ROS-1', 500);
       }
+      if (role === roles.PANELIST) {
+        return res.error('Forbidden', null, 'AP-GA-1', 403);
+      }
       const {
         status = '',
         requisitionID,
@@ -71,10 +74,13 @@ function applications() {
           whereClause.experience[Op.lte] = Number(maxExperience);
         }
       }
-      // let totalNumberOfApplications=0;
-      // if(requisitionID){
-      //   totalNumberOfApplications = await applicationService.readNumberOfApplicationsByRequisitionID(requisitionID);
-      // }
+      let totalNumberOfApplications = 0;
+      if (requisitionID) {
+        totalNumberOfApplications =
+          await applicationService.readNumberOfApplicationsByRequisitionID(
+            requisitionID,
+          );
+      }
       // console.log(totalNumberOfApplications)
       if (!requisitionID) {
         return res.error('Missing requisition id', null, 'Bad Request', 400);
@@ -144,7 +150,7 @@ function applications() {
             }
             return res.success(
               'Applications fetched successfully',
-              allApplications,
+              { data: allApplications, totalNumberOfApplications },
               200,
             );
           }
@@ -219,7 +225,7 @@ function applications() {
             }
             return res.success(
               'Applications fetched successfully',
-              allApplications,
+              { data: allApplications, totalNumberOfApplications },
               200,
             );
           }
@@ -291,7 +297,7 @@ function applications() {
           }
           return res.success(
             'Applications fetched successfully',
-            allApplications,
+            { data: allApplications, totalNumberOfApplications },
             200,
           );
         } else {

@@ -29,6 +29,18 @@ class SkillRepository implements Repository<SkillsAttributes, string> {
     throw new Error('Method not implemented.');
   }
 
+  async createOne(
+    skill: string,
+    aliases: string[],
+  ): Promise<SkillsAttributes | undefined> {
+    // throw new Error('Method not implemented.');
+    const response = await Skills.create({
+      skill,
+      aliases,
+    });
+    return response;
+  }
+
   delete(entity: SkillsAttributes): SkillsAttributes {
     throw new Error('Method not implemented.');
   }
@@ -37,6 +49,7 @@ class SkillRepository implements Repository<SkillsAttributes, string> {
       where: {
         ...where,
       },
+      order: [['skill', 'ASC']],
     });
   }
 }

@@ -753,15 +753,6 @@ function application() {
         const requisitionDetails = await requisitionService.getRequisitionById(
           applicationDetails?.requisitionID as any,
         );
-        const businessUnitOfRequisition =
-          requisitionDetails?.businessUnit ?? '';
-        const businessUnitsOfRequestedUser =
-          await requisitionService.getBuNamesByEmail(email);
-        const businessUnitsOfUser = businessUnitsOfRequestedUser.map(
-          (buObject) => {
-            return buObject?.businessUnit ?? '';
-          },
-        );
         if (!requisitionDetails) {
           return res.error(
             'Unable to fetch the requisition details',
@@ -775,9 +766,7 @@ function application() {
           role === roles?.HIRING_MANAGER ||
           role === roles?.HR_RECRUITER ||
           role === roles.HEAD_HR ||
-          role === roles.FINANCE ||
-          (role === roles?.BU_OWNER &&
-            businessUnitsOfUser.includes(businessUnitOfRequisition))
+          role === roles.FINANCE
         ) {
           const interviews =
             await interviewService.readApplicationById(applicationId);

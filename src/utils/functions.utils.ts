@@ -228,7 +228,7 @@ export async function createExcelSheet(applications: any[]) {
       'Notice Period',
       'Experience',
       ...updatedFeedbackHeaders,
-      ...feedbackRemarkHeaders,
+      // ...feedbackRemarkHeaders,
     ];
     ws.getRow(1).values = row1Values;
 
@@ -332,7 +332,7 @@ export async function createExcelSheetForRequisitionIDs(
       'Notice Period',
       'Experience',
       ...updatedFeedbackHeaders,
-      ...feedbackRemarkHeaders,
+      // ...feedbackRemarkHeaders,
     ];
     const allColumns = row1Values;
     allColumns.forEach((col, index) => {
@@ -366,7 +366,7 @@ export async function createExcelSheetForRequisitionIDs(
           'Notice Period',
           'Experience',
           ...updatedFeedbackHeaders,
-          ...feedbackRemarkHeaders,
+          // ...feedbackRemarkHeaders,
         ];
         const nthRow = ws.addRow(nthRowValues);
         nthRow.fill = {
@@ -469,9 +469,9 @@ function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
   });
 
   // Add overallRemarks after all feedbackStatus values
-  feedbackValues.push(
-    ...feedbacks.map((feedback: any) => feedback.overallRemarks),
-  );
+  // feedbackValues.push(
+  //   ...feedbacks.map((feedback: any) => feedback.overallRemarks),
+  // );
 
   return feedbackValues;
 }
@@ -495,7 +495,7 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
       'RequisitionID',
       'Title',
       'Requisition Status',
-      'creation date',
+      'Creation date',
       'Active days',
       'No of applications',
       'Number of screen-selected',

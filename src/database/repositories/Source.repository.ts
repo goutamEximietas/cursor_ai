@@ -6,7 +6,7 @@ const { Source } = require('../modelDefinitions');
 class SourceRepository implements Repository<ISource, string> {
   async read(): Promise<ISource[] | undefined> {
     // throw new Error('Method not implemented.');
-    return (await Source.findAll()) as any[];
+    return (await Source.findAll({ order: [['source', 'ASC']] })) as any[];
   }
   readById(id: string): Promise<ISource | undefined> {
     throw new Error('Method not implemented.');
@@ -32,6 +32,7 @@ class SourceRepository implements Repository<ISource, string> {
       where: {
         ...where,
       },
+      order: [['source', 'ASC']],
     });
   }
 }

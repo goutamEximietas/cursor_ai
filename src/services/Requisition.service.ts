@@ -136,223 +136,6 @@ class RequisitionService {
     return this.repository.closedStatus(requisitionID, status);
   }
 
-  public async getBuNamesByEmail(email: string): Promise<IBusinessUnit[]> {
-    return this.repository.getBusinessUnits(email);
-  }
-
-  // public async getRequisitionsByRole(role: string, email: string, page: number, pageSize: number, filter: Record<string, any> = {}, searchQuery: string,attributes:string[]): Promise<IRequisition[]> { //role is the role of user who is signing in such as HIRING_MANAGER and HR_RECRUITER only
-  //   // return this.repository.readByRole(role, email, page, pageSize);
-  //   try {
-  //     let paginatedData: IRequisition[] = [];
-  //     if ((!page || !pageSize)) {
-  //       // let allData: IRequisition[] = [];
-  //       let where = {}
-  //       if ((role === roles.HEAD_HR) || (role === roles.FINANCE)) {
-  //         where = {
-  //           // hrRecruiter: email,
-  //           isRequisitionDeleted: false,
-  //         };
-  //         if (searchQuery) {
-  //           where = {
-  //             [Op.and]: [
-  //               { ...where },
-  //               {
-  //                 [Op.or]: [
-  //                   { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { requisitionID: parseInt(searchQuery, 10) || null },
-  //                   // { requisitionStatus: searchQuery.toUpperCase() },
-  //                   { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { title: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { grade: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { band: { [Op.iLike]: `%${searchQuery}%` } },
-  //                 ]
-  //               }
-  //             ]
-  //           };
-  //         }
-  //       } else if (role === roles.BU_OWNER) {
-  //         const data: IBusinessUnit[] =
-  //           await this.repository.getBusinessUnits(email);
-  //         const businessUnits = data.map((item) => item.businessUnit);
-  //         where = {
-  //           isRequisitionDeleted: false,
-  //           [Op.or]: [
-  //             {
-  //               '$requisition.hiringManager$': email
-  //             },
-  //             {
-  //               '$requisition.businessUnit$': {
-  //                 [Op.in]: businessUnits
-  //               }
-  //             }
-  //           ]
-  //         };
-  //         if (searchQuery) {
-  //           if (searchQuery) {
-  //             where = {
-  //               [Op.and]: [
-  //                 { ...where },
-  //                 {
-  //                   [Op.or]: [
-  //                     { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
-  //                     { requisitionID: parseInt(searchQuery, 10) || null },
-  //                     // { requisitionStatus: searchQuery.toUpperCase() },
-  //                     { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
-  //                     { title: { [Op.iLike]: `%${searchQuery}%` } },
-  //                     { grade: { [Op.iLike]: `%${searchQuery}%` } },
-  //                     { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
-  //                     { band: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   ]
-  //                 }
-  //               ]
-  //             };
-  //           }
-  //         }
-
-  //         paginatedData = await this.repository.findAllWithoutPagination(where,attributes);
-  //       }
-  //       else if (role === roles.HIRING_MANAGER) {
-  //         where = {
-  //           hiringManager: email,
-  //           isRequisitionDeleted: false,
-  //         };
-  //         if (searchQuery) {
-  //           where = {
-  //             [Op.and]: [
-  //               { ...where },
-  //               {
-  //                 [Op.or]: [
-  //                   { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { requisitionID: parseInt(searchQuery, 10) || null },
-  //                   // { requisitionStatus: searchQuery.toUpperCase() },
-  //                   { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { title: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { grade: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { band: { [Op.iLike]: `%${searchQuery}%` } },
-  //                 ]
-  //               }
-  //             ]
-  //           };
-  //         }
-
-  //       } else {
-  //         where = {
-  //           [Op.or]: [
-  //             { createdBy: email },
-  //             { hrRecruiters: { [Op.contains]: [email] } }
-  //           ],
-  //           isRequisitionDeleted: false,
-  //         };
-  //         if (searchQuery) {
-  //           where = {
-  //             [Op.and]: [
-  //               { ...where },
-  //               {
-  //                 [Op.or]: [
-  //                   { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { requisitionID: parseInt(searchQuery, 10) || null },
-  //                   // { requisitionStatus: searchQuery.toUpperCase() },
-  //                   { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { title: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { grade: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
-  //                   { band: { [Op.iLike]: `%${searchQuery}%` } },
-  //                 ]
-  //               }
-  //             ]
-  //           };
-  //         }
-  //       }
-  //       paginatedData = await this.repository.findAllWithoutPagination(where,attributes);
-
-  //       // return allData;
-  //     }
-  //     else {
-  //       let where = {};
-  //       const offset = (page) * pageSize;
-  //       if (role === roles.HR_RECRUITER) {
-  //         where = {
-  //           [Op.and]: [
-  //             { isRequisitionDeleted: false },
-  //             {
-  //               [Op.or]: [
-  //                 { createdBy: email },
-  //                 { hrRecruiters: { [Op.contains]: [email] } }
-  //               ],
-  //             },
-  //             filter
-  //           ],
-  //         };
-
-  //       }
-  //       else if (role === roles.HIRING_MANAGER) {
-
-  //         where = {
-  //           [Op.and]: [
-  //             { isRequisitionDeleted: false },
-  //             { hiringManager: email },
-  //             filter
-  //           ],
-  //         };
-
-  //       } else if (role === roles.HEAD_HR) {
-
-  //         where = {
-  //           [Op.and]: [
-  //             { isRequisitionDeleted: false },
-  //             filter
-  //           ],
-  //         };
-
-  //       } else if (roles.FINANCE === role) {
-
-  //         where = {
-  //           [Op.and]: [
-  //             { isRequisitionDeleted: false },
-  //             filter
-  //           ],
-  //         };
-
-  //       } else if (role === roles.BU_OWNER) {
-  //         const data: IBusinessUnit[] =
-  //           await this.repository.getBusinessUnits(email);
-  //         const businessUnits = data.map((item) => item.businessUnit);
-  //         where = {
-  //           [Op.and]: [
-  //             { isRequisitionDeleted: false },
-  //             {
-  //               [Op.or]: [
-  //                 {
-  //                   '$Requisition.hiringManager$': email
-  //               },
-  //                 {
-  //                   '$Requisition.businessUnit$': {
-  //                     [Op.in]: businessUnits
-  //                   }
-  //                 }
-  //               ]
-  //             },
-  //             filter
-  //           ],
-  //         };
-
-  //       }
-  //       paginatedData = await this.repository.findRequisitionWithWhereClause(
-  //         pageSize,
-  //         offset,
-  //         where,
-  //         attributes
-  //       );
-  //     }
-
-  //     return paginatedData;
-  //   } catch (err) {
-  //     return [];
-  //   }
-  // }
-
   public async getRequisitionsByRole(
     role: string,
     email: string,
@@ -361,10 +144,13 @@ class RequisitionService {
     filter: Record<string, any> = {},
     searchQuery: string,
     attributes: string[],
-  ): Promise<IRequisition[]> {
+    order: string,
+    orderKey: string,
+  ): Promise<{ data: IRequisition[]; totalNumberOfRequisitions: number }> {
     try {
       // console.log({ role, email, page, pageSize, filter, searchQuery, attributes })
       let paginatedData: IRequisition[] = [];
+      let totalCount: number = 0;
 
       const buildSearchQueryWhereClause = () => {
         return {
@@ -373,6 +159,7 @@ class RequisitionService {
             { requisitionID: parseInt(searchQuery, 10) || null },
             { hiringManager: { [Op.iLike]: `%${searchQuery}%` } },
             { title: { [Op.iLike]: `%${searchQuery}%` } },
+            { designation: { [Op.iLike]: `%${searchQuery}%` } },
             { grade: { [Op.iLike]: `%${searchQuery}%` } },
             { createdBy: { [Op.iLike]: `%${searchQuery}%` } },
             { band: { [Op.iLike]: `%${searchQuery}%` } },
@@ -405,13 +192,9 @@ class RequisitionService {
                 where,
                 {
                   [Op.or]: [
+                    { '$Requisition.hiringManager$': email },
                     {
-                      '$Requisition.hiringManager$': email,
-                    },
-                    {
-                      '$Requisition.businessUnit$': {
-                        [Op.in]: businessUnits,
-                      },
+                      '$Requisition.businessUnit$': { [Op.in]: businessUnits },
                     },
                   ],
                 },
@@ -442,11 +225,7 @@ class RequisitionService {
                 {
                   [Op.or]: [
                     { createdBy: email },
-                    {
-                      hrRecruiters: {
-                        [Op.contains]: [email],
-                      },
-                    },
+                    { hrRecruiters: { [Op.contains]: [email] } },
                   ],
                 },
               ],
@@ -462,18 +241,24 @@ class RequisitionService {
         return where;
       };
 
+      const where = await constructWhereClause();
+
       if (page !== undefined && pageSize !== undefined) {
         const offset = page * pageSize;
-        const where = await constructWhereClause();
+        totalCount =
+          await this.repository.countRequisitionWithWhereClause(where);
         paginatedData = await this.repository.findRequisitionWithWhereClause(
           pageSize,
           offset,
           where,
           attributes,
           role,
+          order,
+          orderKey,
         );
       } else {
-        const where = await constructWhereClause();
+        totalCount =
+          await this.repository.countRequisitionWithWhereClause(where);
         paginatedData = await this.repository.findAllWithoutPagination(
           where,
           attributes,
@@ -481,9 +266,9 @@ class RequisitionService {
         );
       }
 
-      return paginatedData;
+      return { data: paginatedData, totalNumberOfRequisitions: totalCount };
     } catch (err) {
-      return [];
+      return { data: [], totalNumberOfRequisitions: 0 };
     }
   }
 

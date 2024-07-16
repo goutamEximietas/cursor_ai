@@ -4,37 +4,41 @@ import {
 } from '../utils/functions.utils';
 import SkillRepository from '../database/repositories/Skill.repository';
 import { Op } from 'sequelize';
-
+const db = require('../../models/index.js');
+const sequelize = db.sequelize;
 class SkillService {
   private repository: SkillRepository = new SkillRepository();
 
-  // public async create(skills:string[]) {
-  //   try {
-  //     const allSkills = await this.repository.read();
-  //     const skillsArray = allSkills?.map((skillIndex) =>
-  //       skillIndex?.skill.toLowerCase(),
-  //     );
-  //     const skillToCompare = skill.toLowerCase();
+  public async create(skill: string, aliases: string[]) {
+    try {
+      console.log({ skill, aliases });
+      const allSkills = await this.repository.read();
+      const skillsArray = allSkills?.map((skillIndex) =>
+        skillIndex?.skill.toLowerCase(),
+      );
+      const skillToCompare = skill.toLowerCase();
 
-  //     if (!skillsArray?.includes(skillToCompare)) {
-  //       //if all are capitals then keep it as it is
-  //       // else
-  //       //capitalize the first letter
-  //       if (!areAllLettersCapital(skill)) {
-  //         skill = capitalizeFirstLetter(skill);
-  //       }
-  //       const response = await this.repository.bulkCreate(skills as any);
-  //       return response;
-  //     } else {
-  //       throw {
-  //         statusCode: 500,
-  //         message: 'Skill is already present in database',
-  //       };
-  //     }
-  //   } catch (error) {
-  //     throw error;
-  //   }
-  // }
+      if (!skillsArray?.includes(skillToCompare)) {
+        //if all are capitals then keep it as it is
+        // else
+        //capitalize the first letter
+        if (!areAllLettersCapital(skill)) {
+          skill = capitalizeFirstLetter(skill);
+        }
+
+        const response = await this.repository.createOne(skill, aliases);
+        // console.log({response})
+        return response;
+      } else {
+        throw {
+          statusCode: 500,
+          message: 'Skill is already present in database',
+        };
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
 
   public async bulkCreate(skills: string[]) {
     try {
@@ -80,7 +84,12 @@ class SkillService {
 
   public async getSkillsBySearchQuery(searchQuery: string) {
     let where = {
-      skill: { [Op.iLike]: `%${searchQuery}%` },
+      [Op.or]: [
+        { skill: { [Op.iLike]: `%${searchQuery}%` } },
+        sequelize.where(sequelize.literal(`array_to_string(aliases, ',')`), {
+          [Op.iLike]: `%${searchQuery}%`,
+        }),
+      ],
     };
     const response = await this.repository.findAllWithSearchQuery(where);
     return response;

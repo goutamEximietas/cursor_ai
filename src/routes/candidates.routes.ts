@@ -3,6 +3,7 @@ import CandidateService from '../services/Candidate.service';
 // import { Candidates } from '../database/models/Candidates.models';
 import auth from './middleware/auth.middleware';
 import { Op } from 'sequelize';
+import { roles } from '../utils/constants.utils';
 
 function candidates() {
   const router = Router();
@@ -13,6 +14,11 @@ function candidates() {
     auth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
+        if (role === roles.PANELIST) {
+          return res.error('Forbidden', null, 'CA-GA-1', 403);
+        }
         const {
           page,
           pageSize,
@@ -26,6 +32,8 @@ function candidates() {
           searchQuery,
           currentApplicationStatus,
           name,
+          order = 'DESC',
+          orderKey = 'candidateID',
         }: {
           page?: number;
           pageSize?: number;
@@ -39,6 +47,8 @@ function candidates() {
           searchQuery?: string;
           currentApplicationStatus?: string;
           name?: string;
+          order?: string;
+          orderKey?: string;
         } = req?.query ?? {
           page: null,
           pageSize: null,
@@ -52,8 +62,10 @@ function candidates() {
           searchQuery: '',
           name: null,
           currentApplicationStatus: null,
+          order: null,
+          orderKey: null,
         };
-
+        // console.log({order,orderKey,searchQuery})
         const { f = null }: { f?: string[] | null } = req.query;
 
         const filter: Record<string, any> = {};
@@ -107,6 +119,9 @@ function candidates() {
           filter,
           searchQuery!,
           f as any,
+          order!,
+          orderKey!,
+          role,
         );
 
         return res.success('Candidates fetched successfully', data);
