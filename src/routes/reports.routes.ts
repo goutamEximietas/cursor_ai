@@ -43,6 +43,10 @@ function reports() {
       const email: string = user?.email ?? '';
       const businessUnit = req?.query?.businessUnit ?? '';
       const requisitionID: any = req.query?.requisitionID ?? null;
+      // console.log(req.query.isSummaryReport)
+      const isSummaryReport =
+        req?.query?.isSummaryReport === 'true' ? true : false;
+      // console.log({isSummaryReport})
       let requisitionIDs = convertToArray(requisitionID);
       requisitionIDs = requisitionIDs?.sort(
         (a, b) => parseInt(a) - parseInt(b),
@@ -50,14 +54,29 @@ function reports() {
       // console.log({requisitionIDs})
       let excelBuffer;
       // console.log({requisitionIDs})
+
       if (requisitionIDs) {
-        excelBuffer = await service.getBulkReports(requisitionIDs, role, email);
-        // console.log(excelBuffer)
-        res.set({
-          'Content-Type':
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          'Content-Disposition': 'attachment; filename="BulkReport.xlsx"',
-        });
+        if (isSummaryReport) {
+          excelBuffer =
+            await service.getSummaryReportsForRequisitionIDs(requisitionIDs);
+          res.set({
+            'Content-Type':
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition': 'attachment; filename="summary-report.xlsx"',
+          });
+        } else {
+          excelBuffer = await service.getBulkReports(
+            requisitionIDs,
+            role,
+            email,
+          );
+          // console.log(excelBuffer)
+          res.set({
+            'Content-Type':
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition': 'attachment; filename="BulkReport.xlsx"',
+          });
+        }
       } else {
         if (!businessUnit || businessUnit === '') {
           if (role === roles.HIRING_MANAGER || role === roles.HR_RECRUITER) {
