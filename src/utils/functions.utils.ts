@@ -493,7 +493,7 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
     // Define headers for requisition data
     const row1Values = [
       'RequisitionID',
-      'Title',
+      'Designation',
       'Requisition Status',
       'Creation date',
       'Active days',
@@ -516,7 +516,7 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
     // Adjust column widths
     const allColumns = row1Values;
     allColumns.forEach((col, index) => {
-      if (col === 'Title') {
+      if (col === 'Designation') {
         ws.getColumn(index + 1).width = 40;
       } else {
         ws.getColumn(index + 1).width = col.length + 5;
@@ -534,7 +534,7 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
     requisitions.forEach(async (requisition, rowIndex) => {
       const {
         requisitionID,
-        title,
+        designation,
         requisitionStatus,
         createdAt,
         numberOfApplications,
@@ -548,7 +548,7 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
       const lowerRequisitionStatus = requisitionStatus.toLowerCase();
       const rowData = [
         requisitionID,
-        title,
+        designation,
         lowerRequisitionStatus,
         createdAt,
         days,

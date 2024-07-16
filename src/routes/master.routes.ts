@@ -201,8 +201,8 @@ function masterRoutes() {
           role: {
             [Op.in]: roles,
           },
-          order: [['email', 'ASC']],
         },
+        order: [['email', 'ASC']],
         attributes: ['name', 'email'],
       });
       // console.log({ users })
