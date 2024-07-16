@@ -1,7 +1,7 @@
 'use strict';
 
 module.exports = {
-  up: async (queryInterface:any, Sequelize:any) => {
+  up: async (queryInterface: any, Sequelize: any) => {
     // Step 1: Create a new ENUM type with the additional value
     await queryInterface.sequelize.query(`
       CREATE TYPE "new_enum_Requisitions_requisitionStatus" AS ENUM ('PENDING', 'APPROVED', 'ACTIVE', 'CLOSED', 'REJECTED', 'CANCELLED');
@@ -20,7 +20,7 @@ module.exports = {
     `);
   },
 
-  down: async (queryInterface:any, Sequelize:any) => {
+  down: async (queryInterface: any, Sequelize: any) => {
     // Step 1: Create a new ENUM type without the 'CANCELLED' value
     await queryInterface.sequelize.query(`
       CREATE TYPE "enum_Requisitions_requisitionStatus" AS ENUM ('PENDING', 'APPROVED', 'ACTIVE', 'CLOSED', 'REJECTED');
@@ -37,5 +37,5 @@ module.exports = {
     await queryInterface.sequelize.query(`
       DROP TYPE IF EXISTS "new_enum_Requisitions_requisitionStatus";
     `);
-  }
+  },
 };

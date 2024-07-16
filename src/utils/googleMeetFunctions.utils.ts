@@ -1,7 +1,9 @@
-// import { google } from 'googleapis';
 import { v4 as uuid } from 'uuid';
 import { calendar as googleCalender } from '@googleapis/calendar';
-import { convertToLocalTimeStamp, getFormattedDateForMail } from './functions.utils';
+import {
+  convertToLocalTimeStamp,
+  getFormattedDateForMail,
+} from './functions.utils';
 
 export async function createGoogleMeetEvent(
   auth: any,
@@ -41,7 +43,7 @@ export async function createGoogleMeetEvent(
   const event = {
     summary: `${designation}-${title}-Round${roundNumber}`,
     location: 'Online',
-    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: Video Conference \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
+    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: Video Conference \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionID},\nApplicationId : ${applicationId} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -72,7 +74,7 @@ export async function createGoogleMeetEvent(
       calendarId: 'primary',
       requestBody: event,
       conferenceDataVersion: 1,
-      sendNotifications: true, //This is deprecated use sendUpdates="all"
+      sendNotifications: true, //TODO:This is deprecated use sendUpdates="all"
       supportsAttachments: true,
     });
 
@@ -144,16 +146,13 @@ export async function rescheduleGoogleMeetEvent(
       eventId: eventId,
       requestBody: event.data,
       conferenceDataVersion: 1,
-      sendNotifications: true, //This is deprecated use sendUpdates="all"
+      sendNotifications: true, //TODO:This is deprecated use sendUpdates="all"
     });
-
-    //   console.log('Event rescheduled: %s', response.data.htmlLink);
     return {
       hangsOutLink: response.data.hangoutLink,
       id: response.data.id,
     };
   } catch (error) {
-    //   console.error('Error rescheduling event:', error);
     throw error;
   }
 }
@@ -169,8 +168,6 @@ export async function cancelGoogleMeetEvent(auth: any, eventId: any) {
     });
     return true;
   } catch (error) {
-    //   console.error('Error rescheduling event:', error);
-    // throw error;
     return false;
   }
 }
@@ -208,13 +205,12 @@ export async function googleCalenderEventForWalkInInterview(
     interviewStartTimeA,
   ) as any;
   const interviewEndTime = convertToLocalTimeStamp(interviewEndTimeA) as any;
-  const interviewDate = getFormattedDateForMail(date)
-  // console.log({ test: 'WalkIn', interviewEndTime, interviewStartTime })
+  const interviewDate = getFormattedDateForMail(date);
 
   const event = {
     summary: `${designation}-${title}-Round${roundNumber}`,
     // location: 'Walk-In-Interview',
-    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: WalkIn \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
+    description: `Hello ${resumeFileKey.name} \nYou have been invited for Interview with Eximietas Design.\nThe Interview details are as follows:\nMode of interview: WalkIn \nDate and time: ${interviewDate} ${startTime} \nName of the Interviewee: ${resumeFileKey.name}\n\nDetails For Panelist:\nRequisitionId : ${requisitionID},\nApplicationId : ${applicationID} \n\nRegards, \n${hrRecruiter?.name ?? 'HR Recruiter'} `,
     start: {
       dateTime: interviewStartTime,
       timeZone: 'Asia/Kolkata',
@@ -238,7 +234,7 @@ export async function googleCalenderEventForWalkInInterview(
     const response = await calendar.events.insert({
       calendarId: 'primary',
       requestBody: event,
-      sendNotifications: true, //This is deprecated use sendUpdates="all"
+      sendNotifications: true, //TODO:This is deprecated use sendUpdates="all"
       supportsAttachments: true,
     });
     return { id: response.data.id };

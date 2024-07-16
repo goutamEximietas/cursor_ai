@@ -9,13 +9,13 @@ module.exports = {
       allowNull: true,
     });
     await queryInterface.addColumn('Applications', 'recruiterRemark', {
-        type: Sequelize.STRING,
-        allowNull: true,
-      });
+      type: Sequelize.STRING,
+      allowNull: true,
+    });
   },
 
   down: async (queryInterface: any, Sequelize: any) => {
-    // Remove recruiter-remark column in candidate and application 
+    // Remove recruiter-remark column in candidate and application
     await queryInterface.removeColumn('Candidates', 'recruiterRemark');
     await queryInterface.removeColumn('Applications', 'recruiterRemark');
   },

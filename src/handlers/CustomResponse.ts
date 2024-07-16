@@ -13,7 +13,6 @@ export default {
     };
   },
   error: (res: Response) => {
-
     const req = res?.req ?? {};
     const apiRoute = req?.url ?? 'Cannot find request URL';
     return (
@@ -27,7 +26,8 @@ export default {
       logger.error({
         message: `${errMsg} - Route: ${apiRoute}`,
         method: req?.method ?? 'Cannot find method name',
-        code: errorCode ?? 'Custom error response has not been made for this error',
+        code:
+          errorCode ?? 'Custom error response has not been made for this error',
         statusCode: errStatus,
       });
       const response = res.status(status ?? 500).json({

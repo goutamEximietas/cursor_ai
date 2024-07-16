@@ -6,9 +6,8 @@
 // const approvalStatusEnumValues = Object.values(approvalStatus);
 // const requisitionStatusEnumValues = Object.values(requisitionStatus);
 module.exports = {
-  async up(queryInterface:any, Sequelize:any) {
+  async up(queryInterface: any, Sequelize: any) {
     await queryInterface.createTable('Requisitions', {
-      
       requisitionID: {
         allowNull: false,
         autoIncrement: true,
@@ -55,16 +54,22 @@ module.exports = {
         type: Sequelize.ARRAY(Sequelize.STRING),
       },
       requisitionStatus: {
-        type: Sequelize.ENUM('PENDING', 'APPROVED' ,'ACTIVE' ,'CLOSED' ,'REJECTED'),
+        type: Sequelize.ENUM(
+          'PENDING',
+          'APPROVED',
+          'ACTIVE',
+          'CLOSED',
+          'REJECTED',
+        ),
       },
       hrApprovalStatus: {
-        type: Sequelize.ENUM("PENDING","APPROVED","REJECTED"),
+        type: Sequelize.ENUM('PENDING', 'APPROVED', 'REJECTED'),
       },
       buApprovalStatus: {
-        type: Sequelize.ENUM("PENDING","APPROVED","REJECTED"),
+        type: Sequelize.ENUM('PENDING', 'APPROVED', 'REJECTED'),
       },
       financeApprovalStatus: {
-        type: Sequelize.ENUM("PENDING","APPROVED","REJECTED"),
+        type: Sequelize.ENUM('PENDING', 'APPROVED', 'REJECTED'),
       },
       requisitionStory: {
         type: Sequelize.TEXT,
@@ -84,16 +89,16 @@ module.exports = {
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
       updatedAt: {
         allowNull: false,
         type: Sequelize.DATE,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
     });
   },
-  async down(queryInterface:any, Sequelize:any) {
+  async down(queryInterface: any, Sequelize: any) {
     await queryInterface.dropTable('Requisitions');
   },
 };

@@ -1,10 +1,9 @@
-
-import { DateOnlyDataType } from "sequelize";
+import { DateOnlyDataType } from 'sequelize';
 interface PhoneAttributes {
-    countryCode: string;
-    number: string;
-  }
-interface resumeAttributes{
+  countryCode: string;
+  number: string;
+}
+interface resumeAttributes {
   key: string;
   type: string;
 }
@@ -26,11 +25,10 @@ export interface ICandidates {
   updatedAt?: string;
   createdBy?: string;
   updatedBy?: string;
-  requisitions?:number[];
-  candidateStatus?:string;
-  currentApplicationStatus?:string;
-  source?:string;
-  recruiterRemark?:string;
-  dateOfJoining?:DateOnlyDataType;
+  requisitions?: number[];
+  candidateStatus?: string;
+  currentApplicationStatus?: string;
+  source?: string;
+  recruiterRemark?: string;
+  dateOfJoining?: DateOnlyDataType;
 }
-

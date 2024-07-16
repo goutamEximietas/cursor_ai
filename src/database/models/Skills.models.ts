@@ -1,6 +1,3 @@
-export interface ISkills{
-    skills?: string;
-    
+export interface ISkills {
+  skills?: string;
 }
-
-

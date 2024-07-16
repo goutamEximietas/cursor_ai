@@ -1,70 +1,99 @@
 import * as Joi from 'joi';
-const allowedMimeTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+const allowedMimeTypes = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+];
 
-export const requisitionSchema = Joi.object({ //validating the request fields of the requisition schema
+export const requisitionSchema = Joi.object({
+  //validating the request fields of the requisition schema
   jobDescriptionFileKey: Joi.object({
     key: Joi.string().required(),
-    type: Joi.string().valid(...allowedMimeTypes).required()
+    type: Joi.string()
+      .valid(...allowedMimeTypes)
+      .required(),
   }).required(),
-  hiringManager: Joi.string().email({ tlds: { allow: false } }).optional(),
+  hiringManager: Joi.string()
+    .email({ tlds: { allow: false } })
+    .optional(),
   band: Joi.string().required(),
   grade: Joi.string().required(),
-  title:  Joi.string().allow(null, ''),
-  skills: Joi.array().items(Joi.string()),
-  businessUnit: Joi.string().required(),
-  minExperience:Joi.number().required(),
-  maxExperience:Joi.number().required(),
-  requisitionStory: Joi.string().optional().default(null).allow(''),
-  panelists: Joi.array().items(
-    Joi.string().email({ tlds: { allow: false } }).required()
-  ),
-  interviewRounds: Joi.array().items(Joi.string()),
-  location: Joi.array().items(Joi.string()),
-  designation:Joi.string().required(),
-  client:Joi.string().required(),
-  project:Joi.string().required(),
-  isScreeningRequired:  Joi.boolean().required(),
-  tags: Joi.array().items(Joi.string()).optional().default(null).allow(null,Joi.array().length(0)),
-  });
-export const requisitionSchemaUpdate = Joi.object({ //validating the request fields of the requisition schema
-  jobDescriptionFileKey: Joi.object({
-    key: Joi.string().required(),
-    type: Joi.string().valid(...allowedMimeTypes).required()
-  }).required(),
-  hiringManager: Joi.string().email({ tlds: { allow: false } }).optional(),
-  band: Joi.string().required(),
-  requisitionID: Joi.number().required(),
-  grade: Joi.string().required(),
-  title:  Joi.string().allow(null, ''),
+  title: Joi.string().allow(null, ''),
   skills: Joi.array().items(Joi.string()),
   businessUnit: Joi.string().required(),
   minExperience: Joi.number().required(),
   maxExperience: Joi.number().required(),
   requisitionStory: Joi.string().optional().default(null).allow(''),
   panelists: Joi.array().items(
-    Joi.string().email({ tlds: { allow: false } }).required()
+    Joi.string()
+      .email({ tlds: { allow: false } })
+      .required(),
   ),
   interviewRounds: Joi.array().items(Joi.string()),
   location: Joi.array().items(Joi.string()),
-  designation:Joi.string().required(),
-  client:Joi.string().required(),
-  project:Joi.string().required(),
-  isScreeningRequired:  Joi.boolean().required(),
-  tags: Joi.array().items(Joi.string()).required().default(null).allow(null,Joi.array().length(0)),
+  designation: Joi.string().required(),
+  client: Joi.string().required(),
+  project: Joi.string().required(),
+  isScreeningRequired: Joi.boolean().required(),
+  tags: Joi.array()
+    .items(Joi.string())
+    .optional()
+    .default(null)
+    .allow(null, Joi.array().length(0)),
+});
+export const requisitionSchemaUpdate = Joi.object({
+  //validating the request fields of the requisition schema
+  jobDescriptionFileKey: Joi.object({
+    key: Joi.string().required(),
+    type: Joi.string()
+      .valid(...allowedMimeTypes)
+      .required(),
+  }).required(),
+  hiringManager: Joi.string()
+    .email({ tlds: { allow: false } })
+    .optional(),
+  band: Joi.string().required(),
+  requisitionID: Joi.number().required(),
+  grade: Joi.string().required(),
+  title: Joi.string().allow(null, ''),
+  skills: Joi.array().items(Joi.string()),
+  businessUnit: Joi.string().required(),
+  minExperience: Joi.number().required(),
+  maxExperience: Joi.number().required(),
+  requisitionStory: Joi.string().optional().default(null).allow(''),
+  panelists: Joi.array().items(
+    Joi.string()
+      .email({ tlds: { allow: false } })
+      .required(),
+  ),
+  interviewRounds: Joi.array().items(Joi.string()),
+  location: Joi.array().items(Joi.string()),
+  designation: Joi.string().required(),
+  client: Joi.string().required(),
+  project: Joi.string().required(),
+  isScreeningRequired: Joi.boolean().required(),
+  tags: Joi.array()
+    .items(Joi.string())
+    .required()
+    .default(null)
+    .allow(null, Joi.array().length(0)),
 });
 
-  export const updateRequisitionSchema = Joi.object({ //validating the request fields of the requisition schema
-    skills: Joi.array().items(Joi.string()).required(),
-    panelists: Joi.array().items(Joi.string()).required(),
-    interviewRounds: Joi.array().items(Joi.string()).required(),
-  });
+export const updateRequisitionSchema = Joi.object({
+  //validating the request fields of the requisition schema
+  skills: Joi.array().items(Joi.string()).required(),
+  panelists: Joi.array().items(Joi.string()).required(),
+  interviewRounds: Joi.array().items(Joi.string()).required(),
+});
 
 export const emailSchema = Joi.object({
   hrRecruiters: Joi.array().items(
-    Joi.string().email({ tlds: { allow: false } }).required()
+    Joi.string()
+      .email({ tlds: { allow: false } })
+      .required(),
   ),
-  })
+});
 
 export const closeSchema = Joi.object({
-  reason: Joi.string().required()
-})
+  reason: Joi.string().required(),
+});

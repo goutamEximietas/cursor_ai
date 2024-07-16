@@ -1,7 +1,11 @@
-
 import { Response } from 'express';
 
-export const successResponse = (res: Response, code: number, message: string, data: any) => {
+export const successResponse = (
+  res: Response,
+  code: number,
+  message: string,
+  data: any,
+) => {
   return res.status(code).json({
     success: true,
     message: message,
@@ -9,11 +13,11 @@ export const successResponse = (res: Response, code: number, message: string, da
   });
 };
 
-export const serverError = (res:Response,code: string) => {
+export const serverError = (res: Response, code: string) => {
   return res.status(500).json({
     success: false,
-    message: "Internal server error",
-    code: code
+    message: 'Internal server error',
+    code: code,
   });
 };
 export const errorResponse = (res: Response, code: number, message: string) => {
@@ -22,4 +26,3 @@ export const errorResponse = (res: Response, code: number, message: string) => {
     message: message,
   });
 };
-

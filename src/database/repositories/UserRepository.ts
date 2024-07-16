@@ -1,11 +1,10 @@
-
 import { userInfo } from 'os';
 import { roles } from '../../utils/constants.utils';
 import { UserAttributes } from '../models/User.models';
 // const  User = require('../models/user')
-const { User } = require("../modelDefinitions")
+const { User } = require('../modelDefinitions');
 
-const { BusinessUnit } = require("../modelDefinitions")
+const { BusinessUnit } = require('../modelDefinitions');
 
 import Repository from '../repository';
 import { datacatalog } from 'googleapis/build/src/apis/datacatalog';
@@ -40,10 +39,13 @@ class UserRepository implements Repository<UserAttributes, string> {
     if (user === null) {
       return Promise.resolve('User with this role not found');
     }
-    const userDetails = { name: user.name, email: user.email, role: user.role };
+    const userDetails = {
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
     return userDetails as UserAttributes;
   }
-
 
   async readById(email: string): Promise<UserAttributes | undefined> {
     const user = await User.findOne({ where: { email } });
@@ -65,8 +67,8 @@ class UserRepository implements Repository<UserAttributes, string> {
       role,
       name,
       isUserValid,
-      token
-    }
+      token,
+    };
     const userDetails = await User.create(user);
     if (userDetails) {
       return userDetails.toJSON() as any;
@@ -84,7 +86,9 @@ class UserRepository implements Repository<UserAttributes, string> {
       return undefined;
     }
   }
-  async updateGoogleTokens(entity: UserAttributes): Promise<UserAttributes | undefined> {
+  async updateGoogleTokens(
+    entity: UserAttributes,
+  ): Promise<UserAttributes | undefined> {
     const user = await User.findOne({ where: { email: entity.email } });
     (user as any).googleAccessToken = entity.googleAccessToken;
     (user as any).googleRefreshToken = entity.googleRefreshToken;
@@ -99,22 +103,38 @@ class UserRepository implements Repository<UserAttributes, string> {
     throw new Error('Method not implemented.');
   }
 
-  async getAllBusinessUnitDetails(): Promise<{ name: string, email: string, businessUnit: string }[] | string> {
+  async getAllBusinessUnitDetails(): Promise<
+    { name: string; email: string; businessUnit: string }[] | string
+  > {
     try {
-      const businessUnitDetails = await BusinessUnit.findAll({ attributes: ['email', 'businessUnit'] });
+      const businessUnitDetails = await BusinessUnit.findAll({
+        order: [['email', 'ASC']],
+        attributes: ['email', 'businessUnit'],
+      });
       const buEmails = businessUnitDetails.map((bu: any) => bu.email);
 
       const userDataPromises = buEmails.map(async (email: string) => {
-        const user = await User.findOne({ where: { email, role: roles.BU_OWNER }, attributes: ['name', 'email'] });
+        const user = await User.findOne({
+          where: { email },
+          attributes: ['name', 'email'],
+        });
         return user ? { name: user.name, email: user.email } : null;
       });
 
       const userDetails = await Promise.all(userDataPromises);
 
-      const combinedData = businessUnitDetails.map((bu: any, index: number) => {
-        const userDetail = userDetails[index];
-        return userDetail ? { name: userDetail.name, email: userDetail.email, businessUnit: bu.businessUnit } : null;
-      }).filter((data: any) => data !== null);
+      const combinedData = businessUnitDetails
+        .map((bu: any, index: number) => {
+          const userDetail = userDetails[index];
+          return userDetail
+            ? {
+                name: userDetail.name,
+                email: userDetail.email,
+                businessUnit: bu.businessUnit,
+              }
+            : null;
+        })
+        .filter((data: any) => data !== null);
 
       return combinedData;
     } catch (error) {
@@ -124,24 +144,32 @@ class UserRepository implements Repository<UserAttributes, string> {
   }
 
   async getAllPanelists() {
-    return User.findAll({ where: { role: roles.PANELIST }, attributes: ['email', 'name'] })
+    return User.findAll({
+      where: { role: roles.PANELIST },
+      attributes: ['email', 'name'],
+    });
   }
 
   async getAllUserEmails() {
-    return User.findAll({ attributes: ['email'] })
+    return User.findAll({ attributes: ['email'] });
   }
 
-  async addPanelistFromRequisition(entity: UserAttributes, transaction: any): Promise<UserAttributes | undefined> {
-
-    const userDetails = await User.create(entity, { transaction: transaction });
+  async addPanelistFromRequisition(
+    entity: UserAttributes,
+    transaction: any,
+  ): Promise<UserAttributes | undefined> {
+    const userDetails = await User.create(entity, {
+      transaction: transaction,
+    });
     if (userDetails) {
       return userDetails.toJSON() as any;
     } else {
-      throw { statusCode: 500, message: "Unable to create user" }
+      throw { statusCode: 500, message: 'Unable to create user' };
     }
   }
-  async createNewUser(entity: UserAttributes): Promise<UserAttributes | undefined> {
-    
+  async createNewUser(
+    entity: UserAttributes,
+  ): Promise<UserAttributes | undefined> {
     const userDetails = await User.create(entity);
     if (userDetails) {
       return userDetails.toJSON() as any;
@@ -150,12 +178,14 @@ class UserRepository implements Repository<UserAttributes, string> {
     }
   }
 
-  async createNewBusinessUnit(entity: IBusinessUnit): Promise<IBusinessUnit | undefined>{
+  async createNewBusinessUnit(
+    entity: IBusinessUnit,
+  ): Promise<IBusinessUnit | undefined> {
     const buDetails = await BusinessUnit.create(entity);
-    if(buDetails) {
-      return buDetails 
-    }else {
-      return undefined
+    if (buDetails) {
+      return buDetails;
+    } else {
+      return undefined;
     }
   }
 }

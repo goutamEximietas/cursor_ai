@@ -3,79 +3,133 @@ import CandidateService from '../services/Candidate.service';
 // import { Candidates } from '../database/models/Candidates.models';
 import auth from './middleware/auth.middleware';
 import { Op } from 'sequelize';
+import { roles } from '../utils/constants.utils';
 
 function candidates() {
   const router = Router();
   const candidateService = new CandidateService();
 
-  router.get('/', auth, async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const {
-        page,
-        pageSize,
-        candidateID,
-        noticePeriod,
-        minExperience,
-        maxExperience,
-        currentLocation,
-        permanentLocation,
-        skills,
-        searchQuery,
-        currentApplicationStatus,name
-      }: { page?: number; pageSize?: number; candidateID?: string|number; noticePeriod?: string|number; minExperience?: string|number;maxExperience?: string|number;currentLocation?:string; permanentLocation?: string,skills?:[],searchQuery?:string,currentApplicationStatus?:string , name?: string } = req?.query??{page:null,pageSize:null,candidateID:null,noticePeriod:null,minExperience:null,maxExperience:null,currentLocation:"",permanentLocation:"",skills:[],searchQuery:"",name:null,currentApplicationStatus:null};
-
-      const { f = null }: { f?: string[] | null } = req.query;
-
-      const filter: Record<string, any> = {};
-
-      if (candidateID) {
-        filter.candidateID = candidateID;
-      }
-
-      if (noticePeriod) {
-        // filter.noticePeriod = typeof noticePeriod === 'string' ? Number(noticePeriod) : noticePeriod;
-        filter.noticePeriod = { [Op.gte]: noticePeriod }
-      }
-
-      if (maxExperience && minExperience) {
-        filter.experience = {
-          [Op.and]: [
-            { [Op.lte]: maxExperience },
-            { [Op.gte]: minExperience }
-          ]
+  router.get(
+    '/',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
+        if (role === roles.PANELIST) {
+          return res.error('Forbidden', null, 'CA-GA-1', 403);
+        }
+        const {
+          page,
+          pageSize,
+          candidateID,
+          noticePeriod,
+          minExperience,
+          maxExperience,
+          currentLocation,
+          permanentLocation,
+          skills,
+          searchQuery,
+          currentApplicationStatus,
+          name,
+          order = 'DESC',
+          orderKey = 'candidateID',
+        }: {
+          page?: number;
+          pageSize?: number;
+          candidateID?: string | number;
+          noticePeriod?: string | number;
+          minExperience?: string | number;
+          maxExperience?: string | number;
+          currentLocation?: string;
+          permanentLocation?: string;
+          skills?: [];
+          searchQuery?: string;
+          currentApplicationStatus?: string;
+          name?: string;
+          order?: string;
+          orderKey?: string;
+        } = req?.query ?? {
+          page: null,
+          pageSize: null,
+          candidateID: null,
+          noticePeriod: null,
+          minExperience: null,
+          maxExperience: null,
+          currentLocation: '',
+          permanentLocation: '',
+          skills: [],
+          searchQuery: '',
+          name: null,
+          currentApplicationStatus: null,
+          order: null,
+          orderKey: null,
         };
-      } else if (maxExperience) {
-        filter.experience = { [Op.lte]: maxExperience };
-      } else if (minExperience) {
-        filter.experience = { [Op.gte]: minExperience };
-      }
+        // console.log({order,orderKey,searchQuery})
+        const { f = null }: { f?: string[] | null } = req.query;
 
-      if (currentLocation) {
-        filter.currentLocation = currentLocation;
-      }
-      if (permanentLocation) {
-        filter.permanentLocation = permanentLocation;
-      }
-      if (skills) {
-        // filter.skills=skills;
-        const skillsArray = (skills as unknown as string).replace(/\[|\]|'/g, '').split(',').map(skill => skill.trim());
+        const filter: Record<string, any> = {};
 
-        filter.skills = { [Op.contains]: skillsArray };
+        if (candidateID) {
+          filter.candidateID = candidateID;
+        }
 
-      }
-      if (name) {
-        filter.name = { [Op.iLike]: `%${name}%` }
-      }
-      if(currentApplicationStatus){
-        filter.currentApplicationStatus=currentApplicationStatus;
-      }
-      const data = await candidateService.getAllCandidates(page!, pageSize!, filter,searchQuery!,f as any);
+        if (noticePeriod) {
+          // filter.noticePeriod = typeof noticePeriod === 'string' ? Number(noticePeriod) : noticePeriod;
+          filter.noticePeriod = { [Op.gte]: noticePeriod };
+        }
 
-      return res.success('Candidates fetched successfully', data);
-    } catch (error: any) {
-      next(error);
-    }
-  });
+        if (maxExperience && minExperience) {
+          filter.experience = {
+            [Op.and]: [
+              { [Op.lte]: maxExperience },
+              { [Op.gte]: minExperience },
+            ],
+          };
+        } else if (maxExperience) {
+          filter.experience = { [Op.lte]: maxExperience };
+        } else if (minExperience) {
+          filter.experience = { [Op.gte]: minExperience };
+        }
+
+        if (currentLocation) {
+          filter.currentLocation = currentLocation;
+        }
+        if (permanentLocation) {
+          filter.permanentLocation = permanentLocation;
+        }
+        if (skills) {
+          // filter.skills=skills;
+          const skillsArray = (skills as unknown as string)
+            .replace(/\[|\]|'/g, '')
+            .split(',')
+            .map((skill) => skill.trim());
+
+          filter.skills = { [Op.contains]: skillsArray };
+        }
+        if (name) {
+          filter.name = { [Op.iLike]: `%${name}%` };
+        }
+        if (currentApplicationStatus) {
+          filter.currentApplicationStatus = currentApplicationStatus;
+        }
+        const data = await candidateService.getAllCandidates(
+          page!,
+          pageSize!,
+          filter,
+          searchQuery!,
+          f as any,
+          order!,
+          orderKey!,
+          role,
+        );
+
+        return res.success('Candidates fetched successfully', data);
+      } catch (error: any) {
+        next(error);
+      }
+    },
+  );
 
   return router;
 }

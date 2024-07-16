@@ -7,7 +7,7 @@ module.exports = {
       tag: {
         type: Sequelize.STRING,
         primaryKey: true,
-      }
+      },
     });
   },
   async down(queryInterface: any, Sequelize: any) {

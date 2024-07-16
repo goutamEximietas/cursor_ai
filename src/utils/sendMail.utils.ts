@@ -1,5 +1,9 @@
 import { UserAttributes } from 'database/models/User.models';
-import { SESClient, SendEmailCommand, SendRawEmailCommand } from '@aws-sdk/client-ses';
+import {
+  SESClient,
+  SendEmailCommand,
+  SendRawEmailCommand,
+} from '@aws-sdk/client-ses';
 import { IRequisition } from 'database/models/Requisition.models';
 import logger from '../logger';
 import { getEmailBodyAndSubject } from './functions.utils';
@@ -16,7 +20,7 @@ const SES_CONFIG: {
     accessKeyId: process.env.ACCESSKEYID,
     secretAccessKey: process.env.SECRETKEYID,
   },
-  region: process.env.AWS_REGION || 'us-east-1', // Replace 'us-east-1' with your default region
+  region: process.env.AWS_REGION || 'us-east-1',
 };
 
 const AWS_SES = new SESClient(SES_CONFIG);
@@ -51,40 +55,45 @@ export const sendEmail = async (
     return response;
   } catch (error) {
     logger.error('Error sending email:', error);
-    throw error; // Re-throw the error to handle it at the calling site if needed.
+    throw error; //TODO: Re-throw the error to handle it at the calling site if needed.
   }
 };
 export const sendEmails = (
   recipients: UserAttributes[],
-  response: IRequisition ,
+  response: IRequisition,
 ) => {
   let uniqueEmailObject = {};
   recipients.forEach((user: any) => {
     uniqueEmailObject = {
       ...uniqueEmailObject,
       [user.email]: { ...user },
-    }
+    };
   });
 
-  [...Object.values(uniqueEmailObject)].forEach(({ email, name, role }: any) => {
+  [...Object.values(uniqueEmailObject)].forEach(
+    ({ email, name, role }: any) => {
+      const { subject, body } = getEmailBodyAndSubject(response, name, role);
 
-    const {subject, body} = getEmailBodyAndSubject(response,name,role);
-
-    sendEmail(email, subject, body)
-      .then((response: any) => {
-        logger.info(`Email sent successfully to ${email}. Response:`, response);
-      })
-      .catch((error: Error) => {
-        logger.info(`Error sending email to ${email}:`, error);
-      });
-  });
+      sendEmail(email, subject, body)
+        .then((response: any) => {
+          logger.info(
+            `Email sent successfully to ${email}. Response:`,
+            response,
+          );
+        })
+        .catch((error: Error) => {
+          logger.info(`Error sending email to ${email}:`, error);
+        });
+    },
+  );
 };
 
 export const sendEmailWithAttachments = async (
   supportEmail: string,
   emailSubject: string,
   emailBody: string,
-  attachments: any[],ccEmail:string
+  attachments: any[],
+  ccEmail: string,
 ) => {
   try {
     let mailAttachments = [];
@@ -137,7 +146,7 @@ ${attachmentParts}
 
     const rawEmailParams = {
       Source: envConfiguration.SOURCEEMAIL ?? 'careers@eximietas.design',
-      Destinations: [supportEmail,ccEmail],
+      Destinations: [supportEmail, ccEmail],
       RawMessage: {
         Data: Buffer.from(
           `From: ${envConfiguration.SOURCEEMAIL ?? 'careers@eximietas.design'}

@@ -8,6 +8,7 @@ class ClientRepository implements Repository<IClients, string> {
     // throw new Error('Method not implemented.');
     return await Client.findAll({
       where: { clientStatus: clientStatus.ACTIVE },
+      order: [['client', 'ASC']],
     });
   }
   readById(id: string): Promise<IClients | undefined> {
@@ -19,23 +20,37 @@ class ClientRepository implements Repository<IClients, string> {
   async readByClient(client: string): Promise<IClients | undefined> {
     // throw new Error('Method not implemented.');
     return await Client.findOne({
-      where: { client,clientStatus: clientStatus.ACTIVE },
+      where: { client, clientStatus: clientStatus.ACTIVE },
     });
   }
   async create(entity: IClients): Promise<IClients | undefined> {
     throw new Error('Method not implemented.');
   }
-  async createOne(entity: IClients,transaction:any): Promise<IClients | undefined> {
+  async createOne(
+    entity: IClients,
+    transaction: any,
+  ): Promise<IClients | undefined> {
     // throw new Error('Method not implemented.');
-    const response = await Client.create(entity,{transaction:transaction}); //to create client and project
+    const response = await Client.create(entity, {
+      transaction: transaction,
+    }); //to create client and project
     // console.log(response)
     return response;
   }
-  async updateOne(entity: any,transaction:any): Promise<IClients | undefined> {
+  async updateOne(
+    entity: any,
+    transaction: any,
+  ): Promise<IClients | undefined> {
     // throw new Error('Method not implemented.');
     const [affectedRowCount, affectedRows] = await Client.update(
       { projects: entity?.projectsOfClient },
-      { where: { client: entity?.client ,clientStatus: clientStatus.ACTIVE},transaction: transaction },
+      {
+        where: {
+          client: entity?.client,
+          clientStatus: clientStatus.ACTIVE,
+        },
+        transaction: transaction,
+      },
     );
     if (affectedRowCount == 0) {
       return undefined;
@@ -65,7 +80,7 @@ class ClientRepository implements Repository<IClients, string> {
   // }
   async getAllProjectsOfClient(client: string): Promise<IClients | undefined> {
     const data = await Client.findOne({
-      where: { client,clientStatus: clientStatus.ACTIVE },
+      where: { client, clientStatus: clientStatus.ACTIVE },
       attributes: ['projects'],
     });
     return data;
@@ -75,10 +90,10 @@ class ClientRepository implements Repository<IClients, string> {
     return Client.findAll({
       where: {
         ...where,
-      }
+      },
+      order: [['client', 'ASC']],
     });
   }
-
 }
 
 export default ClientRepository;

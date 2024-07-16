@@ -15,12 +15,15 @@ class ClientService {
   }
   // public async checkProjectInClient(project: string, client: string) {
   //   try {
-  //     // const 
+  //     // const
   //   } catch (error) {
   //     throw error;
   //   }
   // }
-  public async create(entity: IClients,transaction:any): Promise<IClients | undefined> {
+  public async create(
+    entity: IClients,
+    transaction: any,
+  ): Promise<IClients | undefined> {
     //to create a client and project
     try {
       const existingClient = await this.repository.readByClient(
@@ -29,12 +32,16 @@ class ClientService {
       if (existingClient) {
         throw new Error('Client already exist');
       }
-      return this.repository.createOne(entity,transaction);
+      return this.repository.createOne(entity, transaction);
     } catch (error) {
       throw error;
     }
   }
-  public async addProjectToExistingClient(client: string, project: string,transaction:any) {
+  public async addProjectToExistingClient(
+    client: string,
+    project: string,
+    transaction: any,
+  ) {
     // return this.repository.addProjectToClient(project,client)
     try {
       let clientRecord = await this.repository.getAllProjectsOfClient(client);
@@ -48,10 +55,13 @@ class ClientService {
       let updatedResponse;
       if (!projectsOfClient.includes(project)) {
         projectsOfClient.push(project);
-        updatedResponse = await this.repository.updateOne({
-          client,
-          projectsOfClient,
-        },transaction);
+        updatedResponse = await this.repository.updateOne(
+          {
+            client,
+            projectsOfClient,
+          },
+          transaction,
+        );
       } else {
         throw new Error(`Project already exist in this client`);
       }
@@ -62,11 +72,11 @@ class ClientService {
       throw error; // Rethrow the error to the caller or handle it as appropriate
     }
   }
-  public async getAllClientsAndProjectsWithSearchQuery(searchQuery:string) {
+  public async getAllClientsAndProjectsWithSearchQuery(searchQuery: string) {
     //to get all the details from Clients table
     let where = {
       client: { [Op.iLike]: `%${searchQuery}%` },
-      clientStatus: clientStatus.ACTIVE
+      clientStatus: clientStatus.ACTIVE,
     };
     return this.repository.findAllWithSearchQuery(where);
   }

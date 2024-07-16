@@ -3,8 +3,9 @@ import { Model, Sequelize, DataTypes } from 'sequelize';
 
 export interface IClients {
   client?: string;
-  projects?:string[];
-  clientStatus?: 'ACTIVE' | 'INACTIVE';}
+  projects?: string[];
+  clientStatus?: 'ACTIVE' | 'INACTIVE';
+}
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
   class Client extends Model<IClients> {
@@ -27,11 +28,12 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.ENUM('ACTIVE', 'INACTIVE'),
         defaultValue: 'ACTIVE',
       },
-    }, {
+    },
+    {
       sequelize,
       modelName: 'Client',
       timestamps: false,
-    }
+    },
   );
 
   return Client;

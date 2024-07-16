@@ -13,9 +13,15 @@ function applications() {
   const interviewService = new InterviewService();
   router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { role, email } = (req as any)?.user ?? { role: '', email: '' };
+      const { role, email } = (req as any)?.user ?? {
+        role: '',
+        email: '',
+      };
       if (!role || !email) {
         return res.error('Role and email is not valid', null, 'AP-ROS-1', 500);
+      }
+      if (role === roles.PANELIST) {
+        return res.error('Forbidden', null, 'AP-GA-1', 403);
       }
       const {
         status = '',
@@ -26,18 +32,18 @@ function applications() {
         minExperience,
         maxExperience,
       }: {
-          status?: '' |
-          'SCREENING' |
-          'SCREEN_SELECT' |
-          'SCREEN_REJECT' |
-          'OFFERED' |
-          'DID_NOT_JOIN' |
-          'JOINED' |
-          'CANCELLED' |
-          'OFFER_DECLINED' |
-          'REJECT' |
-          'OFFER_DISCUSSION'
-          ;
+        status?:
+          | ''
+          | 'SCREENING'
+          | 'SCREEN_SELECT'
+          | 'SCREEN_REJECT'
+          | 'OFFERED'
+          | 'DID_NOT_JOIN'
+          | 'JOINED'
+          | 'CANCELLED'
+          | 'OFFER_DECLINED'
+          | 'REJECT'
+          | 'OFFER_DISCUSSION';
         requisitionID?: string;
         page?: number;
         pageSize?: number;
@@ -59,24 +65,26 @@ function applications() {
       }
       if (minExperience || maxExperience) {
         whereClause.experience = {};
-    
+
         if (minExperience) {
           whereClause.experience[Op.gte] = Number(minExperience);
         }
-    
+
         if (maxExperience) {
           whereClause.experience[Op.lte] = Number(maxExperience);
         }
       }
-      // let totalNumberOfApplications=0;
-      // if(requisitionID){
-      //   totalNumberOfApplications = await applicationService.readNumberOfApplicationsByRequisitionID(requisitionID);
-      // }
+      let totalNumberOfApplications = 0;
+      if (requisitionID) {
+        totalNumberOfApplications =
+          await applicationService.readNumberOfApplicationsByRequisitionID(
+            requisitionID,
+          );
+      }
       // console.log(totalNumberOfApplications)
       if (!requisitionID) {
         return res.error('Missing requisition id', null, 'Bad Request', 400);
-      } 
-      else if (!status && requisitionID) {
+      } else if (!status && requisitionID) {
         if (role === roles?.HR_RECRUITER) {
           const requisitionDetails =
             await requisitionService.getRequisitionById(requisitionID);
@@ -88,7 +96,10 @@ function applications() {
               500,
             );
           }
-          if (!requisitionDetails?.hrRecruiters || (requisitionDetails?.hrRecruiters ?? []).length === 0) {
+          if (
+            !requisitionDetails?.hrRecruiters ||
+            (requisitionDetails?.hrRecruiters ?? []).length === 0
+          ) {
             // return res.error(
             //   'Hr recruiter is not assigned yet',
             //   null,
@@ -96,14 +107,10 @@ function applications() {
             //   500,
             // );
 
-            return res.success(
-              'Data fetched successfully',
-              [],
-              200
-            )
+            return res.success('Data fetched successfully', [], 200);
           }
           whereClause.requisitionID = requisitionID;
-          if ([...requisitionDetails?.hrRecruiters ?? []].includes(email)) {
+          if ([...(requisitionDetails?.hrRecruiters ?? [])].includes(email)) {
             const applications: any[] | undefined =
               await applicationService.readApplicationByRequisitionIdAndFilter(
                 page,
@@ -143,11 +150,19 @@ function applications() {
             }
             return res.success(
               'Applications fetched successfully',
-             allApplications,
+              { data: allApplications, totalNumberOfApplications },
               200,
             );
           }
-        } else if ([roles?.HIRING_MANAGER, roles.PANELIST, roles.HEAD_HR, roles.FINANCE, roles.BU_OWNER].includes(role)) {
+        } else if (
+          [
+            roles?.HIRING_MANAGER,
+            roles.PANELIST,
+            roles.HEAD_HR,
+            roles.FINANCE,
+            roles.BU_OWNER,
+          ].includes(role)
+        ) {
           const requisitionDetailsResponse =
             await requisitionService.getRequisitionById(requisitionID);
           if (!requisitionDetailsResponse) {
@@ -158,20 +173,25 @@ function applications() {
               500,
             );
           }
-          const requisitionDetails = requisitionDetailsResponse?.dataValues ?? {};
+          const requisitionDetails =
+            requisitionDetailsResponse?.dataValues ?? {};
 
           whereClause.requisitionID = requisitionID;
-          if (email === requisitionDetails?.createdBy || [...requisitionDetails?.panelists ?? []].includes(email) || [...Object.values(roles)].includes(role)) {
-            let applications: any[] | undefined = []
+          if (
+            email === requisitionDetails?.createdBy ||
+            [...(requisitionDetails?.panelists ?? [])].includes(email) ||
+            [...Object.values(roles)].includes(role)
+          ) {
+            let applications: any[] | undefined = [];
             try {
               applications =
-              await applicationService.readApplicationByRequisitionIdAndFilter(
-                page,
-                pageSize,
-                whereClause,
-              );
+                await applicationService.readApplicationByRequisitionIdAndFilter(
+                  page,
+                  pageSize,
+                  whereClause,
+                );
             } catch (error) {
-              throw Error('Unable to find application details')
+              throw Error('Unable to find application details');
             }
             if (!applications) {
               return res.error(
@@ -205,12 +225,11 @@ function applications() {
             }
             return res.success(
               'Applications fetched successfully',
-             allApplications,
+              { data: allApplications, totalNumberOfApplications },
               200,
             );
           }
-        }
-        else {
+        } else {
           return res.error(
             'Unauthorized to access this route',
             null,
@@ -237,49 +256,50 @@ function applications() {
           true
         ) {
           whereClause.requisitionID = requisitionID;
-          whereClause.applicationStatus = applicationStatus?.[status ?? ''] ?? '' as string;
+          whereClause.applicationStatus =
+            applicationStatus?.[status ?? ''] ?? ('' as string);
           const applications: any[] | undefined =
-              await applicationService.readApplicationByRequisitionIdAndFilter(
-                page,
-                pageSize,
-                whereClause,
+            await applicationService.readApplicationByRequisitionIdAndFilter(
+              page,
+              pageSize,
+              whereClause,
+            );
+          if (!applications) {
+            return res.error(
+              'Unable to find applications',
+              null,
+              'AP-ROS-4',
+              500,
+            );
+          }
+          let allApplications: any = [];
+          for (let application of applications as any[]) {
+            const applicationID = application.dataValues.applicationID;
+            const feedbackDetails =
+              await interviewService.getFeedbackForApplicationId(
+                applicationID as any,
               );
-            if (!applications) {
-              return res.error(
-                'Unable to find applications',
+            if (!feedbackDetails) {
+              res.error(
+                'Unable to fetch feedback details',
                 null,
-                'AP-ROS-4',
+                'AP-ROS-5',
                 500,
               );
             }
-            let allApplications: any = [];
-            for (let application of applications as any[]) {
-              const applicationID = application.dataValues.applicationID;
-              const feedbackDetails =
-                await interviewService.getFeedbackForApplicationId(
-                  applicationID as any,
-                );
-              if (!feedbackDetails) {
-                res.error(
-                  'Unable to fetch feedback details',
-                  null,
-                  'AP-ROS-5',
-                  500,
-                );
-              }
-              const applicationObject = {
-                ...application.dataValues,
-                feedbacks: feedbackDetails?.map(
-                  (item: any) => item?.dataValues ?? {},
-                ),
-              };
-              allApplications.push(applicationObject);
-            }
-            return res.success(
-              'Applications fetched successfully',
-             allApplications,
-              200,
-            );
+            const applicationObject = {
+              ...application.dataValues,
+              feedbacks: feedbackDetails?.map(
+                (item: any) => item?.dataValues ?? {},
+              ),
+            };
+            allApplications.push(applicationObject);
+          }
+          return res.success(
+            'Applications fetched successfully',
+            { data: allApplications, totalNumberOfApplications },
+            200,
+          );
         } else {
           return res.error(
             'unauthorized to access this route',
@@ -296,7 +316,7 @@ function applications() {
           401,
         );
       }
-      return res.success('successfully fetched data', [], 200)
+      return res.success('successfully fetched data', [], 200);
     } catch (error) {
       next(error);
     }

@@ -4,7 +4,7 @@ export interface PhoneAttributes {
   countryCode: string;
   number: number;
 }
-interface resumeAttributes{
+interface resumeAttributes {
   key: string;
   type: string;
 }
@@ -14,15 +14,15 @@ export interface interviewRoundInterface {
 }
 
 export interface FilterInterface {
-  requisitionID?:number|string;
+  requisitionID?: number | string;
   noticePeriod?: {
-    [Op.gte]: number|string; // Adjust the type according to your noticePeriod type
+    [Op.gte]: number | string; // Adjust the type according to your noticePeriod type
   };
   experience?: {
-    [Op.gte]?: number|string; // Adjust the type according to your minExperience type
-    [Op.lte]?: number|string; // Adjust the type according to your maxExperience type
+    [Op.gte]?: number | string; // Adjust the type according to your minExperience type
+    [Op.lte]?: number | string; // Adjust the type according to your maxExperience type
   };
-  applicationStatus?: string
+  applicationStatus?: string;
 }
 export interface ApplicationAttributes {
   applicationID: number;
@@ -42,9 +42,9 @@ export interface ApplicationAttributes {
   experience?: number;
   resumeFileKey: resumeAttributes;
   applicationStatus: string;
-  source?:string;
-  dateOfJoining?:DateOnlyDataType;
+  source?: string;
+  dateOfJoining?: DateOnlyDataType;
   createdBy: string;
   updatedBy: string;
-  recruiterRemark?:string;
+  recruiterRemark?: string;
 }
