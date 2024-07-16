@@ -475,6 +475,14 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return requisitionDetailsOfBu;
   }
 
+  async getRequisitionsByRequisitionIDs(requisitionIDs: string[]) {
+    const requisitionDetailsOfBu = await Requisition.findAll({
+      where: { requisitionID: requisitionIDs, isRequisitionDeleted: false },
+      // attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]fffff
+    });
+    return requisitionDetailsOfBu;
+  }
+
   async readRequisitionsByEmails(email: string) {
     const requisitionsByEmail = await Requisition.findAll({
       where: {
