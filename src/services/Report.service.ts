@@ -94,6 +94,62 @@ class ReportService {
     return createRequisitionExcelSheet(requisitions);
   }
 
+  public async getSummaryReportsForRequisitionIDs(requisitionIDs: string[]) {
+    let requisitions: IRequisition[];
+
+    requisitions =
+      await this.requisitionRepository.getRequisitionsByRequisitionIDs(
+        requisitionIDs,
+      );
+    // console.log({requisitions})
+    if (requisitions.length === 0 || !requisitions) {
+      return {
+        message: 'No requisitions found',
+        data: [],
+      };
+    }
+    const requisitionIds = requisitions.map(
+      (requisition) => requisition.requisitionID,
+    );
+
+    await Promise.all(
+      requisitionIds.map(async (requisitionId: any, index) => {
+        const noOfApplications =
+          await this.applicationRepository.readNumberOfApplicationsByRequisitionID(
+            requisitionId as any,
+          );
+        requisitions[index].dataValues.numberOfApplications = noOfApplications;
+
+        const applicationData =
+          await this.applicationRepository.readApplicationByRequisitionId(
+            requisitionId as any,
+          );
+        requisitions[index].dataValues.applicationData = applicationData;
+        //reading other features
+        let noOfSelected = 0;
+        let offered = 0;
+        const applicationDatas: ApplicationAttributes[] =
+          await this.applicationRepository.readApplicationByRequisitionId(
+            requisitionId,
+          );
+        applicationDatas.map((application) => {
+          if (
+            application.applicationStatus === applicationStatus.SCREEN_SELECT
+          ) {
+            noOfSelected++;
+          }
+          if (application.applicationStatus === applicationStatus.OFFERED) {
+            offered++;
+          }
+        });
+        requisitions[index].dataValues.noOfSelected = noOfSelected;
+        requisitions[index].dataValues.offered = offered;
+      }),
+    );
+
+    return createRequisitionExcelSheet(requisitions);
+  }
+
   public async getBulkReports(
     requisitionIDs: string[],
     role: string,
