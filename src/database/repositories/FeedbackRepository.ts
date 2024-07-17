@@ -105,4 +105,19 @@ export class FeedbackRepository
       },
     );
   }
+
+  async getFeedbacksByApplicationID(applicationID: number) {
+    const feedbacks = await Feedback.findAll({
+      where: {
+        applicationID,
+      },
+    });
+    return JSON.parse(JSON.stringify(feedbacks));
+  }
+
+  async getNumberOfFeedbacksByApplicationID(applicationID: number) {
+    const numberOfFeedbacks = await Feedback.count({
+      where: { applicationID },
+    });
+  }
 }
