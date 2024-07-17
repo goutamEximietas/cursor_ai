@@ -1,18 +1,27 @@
 import {
   createExcelSheet,
   createExcelSheetForRequisitionIDs,
+  createExcelSheetForSummaryReport,
   createRequisitionExcelSheet,
+  getDaysDifference,
 } from '../utils/functions.utils';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import { IRequisition } from '../database/models/Requisition.models';
 import { ApplicationAttributes } from '../database/models/Application.models';
-import { applicationStatus, roles } from '../utils/constants.utils';
+import {
+  applicationStatus,
+  feedbackStatus,
+  roles,
+} from '../utils/constants.utils';
+import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
+import { FeedbackAttributes } from '../database/models/Feedback.models';
 class ReportService {
   private applicationRepository: ApplicationRepository =
     new ApplicationRepository();
   private requisitionRepository: RequisitionRepository =
     new RequisitionRepository();
+  private feedbackRepository: FeedbackRepository = new FeedbackRepository();
 
   public async getReportsByRequisitionID(requisitionID: string) {
     const applications =
@@ -94,6 +103,111 @@ class ReportService {
     return createRequisitionExcelSheet(requisitions);
   }
 
+  public async getSummaryDataForRequisitionIDs(
+    requisitionIDs: string[],
+    filter: any,
+  ) {
+    let requisitions: IRequisition[];
+
+    requisitions =
+      await this.requisitionRepository.getRequisitionsByRequisitionIDsWithAttributes(
+        requisitionIDs,
+        filter,
+      );
+    // console.log({requisitions})
+    if (requisitions.length === 0 || !requisitions) {
+      return {
+        message: 'No requisitions found',
+        data: [],
+      };
+    }
+    const requisitionIds = requisitions.map(
+      (requisition) => requisition.requisitionID,
+    );
+    let maxInterviewRounds = 0;
+    await Promise.all(
+      requisitionIds.map(async (requisitionId: any, index) => {
+        const noOfApplications =
+          await this.applicationRepository.readNumberOfApplicationsByRequisitionID(
+            requisitionId as any,
+          );
+        requisitions[index].dataValues.totalNumberOfApplications =
+          noOfApplications;
+
+        const { interviewRounds } = JSON.parse(
+          JSON.stringify(
+            await this.requisitionRepository.getInterviewRoundsByRequisitionID(
+              requisitionId,
+            ),
+          ),
+        );
+        // console.log({ length: interviewRounds.length,interviewRounds});
+        if (interviewRounds.length >= maxInterviewRounds)
+          maxInterviewRounds = interviewRounds.length;
+
+        // requisitions[index].dataValues.applicationData = applicationData;
+        //reading other features
+        // let noOfScreenSelected = 0;
+        // let offered = 0;
+        const applicationDatas: ApplicationAttributes[] =
+          await this.applicationRepository.readApplicationByRequisitionId(
+            requisitionId,
+          );
+        // applicationDatas.map((application) => {
+        //   console.log({application:JSON.parse(JSON.stringify(application))})
+        //   if (
+        //     application.applicationStatus === applicationStatus.SCREEN_SELECT
+        //   ) {
+        //     noOfScreenSelected++;
+        //   }
+        //   if (application.applicationStatus === applicationStatus.OFFERED) {
+        //     offered++;
+        //   }
+        // });
+        const statusCount: Record<string, number> = {};
+
+        // Loop through the applications and count the statuses
+        applicationDatas.forEach(async (application) => {
+          if (application.applicationStatus === applicationStatus.REJECT) {
+            const feedbacksOfApplication =
+              await this.feedbackRepository.getFeedbacksByApplicationID(
+                application.applicationID,
+              );
+            feedbacksOfApplication.forEach((feedback: FeedbackAttributes) => {
+              if (feedback.feedbackStatus === feedbackStatus.REJECTED) {
+                if (statusCount[`IIP${feedback.roundNumber}-REJECTED`]) {
+                  statusCount[`IIP${feedback.roundNumber}-REJECTED`] += 1;
+                } else {
+                  statusCount[`IIP${feedback.roundNumber}-REJECTED`] = 1;
+                }
+              }
+            });
+          }
+          const status = application.applicationStatus;
+          if (statusCount[status]) {
+            statusCount[status] += 1;
+          } else {
+            statusCount[status] = 1;
+          }
+        });
+        requisitions[index].dataValues.status = statusCount;
+        const createdAt =
+          await this.requisitionRepository.getCreationDateByRequisitionID(
+            requisitionId,
+          );
+        requisitions[index].dataValues.daysSinceActive = getDaysDifference(
+          createdAt.createdAt,
+        );
+
+        // requisitions[index].dataValues.noOfScreenSelected = noOfScreenSelected;
+        // requisitions[index].dataValues.offered = offered;
+        requisitions[index].dataValues.numberOfInterviewRounds =
+          interviewRounds.length;
+      }),
+    );
+
+    return { data: requisitions, maxInterviewRounds };
+  }
   public async getSummaryReportsForRequisitionIDs(requisitionIDs: string[]) {
     let requisitions: IRequisition[];
 
@@ -112,42 +226,78 @@ class ReportService {
       (requisition) => requisition.requisitionID,
     );
 
+    let maxInterviewRounds = 0;
     await Promise.all(
       requisitionIds.map(async (requisitionId: any, index) => {
         const noOfApplications =
           await this.applicationRepository.readNumberOfApplicationsByRequisitionID(
             requisitionId as any,
           );
-        requisitions[index].dataValues.numberOfApplications = noOfApplications;
+        requisitions[index].dataValues.totalNumberOfApplications =
+          noOfApplications;
 
-        const applicationData =
-          await this.applicationRepository.readApplicationByRequisitionId(
-            requisitionId as any,
-          );
-        requisitions[index].dataValues.applicationData = applicationData;
+        const { interviewRounds } = JSON.parse(
+          JSON.stringify(
+            await this.requisitionRepository.getInterviewRoundsByRequisitionID(
+              requisitionId,
+            ),
+          ),
+        );
+        // console.log({ length: interviewRounds.length,interviewRounds});
+        if (interviewRounds.length >= maxInterviewRounds)
+          maxInterviewRounds = interviewRounds.length;
+
+        // requisitions[index].dataValues.applicationData = applicationData;
         //reading other features
-        let noOfSelected = 0;
-        let offered = 0;
+        // let noOfScreenSelected = 0;
+        // let offered = 0;
         const applicationDatas: ApplicationAttributes[] =
           await this.applicationRepository.readApplicationByRequisitionId(
             requisitionId,
           );
-        applicationDatas.map((application) => {
-          if (
-            application.applicationStatus === applicationStatus.SCREEN_SELECT
-          ) {
-            noOfSelected++;
+        const statusCount: Record<string, number> = {};
+
+        // Loop through the applications and count the statuses
+        applicationDatas.forEach(async (application) => {
+          if (application.applicationStatus === applicationStatus.REJECT) {
+            const feedbacksOfApplication =
+              await this.feedbackRepository.getFeedbacksByApplicationID(
+                application.applicationID,
+              );
+            feedbacksOfApplication.forEach((feedback: FeedbackAttributes) => {
+              if (feedback.feedbackStatus === feedbackStatus.REJECTED) {
+                if (statusCount[`IIP${feedback.roundNumber}-REJECTED`]) {
+                  statusCount[`IIP${feedback.roundNumber}-REJECTED`] += 1;
+                } else {
+                  statusCount[`IIP${feedback.roundNumber}-REJECTED`] = 1;
+                }
+              }
+            });
           }
-          if (application.applicationStatus === applicationStatus.OFFERED) {
-            offered++;
+          const status = application.applicationStatus;
+          if (statusCount[status]) {
+            statusCount[status] += 1;
+          } else {
+            statusCount[status] = 1;
           }
         });
-        requisitions[index].dataValues.noOfSelected = noOfSelected;
-        requisitions[index].dataValues.offered = offered;
+        requisitions[index].dataValues.status = statusCount;
+        const createdAt =
+          await this.requisitionRepository.getCreationDateByRequisitionID(
+            requisitionId,
+          );
+        requisitions[index].dataValues.daysSinceActive = getDaysDifference(
+          createdAt.createdAt,
+        );
+
+        // requisitions[index].dataValues.noOfScreenSelected = noOfScreenSelected;
+        // requisitions[index].dataValues.offered = offered;
+        requisitions[index].dataValues.numberOfInterviewRounds =
+          interviewRounds.length;
       }),
     );
-
-    return createRequisitionExcelSheet(requisitions);
+    // console.log({requisitions})
+    return createExcelSheetForSummaryReport(requisitions);
   }
 
   public async getBulkReports(

@@ -591,7 +591,260 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
   }
 }
 
-function getDaysDifference(createdAt: any) {
+// export async function createExcelSheetForSummaryReport(requisitions: any[]) {
+//   try {
+//     requisitions.sort(
+//       (a, b) => a.dataValues.requisitionID - b.dataValues.requisitionID,
+//     );
+//     console.log({requisitions:JSON.parse(JSON.stringify(requisitions))})
+//     const wb = new ExcelJS.Workbook();
+//     const ws = wb.addWorksheet('Requisitions');
+//     let maxRounds = 0;
+//     requisitions.forEach((requisition) => {
+//       if (requisition.dataValues.interviewRounds.length > maxRounds) {
+//         maxRounds = requisition.dataValues.interviewRounds.length;
+//       }
+//     });
+
+//     // Define headers for requisition data
+//     const row1Values = [
+//       'RequisitionID',
+//       'Designation',
+//       'Requisition Status',
+//       'Creation date',
+//       'Active days',
+//       'No of applications',
+//       'No of interview rounds',
+//       'Number of screening in progress',
+//       'Number of screen-selected',
+//     ];
+//     for (let i = 1; i <= maxRounds; i++) {
+//       row1Values.push(`Round ${i} Scheduled`,`Round ${i} Selected`,`Round ${i} Rejected`);
+//     }
+//     row1Values.push('Offered', 'Joined');
+//     ws.getRow(1).values = row1Values;
+
+//     ws.getRow(1).fill = {
+//       type: 'pattern',
+//       pattern: 'solid',
+//       fgColor: { argb: 'D3D3D3' },
+//     };
+
+//     // Adjust column widths
+//     const allColumns = row1Values;
+//     allColumns.forEach((col, index) => {
+//       if (col === 'Designation') {
+//         ws.getColumn(index + 1).width = 40;
+//       } else {
+//         ws.getColumn(index + 1).width = col.length + 5;
+//       }
+//     });
+//     ws.views = [
+//       {
+//         state: 'frozen',
+//         xSplit: 0,
+//         ySplit: 1,
+//         topLeftCell: 'A2',
+//       },
+//     ];
+//     // Iterate through each requisition
+//     requisitions.forEach(async (requisition, rowIndex) => {
+//       const {
+//         requisitionID,
+//         designation,
+//         requisitionStatus,
+//         createdAt,
+//         numberOfApplications,
+//         noOfSelected,
+//         interviewRounds,
+//         applicationData,
+//         offered,
+//       } = requisition.dataValues;
+//       const allStatus=requisition.dataValues.status;
+//       console.log({allStatus})
+//       const days = getDaysDifference(createdAt);
+//       const roundNumber = interviewRounds.length;
+//       const lowerRequisitionStatus = requisitionStatus.toLowerCase();
+//       const rowData = [
+//         requisitionID,
+//         designation,
+//         lowerRequisitionStatus,
+//         createdAt,
+//         days,
+//         numberOfApplications,
+//         roundNumber,
+//         noOfSelected,
+//       ];
+
+//       // Fill in interview round data dynamically
+//       for (let i = 1; i <= maxRounds; i++) {
+//         if (i <= roundNumber) {
+//           let selectedApplicationsCount = 0;
+//           applicationData.forEach((application: any) => {
+//             if (application.applicationStatus === `IIP${i}-SELECTED`) {
+//               selectedApplicationsCount++;
+//             }
+//           });
+//           rowData.push(selectedApplicationsCount);
+//         } else rowData.push('N/A');
+//       }
+//       let joinStatus = 'No';
+//       applicationData.forEach((application: any) => {
+//         if (application.applicationStatus === applicationStatus.JOINED)
+//           joinStatus = 'yes';
+//       });
+//       rowData.push(offered, joinStatus);
+
+//       ws.addRow(rowData);
+//     });
+
+//     // Save the workbook to a buffer
+//     const buffer = await wb.xlsx.writeBuffer();
+//     return buffer;
+//   } catch (err) {
+//     return {
+//       success: false,
+//       data: null,
+//       message: 'Error while generating requisition report',
+//     };
+//   }
+// }
+export async function createExcelSheetForSummaryReport(
+  requisitions: IRequisition[],
+) {
+  try {
+    requisitions.sort(
+      (a: IRequisition, b: IRequisition) =>
+        a.dataValues.requisitionID - b.dataValues.requisitionID,
+    );
+
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Requisitions');
+    let maxRounds = 0;
+    requisitions.forEach((requisition: any) => {
+      if (requisition.dataValues.interviewRounds.length > maxRounds) {
+        maxRounds = requisition.dataValues.interviewRounds.length;
+      }
+    });
+
+    // Define headers for requisition data
+    const row1Values = [
+      'RQ-ID',
+      'Designation',
+      'RQ-Status',
+      'Created',
+      'Age',
+      'Applications',
+      'Rounds',
+      'Screening',
+      'Screen selected',
+      'Screen rejected',
+    ];
+    for (let i = 1; i <= maxRounds; i++) {
+      row1Values.push(`L${i} Scheduled`, `L${i} Selected`, `L${i} Rejected`);
+    }
+    row1Values.push(
+      'Offered',
+      'Offer-Declined',
+      'Joined',
+      'Did not join',
+      'Absconded',
+      'Cancelled',
+    );
+    ws.getRow(1).values = row1Values;
+
+    ws.getRow(1).fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'D3D3D3' },
+    };
+
+    // Adjust column widths
+    const allColumns = row1Values;
+    allColumns.forEach((col, index) => {
+      if (col === 'Designation') {
+        ws.getColumn(index + 1).width = 40;
+      } else {
+        ws.getColumn(index + 1).width = col.length + 5;
+      }
+    });
+    ws.views = [
+      {
+        state: 'frozen',
+        xSplit: 0,
+        ySplit: 1,
+        topLeftCell: 'A2',
+      },
+    ];
+
+    // Iterate through each requisition
+    for (const requisition of requisitions) {
+      const {
+        requisitionID,
+        designation,
+        requisitionStatus,
+        createdAt,
+        totalNumberOfApplications,
+        interviewRounds,
+        status: allStatus,
+      } = requisition.dataValues;
+
+      const days = getDaysDifference(createdAt);
+      const roundNumber = interviewRounds.length;
+      const lowerRequisitionStatus = requisitionStatus.toLowerCase();
+      const rowData = [
+        requisitionID,
+        designation,
+        lowerRequisitionStatus,
+        createdAt,
+        days,
+        totalNumberOfApplications,
+        roundNumber,
+        allStatus.SCREENING || 0,
+        allStatus.SCREEN_SELECT || 0,
+        allStatus.SCREEN_REJECT || 0,
+      ];
+
+      // Fill in interview round data dynamically
+      for (let i = 1; i <= maxRounds; i++) {
+        rowData.push(
+          allStatus[`IIP${i}-SCHEDULED`] || 0,
+          allStatus[`IIP${i}-SELECTED`] || 0,
+          allStatus[`IIP${i}-REJECTED`] || 0,
+        );
+      }
+
+      const offeredStatus = allStatus?.OFFERED ?? 0;
+      const offerDeclined = allStatus?.OFFER_DECLINED ?? 0;
+      const joinStatus = allStatus.JOINED ? 'Yes' : 'No';
+      const didNotJoin = allStatus?.DID_NOT_JOIN ?? 0;
+      const absconded = allStatus?.ABSCONDED ?? 0;
+      const cancelled = allStatus?.CANCELLED ?? 0;
+
+      rowData.push(
+        offeredStatus,
+        offerDeclined,
+        joinStatus,
+        didNotJoin,
+        absconded,
+        cancelled,
+      );
+      // console.log({row1Values,rowData})
+      ws.addRow(rowData);
+    }
+
+    // Save the workbook to a buffer
+    const buffer = await wb.xlsx.writeBuffer();
+    return buffer;
+  } catch (err) {
+    return {
+      success: false,
+      data: null,
+      message: 'Error while generating requisition report',
+    };
+  }
+}
+export function getDaysDifference(createdAt: any) {
   const createdAtDate = new Date(createdAt);
   const currentDate = new Date();
   const timeDifference = currentDate.getTime() - createdAtDate.getTime();
@@ -644,6 +897,20 @@ export const getResourceProjectionAttributes = (
 ): string[] => {
   if (Array.isArray(attributes)) {
     return attributes;
+  } else if (attributes) {
+    return [attributes];
+  } else {
+    return Object.keys(safeFetchAllowedAttributes);
+  }
+};
+export const getRequisitionProjectionAttributes = (
+  attributes: string[] | null | string,
+  safeFetchAllowedAttributes: Record<string, string>,
+): string[] => {
+  if (Array.isArray(attributes)) {
+    return attributes;
+  } else if (attributes && attributes !== 'requisitionID') {
+    return [attributes, 'requisitionID'];
   } else if (attributes) {
     return [attributes];
   } else {

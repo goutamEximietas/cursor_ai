@@ -478,7 +478,18 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async getRequisitionsByRequisitionIDs(requisitionIDs: string[]) {
     const requisitionDetailsOfBu = await Requisition.findAll({
       where: { requisitionID: requisitionIDs, isRequisitionDeleted: false },
-      // attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]fffff
+      // attributes:['requisitionID','title','createdAt','createdBy','requisitionStatus',]
+    });
+    return requisitionDetailsOfBu;
+  }
+  async getRequisitionsByRequisitionIDsWithAttributes(
+    requisitionIDs: string[],
+    filter: string[],
+  ) {
+    // console.log({filter})
+    const requisitionDetailsOfBu = await Requisition.findAll({
+      where: { requisitionID: requisitionIDs, isRequisitionDeleted: false },
+      attributes: [...filter],
     });
     return requisitionDetailsOfBu;
   }
@@ -580,6 +591,24 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     const dataToReturn = JSON.parse(JSON.stringify(requisitions));
     // return dataToReturn.map((data:any)=>{data.requisitionID})
     return dataToReturn;
+  }
+  async getInterviewRoundsByRequisitionID(requisitionID: number) {
+    return await Requisition.findOne({
+      where: {
+        requisitionID,
+        isRequisitionDeleted: false,
+      },
+      attributes: ['interviewRounds'],
+    });
+  }
+  async getCreationDateByRequisitionID(requisitionID: number) {
+    return await Requisition.findOne({
+      where: {
+        requisitionID,
+        isRequisitionDeleted: false,
+      },
+      attributes: ['createdAt'],
+    });
   }
 }
 
