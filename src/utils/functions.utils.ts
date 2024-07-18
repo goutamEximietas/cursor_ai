@@ -715,7 +715,7 @@ export async function createExcelSheetForSummaryReport(
   try {
     requisitions.sort(
       (a: IRequisition, b: IRequisition) =>
-        a.dataValues.requisitionID - b.dataValues.requisitionID,
+        b.dataValues.requisitionID - a.dataValues.requisitionID,
     );
 
     const wb = new ExcelJS.Workbook();
@@ -733,7 +733,7 @@ export async function createExcelSheetForSummaryReport(
       'Designation',
       'RQ-Status',
       'Created',
-      'Age',
+      'Age(in days)',
       'Applications',
       'Rounds',
       'Screening',
@@ -744,6 +744,7 @@ export async function createExcelSheetForSummaryReport(
       row1Values.push(`L${i} Scheduled`, `L${i} Selected`, `L${i} Rejected`);
     }
     row1Values.push(
+      'Offer-Discussion',
       'Offered',
       'Offer-Declined',
       'Joined',
@@ -813,7 +814,7 @@ export async function createExcelSheetForSummaryReport(
           allStatus[`IIP${i}-REJECTED`] || 0,
         );
       }
-
+      const offerDiscussion = allStatus?.OFFER_DISCUSSION ?? 0;
       const offeredStatus = allStatus?.OFFERED ?? 0;
       const offerDeclined = allStatus?.OFFER_DECLINED ?? 0;
       const joinStatus = allStatus.JOINED ? 'Yes' : 'No';
@@ -822,6 +823,7 @@ export async function createExcelSheetForSummaryReport(
       const cancelled = allStatus?.CANCELLED ?? 0;
 
       rowData.push(
+        offerDiscussion,
         offeredStatus,
         offerDeclined,
         joinStatus,
