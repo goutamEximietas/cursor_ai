@@ -82,10 +82,6 @@ function reports() {
 
       let { f = null }: { f?: string[] | null } = req.query;
 
-      if (typeof f === 'string' && f !== 'requisitionID') {
-        f = [f, 'requisitionID'];
-      }
-
       // console.log({ f });
 
       const filter: Record<string, any> = {};
