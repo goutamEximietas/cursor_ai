@@ -117,8 +117,8 @@ class ReportService {
     // console.log({requisitions})
     if (requisitions.length === 0 || !requisitions) {
       return {
-        message: 'No requisitions found',
-        data: [],
+        requisitions: [],
+        maxInterviewRounds: 0,
       };
     }
     const requisitionIds = requisitions.map(
@@ -206,7 +206,7 @@ class ReportService {
       }),
     );
 
-    return { data: requisitions, maxInterviewRounds };
+    return { requisitions, maxInterviewRounds };
   }
   public async getSummaryReportsForRequisitionIDs(requisitionIDs: string[]) {
     let requisitions: IRequisition[];

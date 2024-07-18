@@ -173,7 +173,7 @@ function reports() {
           orderKey,
         );
         const requisitionData = JSON.parse(JSON.stringify(data.data));
-        // console.log({d})
+        // console.log({requisitionData})
         const requisitionIDs = requisitionData.map(
           (requisition: IRequisition) => {
             return requisition.requisitionID;
@@ -181,20 +181,28 @@ function reports() {
         );
         // console.log({ requisitionIDs });
         if (requisitionIDs.length !== 0) {
-          const response = await service.getSummaryDataForRequisitionIDs(
-            requisitionIDs,
-            getRequisitionProjectionAttributes(
-              f,
-              safeFetchAllowedAttributesForRequisition,
-            ),
+          const { requisitions, maxInterviewRounds } =
+            await service.getSummaryDataForRequisitionIDs(
+              requisitionIDs,
+              getRequisitionProjectionAttributes(
+                f,
+                safeFetchAllowedAttributesForRequisition,
+              ),
+            );
+          // console.log({response:JSON.parse(JSON.stringify(requisitions))})
+          requisitions.sort(
+            (a: IRequisition, b: IRequisition) =>
+              b.dataValues.requisitionID - a.dataValues.requisitionID,
           );
-          // console.log({response})
+          // console.log({response:JSON.parse(JSON.stringify(requisitions))})
+
           return res.success('Successfully generated summary report', {
-            ...response,
+            data: requisitions,
+            maxInterviewRounds,
             totalNumberOfRequisitions: data?.totalNumberOfRequisitions ?? 0,
           });
         } else {
-          return res.error('No RequisitionIDs inputted', [], 'RE-SU-1');
+          return res.error('No Requisitions found', [], 'RE-SU-1');
         }
       } catch (err) {
         next(err);
@@ -275,7 +283,7 @@ function reports() {
       // console.log({requisitionIDs})
 
       if (requisitionIDs) {
-        console.log({ requisitionIDs });
+        // console.log({ requisitionIDs });
         if (isSummaryReport) {
           excelBuffer =
             await service.getSummaryReportsForRequisitionIDs(requisitionIDs);
