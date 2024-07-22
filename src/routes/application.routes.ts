@@ -16,7 +16,10 @@ import { IUser } from '../utils/interfaces';
 import { sendEmail } from '../utils/sendMail.utils';
 import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
 import { envConfiguration } from '../configs/env.config';
-import { applicationUpdateSchema } from '../validations/application.validations';
+import {
+  applicationUpdateSchema,
+  applicationUpdateSchemaForScreenReject,
+} from '../validations/application.validations';
 
 function application() {
   const router = Router();
@@ -212,11 +215,13 @@ function application() {
   // test
   router.patch('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { applicationID, status, dateOfJoining } = req?.body ?? {
-        applicationID: '',
-        status: '',
-        dateOfJoining: '',
-      };
+      const { applicationID, status, dateOfJoining, screenRejectReason } =
+        req?.body ?? {
+          applicationID: '',
+          status: '',
+          dateOfJoining: '',
+          screenRejectReason: '',
+        };
       if (!applicationID || !status) {
         return res.error('Missing Fields', null, 'Bad Request', 400);
       }
@@ -294,6 +299,22 @@ function application() {
             applicationStatus.SCREEN_REJECT,
           ].includes(status))
       ) {
+        if (status === applicationStatus.SCREEN_REJECT) {
+          const errorValidation =
+            applicationUpdateSchemaForScreenReject.validate(req?.body);
+          if (errorValidation?.error) {
+            const errorData = errorValidation?.error.details.map(
+              (detail) => detail.message,
+            );
+            return res.error(
+              'Invalid Input or missing required fields',
+              errorData,
+              'AP-PATCH-1',
+              400,
+            );
+          }
+        }
+
         if (
           [
             applicationStatus?.SCREEN_SELECT,
@@ -320,6 +341,11 @@ function application() {
           ) {
             await candidateService.updateRequisitionStatusOfCandidateAsPending(
               application.candidateID,
+              email,
+            );
+            await applicationService.updateReasonInScreenReject(
+              applicationID,
+              screenRejectReason,
               email,
             );
             await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(

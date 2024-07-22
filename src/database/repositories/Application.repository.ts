@@ -125,6 +125,21 @@ class ApplicationRepository
       return undefined;
     }
   }
+  async updateReasonInScreenReject(
+    applicationID: number,
+    screenRejectReason: string,
+    email: string,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = await ApplicationModel.update(
+      { screenRejectReason, updatedBy: email },
+      { where: { applicationID } },
+    );
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
   async updateStatusWithTransaction(
     id: string,
     status: string,

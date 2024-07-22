@@ -9,3 +9,9 @@ export const applicationUpdateSchema = Joi.object({
     .valid(...allowedStatus)
     .required(),
 });
+
+export const applicationUpdateSchemaForScreenReject = Joi.object({
+  applicationID: Joi.number().required(),
+  status: Joi.string().valid('SCREEN_REJECT').required(),
+  screenRejectReason: Joi.string().required(),
+});

@@ -37,6 +37,17 @@ class ApplicationService {
   public updateApplication(id: string, status: string, email: string) {
     return this.repository.updateStatus(id, status, email);
   }
+  public updateReasonInScreenReject(
+    applicationID: number,
+    screenRejectReason: string,
+    email: string,
+  ) {
+    return this.repository.updateReasonInScreenReject(
+      applicationID,
+      screenRejectReason,
+      email,
+    );
+  }
   public readApplicationByRequisitionIdAndFilter(
     page: number,
     pageSize: number,

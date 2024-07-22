@@ -47,4 +47,5 @@ export interface ApplicationAttributes {
   createdBy: string;
   updatedBy: string;
   recruiterRemark?: string;
+  screenRejectReason?: string | null;
 }
