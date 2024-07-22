@@ -1,7 +1,10 @@
 import { InteviewRepository } from '../database/repositories/InterviewRepository';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import { InterviewAttributes } from '../database/models/Interview.models';
-import { FeedbackAttributes } from '../database/models/Feedback.models';
+import {
+  FeedbackAttributes,
+  feedbackStatusAttributes,
+} from '../database/models/Feedback.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { applicationStatus, feedbackStatus } from '../utils/constants.utils';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
@@ -331,6 +334,16 @@ class InterviewService {
       const interviewDetails = await this.repository.getInterviewById(
         interviewID as any,
       );
+      const feedbackDetails =
+        await this.feedbackRepository.readById(feedbackID);
+      if (
+        feedbackDetails?.feedbackStatus !== feedbackStatusAttributes?.PENDING
+      ) {
+        throw {
+          statusCode: 500,
+          message: 'Feedback is already submitted',
+        };
+      }
       const panelists = interviewDetails?.interviewers ?? [];
       if (!panelists.includes(updatedBy as any)) {
         throw {

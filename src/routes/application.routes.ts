@@ -20,6 +20,8 @@ import {
   applicationUpdateSchema,
   applicationUpdateSchemaForScreenReject,
 } from '../validations/application.validations';
+import { UserAttributes } from '../database/models/User.models';
+import { FeedbackAttributes } from '../database/models/Feedback.models';
 
 function application() {
   const router = Router();
@@ -278,6 +280,10 @@ function application() {
           500,
         );
       }
+      const businessUnit = requisitionDetails?.businessUnit ?? '';
+      const buOwnerDetails =
+        await requisitionService.getEmailAndNameOfBU(businessUnit);
+      // console.log({buOwnerDetails})
       const { email, role } = (req as any)?.user ?? {
         email: '',
         role: '',
@@ -286,10 +292,80 @@ function application() {
         return res.error(
           'Unable to read email and role',
           null,
-          'AP-RO-10',
+          'AP-ROUTE-20',
           500,
         );
       }
+      if (
+        email === (buOwnerDetails as UserAttributes)?.email &&
+        [applicationStatus?.OFFER_DISCUSSION].includes(status)
+      ) {
+        if (
+          [
+            applicationStatus?.SCREENING,
+            applicationStatus?.SCREEN_REJECT,
+            applicationStatus?.ABSCONDED,
+            applicationStatus?.CANCELLED,
+            applicationStatus?.DID_NOT_JOIN,
+            applicationStatus?.JOINED,
+            applicationStatus?.OFFER_DECLINED,
+            applicationStatus?.OFFER_DISCUSSION,
+            applicationStatus?.REJECT,
+            applicationStatus?.OFFERED,
+          ].includes(application?.applicationStatus)
+        ) {
+          return res.error(
+            'Application cannot be updated at this state',
+            null,
+            'AP-PA-9',
+            500,
+          );
+        }
+        const feedbacks =
+          await interviewService.getAllFeedbacksForApplication(applicationID);
+        if (feedbacks.length === 0) {
+          if (
+            application?.applicationStatus !== applicationStatus?.SCREEN_SELECT
+          ) {
+            return res.error(
+              'Applicant is not selected in screening',
+              null,
+              'AP-PA-9',
+              500,
+            );
+          }
+        }
+        // console.log({ feedbacks: JSON.parse(JSON.stringify(feedbacks)) });
+
+        feedbacks.forEach((feedback: FeedbackAttributes) => {
+          if (feedback?.feedbackStatus !== feedbackStatus?.APPROVED)
+            return res.error(
+              'All feedbacks are not yet approved',
+              null,
+              'AP-PA-10',
+              500,
+            );
+        });
+        const updatedApplicationStatus =
+          await applicationService.updateApplication(
+            applicationID,
+            status,
+            email,
+          );
+        if (!updatedApplicationStatus) {
+          throw Error(
+            'Unable to update current application status of candidate',
+          );
+        }
+        await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+          application.candidateID,
+          applicationStatus.OFFER_DISCUSSION,
+          email,
+        );
+
+        return res.success('Updated successfully', null, 200);
+      }
+
       //This is added in case of bu owner or finance or hr head added as hiring manager
       if (
         (role === roles?.HIRING_MANAGER && email === hiringManagerEmail) ||
@@ -615,7 +691,12 @@ function application() {
           (application as any)?.requisitionID ?? '',
         );
         if (!requisition) {
-          return res.error('Unable to read requisition', null, 'AP-RO-20', 500);
+          return res.error(
+            'Unable to read requisition',
+            null,
+            'AP-ROU-20',
+            500,
+          );
         }
         if (role === roles?.BU_OWNER) {
           const businessUnitEmail =
