@@ -277,7 +277,7 @@ export function getTemplateForBUOfferApproval({
             <td>${getNameFromEmail(createdBy ?? '--')}</td>
         </tr>
 </table>
-      <div><p>Please click <a href='http://localhost:3000/applicationProfile/${applicantData.applicationID}'>here</a> to approve/reject the generated offer.</p><p>-- XceedHire</p></div>
+ <div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/applicationProfile/${applicantData.applicationID}'>here</a> to approve/reject the generated offer.</p><p>-- XceedHire</p></div>
 </html>
   `;
 }
