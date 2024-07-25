@@ -38,6 +38,7 @@ export const applicationStatus = {
   REJECT: 'REJECT',
   OFFER_DISCUSSION: 'OFFER_DISCUSSION',
   ABSCONDED: 'ABSCONDED',
+  BU_REJECT: 'BU_REJECT',
 };
 
 export const feedbackStatus = {
@@ -104,9 +105,15 @@ export const STATUS_VIEW: Record<string, string> = {
   PENDING: 'Pending',
   APPROVED: 'Approved',
   ABSCONDED: 'Absconded',
+  BU_REJECT: 'BU-Rejected',
 };
 
 export const candidateStatus = {
   PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
 };
+
+export const BU_OFFER_VERIFICATION_SUBJECT =
+  'Offer verification for application';
+
+export const OFFER_APPROVED_SUBJECT = 'New Offer has been approved';

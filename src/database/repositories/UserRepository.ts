@@ -9,6 +9,7 @@ const { BusinessUnit } = require('../modelDefinitions');
 import Repository from '../repository';
 import { datacatalog } from 'googleapis/build/src/apis/datacatalog';
 import { IBusinessUnit } from '../models/BusinessUnit.models';
+import { Op } from 'sequelize';
 
 class UserRepository implements Repository<UserAttributes, string> {
   read(): Promise<UserAttributes[] | undefined> {
@@ -152,6 +153,18 @@ class UserRepository implements Repository<UserAttributes, string> {
 
   async getAllUserEmails() {
     return User.findAll({ attributes: ['email'] });
+  }
+
+  async getUsersAttributesByRole(roles: string[], attributes: string[]) {
+    return User.findAll({
+      where: {
+        role: {
+          [Op.in]: roles,
+        },
+      },
+      order: [['email', 'ASC']],
+      attributes: attributes,
+    });
   }
 
   async addPanelistFromRequisition(

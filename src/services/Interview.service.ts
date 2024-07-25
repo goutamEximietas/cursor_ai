@@ -354,19 +354,12 @@ class InterviewService {
       const interviewRounds = application?.interviewRounds;
       const totalRounds = interviewRounds?.length;
       // const totalRounds = interviewRounds?.interviewRounds?.length;
-      if (roundNumber === totalRounds) {
-        if (feedbackData.feedbackStatus === 'APPROVED') {
-          updatedApplicationStatus = applicationStatus.OFFER_DISCUSSION;
-        } else {
-          updatedApplicationStatus = applicationStatus.REJECT;
-        }
-      } else {
-        if (feedbackData.feedbackStatus === 'APPROVED') {
-          updatedApplicationStatus = `IIP${roundNumber}-SELECTED`;
-        } else if (feedbackData.feedbackStatus === 'REJECTED') {
-          updatedApplicationStatus = applicationStatus.REJECT;
-        }
+      if (feedbackData.feedbackStatus === 'APPROVED') {
+        updatedApplicationStatus = `IIP${roundNumber}-SELECTED`;
+      } else if (feedbackData.feedbackStatus === 'REJECTED') {
+        updatedApplicationStatus = applicationStatus.REJECT;
       }
+
       if (updatedApplicationStatus) {
         if (updatedApplicationStatus === applicationStatus.REJECT) {
           const email = updatedBy;

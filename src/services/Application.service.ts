@@ -2,6 +2,7 @@ import ApplicationRepository from '../database/repositories/Application.reposito
 import {
   ApplicationAttributes,
   FilterInterface,
+  offerDetailsAttributes,
 } from '../database/models/Application.models';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
@@ -34,6 +35,45 @@ class ApplicationService {
   ) {
     return this.repository.readByStatus(status, page, pageSize, condition);
   }
+  public updateOfferDetails(
+    applicationID: number,
+    offerDetails: offerDetailsAttributes,
+    email: string,
+  ) {
+    const {
+      name,
+      designation,
+      grade,
+      ctc,
+      fixedCTC,
+      variableCTC,
+      joiningBonus,
+      joiningBonusClauses,
+      stocks,
+      manager,
+    } = offerDetails;
+    return this.repository.updateOfferDetails(
+      applicationID,
+      {
+        name,
+        designation,
+        grade,
+        ctc,
+        fixedCTC,
+        variableCTC,
+        joiningBonus,
+        joiningBonusClauses,
+        stocks,
+        manager,
+      },
+      email,
+    );
+  }
+
+  public getOfferDetails(applicationID: number) {
+    return this.repository.getOfferDetails(applicationID);
+  }
+
   public updateApplication(id: string, status: string, email: string) {
     return this.repository.updateStatus(id, status, email);
   }
@@ -45,6 +85,17 @@ class ApplicationService {
     return this.repository.updateReasonInScreenReject(
       applicationID,
       screenRejectReason,
+      email,
+    );
+  }
+  public updateReasonInBUReject(
+    applicationID: number,
+    buRejectReason: string,
+    email: string,
+  ) {
+    return this.repository.updateReasonInBUReject(
+      applicationID,
+      buRejectReason,
       email,
     );
   }

@@ -1,17 +1,37 @@
 import Joi from 'joi';
 
-const allowedStatus = ['OFFERED', 'JOINED'];
+// const allowedStatus = ['OFFERED', 'JOINED'];
 
 export const applicationUpdateSchema = Joi.object({
   dateOfJoining: Joi.date().iso().required(),
   applicationID: Joi.number().required(),
-  status: Joi.string()
-    .valid(...allowedStatus)
-    .required(),
+  status: Joi.string().valid('JOINED').required(),
+});
+export const buRejectSchema = Joi.object({
+  applicationID: Joi.number().required(),
+  status: Joi.string().valid('BU_REJECT').required(),
+  buRejectReason: Joi.string().required(),
 });
 
 export const applicationUpdateSchemaForScreenReject = Joi.object({
   applicationID: Joi.number().required(),
   status: Joi.string().valid('SCREEN_REJECT').required(),
   screenRejectReason: Joi.string().required(),
+});
+
+export const applicationOfferDiscussionSchema = Joi.object({
+  applicationID: Joi.number().required(),
+  status: Joi.string().valid('OFFER_DISCUSSION').required(),
+  name: Joi.string().required(),
+  designation: Joi.string().required(),
+  grade: Joi.string().required(),
+  ctc: Joi.number().required(),
+  fixedCTC: Joi.number().required(),
+  variableCTC: Joi.number().required(),
+  joiningBonus: Joi.number().required(),
+  joiningBonusClauses: Joi.string().required(),
+  stocks: Joi.string().required(),
+  dateOfJoining: Joi.date().iso().required(),
+  manager: Joi.string().email().required(),
+  rejectReason: Joi.string(),
 });

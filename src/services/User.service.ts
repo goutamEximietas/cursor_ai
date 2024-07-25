@@ -60,6 +60,16 @@ class UserService {
       transaction,
     );
   }
+
+  public async getUsersByRoles(
+    roles: string[],
+    attributes: string[] = ['email'],
+  ) {
+    return await this.repository.getUsersAttributesByRole(
+      roles,
+      (attributes = ['email']),
+    );
+  }
 }
 
 export default UserService;

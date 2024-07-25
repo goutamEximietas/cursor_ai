@@ -37,7 +37,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     email: string,
     phone: string,
   ): Promise<ICandidates | undefined> {
-    console.log({ email });
     const candidateDetails = await Candidates.findOne({
       where: {
         [Op.or]: [
@@ -137,6 +136,32 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       where: {
         candidateID: candidateID,
       },
+      attributes: [
+        'applicationID',
+        'requisitionID',
+        'interviewRounds',
+        'additionalInterviewRounds',
+        'candidateID',
+        'name',
+        'email',
+        'phone',
+        'currentCTC',
+        'expectedCTC',
+        'noticePeriod',
+        'currentLocation',
+        'permanentLocation',
+        'skills',
+        'experience',
+        'resumeFileKey',
+        'applicationStatus',
+        'source',
+        'dateOfJoining',
+        'createdBy',
+        'updatedBy',
+        'recruiterRemark',
+        'screenRejectReason',
+        'buRejectReason',
+      ],
     });
     // const applicationIDs:Array<number> =applications?.map((application:any) =>application?.dataValues?.candidateID);
 
