@@ -1,11 +1,13 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import e, { Router, Request, Response, NextFunction } from 'express';
 import ApplicationService from '../services/Application.service';
+
 import {
   applicationStatus,
   roles,
   requisitionStatus,
   feedbackStatus,
   candidateStatus,
+  BU_OFFER_VERIFICATION_SUBJECT,
 } from '../utils/constants.utils';
 import CandidateService from '../services/Candidate.service';
 import InterviewService from '../services/Interview.service';
@@ -13,10 +15,25 @@ import RequisitionService from '../services/Requisition.service';
 import UserService from '../services/User.service';
 import { InterviewAttributes } from '../database/models/Interview.models';
 import { IUser } from '../utils/interfaces';
-import { sendEmail } from '../utils/sendMail.utils';
-import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
+import {
+  sendApprovalEmailToStakeHolders,
+  sendEmail,
+} from '../utils/sendMail.utils';
+import {
+  getHiringMangerMailTemplateOnApplicationAddition,
+  getTemplateForBUOfferApproval,
+} from '../utils/mailTemplates';
 import { envConfiguration } from '../configs/env.config';
-import { applicationUpdateSchema } from '../validations/application.validations';
+import {
+  applicationOfferDiscussionSchema,
+  applicationUpdateSchema,
+  applicationUpdateSchemaForScreenReject,
+  buRejectSchema,
+} from '../validations/application.validations';
+import { UserAttributes } from '../database/models/User.models';
+import { FeedbackAttributes } from '../database/models/Feedback.models';
+import { offerDetailsAttributes } from 'database/models/Application.models';
+import { IRequisition } from 'database/models/Requisition.models';
 
 function application() {
   const router = Router();
@@ -212,18 +229,29 @@ function application() {
   // test
   router.patch('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { applicationID, status, dateOfJoining } = req?.body ?? {
+      // console.log({ body: req.body, user: req?.user });
+      const {
+        applicationID,
+        status,
+        dateOfJoining,
+        screenRejectReason,
+        buRejectReason,
+      } = req?.body ?? {
         applicationID: '',
         status: '',
         dateOfJoining: '',
+        screenRejectReason: '',
+        buRejectReason: '',
       };
       if (!applicationID || !status) {
-        return res.error('Missing Fields', null, 'Bad Request', 400);
+        const missingFields: Record<string, string> = {};
+        !applicationID
+          ? (missingFields['applicationID'] = 'required')
+          : (missingFields['status'] = 'required');
+        return res.error('Missing Fields', missingFields, 'Bad Request', 400);
       }
       // console.log({dateOfJoining,status,applicationID})
-      if (
-        [applicationStatus?.OFFERED, applicationStatus?.JOINED].includes(status)
-      ) {
+      if ([applicationStatus?.JOINED].includes(status)) {
         const errorValidation = applicationUpdateSchema.validate(req?.body);
         if (errorValidation?.error) {
           const errorData = errorValidation?.error.details.map(
@@ -232,7 +260,21 @@ function application() {
           return res.error(
             'Invalid Input or missing required fields',
             errorData,
-            'CR-POST-1-1',
+            'AP-PATCH-1-1',
+            400,
+          );
+        }
+      }
+      if ([applicationStatus?.BU_REJECT].includes(status)) {
+        const errorValidation = buRejectSchema.validate(req?.body);
+        if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map(
+            (detail) => detail.message,
+          );
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'AP-PATCH-1-2',
             400,
           );
         }
@@ -273,6 +315,10 @@ function application() {
           500,
         );
       }
+      const businessUnit = requisitionDetails?.businessUnit ?? '';
+      const buOwnerDetails =
+        await requisitionService.getEmailAndNameOfBU(businessUnit);
+      // console.log({buOwnerDetails})
       const { email, role } = (req as any)?.user ?? {
         email: '',
         role: '',
@@ -281,10 +327,145 @@ function application() {
         return res.error(
           'Unable to read email and role',
           null,
-          'AP-RO-10',
+          'AP-ROUTE-20',
           500,
         );
       }
+      if (
+        email === (buOwnerDetails as UserAttributes)?.email &&
+        [applicationStatus.OFFERED, applicationStatus.BU_REJECT].includes(
+          status,
+        )
+      ) {
+        if (
+          status === applicationStatus.OFFERED &&
+          application?.applicationStatus === applicationStatus.OFFER_DISCUSSION
+        ) {
+          const updatedApplication = await applicationService.updateApplication(
+            applicationID,
+            status,
+            email,
+          );
+          if (!updatedApplication)
+            return res.error(
+              'Error in updating Application',
+              null,
+              'AP-RO-16',
+              500,
+            );
+          const updatedCurrentApplication =
+            await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+              application.candidateID,
+              status,
+              email,
+            );
+          if (!updatedCurrentApplication) {
+            throw Error(
+              'Unable to update current application status of candidate',
+            );
+          }
+
+          //send mail to HR head finance
+          if (
+            envConfiguration.ENVIRONMENT !== 'development' &&
+            status === applicationStatus.OFFERED
+          ) {
+            try {
+              const getHRAndFinanceEmail = await userService.getUsersByRoles(
+                [roles.HEAD_HR, roles.FINANCE],
+                ['email'],
+              );
+              const parsedEmail = getHRAndFinanceEmail.map(
+                (userObject: any) =>
+                  JSON.parse(JSON.stringify(userObject)).email,
+              );
+              const userEmail = email;
+              const allStakeHolderEmail = [...parsedEmail, hiringManagerEmail];
+              const finalEmailListForMailing = allStakeHolderEmail.filter(
+                (email) => email !== userEmail,
+              );
+              // console.log({ finalEmailListForMailing });
+              const businessUnit = requisitionDetails?.businessUnit ?? '';
+              const applicationDetails = {
+                ...JSON.parse(JSON.stringify(application)),
+              };
+              const applicantData = {
+                ...applicationDetails,
+                ...(applicationDetails?.offerDetails ?? {}),
+                businessUnit,
+              };
+              sendApprovalEmailToStakeHolders(
+                finalEmailListForMailing,
+                applicantData,
+                applicantData.requisitionID,
+                userEmail,
+              );
+            } catch (error) {
+              return res.success(
+                'Updated successfully. Automatic mail trigger failed',
+                null,
+                200,
+              );
+            }
+          }
+          res.success('Updated successfully', null, 200);
+        } else if (
+          status === applicationStatus?.BU_REJECT &&
+          application?.applicationStatus === applicationStatus?.OFFER_DISCUSSION
+        ) {
+          const updatedApplication = await applicationService.updateApplication(
+            applicationID,
+            status,
+            email,
+          );
+          if (!updatedApplication)
+            return res.error(
+              'Error in updating Application',
+              null,
+              'AP-RO-16',
+              500,
+            );
+          const updatedBuApplicationStatus =
+            await applicationService.updateReasonInBUReject(
+              applicationID,
+              buRejectReason,
+              email,
+            );
+          if (!updatedBuApplicationStatus)
+            return res.error(
+              'Error in updating Application',
+              null,
+              'AP-PA-16',
+              500,
+            );
+          const updatedCurrentApplication =
+            await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+              application.candidateID,
+              status,
+              email,
+            );
+
+          if (!updatedCurrentApplication) {
+            throw Error(
+              'Unable to update current application status of candidate',
+            );
+          }
+          // await candidateService.updateRequisitionStatusOfCandidateAsPending(
+          //   application.candidateID,
+          //   email,
+          // );
+          res.success('Updated successfully', null, 200);
+        } else {
+          return res.error('Invalid Status', null, 'AP-PA-25', 400);
+        }
+        //   return res.error(
+        //     'Invalid status for current state',
+        //     null,
+        //     'AP-RO-17',
+        //     400,
+        //   );
+      }
+
       //This is added in case of bu owner or finance or hr head added as hiring manager
       if (
         (role === roles?.HIRING_MANAGER && email === hiringManagerEmail) ||
@@ -294,6 +475,22 @@ function application() {
             applicationStatus.SCREEN_REJECT,
           ].includes(status))
       ) {
+        if (status === applicationStatus.SCREEN_REJECT) {
+          const errorValidation =
+            applicationUpdateSchemaForScreenReject.validate(req?.body);
+          if (errorValidation?.error) {
+            const errorData = errorValidation?.error.details.map(
+              (detail) => detail.message,
+            );
+            return res.error(
+              'Invalid Input or missing required fields',
+              errorData,
+              'AP-PATCH-1',
+              400,
+            );
+          }
+        }
+
         if (
           [
             applicationStatus?.SCREEN_SELECT,
@@ -320,6 +517,11 @@ function application() {
           ) {
             await candidateService.updateRequisitionStatusOfCandidateAsPending(
               application.candidateID,
+              email,
+            );
+            await applicationService.updateReasonInScreenReject(
+              applicationID,
+              screenRejectReason,
               email,
             );
             await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
@@ -350,17 +552,166 @@ function application() {
         }
       } else if (
         role === roles?.HR_RECRUITER &&
-        hrRecruiterEmailArray?.includes(email)
+        hrRecruiterEmailArray?.includes(email) &&
+        [
+          applicationStatus.OFFER_DISCUSSION,
+          applicationStatus.JOINED,
+          applicationStatus.DID_NOT_JOIN,
+          applicationStatus.ABSCONDED,
+          applicationStatus.OFFER_DECLINED,
+        ].includes(status)
       ) {
-        if (
+        // console.log('Inside Hr recruiter role');
+        if ([applicationStatus?.OFFER_DISCUSSION].includes(status)) {
+          const { error, value } = applicationOfferDiscussionSchema.validate(
+            req?.body,
+          );
+          if (error) {
+            const errorData = error.details.map((detail) => detail.message);
+            return res.error(
+              'Invalid Input or missing required fields',
+              errorData,
+              'CR-POST-11',
+              400,
+            );
+          }
+          const offerDetails: offerDetailsAttributes = value;
+          // const {
+          // name,
+          // designation,
+          // grade,
+          // ctc,
+          // fixedCTC,
+          // variableCTC,
+          // joiningBonus,
+          // joiningBonusClauses,
+          // stocks,
+          // joiningDate,
+          // manager,
+          // status,
+          // } = value;
+          // console.log({ offerDetails });
+          if (
+            [
+              applicationStatus?.SCREENING,
+              applicationStatus?.SCREEN_REJECT,
+              applicationStatus?.ABSCONDED,
+              applicationStatus?.CANCELLED,
+              applicationStatus?.DID_NOT_JOIN,
+              applicationStatus?.JOINED,
+              applicationStatus?.OFFER_DECLINED,
+              applicationStatus?.OFFER_DISCUSSION,
+              applicationStatus?.REJECT,
+              // applicationStatus?.OFFERED,
+            ].includes(application?.applicationStatus)
+          ) {
+            return res.error(
+              'Application cannot be updated at this state',
+              null,
+              'AP-PA-9',
+              500,
+            );
+          }
+          const feedbacks =
+            await interviewService.getAllFeedbacksForApplication(applicationID);
+          if (feedbacks.length === 0) {
+            // if (
+            //   application?.applicationStatus !==
+            //   applicationStatus?.SCREEN_SELECT
+            // ) {
+            return res.error(
+              'Unable to update application status.',
+              null,
+              'AP-PA-10',
+              500,
+            );
+            // }
+          }
+          // console.log({ feedbacks: JSON.parse(JSON.stringify(feedbacks)) });
+
+          feedbacks.forEach((feedback: FeedbackAttributes) => {
+            if (feedback?.feedbackStatus !== feedbackStatus?.APPROVED)
+              return res.error(
+                'All feedbacks are not yet approved',
+                null,
+                'AP-PA-11',
+                500,
+              );
+          });
+          const updatedApplicationStatus =
+            await applicationService.updateApplication(
+              applicationID,
+              status,
+              email,
+            );
+          if (!updatedApplicationStatus) {
+            throw Error(
+              'Unable to update current application status of candidate',
+            );
+          }
+          const updatedOfferDetails =
+            await applicationService.updateOfferDetails(
+              applicationID,
+              offerDetails,
+              email,
+            );
+          if (!updatedOfferDetails) {
+            throw Error('Unable to update offer details of candidate');
+          }
+          // console.log({ updatedOfferDetails });
+          const updateDateOfJoining =
+            await applicationService.updateDateOfJoiningInApplicationAndCandidate(
+              application.applicationID,
+              application.candidateID,
+              offerDetails?.dateOfJoining,
+              email,
+            );
+          if (!updateDateOfJoining) {
+            throw Error('Unable to update date of joining of candidate');
+          }
+          const returnedResponse =
+            await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+              application.candidateID,
+              applicationStatus.OFFER_DISCUSSION,
+              email,
+            );
+          if (!returnedResponse) {
+            return res.error(
+              'Unable to update current application status of candidate',
+              null,
+              'AP-PA-12',
+              500,
+            );
+          }
+          //send Email to BU for offer letter approval
+          // if (envConfiguration.ENVIRONMENT !== 'development') {
+          const applicantData = { ...offerDetails, applicationID };
+          const createdBy = email;
+          const requisitionID = requisitionDetails?.requisitionID ?? '--';
+          const generateBuApprovalEmailTemplate = getTemplateForBUOfferApproval(
+            {
+              applicantData,
+              createdBy,
+              requisitionID,
+              buOwnerDetails: (buOwnerDetails as any).email,
+            },
+          );
+          if (envConfiguration.ENVIRONMENT !== 'development') {
+            sendEmail(
+              (buOwnerDetails as any).email,
+              BU_OFFER_VERIFICATION_SUBJECT,
+              generateBuApprovalEmailTemplate,
+            );
+          }
+          return res.success('updated successfully', null);
+        } else if (
           ([
             applicationStatus?.DID_NOT_JOIN,
             applicationStatus?.JOINED,
           ].includes(status) &&
             application?.applicationStatus === applicationStatus?.OFFERED) ||
           (status === applicationStatus.OFFER_DECLINED &&
-            application?.applicationStatus ===
-              applicationStatus.OFFER_DISCUSSION)
+            application?.applicationStatus === applicationStatus.OFFERED)
         ) {
           const updatedApplication = await applicationService.updateApplication(
             applicationID,
@@ -416,11 +767,11 @@ function application() {
                 'AR-OS-4',
                 500,
               );
-            const cancellOtherRemainingInterview =
+            const cancelOtherRemainingInterview =
               await interviewService.cancelInterviewWithoutTransaction(
                 requisitionId,
               );
-            if (!cancellOtherRemainingInterview) {
+            if (!cancelOtherRemainingInterview) {
               return res.error(
                 'Unable to cancel the remaining interview',
                 null,
@@ -499,59 +850,17 @@ function application() {
               'AR-OS-5',
               500,
             );
-          res.success('Updated successfully', null, 200);
+          return res.success('Updated successfully', null, 200);
         } else {
           return res.error('Invalid Status', null, 'AP-RO-21 ', 400);
         }
-      } else if (role === roles?.HEAD_HR) {
-        if (
-          status === applicationStatus.OFFERED &&
-          application?.applicationStatus === applicationStatus.OFFER_DISCUSSION
-        ) {
-          const updatedApplication = await applicationService.updateApplication(
-            applicationID,
-            status,
-            email,
-          );
-          if (!updatedApplication)
-            return res.error(
-              'Error in updating Application',
-              null,
-              'AP-RO-16',
-              500,
-            );
-          const updatedCurrentApplication =
-            await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
-              application.candidateID,
-              status,
-              email,
-            );
-          const updateDateOfJoining =
-            await applicationService.updateDateOfJoiningInApplicationAndCandidate(
-              application.applicationID,
-              application.candidateID,
-              dateOfJoining,
-              email,
-            );
-          if (!updateDateOfJoining) {
-            throw Error('Unable to update date of joining of candidate');
-          }
-          // console.log({updatedCurrentApplication})
-          if (!updatedCurrentApplication) {
-            throw Error(
-              'Unable to update current application status of candidate',
-            );
-          }
-          res.success('Updated successfully', null, 200);
-        }
-        return res.error(
-          'Invalid status for current state',
-          null,
-          'AP-RO-17',
-          400,
-        );
+        // } else if (role === roles?.HEAD_HR) {
+
+        // }
+
+        return res.error('Unauthorized to this route', null, 'AP-PA-19', 401);
       } else {
-        return res.error('Unauthorized to this route', null, 'AP-RO-19', 401);
+        return res.error('Unauthorized to this route', null, 'AP-PA-21', 401);
       }
     } catch (error) {
       next(error);
@@ -583,14 +892,25 @@ function application() {
           await applicationService.readApplication(applicationId);
         // console.log({application})
         if (!application) {
-          return res.error('Unable to read application', null, 'AP-RO-19', 500);
+          return res.error('Unable to read application', null, 'AP-PA-22', 500);
         }
         const requisition = await requisitionService.getRequisitionById(
           (application as any)?.requisitionID ?? '',
         );
         if (!requisition) {
-          return res.error('Unable to read requisition', null, 'AP-RO-20', 500);
+          return res.error(
+            'Unable to read requisition',
+            null,
+            'AP-ROU-20',
+            500,
+          );
         }
+        const applicationData = {
+          ...JSON.parse(JSON.stringify(application)),
+          designation: requisition?.designation ?? '',
+          grade: requisition?.grade ?? '',
+          businessUnit: requisition?.businessUnit ?? '',
+        };
         if (role === roles?.BU_OWNER) {
           const businessUnitEmail =
             await requisitionService.getBusinessUnitEmail(
@@ -600,14 +920,14 @@ function application() {
             return res.error(
               'Unable to find the business Unit Email',
               null,
-              'AP-RO-21',
+              'AP-BU-21',
               500,
             );
           }
           if (email === businessUnitEmail) {
             return res.success(
               'Application fetched Successfully',
-              application,
+              applicationData,
               200,
             );
           }
@@ -624,7 +944,7 @@ function application() {
           if (userDetails?.email === email) {
             return res.success(
               'Application fetched Successfully',
-              application,
+              applicationData,
               200,
             );
           }
@@ -632,7 +952,7 @@ function application() {
           // && (requisition?.hrRecruiters ?? []).includes(email)
           return res.success(
             'Application fetched successfully',
-            application,
+            applicationData,
             200,
           );
         } else if (
@@ -725,6 +1045,104 @@ function application() {
             401,
           );
         }
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  router.get(
+    '/:applicationID/offerDetails',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        let data = null;
+        const { email = '', role = '' } = (req as any)?.user;
+        const applicationID = req?.params?.applicationID ?? '';
+        const applicationDetails =
+          await applicationService.readApplication(applicationID);
+        if (!applicationDetails) {
+          return res.error(
+            'Unable to fetch the application details',
+            null,
+            'AP-OS-1',
+            500,
+          );
+        }
+        if ([roles?.PANELIST].includes(role)) {
+          return res.error(
+            'Forbidden to access this route',
+            undefined,
+            'AP-OS-2',
+            403,
+          );
+        }
+        const requisitionDetails = await requisitionService.getRequisitionById(
+          applicationDetails?.requisitionID as unknown as string,
+        );
+        if (!requisitionDetails) {
+          return res.error(
+            'Unable to get requisition details',
+            undefined,
+            'AP-OS-3',
+            500,
+          );
+        }
+        if (role === roles?.BU_OWNER) {
+          const businessUnitEmail =
+            await requisitionService.getBusinessUnitEmail(
+              (requisitionDetails as any)?.businessUnit ?? '',
+            );
+          if (!businessUnitEmail) {
+            return res.error(
+              'Unable to find the business Unit Email',
+              null,
+              'AP-OS-4',
+              500,
+            );
+          }
+          if (email === businessUnitEmail) {
+            data = await applicationService.getOfferDetails(
+              applicationID as unknown as number,
+            );
+          } else {
+            return res.error('Unauthorized', null, 'AP-OS-7', 401);
+          }
+        } else if (role === roles?.FINANCE || role === roles?.HEAD_HR) {
+          const userDetails = await userService.readUser(email);
+          if (!userDetails) {
+            return res.error(
+              'Unable to fetch the User Details',
+              null,
+              'AP-OS-5',
+              500,
+            );
+          }
+          if (userDetails?.email === email) {
+            data = await applicationService.getOfferDetails(
+              applicationID as unknown as number,
+            );
+          }
+        } else if (
+          role === roles?.HR_RECRUITER &&
+          (requisitionDetails?.hrRecruiters ?? []).includes(email)
+        ) {
+          data = await applicationService.getOfferDetails(
+            applicationID as unknown as number,
+          );
+        } else if (
+          role === roles?.HIRING_MANAGER &&
+          email === requisitionDetails?.hiringManager
+        ) {
+          if (email === requisitionDetails?.hiringManager) {
+            data = await applicationService.getOfferDetails(
+              applicationID as unknown as number,
+            );
+          }
+        } else {
+          return res.error('Unauthorized', null, 'AP-OS-6', 401);
+        }
+        // const data= await applicationService.getOfferDetails(applicationID as unknown as number);
+
+        return res.success('Offer details fetched successfully', data);
       } catch (error) {
         next(error);
       }
@@ -909,11 +1327,11 @@ function application() {
                   'AR-OS-4',
                   500,
                 );
-              const cancellOtherRemainingInterview =
+              const cancelOtherRemainingInterview =
                 await interviewService.cancelInterviewWithoutTransaction(
                   requisitionID,
                 );
-              if (!cancellOtherRemainingInterview) {
+              if (!cancelOtherRemainingInterview) {
                 return res.error(
                   'Unable to cancel the remaining interview',
                   null,

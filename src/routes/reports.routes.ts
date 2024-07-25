@@ -81,6 +81,7 @@ function reports() {
       };
 
       let { f = null }: { f?: string[] | null } = req.query;
+
       // console.log({ f });
 
       const filter: Record<string, any> = {};

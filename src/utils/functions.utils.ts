@@ -9,6 +9,7 @@ import {
   roles,
   STATUS_VIEW,
 } from './constants.utils';
+import { DateOnlyDataType } from 'sequelize';
 
 const User = require('../database/models/User.models');
 
@@ -746,6 +747,7 @@ export async function createExcelSheetForSummaryReport(
     row1Values.push(
       'Offer-Discussion',
       'Offered',
+      'BU-Rejected',
       'Offer-Declined',
       'Joined',
       'Did not join',
@@ -816,6 +818,7 @@ export async function createExcelSheetForSummaryReport(
       }
       const offerDiscussion = allStatus?.OFFER_DISCUSSION ?? 0;
       const offeredStatus = allStatus?.OFFERED ?? 0;
+      const buReject = allStatus?.BU_REJECT ?? 0;
       const offerDeclined = allStatus?.OFFER_DECLINED ?? 0;
       const joinStatus = allStatus.JOINED ? 'Yes' : 'No';
       const didNotJoin = allStatus?.DID_NOT_JOIN ?? 0;
@@ -825,6 +828,7 @@ export async function createExcelSheetForSummaryReport(
       rowData.push(
         offerDiscussion,
         offeredStatus,
+        buReject,
         offerDeclined,
         joinStatus,
         didNotJoin,
@@ -859,6 +863,16 @@ export const capitalizeFirstLetter = (sentence: string) =>
   sentence.replace(/\b\w/g, (c) => c.toUpperCase());
 
 export function getPanelistName(email: string) {
+  if (!email) {
+    return '--';
+  }
+  const [first, last] = email.split('@');
+  return first.includes('.')
+    ? capitalizeFirstLetter(first.split('.').join(' '))
+    : capitalizeFirstLetter(first);
+}
+
+export function getNameFromEmail(email: string) {
   if (!email) {
     return '--';
   }
@@ -987,6 +1001,16 @@ export function getFormattedDateForSupportMail(date: string) {
     minute: 'numeric',
     second: 'numeric',
     hour12: true, // Use 12-hour format
+  });
+}
+
+export function getFormattedDate(date: string) {
+  return new Date(date).toLocaleString(undefined, {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
   });
 }
 

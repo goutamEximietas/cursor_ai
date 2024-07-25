@@ -39,8 +39,8 @@ passport.use(
       session: false,
       // callbackURL: 'http://localhost:5000/auth/google/callback',
       callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
-      scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
-      access_type: 'offline',
+      scope: ['profile', 'email'],
+      // access_type: 'offline',
       prompt: 'consent',
     },
     async (
@@ -50,21 +50,21 @@ passport.use(
       done: (a: any, b: any) => {},
     ) => {
       try {
-        oauth2Client.setCredentials({
-          access_token: accessToken,
-          refresh_token: refreshToken,
-        });
-        const userDetails = await userService.readUser(profile.email);
-        if (userDetails) {
-          const updatedUserDetails = {
-            ...userDetails,
-            googleAccessToken: accessToken,
-            googleRefreshToken: refreshToken,
-          };
-          const updatedUserResponse = await userService.updateGoogleTokenOfUser(
-            updatedUserDetails as any,
-          );
-        }
+        // oauth2Client.setCredentials({
+        //   access_token: accessToken,
+        //   refresh_token: refreshToken,
+        // });
+        // const userDetails = await userService.readUser(profile.email);
+        // if (userDetails) {
+        //   const updatedUserDetails = {
+        //     ...userDetails,
+        //     googleAccessToken: accessToken,
+        //     googleRefreshToken: refreshToken,
+        //   };
+        //   const updatedUserResponse = await userService.updateGoogleTokenOfUser(
+        //     updatedUserDetails as any,
+        //   );
+        // }
         // oauth2Client.on('tokens', (tokens) => {
         //   if (tokens.refresh_token) {
         //     console.log(tokens.refresh_token);
@@ -94,10 +94,10 @@ function user() {
 
   router.get('/auth/google', (req, res) => {
     const authUrl = oauth2Client.generateAuthUrl({
-      access_type: 'offline',
-      scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
+      // access_type: 'offline',
+      scope: ['profile', 'email'],
       prompt: 'consent',
-      include_granted_scopes: true,
+      // include_granted_scopes: true,
     });
     res.redirect(authUrl);
   });
@@ -105,7 +105,7 @@ function user() {
   router.get(
     '/auth/google/callback',
     passport.authenticate('google', {
-      prompt: 'select_account',
+      prompt: 'consent',
       // successRedirect: `http://localhost:5000/user/authentication`,
       successRedirect:
         successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],

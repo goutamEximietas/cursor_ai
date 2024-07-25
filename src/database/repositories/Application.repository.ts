@@ -2,11 +2,13 @@
 import {
   ApplicationAttributes,
   FilterInterface,
+  offerDetailsAttributes,
 } from '../models/Application.models';
 // const ApplicationModel =  require("../models/application")
 const {
   Application: ApplicationModel,
   Feedback,
+  Requisition,
 } = require('../modelDefinitions');
 import Repository from '../repository';
 import { applicationStatus } from '../../utils/constants.utils';
@@ -118,6 +120,36 @@ class ApplicationRepository
     const updateApplication = await ApplicationModel.update(
       { applicationStatus: status, updatedBy: email },
       { where: { applicationID: id } },
+    );
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
+  async updateReasonInScreenReject(
+    applicationID: number,
+    screenRejectReason: string,
+    email: string,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = await ApplicationModel.update(
+      { screenRejectReason, updatedBy: email },
+      { where: { applicationID } },
+    );
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
+  async updateReasonInBUReject(
+    applicationID: number,
+    buRejectReason: string,
+    email: string,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = await ApplicationModel.update(
+      { buRejectReason, updatedBy: email },
+      { where: { applicationID } },
     );
     if (updateApplication) {
       return updateApplication as any;
@@ -391,6 +423,33 @@ class ApplicationRepository
     );
     // return { updatedRowCount, updatedRows };
     return !updatedRows[0] ? false : updatedRows[0];
+  }
+
+  async updateOfferDetails(
+    applicationID: number,
+    offerDetails: Partial<offerDetailsAttributes>,
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { offerDetails, updatedBy: email },
+      {
+        where: {
+          applicationID,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows[0] ? false : updatedRows[0];
+  }
+
+  async getOfferDetails(applicationID: number) {
+    return await ApplicationModel.findOne({
+      where: {
+        applicationID: Number(applicationID),
+      },
+      attributes: ['applicationID', 'offerDetails', 'dateOfJoining'],
+    });
   }
 }
 

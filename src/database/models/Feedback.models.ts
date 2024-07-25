@@ -21,3 +21,9 @@ export interface FeedbackAttributes {
   createdBy?: string;
   updatedBy?: string | null;
 }
+
+export const feedbackStatusAttributes = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+};
