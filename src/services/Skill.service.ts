@@ -11,7 +11,7 @@ class SkillService {
 
   public async create(skill: string, aliases: string[]) {
     try {
-      console.log({ skill, aliases });
+      // console.log({ skill, aliases });
       const allSkills = await this.repository.read();
       const skillsArray = allSkills?.map((skillIndex) =>
         skillIndex?.skill.toLowerCase(),

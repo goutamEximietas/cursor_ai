@@ -70,7 +70,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": ["master"],
@@ -466,7 +471,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/master/businessUnits": {
@@ -512,7 +522,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/master/locations": {
@@ -565,7 +580,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/master/users": {
@@ -630,7 +650,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/master/users/{role}": {
@@ -696,7 +721,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/master/buDetails": {
@@ -4133,83 +4163,134 @@
                 "example": {
                   "success": true,
                   "message": "Applications fetched successfully",
-                  "data": [
-                    {
-                      "applicationID": 112,
-                      "requisitionID": 246,
-                      "interviewRounds": ["HR"],
-                      "additionalInterviewRounds": [],
-                      "candidateID": 758,
-                      "name": "Ayusman parida",
-                      "email": "aa@abc.com",
-                      "phone": {
-                        "countryCode": "+91",
-                        "number": "1111111112"
+                  "data": {
+                    "data": [
+                      {
+                        "applicationID": 6,
+                        "requisitionID": 2,
+                        "interviewRounds": ["HR"],
+                        "additionalInterviewRounds": [],
+                        "candidateID": 6,
+                        "name": "John Doe",
+                        "email": "ja2osa@examas.com",
+                        "phone": {
+                          "number": "8189928327",
+                          "countryCode": "+91"
+                        },
+                        "currentLocation": "Bhubaneswar",
+                        "permanentLocation": "Bhubaneswar",
+                        "skills": ["nodejs", "reactjs"],
+                        "currentCTC": 1090,
+                        "expectedCTC": 9000,
+                        "noticePeriod": "19",
+                        "experience": 8.9,
+                        "resumeFileKey": "{\"key\":\"key\",\"type\":\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"}",
+                        "applicationStatus": "SCREEN_SELECT",
+                        "source": "Test",
+                        "recruiterRemark": null,
+                        "dateOfJoining": null,
+                        "screenRejectReason": null,
+                        "createdBy": "bibhuti.chakra@stovl.io",
+                        "updatedBy": "bibhuti.chakra@stovl.io",
+                        "createdAt": "2024-07-18T09:07:04.523Z",
+                        "updatedAt": "2024-07-18T09:07:04.523Z",
+                        "feedbacks": []
                       },
-                      "currentLocation": "Bbbsr",
-                      "permanentLocation": "Bbbsr",
-                      "skills": ["ghgf", "ytytf"],
-                      "currentCTC": 100000,
-                      "expectedCTC": 120000,
-                      "noticePeriod": "2",
-                      "experience": 8.9,
-                      "resumeFileKey": "{\"key\":\"aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate\",\"type\":\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"}",
-                      "applicationStatus": "CANCELLED",
-                      "source": "HR-Recruiter has added",
-                      "recruiterRemark": null,
-                      "dateOfJoining": null,
-                      "createdBy": "debasis.das@eximietas.design",
-                      "updatedBy": "debasis.das@eximietas.design",
-                      "createdAt": "2024-06-26T09:29:43.278Z",
-                      "updatedAt": "2024-06-26T09:58:03.318Z",
-                      "feedbacks": []
-                    },
-                    {
-                      "applicationID": 111,
-                      "requisitionID": 246,
-                      "interviewRounds": ["HR"],
-                      "additionalInterviewRounds": [],
-                      "candidateID": 757,
-                      "name": "Ayusman parida",
-                      "email": "ay@abc.com",
-                      "phone": {
-                        "countryCode": "+91",
-                        "number": "1111111111"
+                      {
+                        "applicationID": 3,
+                        "requisitionID": 2,
+                        "interviewRounds": ["HR"],
+                        "additionalInterviewRounds": [],
+                        "candidateID": 3,
+                        "name": "Ayusman das",
+                        "email": "1@abaaac.com",
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "2121212212"
+                        },
+                        "currentLocation": "Bhubaneswar",
+                        "permanentLocation": "Bhubaneswar",
+                        "skills": ["ghgf", "ytytf"],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": "2",
+                        "experience": 8.9,
+                        "resumeFileKey": "{\"key\":\"aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate\",\"type\":\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"}",
+                        "applicationStatus": "REJECT",
+                        "source": "Test",
+                        "recruiterRemark": "Some remark",
+                        "dateOfJoining": null,
+                        "screenRejectReason": null,
+                        "createdBy": "bibhuti.chakra@stovl.io",
+                        "updatedBy": "bibhuti.chakra@stovl.io",
+                        "createdAt": "2024-07-16T14:50:59.841Z",
+                        "updatedAt": "2024-07-17T11:10:31.313Z",
+                        "feedbacks": [
+                          {
+                            "feedbackID": 1,
+                            "interviewID": 1,
+                            "applicationID": 3,
+                            "roundName": "HR",
+                            "roundNumber": 1,
+                            "feedback": "{\"questionAsked\":\"what your name round 1L1\",\"answers\":\"debasis\",\"skillScore\":{\"node\":3,\"java\":3}}",
+                            "overallRemarks": "good",
+                            "feedbackStatus": "REJECTED",
+                            "createdBy": "bibhuti.chakra@stovl.io",
+                            "updatedBy": "debasis.das@eximietas.design",
+                            "createdAt": "2024-07-17T11:07:57.599Z",
+                            "updatedAt": "2024-07-17T11:10:31.423Z"
+                          }
+                        ]
                       },
-                      "currentLocation": "Bbbsr",
-                      "permanentLocation": "Bbbsr",
-                      "skills": ["ghgf", "ytytf"],
-                      "currentCTC": 100000,
-                      "expectedCTC": 120000,
-                      "noticePeriod": "2",
-                      "experience": 8.9,
-                      "resumeFileKey": "{\"key\":\"aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate\",\"type\":\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"}",
-                      "applicationStatus": "JOINED",
-                      "source": "HR-Recruiter has added",
-                      "recruiterRemark": null,
-                      "dateOfJoining": "2023-02-01",
-                      "createdBy": "debasis.das@eximietas.design",
-                      "updatedBy": "debasis.das@eximietas.design",
-                      "createdAt": "2024-06-26T09:29:21.751Z",
-                      "updatedAt": "2024-06-26T09:58:03.442Z",
-                      "feedbacks": [
-                        {
-                          "feedbackID": 66,
-                          "interviewID": 66,
-                          "applicationID": 111,
-                          "roundName": "HR",
-                          "roundNumber": 1,
-                          "feedback": "{\"questionAsked\":\"what your name round 1L1\",\"answers\":\"debasis\",\"skillScore\":{\"node\":3,\"java\":3}}",
-                          "overallRemarks": "good",
-                          "feedbackStatus": "APPROVED",
-                          "createdBy": "debasis.das@eximietas.design",
-                          "updatedBy": "debasis.das@eximietas.design",
-                          "createdAt": "2024-06-26T09:46:53.439Z",
-                          "updatedAt": "2024-06-26T09:49:39.408Z"
-                        }
-                      ]
-                    }
-                  ]
+                      {
+                        "applicationID": 2,
+                        "requisitionID": 2,
+                        "interviewRounds": ["HR"],
+                        "additionalInterviewRounds": [],
+                        "candidateID": 2,
+                        "name": "Ayusman parida",
+                        "email": "ab263c@abaaac.com",
+                        "phone": {
+                          "countryCode": "+91",
+                          "number": "2221212212"
+                        },
+                        "currentLocation": "Bhubaneswar",
+                        "permanentLocation": "Bhubaneswar",
+                        "skills": ["ghgf", "ytytf"],
+                        "currentCTC": 100000,
+                        "expectedCTC": 120000,
+                        "noticePeriod": "2",
+                        "experience": 8.9,
+                        "resumeFileKey": "{\"key\":\"aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate\",\"type\":\"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"}",
+                        "applicationStatus": "OFFER_DISCUSSION",
+                        "source": "Test",
+                        "recruiterRemark": "Some remark",
+                        "dateOfJoining": null,
+                        "screenRejectReason": null,
+                        "createdBy": "bibhuti.chakra@stovl.io",
+                        "updatedBy": "bibhuti.chakra@stovl.io",
+                        "createdAt": "2024-07-16T14:50:46.224Z",
+                        "updatedAt": "2024-07-18T03:50:26.354Z",
+                        "feedbacks": [
+                          {
+                            "feedbackID": 2,
+                            "interviewID": 2,
+                            "applicationID": 2,
+                            "roundName": "HR",
+                            "roundNumber": 1,
+                            "feedback": "{\"questionAsked\":\"what your name round 1L1\",\"answers\":\"debasis\",\"skillScore\":{\"node\":3,\"java\":3}}",
+                            "overallRemarks": "good",
+                            "feedbackStatus": "APPROVED",
+                            "createdBy": "bibhuti.chakra@stovl.io",
+                            "updatedBy": "debasis.das@eximietas.design",
+                            "createdAt": "2024-07-18T03:49:31.070Z",
+                            "updatedAt": "2024-07-18T03:50:26.634Z"
+                          }
+                        ]
+                      }
+                    ],
+                    "totalNumberOfApplications": 3
+                  }
                 }
               }
             }
@@ -4284,32 +4365,33 @@
                       "key": "key",
                       "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     },
-                    "applicationID": 114,
-                    "requisitionID": 245,
-                    "interviewRounds": ["L1 Technical"],
-                    "candidateID": 703,
+                    "applicationID": 6,
+                    "requisitionID": 2,
+                    "interviewRounds": ["HR"],
+                    "candidateID": 6,
                     "name": "John Doe",
-                    "email": "john@exa3mple.com",
+                    "email": "ja2osa@examas.com",
                     "phone": {
-                      "countryCode": "+91",
-                      "number": "5080092127"
+                      "number": "8189928327",
+                      "countryCode": "+91"
                     },
-                    "currentCTC": 100000,
-                    "expectedCTC": 120000,
-                    "noticePeriod": "20",
-                    "permanentLocation": "Bbsr",
-                    "currentLocation": "Bbsr",
+                    "currentCTC": 1090,
+                    "expectedCTC": 9000,
+                    "noticePeriod": "19",
+                    "permanentLocation": "Bhubaneswar",
+                    "currentLocation": "Bhubaneswar",
                     "skills": ["nodejs", "reactjs"],
                     "experience": 8.9,
-                    "applicationStatus": "SCREENING",
-                    "source": "",
-                    "createdBy": "debasis.das@eximietas.design",
-                    "updatedBy": "debasis.das@eximietas.design",
+                    "applicationStatus": "SCREEN_SELECT",
+                    "source": "Test",
+                    "createdBy": "bibhuti.chakra@stovl.io",
+                    "updatedBy": "bibhuti.chakra@stovl.io",
                     "recruiterRemark": null,
-                    "updatedAt": "2024-06-27T10:01:13.885Z",
-                    "createdAt": "2024-06-27T10:01:13.885Z",
+                    "updatedAt": "2024-07-18T09:07:04.523Z",
+                    "createdAt": "2024-07-18T09:07:04.523Z",
                     "additionalInterviewRounds": [],
-                    "dateOfJoining": null
+                    "dateOfJoining": null,
+                    "screenRejectReason": null
                   }
                 }
               }
@@ -4361,13 +4443,14 @@
         "summary": "update application status",
         "description": "this route can only be accessed by the hiring manager and hr recruiter and hiring manager can change the status from screen to SCREEN_SELECT or SCREEN_REJECT and hr recruiter can change the status from OFFERED to JOINED or DID_NOT_JOIN, and can also change the status to ASCONDED,OFFER_DECLINED. HEAD_HR can change the status form OFFER_DISCUSSION to OFFERED",
         "requestBody": {
-          "description": "dateOfJoining is required only in case of JOINED or OFFERED",
+          "description": "dateOfJoining is required only in case of JOINED or OFFERED. screenRejectReason is required only when the status is screenReject ",
           "content": {
             "application/json": {
               "example": {
                 "applicationID": 2,
                 "status": "SCREEN_SELECT",
-                "dateOfJoining": "2024-05-20"
+                "dateOfJoining": "2024-05-20",
+                "screenRejectReason": "some reason"
               }
             }
           },
@@ -4455,26 +4538,37 @@
                   "success": true,
                   "message": "Application fetched successfully",
                   "data": {
-                    "applicationId": 111,
-                    "requisitionID": 246,
-                    "interviewRounds": ["HR"],
-                    "candidateID": 757,
-                    "name": "Ayusman parida",
-                    "email": "ay@abc.com",
-                    "phone": {
-                      "countryCode": "+91",
-                      "number": "1111111111"
-                    },
                     "resumeFileKey": {
                       "key": "aresume/5db8b237-0c63-432f-8a13-a41566792fcb-1710153142402-candidate",
                       "type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     },
-                    "applicationStatus": "JOINED",
-                    "source": "HR-Recruiter has added",
-                    "recruiterRemark": null,
-                    "dateOfJoining": "2023-02-01",
-                    "createdBy": "debasis.das@eximietas.design",
-                    "updatedBy": "debasis.das@eximietas.design"
+                    "applicationID": 5,
+                    "requisitionID": 8,
+                    "interviewRounds": ["HR", "tl", "tl2"],
+                    "additionalInterviewRounds": [],
+                    "candidateID": 5,
+                    "name": "Ayusman das",
+                    "email": "12@abaaac.om",
+                    "phone": {
+                      "countryCode": "+91",
+                      "number": "2121332212"
+                    },
+                    "currentLocation": "Bhubaneswar",
+                    "permanentLocation": "Bhubaneswar",
+                    "skills": ["ghgf", "ytytf"],
+                    "currentCTC": 100000,
+                    "expectedCTC": 120000,
+                    "noticePeriod": "2",
+                    "experience": 8.9,
+                    "applicationStatus": "SCREEN_REJECT",
+                    "source": "Test",
+                    "recruiterRemark": "Some remark",
+                    "dateOfJoining": null,
+                    "screenRejectReason": "some reason to reject",
+                    "createdBy": "bibhuti.chakra@stovl.io",
+                    "updatedBy": "debasis.das@eximietas.design",
+                    "createdAt": "2024-07-18T07:14:49.824Z",
+                    "updatedAt": "2024-07-18T07:27:47.289Z"
                   }
                 }
               }
@@ -4667,62 +4761,79 @@
               "application/json": {
                 "example": {
                   "success": true,
-                  "message": "All interviews fetched successfully for the panelist",
-                  "data": {
-                    "data": [
-                      {
-                        "interviewID": 6,
-                        "requisitionID": 20,
-                        "applicationID": 6,
-                        "roundName": "l1",
-                        "roundNumber": 1,
-                        "interviewStartTime": "13:05:00",
-                        "interviewEndTime": "13:10:00",
-                        "date": "2024-06-26T18:30:00.000Z",
-                        "interviewLink": "https://meet.google.com/ixq-nrzm-ban",
-                        "interviewers": ["anusikta.mohanty@eximietas.design"],
-                        "createdBy": "anusikta.mohanty@eximietas.design",
-                        "updatedBy": "anusikta.mohanty@eximietas.design",
-                        "googleMeetEventId": "aaaaaaaaaaaaaaaaaaaihsgl0uva2c",
-                        "isVirtualInterview": true,
-                        "createdAt": "2024-06-27T07:40:27.986Z",
-                        "updatedAt": "2024-06-27T07:40:29.658Z",
-                        "name": "Madhusmita Nath",
-                        "resumeFileKey": {
-                          "key": "test",
-                          "type": "application/pdf"
-                        },
-                        "feedbackStatus": "APPROVED",
-                        "feedbackUpdatedBy": "anusikta.mohanty@eximietas.design"
-                      },
-                      {
-                        "interviewID": 3,
-                        "requisitionID": 10,
+                  "message": "Interviews fetched successfully",
+                  "data": [
+                    {
+                      "dataValues": {
+                        "feedbackID": 2,
+                        "interviewID": 2,
                         "applicationID": 2,
-                        "roundName": "l1",
+                        "roundName": "HR",
                         "roundNumber": 1,
-                        "interviewStartTime": "20:55:00",
-                        "interviewEndTime": "21:05:00",
-                        "date": "2024-06-25T18:30:00.000Z",
-                        "interviewLink": "https://meet.google.com/ikv-abgx-qpf",
-                        "interviewers": ["anusikta.mohanty@eximietas.design"],
-                        "createdBy": "anusikta.mohanty@eximietas.design",
-                        "updatedBy": "anusikta.mohanty@eximietas.design",
-                        "googleMeetEventId": "jsgh11vqqkr4aaaaaaaaaaaaaa",
-                        "isVirtualInterview": true,
-                        "createdAt": "2024-06-26T15:28:14.010Z",
-                        "updatedAt": "2024-06-26T15:28:15.545Z",
-                        "name": "Madhusmita Nath",
-                        "resumeFileKey": {
-                          "key": "test",
-                          "type": "application/pdf"
-                        },
-                        "feedbackStatus": "REJECTED",
-                        "feedbackUpdatedBy": "anusikta.mohanty@eximietas.design"
-                      }
-                    ],
-                    "numberOfInterviews": 2
-                  }
+                        "feedback": "{\"questionAsked\":\"what your name round 1L1\",\"answers\":\"debasis\",\"skillScore\":{\"node\":3,\"java\":3}}",
+                        "overallRemarks": "good",
+                        "feedbackStatus": "APPROVED",
+                        "createdBy": "bibhuti.chakra@stovl.io",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-07-18T03:49:31.070Z",
+                        "updatedAt": "2024-07-18T03:50:26.634Z"
+                      },
+                      "_previousDataValues": {
+                        "feedbackID": 2,
+                        "interviewID": 2,
+                        "applicationID": 2,
+                        "roundName": "HR",
+                        "roundNumber": 1,
+                        "feedback": "{\"questionAsked\":\"what your name round 1L1\",\"answers\":\"debasis\",\"skillScore\":{\"node\":3,\"java\":3}}",
+                        "overallRemarks": "good",
+                        "feedbackStatus": "APPROVED",
+                        "createdBy": "bibhuti.chakra@stovl.io",
+                        "updatedBy": "debasis.das@eximietas.design",
+                        "createdAt": "2024-07-18T03:49:31.070Z",
+                        "updatedAt": "2024-07-18T03:50:26.634Z"
+                      },
+                      "uniqno": 1,
+                      "_changed": {},
+                      "_options": {
+                        "isNewRecord": false,
+                        "_schema": null,
+                        "_schemaDelimiter": "",
+                        "raw": true,
+                        "attributes": [
+                          "feedbackID",
+                          "interviewID",
+                          "applicationID",
+                          "roundName",
+                          "roundNumber",
+                          "feedback",
+                          "overallRemarks",
+                          "feedbackStatus",
+                          "createdBy",
+                          "updatedBy",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      "isNewRecord": false,
+                      "feedbackUpdatedBy": "debasis.das@eximietas.design",
+                      "requisitionID": 2,
+                      "interviewID": 2,
+                      "applicationID": 2,
+                      "roundName": "HR",
+                      "roundNumber": 1,
+                      "interviewStartTime": "15:00:00",
+                      "interviewEndTime": "16:00:00",
+                      "date": "2024-05-01T00:00:00.000Z",
+                      "interviewLink": "http//abc.com",
+                      "isVirtualInterview": false,
+                      "eventID": "a",
+                      "interviewers": ["debasis.das@eximietas.design"],
+                      "createdBy": "bibhuti.chakra@stovl.io",
+                      "updatedBy": "bibhuti.chakra@stovl.io",
+                      "createdAt": "2024-07-18T03:49:30.876Z",
+                      "feedbackStatus": "APPROVED"
+                    }
+                  ]
                 }
               }
             }
@@ -5725,11 +5836,11 @@
         "properties": {
           "requisitionID": {
             "type": "integer",
-            "example": 245
+            "example": 2
           },
           "candidateID": {
             "type": "integer",
-            "example": 703
+            "example": 6
           }
         }
       },

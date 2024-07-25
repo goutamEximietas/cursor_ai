@@ -13,6 +13,21 @@ export interface interviewRoundInterface {
   interviewers?: string[];
 }
 
+export interface offerDetailsAttributes {
+  name: string;
+  designation: string;
+  grade: string;
+  ctc: any;
+  fixedCTC: any;
+  variableCTC: any;
+  joiningBonus: any;
+  joiningBonusClauses: string;
+  stocks: string;
+  dateOfJoining: DateOnlyDataType;
+  manager: string;
+  // status: string;
+}
+
 export interface FilterInterface {
   requisitionID?: number | string;
   noticePeriod?: {
@@ -47,4 +62,7 @@ export interface ApplicationAttributes {
   createdBy: string;
   updatedBy: string;
   recruiterRemark?: string;
+  screenRejectReason?: string | null;
+  offerDetails?: offerDetailsAttributes;
+  buRejectReason?: string;
 }

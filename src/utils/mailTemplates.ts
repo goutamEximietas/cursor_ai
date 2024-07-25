@@ -2,9 +2,12 @@ import { ISupportAttributes } from 'database/models/support';
 import { envConfiguration } from '../configs/env.config';
 import { frontendURL, roles } from './constants.utils';
 import {
+  getFormattedDate,
   getFormattedDateForMail,
   getFormattedDateForSupportMail,
+  getNameFromEmail,
 } from './functions.utils';
+import { DateOnlyDataType } from 'sequelize';
 
 interface IInterviewReschedule {
   panelistName: string;
@@ -15,6 +18,26 @@ interface IInterviewReschedule {
   interviewType: string;
 }
 
+interface IBuOwnerDetailsForMail {
+  email: string;
+  name: string;
+}
+
+interface IApplicantDataForEmail {
+  designation: string;
+  applicationID: string | number;
+  name: string;
+  grade: string;
+  ctc: number;
+  dateOfJoining?: DateOnlyDataType;
+  fixedCTC: number;
+  variableCTC: number;
+  joiningBonus: number;
+  joiningBonusClauses: string | null;
+  stocks: string | null;
+  manager: string;
+  businessUnit?: string;
+}
 interface IApplicantMailScheduleTemplate {
   applicantName: string;
   interviewLink: string;
@@ -28,6 +51,17 @@ interface IHiringManagerMailTemplateInterface {
   requisitionTitle: string;
   hiringMangerName: any;
   roleOfHiringManager: string;
+}
+interface IBuOfferApprovalMailTemplate {
+  applicantData: IApplicantDataForEmail;
+  requisitionID: string;
+  createdBy: string;
+  buOwnerDetails: IBuOwnerDetailsForMail;
+}
+interface IStakeHolderApprovalMailTemplate {
+  applicantData: IApplicantDataForEmail;
+  requisitionID: string;
+  approvedBy: string;
 }
 export function getRescheduleInterviewTemplate({
   panelistName,
@@ -160,3 +194,176 @@ export function getSupportEmailTemplate(data: ISupportAttributes) {
     <p>-- XceedHire</p>
 </html>`;
 }
+
+export function getTemplateForBUOfferApproval({
+  applicantData,
+  requisitionID,
+  createdBy,
+  buOwnerDetails,
+}: IBuOfferApprovalMailTemplate) {
+  return `
+    <html>
+    <style>
+        table {
+            width: 100%;
+            table-layout: auto;
+            border-collapse: collapse;
+        }
+        td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        .row {
+            display: flex;
+            align-items:center;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+    <p>Hi ${buOwnerDetails?.name ?? 'There'},</p>
+    <p>A new offer has been generated for requisition RQ-${requisitionID}. Below are the high level details for your reference.</p>
+    <table>
+    <tr>
+            <td><strong>Name</strong></td>
+            <td>${applicantData?.name ?? 'Applicant Name'}</td>
+        </tr>
+        <tr>
+            <td><strong>Designation</strong></td>
+            <td>${applicantData?.designation ?? '--'}</td>
+        </tr>
+        <tr>
+            <td><strong>Grade</strong></td>
+            <td>${applicantData?.grade ?? '--'}</td>
+        </tr>
+        <tr>
+            <td><strong>Date of joining</strong></td>
+            <td>${getFormattedDate(applicantData?.dateOfJoining as unknown as string) ?? '--'}</td>
+        </tr>
+         <tr>
+            <td><strong>CTC</strong></td>
+            <td>${applicantData?.ctc ?? ''} LPA</td>
+        </tr>
+         <tr>
+            <td><strong>Fixed</strong></td>
+            <td>${applicantData?.fixedCTC ?? ''} LPA</td>
+        </tr>
+          <tr>
+            <td><strong>Variable</strong></td>
+            <td>${applicantData?.variableCTC ?? ''} LPA</td>
+        </tr>
+          </tr>
+          <tr>
+            <td><strong>Joining Bonus</strong></td>
+            <td>${applicantData?.joiningBonus ?? '--'} in Lakhs</td>
+        </tr>
+      ${
+        applicantData.joiningBonus
+          ? `<tr class="row">
+      <td><strong>Joining Bonus Clause </strong></td >
+        <td>${applicantData?.joiningBonusClauses ?? '--'} </td>
+          </tr>`
+          : ''
+      }
+       <tr class="row">
+            <td><strong>Stock Options</strong></td>
+            <td>${applicantData?.stocks ?? '--'}</td>
+        </tr>
+         <tr>
+            <td><strong>Manager</strong></td>
+            <td>${getNameFromEmail(applicantData?.manager ?? '--')}</td>
+        </tr>
+         <tr>
+            <td><strong>Created By</strong></td>
+            <td>${getNameFromEmail(createdBy ?? '--')}</td>
+        </tr>
+</table>
+ <div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/applicationProfile/${applicantData.applicationID}'>here</a> to approve/reject the generated offer.</p><p>-- XceedHire</p></div>
+</html>
+  `;
+}
+
+export function getTemplateForHRHeadFinanceAndHiringManager({
+  applicantData,
+  requisitionID,
+  approvedBy,
+}: IStakeHolderApprovalMailTemplate) {
+  return `
+    <html>
+    <style>
+        table {
+            width: 100%;
+            table-layout: auto;
+            border-collapse: collapse;
+        }
+        td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        .row {
+            display: flex;
+            align-items:center;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+    <p>Hi there,</p>
+    <p>A new offer has been approved by ${getNameFromEmail(approvedBy)} for requisition RQ-${requisitionID}. Below are the high level details for your reference.</p>
+    <table>
+       <tr>
+            <td><strong>Business Unit</strong></td>
+            <td>${applicantData?.businessUnit ?? 'Business Unit'}</td>
+        </tr>
+    <tr>
+            <td><strong>Name</strong></td>
+            <td>${applicantData?.name ?? 'Applicant Name'}</td>
+        </tr>
+        <tr>
+            <td><strong>Designation</strong></td>
+            <td>${applicantData?.designation ?? '--'}</td>
+        </tr>
+        <tr>
+            <td><strong>Grade</strong></td>
+            <td>${applicantData?.grade ?? '--'}</td>
+        </tr>
+         <tr>
+            <td><strong>Date of joining</strong></td>
+            <td>${getFormattedDate(applicantData?.dateOfJoining as unknown as string) ?? '--'}</td>
+        </tr>
+         <tr>
+            <td><strong>CTC</strong></td>
+            <td>${applicantData?.ctc ?? ''} LPA</td>
+        </tr>
+         <tr>
+            <td><strong>Fixed</strong></td>
+            <td>${applicantData?.fixedCTC ?? ''} LPA</td>
+        </tr>
+          <tr>
+            <td><strong>Variable</strong></td>
+            <td>${applicantData?.variableCTC ?? ''} LPA</td>
+        </tr>
+          </tr>
+          <tr>
+            <td><strong>Joining Bonus</strong></td>
+            <td>${applicantData?.joiningBonus ?? '--'} in Lakhs</td>
+        </tr>
+      ${
+        applicantData.joiningBonus
+          ? `<tr class="row">
+      <td><strong>Joining Bonus Clause </strong></td >
+        <td>${applicantData?.joiningBonusClauses ?? '--'} </td>
+          </tr>`
+          : ''
+      }
+       <tr class="row">
+            <td><strong>Stock Options</strong></td>
+            <td>${applicantData?.stocks ?? '--'}</td>
+        </tr>
+         <tr>
+            <td><strong>Manager</strong></td>
+            <td>${getNameFromEmail(applicantData?.manager ?? '--')}</td>
+        </tr>
+</table>
+</html>
+  `;
+}
+// <div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/applicationDetails/${applicantData.applicationID}'>here</a> to approve/reject the generated offer.</p><p>-- XceedHire</p></div>

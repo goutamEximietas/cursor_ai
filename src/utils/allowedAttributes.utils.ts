@@ -76,6 +76,7 @@ export const safeFetchAllowedAttributesForApplication = {
   source: 'source',
   recruiterRemark: 'recruiterRemark',
   dateOfJoining: 'dateOfJoining',
+  screenRejectReason: 'screenRejectReason',
   createdBy: 'createdBy',
   updatedBy: 'updatedBy',
   createdAt: 'createdAt',

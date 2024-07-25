@@ -9,6 +9,8 @@ import logger from '../logger';
 import { getEmailBodyAndSubject } from './functions.utils';
 import { getS3DocumentURL } from './aws.utils';
 import { envConfiguration } from '../configs/env.config';
+import { OFFER_APPROVED_SUBJECT } from './constants.utils';
+import { getTemplateForHRHeadFinanceAndHiringManager } from './mailTemplates';
 
 require('dotenv').config();
 
@@ -88,6 +90,29 @@ export const sendEmails = (
   );
 };
 
+export const sendApprovalEmailToStakeHolders = (
+  recipients: string[],
+  applicantData: any,
+  requisitionID: string,
+  approvedBy: string,
+) => {
+  recipients.forEach((email: any) => {
+    const subject = OFFER_APPROVED_SUBJECT;
+    const body = getTemplateForHRHeadFinanceAndHiringManager({
+      applicantData,
+      requisitionID,
+      approvedBy,
+    });
+
+    sendEmail(email, subject, body)
+      .then((response: any) => {
+        logger.info(`Email sent successfully to ${email}. Response:`, response);
+      })
+      .catch((error: Error) => {
+        logger.info(`Error sending email to ${email}:`, error);
+      });
+  });
+};
 export const sendEmailWithAttachments = async (
   supportEmail: string,
   emailSubject: string,

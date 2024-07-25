@@ -115,6 +115,18 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.DATEONLY,
         allowNull: true,
       },
+      screenRejectReason: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      buRejectReason: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      offerDetails: {
+        type: DataTypes.JSONB,
+        allowNull: true,
+      },
       createdBy: {
         type: DataTypes.STRING,
         allowNull: false,
