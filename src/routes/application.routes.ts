@@ -973,7 +973,7 @@ function application() {
           }
           if (email === requisitionDetails?.hiringManager) {
             const applicationDetails = {
-              applicationId: application?.applicationID ?? '',
+              applicationID: application?.applicationID ?? '',
               requisitionID: application?.requisitionID ?? '',
               interviewRounds: application?.interviewRounds ?? '',
               candidateID: application?.candidateID ?? '',
