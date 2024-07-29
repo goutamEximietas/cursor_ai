@@ -4,8 +4,8 @@ import Repository from '../repository';
 import { candidateStatus } from '../../utils/constants.utils'; // const Candidates = require("../models/candidates")
 import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
 import {
+  applicationAttributes,
   candidateAttributes,
-  safeFetchAllowedAttributesForCandidate,
 } from '../../utils/allowedAttributes.utils';
 const {
   Candidate: Candidates,
@@ -119,12 +119,18 @@ export class CandidateRepository implements Repository<ICandidates, string> {
   }
   async getCandidatesAndApplications(
     candidateID: any,
+    role: string,
   ): Promise<ICandidates | undefined> {
     const candidateDetails = await Candidates.findOne({
       where: {
         candidateID,
         isCandidateValid: true,
       },
+      attributes: getResourceProjectionAttributesAccordingToRole(
+        candidateAttributes,
+        null,
+        role,
+      ),
     });
     if (!candidateDetails) {
       throw {
@@ -136,32 +142,11 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       where: {
         candidateID: candidateID,
       },
-      attributes: [
-        'applicationID',
-        'requisitionID',
-        'interviewRounds',
-        'additionalInterviewRounds',
-        'candidateID',
-        'name',
-        'email',
-        'phone',
-        'currentCTC',
-        'expectedCTC',
-        'noticePeriod',
-        'currentLocation',
-        'permanentLocation',
-        'skills',
-        'experience',
-        'resumeFileKey',
-        'applicationStatus',
-        'source',
-        'dateOfJoining',
-        'createdBy',
-        'updatedBy',
-        'recruiterRemark',
-        'screenRejectReason',
-        'buRejectReason',
-      ],
+      attributes: getResourceProjectionAttributesAccordingToRole(
+        applicationAttributes,
+        null,
+        role,
+      ),
     });
     // const applicationIDs:Array<number> =applications?.map((application:any) =>application?.dataValues?.candidateID);
 

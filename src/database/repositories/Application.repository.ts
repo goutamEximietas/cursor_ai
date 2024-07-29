@@ -13,6 +13,8 @@ const {
 import Repository from '../repository';
 import { applicationStatus } from '../../utils/constants.utils';
 import { DateOnlyDataType, Op } from 'sequelize';
+import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
+import { applicationAttributes } from '../../utils/allowedAttributes.utils';
 
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string>
@@ -23,6 +25,34 @@ class ApplicationRepository
   async readById(id: string): Promise<ApplicationAttributes | undefined> {
     const application = await ApplicationModel.findOne({
       where: { applicationID: id },
+      attributes: [
+        'applicationID',
+        'requisitionID',
+        'interviewRounds',
+        'additionalInterviewRounds',
+        'candidateID',
+        'name',
+        'email',
+        'phone',
+        'currentCTC',
+        'expectedCTC',
+        'noticePeriod',
+        'currentLocation',
+        'permanentLocation',
+        'skills',
+        'experience',
+        'resumeFileKey',
+        'applicationStatus',
+        'source',
+        'dateOfJoining',
+        'createdBy',
+        'updatedBy',
+        'recruiterRemark',
+        'screenRejectReason',
+        'buRejectReason',
+        'createdAt',
+        'updatedAt',
+      ],
     });
     if (application) {
       return application as any;
@@ -198,7 +228,9 @@ class ApplicationRepository
     page: number,
     pageSize: number,
     condition: FilterInterface,
+    role: string,
   ): Promise<ApplicationAttributes[] | undefined> {
+    // console.log({role})
     let paginatedData = [];
     const offset = page * pageSize;
     paginatedData = await ApplicationModel.findAll({
@@ -207,6 +239,11 @@ class ApplicationRepository
       where: {
         ...condition,
       },
+      attributes: getResourceProjectionAttributesAccordingToRole(
+        applicationAttributes,
+        null,
+        role,
+      ),
       order: [['applicationID', 'DESC']],
     });
     if (paginatedData) {

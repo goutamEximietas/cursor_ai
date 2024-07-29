@@ -8,6 +8,7 @@ import {
   applicationStatus,
   candidateStatus,
   requisitionStatus,
+  roles,
 } from '../utils/constants.utils';
 import ApplicationService from '../services/Application.service';
 import RequisitionService from '../services/Requisition.service';
@@ -342,9 +343,14 @@ function candidate() {
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const candidateID: string = req?.params?.candidateID ?? '';
+        const { email, role } = (req as any)?.user ?? {};
+        if (role === roles.PANELIST) {
+          return res.error('Unauthorized to this route', null, 'CA-GE-1');
+        }
+
         // const getCandidateDetails =await candidateService.getCandidateDetails(candidateID);
         const getCandidateDetails =
-          await candidateService.getCandidateAndApplications(candidateID);
+          await candidateService.getCandidateAndApplications(candidateID, role);
         return res.success(
           'Candidate details fetched successfully',
           getCandidateDetails ?? {},

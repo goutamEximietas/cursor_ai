@@ -987,6 +987,9 @@ function application() {
               dateOfJoining: application?.dateOfJoining ?? null,
               createdBy: application?.createdBy ?? '',
               updatedBy: application?.updatedBy ?? '',
+              designation: requisition?.designation ?? '',
+              grade: requisition?.grade ?? '',
+              businessUnit: requisition?.businessUnit ?? '',
             };
             return res.success(
               'Application fetched successfully',
