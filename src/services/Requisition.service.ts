@@ -513,6 +513,9 @@ class RequisitionService {
       throw error;
     }
   }
+  public async getBuNamesByEmail(email: string): Promise<IBusinessUnit[]> {
+    return this.repository.getBusinessUnits(email);
+  }
 }
 
 export default RequisitionService;
