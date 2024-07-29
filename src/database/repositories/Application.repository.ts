@@ -282,7 +282,12 @@ class ApplicationRepository
     applicationID: any,
     where: any,
   ): Promise<
-    { name: string | undefined; resumeFileKey: JSON | undefined } | undefined
+    | {
+        name: string | undefined;
+        resumeFileKey: JSON | undefined;
+        candidateID: number;
+      }
+    | undefined
   > {
     const application = await ApplicationModel.findOne({
       where: {
@@ -296,6 +301,7 @@ class ApplicationRepository
       return {
         name: appAttributes.name,
         resumeFileKey: appAttributes.resumeFileKey as any,
+        candidateID: appAttributes.candidateID,
       };
     } else {
       return undefined;

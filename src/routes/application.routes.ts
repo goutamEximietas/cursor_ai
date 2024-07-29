@@ -980,16 +980,23 @@ function application() {
               name: application?.name ?? '',
               email: application?.email ?? '',
               phone: application?.phone ?? '',
+              currentLocation: application?.currentLocation ?? '',
+              permanentLocation: application?.permanentLocation ?? '',
+              skills: application?.skills ?? [],
+              noticePeriod: application?.noticePeriod ?? null,
+              experience: application?.experience ?? null,
               resumeFileKey: application?.resumeFileKey ?? '',
               applicationStatus: application?.applicationStatus ?? '',
               source: application?.source ?? '',
               recruiterRemark: application?.recruiterRemark ?? null,
               dateOfJoining: application?.dateOfJoining ?? null,
-              createdBy: application?.createdBy ?? '',
-              updatedBy: application?.updatedBy ?? '',
+              screenRejectReason: application?.screenRejectReason ?? null,
+              buRejectReason: application?.buRejectReason ?? null,
               designation: requisition?.designation ?? '',
               grade: requisition?.grade ?? '',
               businessUnit: requisition?.businessUnit ?? '',
+              createdBy: application?.createdBy ?? '',
+              updatedBy: application?.updatedBy ?? '',
             };
             return res.success(
               'Application fetched successfully',
@@ -1070,7 +1077,7 @@ function application() {
             500,
           );
         }
-        if ([roles?.PANELIST].includes(role)) {
+        if ([roles?.PANELIST, roles?.HIRING_MANAGER].includes(role)) {
           return res.error(
             'Forbidden to access this route',
             undefined,
@@ -1131,16 +1138,18 @@ function application() {
           data = await applicationService.getOfferDetails(
             applicationID as unknown as number,
           );
-        } else if (
-          role === roles?.HIRING_MANAGER &&
-          email === requisitionDetails?.hiringManager
-        ) {
-          if (email === requisitionDetails?.hiringManager) {
-            data = await applicationService.getOfferDetails(
-              applicationID as unknown as number,
-            );
-          }
-        } else {
+        }
+        // else if (
+        //   role === roles?.HIRING_MANAGER &&
+        //   email === requisitionDetails?.hiringManager
+        // ) {
+        //   if (email === requisitionDetails?.hiringManager) {
+        //     data = await applicationService.getOfferDetails(
+        //       applicationID as unknown as number,
+        //     );
+        //   }
+        // }
+        else {
           return res.error('Unauthorized', null, 'AP-OS-6', 401);
         }
         // const data= await applicationService.getOfferDetails(applicationID as unknown as number);
