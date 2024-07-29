@@ -103,11 +103,13 @@ class ApplicationService {
     page: number,
     pageSize: number,
     condition: FilterInterface,
+    role: string,
   ) {
     return this.repository.readByRequisitionIdAndFilter(
       page,
       pageSize,
       condition,
+      role,
     );
   }
   public readNumberOfApplicationsByRequisitionID(requisitionID: string) {

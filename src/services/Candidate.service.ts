@@ -286,10 +286,10 @@ class CandidateService {
     }
   }
 
-  async getCandidateAndApplications(candidateID: string) {
+  async getCandidateAndApplications(candidateID: string, role: string) {
     try {
       const candidateDetails =
-        await this.repository.getCandidatesAndApplications(candidateID);
+        await this.repository.getCandidatesAndApplications(candidateID, role);
       if (candidateDetails) {
         candidateDetails.phone = candidateDetails?.phone as any;
         candidateDetails.resumeFileKey = candidateDetails?.resumeFileKey as any;
