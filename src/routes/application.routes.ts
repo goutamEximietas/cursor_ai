@@ -1191,13 +1191,24 @@ function application() {
             500,
           );
         }
+        const businessUnitOfRequisition =
+          requisitionDetails?.businessUnit ?? '';
+        const businessUnitsOfRequestedUser =
+          await requisitionService.getBuNamesByEmail(email);
+        const businessUnitsOfUser = businessUnitsOfRequestedUser.map(
+          (buObject) => {
+            return buObject?.businessUnit ?? '';
+          },
+        );
         // && (requisitionDetails?.hrRecruiters ?? []).includes(email)
+        //Add Case Bu Owner changes check if role is bu owner and the requisition hiring manager is assigned to the email
         if (
           role === roles?.HIRING_MANAGER ||
           role === roles?.HR_RECRUITER ||
           role === roles.HEAD_HR ||
           role === roles.FINANCE ||
-          role === roles.BU_OWNER
+          (role === roles?.BU_OWNER &&
+            businessUnitsOfUser.includes(businessUnitOfRequisition))
         ) {
           const interviews =
             await interviewService.readApplicationById(applicationId);
