@@ -17,6 +17,7 @@ function applications() {
         role: '',
         email: '',
       };
+      // console.log({email,role})
       if (!role || !email) {
         return res.error('Role and email is not valid', null, 'AP-ROS-1', 500);
       }
@@ -116,6 +117,7 @@ function applications() {
                 page,
                 pageSize,
                 whereClause,
+                role,
               );
             if (!applications) {
               return res.error(
@@ -189,6 +191,7 @@ function applications() {
                   page,
                   pageSize,
                   whereClause,
+                  role,
                 );
             } catch (error) {
               throw Error('Unable to find application details');
@@ -263,6 +266,7 @@ function applications() {
               page,
               pageSize,
               whereClause,
+              role,
             );
           if (!applications) {
             return res.error(
