@@ -1196,7 +1196,8 @@ function application() {
           role === roles?.HIRING_MANAGER ||
           role === roles?.HR_RECRUITER ||
           role === roles.HEAD_HR ||
-          role === roles.FINANCE
+          role === roles.FINANCE ||
+          role === roles.BU_OWNER
         ) {
           const interviews =
             await interviewService.readApplicationById(applicationId);
