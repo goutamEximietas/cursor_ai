@@ -54,6 +54,7 @@ export interface IRequisition {
   tags?: string;
   totalToJoin?: number;
   joinedApplications?: number[];
+  priority?: number;
   createdAt?: Date;
   updatedAt?: Date;
   createdBy?: string;
