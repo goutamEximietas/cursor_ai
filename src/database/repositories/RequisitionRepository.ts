@@ -600,7 +600,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         requisitionID,
         isRequisitionDeleted: false,
       },
-      attributes: ['interviewRounds', 'client', 'project'],
+      attributes: ['interviewRounds', 'client', 'project', 'totalToJoin'],
     });
   }
   async getCreationDateByRequisitionID(requisitionID: number) {
