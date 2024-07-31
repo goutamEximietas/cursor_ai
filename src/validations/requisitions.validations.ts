@@ -101,3 +101,7 @@ export const emailSchema = Joi.object({
 export const closeSchema = Joi.object({
   reason: Joi.string().required(),
 });
+
+export const requisitionCloseReasonSchema = Joi.object({
+  terminationReason: Joi.string().required(),
+});
