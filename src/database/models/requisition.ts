@@ -33,6 +33,8 @@ interface RequisitionAttributes {
   project: string;
   isScreeningRequired: boolean;
   tags: string;
+  totalToJoin: number;
+  joinedApplications: number[];
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -178,6 +180,16 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       tags: {
         type: DataTypes.ARRAY(DataTypes.STRING),
         allowNull: true,
+      },
+      totalToJoin: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 1,
+      },
+      joinedApplications: {
+        type: DataTypes.ARRAY(DataTypes.INTEGER),
+        allowNull: true,
+        defaultValue: [],
       },
       createdBy: {
         type: DataTypes.STRING,

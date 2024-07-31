@@ -52,6 +52,8 @@ export interface IRequisition {
   project?: string;
   isScreeningRequired?: boolean;
   tags?: string;
+  totalToJoin?: number;
+  joinedApplications?: number[];
   createdAt?: Date;
   updatedAt?: Date;
   createdBy?: string;

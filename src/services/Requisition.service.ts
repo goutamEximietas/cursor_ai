@@ -444,6 +444,15 @@ class RequisitionService {
       const response = await this.repository.readById(requisitionID);
       // console.log(response)
       if (response) {
+        const { joinedApplications } = response;
+        // console.log({joinedApplications});
+        if ((joinedApplications as number[]).length > 0) {
+          throw {
+            statusCode: 500,
+            message:
+              'Requisition cannot be cancelled as candidate has already joined',
+          };
+        }
         if (
           role === roles?.HIRING_MANAGER &&
           response?.hiringManager !== email
@@ -515,6 +524,29 @@ class RequisitionService {
   }
   public async getBuNamesByEmail(email: string): Promise<IBusinessUnit[]> {
     return this.repository.getBusinessUnits(email);
+  }
+
+  public async addApplicantAsJoinedToRequisition(
+    requisitionID: number,
+    applicationID: number,
+    email: string,
+  ): Promise<IRequisition> {
+    const requisitionDetails = await this.repository.readById(
+      requisitionID as unknown as string,
+    );
+    if (!requisitionDetails) {
+      throw { statusCode: 500, message: 'Unable to get requisition details' };
+    }
+    const totalJoinedApplications = [
+      ...(requisitionDetails?.joinedApplications ?? ([] as number[])),
+      applicationID,
+    ];
+    // console.log(totalJoinedApplications)
+    return this.repository.updateJoinedApplicationsInRequisition(
+      requisitionID,
+      totalJoinedApplications,
+      email,
+    );
   }
 }
 
