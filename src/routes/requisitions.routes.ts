@@ -26,6 +26,7 @@ function requisitions() {
       client,
       project,
       tags,
+      priority,
       order = 'DESC',
       orderKey = 'requisitionID',
     }: {
@@ -46,6 +47,7 @@ function requisitions() {
       client?: string;
       project?: string;
       tags?: string[];
+      priority?: number;
       order?: string;
       orderKey?: string;
     } = req?.query ?? {
@@ -66,6 +68,7 @@ function requisitions() {
       client: null,
       project: null,
       tags: null,
+      priority: null,
       order: null,
       orderKey: null,
     };
@@ -137,6 +140,9 @@ function requisitions() {
         .map((tag) => tag.trim());
 
       filter.tags = { [Op.contains]: tagsArray };
+    }
+    if (priority) {
+      filter.priority = priority;
     }
 
     const user: any = req?.user ?? '';

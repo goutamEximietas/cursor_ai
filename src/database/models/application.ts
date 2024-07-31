@@ -127,6 +127,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.JSONB,
         allowNull: true,
       },
+      isInternalSourcing: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+      },
       createdBy: {
         type: DataTypes.STRING,
         allowNull: false,

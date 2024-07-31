@@ -132,8 +132,13 @@ class RequisitionService {
   public async closedStatus(
     requisitionID: string,
     status: string,
+    terminationReason?: string,
   ): Promise<string | IRequisition | undefined> {
-    return this.repository.closedStatus(requisitionID, status);
+    return this.repository.closedStatus(
+      requisitionID,
+      status,
+      terminationReason,
+    );
   }
 
   public async getRequisitionsByRole(
@@ -442,6 +447,19 @@ class RequisitionService {
   ) {
     try {
       const response = await this.repository.readById(requisitionID);
+      if (
+        [
+          requisitionStatus.CLOSED,
+          requisitionStatus.CANCELLED,
+          requisitionStatus.REJECTED,
+        ].includes(response?.requisitionStatus ?? '')
+      ) {
+        throw {
+          statusCode: 500,
+          message: 'Unable to cancel requisition',
+          code: 'RQ-CA-1',
+        };
+      }
       // console.log(response)
       if (response) {
         const { joinedApplications } = response;

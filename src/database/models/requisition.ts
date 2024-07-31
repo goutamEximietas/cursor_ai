@@ -35,6 +35,7 @@ interface RequisitionAttributes {
   tags: string;
   totalToJoin: number;
   joinedApplications: number[];
+  priority: number;
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -190,6 +191,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.ARRAY(DataTypes.INTEGER),
         allowNull: true,
         defaultValue: [],
+      },
+      priority: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
       },
       createdBy: {
         type: DataTypes.STRING,

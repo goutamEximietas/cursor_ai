@@ -58,6 +58,7 @@ export interface ApplicationAttributes {
   resumeFileKey: resumeAttributes;
   applicationStatus: string;
   source?: string;
+  isInternalSourcing?: boolean;
   dateOfJoining?: DateOnlyDataType;
   createdBy: string;
   updatedBy: string;
