@@ -152,6 +152,7 @@ function application() {
           currentLocation: currentLocation,
           skills: skills,
           experience: experience,
+          isInternalSourcing : true,
           applicationStatus: isScreeningRequired
             ? applicationStatus?.SCREENING ?? 'SCREENING'
             : applicationStatus?.SCREEN_SELECT ?? 'SCREEN_SELECT',
@@ -1015,6 +1016,7 @@ function application() {
               resumeFileKey: application?.resumeFileKey ?? '',
               applicationStatus: application?.applicationStatus ?? '',
               source: application?.source ?? '',
+              isInternalSourcing : application?.isInternalSourcing ?? true,
               recruiterRemark: application?.recruiterRemark ?? null,
               dateOfJoining: application?.dateOfJoining ?? null,
               screenRejectReason: application?.screenRejectReason ?? null,

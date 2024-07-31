@@ -108,6 +108,7 @@ const allowedAttributesForApplication = [
   'source',
   'recruiterRemark',
   'dateOfJoining',
+  'isInternalSourcing',
   'screenRejectReason',
   'buRejectReason',
   'createdBy',
