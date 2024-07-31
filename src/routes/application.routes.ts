@@ -1,4 +1,4 @@
-import e, { Router, Request, Response, NextFunction } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import ApplicationService from '../services/Application.service';
 
 import {
@@ -34,6 +34,7 @@ import { UserAttributes } from '../database/models/User.models';
 import { FeedbackAttributes } from '../database/models/Feedback.models';
 import { offerDetailsAttributes } from 'database/models/Application.models';
 import { IRequisition } from 'database/models/Requisition.models';
+import { add } from 'winston';
 
 function application() {
   const router = Router();
@@ -741,43 +742,69 @@ function application() {
                 500,
               );
             }
-            const updateRequisition = await requisitionService.closedStatus(
-              requisitionId as any,
-              requisitionStatus?.CLOSED ?? '',
+            //add the applicant ID to the requisition table
+            const addApplicantAsJoinedToRequisition = JSON.parse(
+              JSON.stringify(
+                await requisitionService.addApplicantAsJoinedToRequisition(
+                  requisitionId,
+                  applicationID,
+                  email,
+                ),
+              ),
             );
-            if (!updateRequisition) {
+            // console.log({ addApplicantAsJoinedToRequisition });
+            if (!addApplicantAsJoinedToRequisition) {
               return res.error(
-                'Error in updating Requisition',
+                'Unable to add applicant as joined in requisition',
                 null,
-                'AP-RO-15',
+                'AP-ROUTE-14',
                 500,
               );
             }
-            const updateOtherApplicantStatus =
-              await applicationService.updateStatusToCloseForRemainingApplicant(
-                requisitionId.toString(),
-                applicationID,
-                email,
-              );
 
-            if (!updateOtherApplicantStatus)
-              return res.error(
-                'Unable to cancel the remaining applicant',
-                null,
-                'AR-OS-4',
-                500,
+            const { joinedApplications, totalToJoin } =
+              addApplicantAsJoinedToRequisition;
+            // console.log({ joinedApplications, totalToJoin });
+            if ((joinedApplications as number[]).length === totalToJoin) {
+              const updateRequisition = await requisitionService.closedStatus(
+                requisitionId as any,
+                requisitionStatus?.CLOSED ?? '',
               );
-            const cancelOtherRemainingInterview =
-              await interviewService.cancelInterviewWithoutTransaction(
-                requisitionId,
-              );
-            if (!cancelOtherRemainingInterview) {
-              return res.error(
-                'Unable to cancel the remaining interview',
-                null,
-                'AR-OS-23',
-                500,
-              );
+              if (!updateRequisition) {
+                return res.error(
+                  'Error in updating Requisition',
+                  null,
+                  'AP-RO-15',
+                  500,
+                );
+              }
+              const updateOtherApplicantStatus =
+                await applicationService.updateStatusToCloseForRemainingApplicant(
+                  //change it
+                  requisitionId.toString(),
+                  joinedApplications as number[],
+                  email,
+                );
+
+              if (!updateOtherApplicantStatus)
+                return res.error(
+                  'Unable to cancel the remaining applicant',
+                  null,
+                  'AR-OS-4',
+                  500,
+                );
+              const cancelOtherRemainingInterview =
+                await interviewService.cancelInterviewWithoutTransaction(
+                  requisitionId,
+                );
+              if (!cancelOtherRemainingInterview) {
+                return res.error(
+                  'Unable to cancel the remaining interview',
+                  null,
+                  'AR-OS-23',
+                  500,
+                );
+              }
             }
 
             const updateDateOfJoining =
@@ -805,7 +832,7 @@ function application() {
               500,
             );
 
-          res.success('Updated successfully', updatedApplication, 200);
+          res.success('Updated successfully', null, 200);
         } else if (status === applicationStatus.ABSCONDED) {
           if (application?.applicationStatus === applicationStatus.ABSCONDED) {
             return res.error('Application status is already absconded', null);
@@ -1270,136 +1297,136 @@ function application() {
       }
     },
   );
-  router.patch(
-    '/offerStatus',
-    async (req: Request, res: Response, next: NextFunction) => {
-      try {
-        const user: IUser = (req?.user ?? {}) as IUser;
-        const applicationID: string = req?.body.applicationID ?? '';
-        const statusToBeUpdated = req?.body?.applicationStatus ?? '';
-        const requisitionID = req?.body?.requisitionID ?? '';
+  // router.patch(
+  //   '/offerStatus',
+  //   async (req: Request, res: Response, next: NextFunction) => {
+  //     try {
+  //       const user: IUser = (req?.user ?? {}) as IUser;
+  //       const applicationID: string = req?.body.applicationID ?? '';
+  //       const statusToBeUpdated = req?.body?.applicationStatus ?? '';
+  //       const requisitionID = req?.body?.requisitionID ?? '';
 
-        if (![roles.HEAD_HR, roles.HR_RECRUITER].includes(user?.role ?? ''))
-          return res.error(
-            'Unauthorized to access this feature',
-            null,
-            'AR-OS-1',
-            401,
-          );
-        const applicationDetails =
-          await applicationService.readApplication(applicationID);
-        if (!applicationDetails) throw Error('Unable to find the application');
-        const currentApplicationStatus =
-          applicationDetails?.applicationStatus ?? applicationStatus.SCREENING;
-        if (
-          ![
-            applicationStatus.OFFERED,
-            applicationStatus.OFFER_DISCUSSION,
-          ].includes(currentApplicationStatus)
-        )
-          throw Error(
-            'Current application status is not valid for this operation',
-          );
-        if (roles.HR_RECRUITER) {
-          if (
-            (statusToBeUpdated === applicationStatus.OFFER_DECLINED &&
-              currentApplicationStatus ===
-                applicationStatus.OFFER_DISCUSSION) ||
-            ([
-              applicationStatus.DID_NOT_JOIN,
-              applicationStatus.JOINED,
-            ].includes(statusToBeUpdated) &&
-              currentApplicationStatus === applicationStatus.OFFERED)
-          ) {
-            const updateApplicationResponse =
-              await applicationService.updateApplication(
-                applicationID,
-                statusToBeUpdated,
-                user.email,
-              );
-            if (!updateApplicationResponse)
-              return res.error(
-                'Unable to update application status',
-                null,
-                'AR-OS-2',
-                500,
-              );
-            if (currentApplicationStatus === applicationStatus.JOINED) {
-              //update requisition status
-              const updateRequisitionResponse =
-                await requisitionService.closedStatus(
-                  requisitionID,
-                  requisitionStatus.CLOSED,
-                );
-              if (!updateRequisitionResponse)
-                return res.error(
-                  'Unable to close the requisition',
-                  null,
-                  'AR-OS-3',
-                  500,
-                );
-              const updateOtherApplicantStatus =
-                await applicationService.updateStatusToCloseForRemainingApplicant(
-                  requisitionID.toString(),
-                  applicationID,
-                  user.email,
-                );
-              if (!updateOtherApplicantStatus)
-                return res.error(
-                  'Unable to cancel the remaining applicant',
-                  null,
-                  'AR-OS-4',
-                  500,
-                );
-              const cancelOtherRemainingInterview =
-                await interviewService.cancelInterviewWithoutTransaction(
-                  requisitionID,
-                );
-              if (!cancelOtherRemainingInterview) {
-                return res.error(
-                  'Unable to cancel the remaining interview',
-                  null,
-                  'AR-OS-24',
-                  500,
-                );
-              }
-            }
-            return res.success(
-              'Successfully updated the application details',
-              updateApplicationResponse,
-              200,
-            );
-          }
-        } else {
-          if (
-            currentApplicationStatus === applicationStatus.OFFER_DISCUSSION &&
-            statusToBeUpdated === applicationStatus.OFFERED
-          ) {
-            const updateApplicationResponse =
-              await applicationService.updateApplication(
-                applicationID,
-                statusToBeUpdated,
-                user.email,
-              );
-            if (!updateApplicationResponse)
-              return res.error(
-                'Unable to update application status',
-                null,
-                'AR-OS-4',
-                500,
-              );
-            return res.success(
-              'Successfully updated the application details',
-              updateApplicationResponse,
-              200,
-            );
-          }
-        }
-      } catch (error) {
-        next(error);
-      }
-    },
-  );
+  //       if (![roles.HEAD_HR, roles.HR_RECRUITER].includes(user?.role ?? ''))
+  //         return res.error(
+  //           'Unauthorized to access this feature',
+  //           null,
+  //           'AR-OS-1',
+  //           401,
+  //         );
+  //       const applicationDetails =
+  //         await applicationService.readApplication(applicationID);
+  //       if (!applicationDetails) throw Error('Unable to find the application');
+  //       const currentApplicationStatus =
+  //         applicationDetails?.applicationStatus ?? applicationStatus.SCREENING;
+  //       if (
+  //         ![
+  //           applicationStatus.OFFERED,
+  //           applicationStatus.OFFER_DISCUSSION,
+  //         ].includes(currentApplicationStatus)
+  //       )
+  //         throw Error(
+  //           'Current application status is not valid for this operation',
+  //         );
+  //       if (roles.HR_RECRUITER) {
+  //         if (
+  //           (statusToBeUpdated === applicationStatus.OFFER_DECLINED &&
+  //             currentApplicationStatus ===
+  //               applicationStatus.OFFER_DISCUSSION) ||
+  //           ([
+  //             applicationStatus.DID_NOT_JOIN,
+  //             applicationStatus.JOINED,
+  //           ].includes(statusToBeUpdated) &&
+  //             currentApplicationStatus === applicationStatus.OFFERED)
+  //         ) {
+  //           const updateApplicationResponse =
+  //             await applicationService.updateApplication(
+  //               applicationID,
+  //               statusToBeUpdated,
+  //               user.email,
+  //             );
+  //           if (!updateApplicationResponse)
+  //             return res.error(
+  //               'Unable to update application status',
+  //               null,
+  //               'AR-OS-2',
+  //               500,
+  //             );
+  //           if (currentApplicationStatus === applicationStatus.JOINED) {
+  //             //update requisition status
+  //             const updateRequisitionResponse =
+  //               await requisitionService.closedStatus(
+  //                 requisitionID,
+  //                 requisitionStatus.CLOSED,
+  //               );
+  //             if (!updateRequisitionResponse)
+  //               return res.error(
+  //                 'Unable to close the requisition',
+  //                 null,
+  //                 'AR-OS-3',
+  //                 500,
+  //               );
+  //             const updateOtherApplicantStatus =
+  //               await applicationService.updateStatusToCloseForRemainingApplicant(
+  //                 requisitionID.toString(),
+  //                 applicationID,
+  //                 user.email,
+  //               );
+  //             if (!updateOtherApplicantStatus)
+  //               return res.error(
+  //                 'Unable to cancel the remaining applicant',
+  //                 null,
+  //                 'AR-OS-4',
+  //                 500,
+  //               );
+  //             const cancelOtherRemainingInterview =
+  //               await interviewService.cancelInterviewWithoutTransaction(
+  //                 requisitionID,
+  //               );
+  //             if (!cancelOtherRemainingInterview) {
+  //               return res.error(
+  //                 'Unable to cancel the remaining interview',
+  //                 null,
+  //                 'AR-OS-24',
+  //                 500,
+  //               );
+  //             }
+  //           }
+  //           return res.success(
+  //             'Successfully updated the application details',
+  //             updateApplicationResponse,
+  //             200,
+  //           );
+  //         }
+  //       } else {
+  //         if (
+  //           currentApplicationStatus === applicationStatus.OFFER_DISCUSSION &&
+  //           statusToBeUpdated === applicationStatus.OFFERED
+  //         ) {
+  //           const updateApplicationResponse =
+  //             await applicationService.updateApplication(
+  //               applicationID,
+  //               statusToBeUpdated,
+  //               user.email,
+  //             );
+  //           if (!updateApplicationResponse)
+  //             return res.error(
+  //               'Unable to update application status',
+  //               null,
+  //               'AR-OS-4',
+  //               500,
+  //             );
+  //           return res.success(
+  //             'Successfully updated the application details',
+  //             updateApplicationResponse,
+  //             200,
+  //           );
+  //         }
+  //       }
+  //     } catch (error) {
+  //       next(error);
+  //     }
+  //   },
+  // );
   router.patch(
     '/newInterviewRound',
     async (req: Request, res: Response, next: NextFunction) => {

@@ -119,13 +119,13 @@ class ApplicationService {
   }
   public async updateStatusToCloseForRemainingApplicant(
     requisitionID: string,
-    applicationID: string,
+    applicationIDs: number[],
     email: string,
   ) {
     try {
       const { updatedRows } = await this.repository.closeApplications(
         requisitionID,
-        applicationID,
+        applicationIDs,
       );
       const candidateIds: Array<number> = updatedRows?.map(
         (row: any) => row?.dataValues?.candidateID,
