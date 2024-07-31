@@ -225,6 +225,7 @@ function requisition() {
         requisitionStory,
         designation,
         isScreeningRequired,
+        totalToJoin,
       } = value ?? {
         jobDescriptionFileKey: { key: '', type: '' },
         band: '',
@@ -240,6 +241,7 @@ function requisition() {
         maxExperience: 0,
         designation: '',
         isScreeningRequired: true,
+        totalToJoin: 1,
       };
       let { hiringManager, client, project, tags } = value ?? {
         hiringManager: '',
@@ -295,6 +297,7 @@ function requisition() {
         project,
         isScreeningRequired,
         tags: !tags ? [] : tags,
+        totalToJoin,
       };
 
       if (role === roles.BU_OWNER && buEmail === email) {
@@ -499,6 +502,7 @@ function requisition() {
           requisitionStory,
           designation,
           isScreeningRequired,
+          totalToJoin,
         } = value ?? {
           jobDescriptionFileKey: { key: '', type: '' },
           band: '',
@@ -516,6 +520,7 @@ function requisition() {
           requisitionStory: null,
           designation: '',
           isScreeningRequired: true,
+          totalToJoin: 1,
         };
 
         let { client, project, title, tags } = value ?? {
@@ -577,6 +582,7 @@ function requisition() {
           project,
           isScreeningRequired,
           tags: !tags ? [] : tags,
+          totalToJoin,
         };
         if (role === roles.HIRING_MANAGER)
           requisitionObject.hiringManager = email;

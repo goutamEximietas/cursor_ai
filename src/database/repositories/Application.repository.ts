@@ -80,7 +80,7 @@ class ApplicationRepository
       return undefined;
     }
   }
-  async closeApplications(requisitionID: string, applicationID: string) {
+  async closeApplications(requisitionID: string, applicationIDs: number[]) {
     // return await ApplicationModel.update(
     //   { applicationStatus: applicationStatus.CANCELLED },
     //   {
@@ -98,7 +98,7 @@ class ApplicationRepository
         where: {
           requisitionID: Number(requisitionID),
           applicationID: {
-            [Op.ne]: Number(applicationID),
+            [Op.notIn]: applicationIDs,
           },
         },
         returning: true, // This ensures that the updated rows are returned

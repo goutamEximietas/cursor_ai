@@ -40,6 +40,7 @@ export const requisitionSchema = Joi.object({
     .optional()
     .default(null)
     .allow(null, Joi.array().length(0)),
+  totalToJoin: Joi.number().required(),
 });
 export const requisitionSchemaUpdate = Joi.object({
   //validating the request fields of the requisition schema
@@ -77,6 +78,7 @@ export const requisitionSchemaUpdate = Joi.object({
     .required()
     .default(null)
     .allow(null, Joi.array().length(0)),
+  totalToJoin: Joi.number().required().min(1),
 });
 
 export const updateRequisitionSchema = Joi.object({

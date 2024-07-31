@@ -585,6 +585,8 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         'designation',
         'minExperience',
         'maxExperience',
+        'client',
+        'project',
       ],
     });
 
@@ -598,7 +600,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         requisitionID,
         isRequisitionDeleted: false,
       },
-      attributes: ['interviewRounds'],
+      attributes: ['interviewRounds', 'client', 'project'],
     });
   }
   async getCreationDateByRequisitionID(requisitionID: number) {
@@ -609,6 +611,23 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       },
       attributes: ['createdAt'],
     });
+  }
+  async updateJoinedApplicationsInRequisition(
+    requisitionID: number,
+    joinedApplications: number[],
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await Requisition.update(
+      { joinedApplications, updatedBy: email },
+      {
+        where: {
+          requisitionID,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows[0] ? false : updatedRows[0];
   }
 }
 

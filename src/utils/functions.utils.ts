@@ -204,7 +204,10 @@ export async function convertJsonArrayToExcel(jsonArray: any): Promise<any> {
   return buffer;
 }
 
-export async function createExcelSheet(applications: any[]) {
+export async function createExcelSheet(
+  applications: any[],
+  requisitionDetails: Partial<IRequisition>,
+) {
   try {
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Applications');
@@ -217,6 +220,8 @@ export async function createExcelSheet(applications: any[]) {
     const feedbackRemarkHeaders = getFeedbackRemarkHeaders(applications);
     const row1Values = [
       'Requisition ID',
+      'Client',
+      'Project',
       'Candidate ID',
       'ApplicationID',
       'Name',
@@ -275,6 +280,8 @@ export async function createExcelSheet(applications: any[]) {
       const feedbackValues = getFeedbackValues(application, feedbackHeaders);
       ws.addRow([
         requisitionID,
+        requisitionDetails?.client ?? '--',
+        requisitionDetails?.project ?? '--',
         candidateID,
         applicationID,
         name,
@@ -308,6 +315,7 @@ export async function createExcelSheetForRequisitionIDs(
   requisitionDetails: string[],
 ) {
   try {
+    // console.log({ requisitionDetails });
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Applications');
 
@@ -321,6 +329,8 @@ export async function createExcelSheetForRequisitionIDs(
     );
     const row1Values = [
       'Requisition ID',
+      'Client',
+      'Project',
       'Candidate ID',
       'ApplicationID',
       'Name',
@@ -355,6 +365,8 @@ export async function createExcelSheetForRequisitionIDs(
         const feedbackRemarkHeaders = getFeedbackRemarkHeaders(requisition);
         const nthRowValues = [
           'Requisition ID',
+          'Client',
+          'Project',
           'Candidate ID',
           'ApplicationID',
           'Name',
@@ -396,6 +408,8 @@ export async function createExcelSheetForRequisitionIDs(
           );
           ws.addRow([
             findDesignationByID(requisitionDetails, requisitionID),
+            findClientByRequisitionID(requisitionDetails, requisitionID),
+            findProjectByRequisitionID(requisitionDetails, requisitionID),
             candidateID,
             applicationID,
             name,
@@ -732,6 +746,8 @@ export async function createExcelSheetForSummaryReport(
     const row1Values = [
       'RQ-ID',
       'Designation',
+      'Client',
+      'Project',
       'RQ-Status',
       'Created',
       'Age(in days)',
@@ -785,6 +801,8 @@ export async function createExcelSheetForSummaryReport(
       const {
         requisitionID,
         designation,
+        client,
+        project,
         requisitionStatus,
         createdAt,
         totalNumberOfApplications,
@@ -798,6 +816,8 @@ export async function createExcelSheetForSummaryReport(
       const rowData = [
         requisitionID,
         designation,
+        client,
+        project,
         lowerRequisitionStatus,
         createdAt,
         days,
@@ -985,6 +1005,28 @@ const findDesignationByID = (
         ' years' +
         ')'
       );
+    }
+  }
+  return '--';
+};
+const findClientByRequisitionID = (
+  requisitionDetails: any[],
+  requisitionID: number,
+) => {
+  for (let i = 0; i < requisitionDetails.length; i++) {
+    if (requisitionDetails[i].requisitionID === requisitionID) {
+      return requisitionDetails[i].client ?? '--';
+    }
+  }
+  return '--';
+};
+const findProjectByRequisitionID = (
+  requisitionDetails: any[],
+  requisitionID: number,
+) => {
+  for (let i = 0; i < requisitionDetails.length; i++) {
+    if (requisitionDetails[i].requisitionID === requisitionID) {
+      return requisitionDetails[i].project ?? '--';
     }
   }
   return '--';

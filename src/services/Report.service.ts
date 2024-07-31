@@ -33,10 +33,14 @@ class ReportService {
         message: 'Applications for requisitionID not found',
       };
     }
+    const requisitionDetails =
+      await this.requisitionRepository.getInterviewRoundsByRequisitionID(
+        requisitionID as unknown as number,
+      );
     // console.log(applications)
 
     // Applications is an array of objects representing application data
-    return createExcelSheet(applications);
+    return createExcelSheet(applications, requisitionDetails);
   }
 
   public async getReportsAllRequisition(businessUnit: string, email: string) {
@@ -236,13 +240,16 @@ class ReportService {
         requisitions[index].dataValues.totalNumberOfApplications =
           noOfApplications;
 
-        const { interviewRounds } = JSON.parse(
+        const { interviewRounds, client, project } = JSON.parse(
           JSON.stringify(
             await this.requisitionRepository.getInterviewRoundsByRequisitionID(
               requisitionId,
             ),
           ),
         );
+        requisitions[index].dataValues.client = client;
+        requisitions[index].dataValues.project = project;
+
         // console.log({ length: interviewRounds.length,interviewRounds});
         if (interviewRounds.length >= maxInterviewRounds)
           maxInterviewRounds = interviewRounds.length;
@@ -313,6 +320,7 @@ class ReportService {
         await this.requisitionRepository.getNameAndRequisitionID(
           requisitionIDs,
         );
+      // console.log({requisitionDetails})
       // console.log({requisitionDetails})
       if (requisitionDetails.length === 0) {
         throw { statusCode: 500, message: 'Unable to generate report' };
