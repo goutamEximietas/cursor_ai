@@ -310,21 +310,28 @@ function requisition() {
         priority,
       };
 
-      if (role === roles.BU_OWNER && buEmail === email) {
+      // if (role === roles.BU_OWNER && buEmail === email) {
+      //   requisitionObject.buApprovalStatus = 'APPROVED';
+      // }
+      // if (role === roles.HEAD_HR) {
+      //   requisitionObject.hrApprovalStatus = 'APPROVED';
+      //   if (buEmail === user.email) {
+      //     requisitionObject.buApprovalStatus = 'APPROVED';
+      //   }
+      // }
+      // if (role === roles.FINANCE) {
+      //   requisitionObject.financeApprovalStatus = 'APPROVED';
+      //   if (buEmail === user.email) {
+      //     requisitionObject.buApprovalStatus = 'APPROVED';
+      //   }
+      // }
+      if (buEmail === user.email) {
         requisitionObject.buApprovalStatus = 'APPROVED';
+        requisitionObject.requisitionStatus = 'ACTIVE';
       }
-      if (role === roles.HEAD_HR) {
-        requisitionObject.hrApprovalStatus = 'APPROVED';
-        if (buEmail === user.email) {
-          requisitionObject.buApprovalStatus = 'APPROVED';
-        }
-      }
-      if (role === roles.FINANCE) {
-        requisitionObject.financeApprovalStatus = 'APPROVED';
-        if (buEmail === user.email) {
-          requisitionObject.buApprovalStatus = 'APPROVED';
-        }
-      }
+
+      requisitionObject.financeApprovalStatus = 'APPROVED';
+      requisitionObject.hrApprovalStatus = 'APPROVED';
 
       // console.log(requisitionObject)
       const existingClientDetails = await clientService.readByClient(client);
@@ -423,7 +430,14 @@ function requisition() {
         [roles.FINANCE]: defaultMailForRoleFinance,
       };
 
-      const emailDetails = emailDetailsMap[role];
+      // const emailDetails = emailDetailsMap[role];
+
+      let emailDetails: UserAttributes[] = [];
+      if (buEmail !== user.email) {
+        emailDetails = [userDetails[1]];
+      }
+
+      // console.log({emailDetails});
       if (
         envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
       ) {
