@@ -391,16 +391,23 @@ function application() {
               const applicationDetails = {
                 ...JSON.parse(JSON.stringify(application)),
               };
+              const { offerDetails } = JSON.parse(
+                JSON.stringify(
+                  await applicationService.getOfferDetails(applicationID),
+                ),
+              );
               const applicantData = {
                 ...applicationDetails,
-                ...(applicationDetails?.offerDetails ?? {}),
+                ...(offerDetails ?? {}),
                 businessUnit,
               };
+              // console.log({ applicantData });
               sendApprovalEmailToStakeHolders(
                 finalEmailListForMailing,
                 applicantData,
                 applicantData.requisitionID,
                 userEmail,
+                hiringManagerEmail,
               );
             } catch (error) {
               return res.success(
