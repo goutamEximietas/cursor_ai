@@ -78,8 +78,8 @@ class RequisitionService {
       }
     }
     if (role === roles.HEAD_HR) {
-      if (requisitionToUpdate.hrApprovalStatus === approvalStatus.PENDING) {
-        requisitionToUpdate.hrApprovalStatus = status;
+      if (requisitionToUpdate.requisitionStatus === approvalStatus.PENDING) {
+        // requisitionToUpdate.hrApprovalStatus = status;
         if (buEmail === email) {
           requisitionToUpdate.buApprovalStatus = status;
         }
@@ -87,10 +87,8 @@ class RequisitionService {
         return Promise.resolve('HR has already updated the status');
       }
     } else if (role === roles.FINANCE) {
-      if (
-        requisitionToUpdate.financeApprovalStatus === approvalStatus.PENDING
-      ) {
-        requisitionToUpdate.financeApprovalStatus = status;
+      if (requisitionToUpdate.requisitionStatus === approvalStatus.PENDING) {
+        // requisitionToUpdate.financeApprovalStatus = status;
         if (buEmail === email) {
           requisitionToUpdate.buApprovalStatus = status;
         }
