@@ -41,6 +41,7 @@ export const requisitionSchema = Joi.object({
     .default(null)
     .allow(null, Joi.array().length(0)),
   totalToJoin: Joi.number().required(),
+  priority: Joi.number().required().min(0).max(3),
 });
 export const requisitionSchemaUpdate = Joi.object({
   //validating the request fields of the requisition schema
@@ -79,6 +80,7 @@ export const requisitionSchemaUpdate = Joi.object({
     .default(null)
     .allow(null, Joi.array().length(0)),
   totalToJoin: Joi.number().required().min(1),
+  priority: Joi.number().required().min(0).max(3),
 });
 
 export const updateRequisitionSchema = Joi.object({
@@ -98,4 +100,8 @@ export const emailSchema = Joi.object({
 
 export const closeSchema = Joi.object({
   reason: Joi.string().required(),
+});
+
+export const requisitionCloseReasonSchema = Joi.object({
+  terminationReason: Joi.string().required(),
 });

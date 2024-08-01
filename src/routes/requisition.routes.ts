@@ -10,8 +10,13 @@ import {
   emailSchema,
   requisitionSchemaUpdate,
   closeSchema,
+  requisitionCloseReasonSchema,
 } from '../validations/requisitions.validations';
-import { approvalStatus, roles } from '../utils/constants.utils';
+import {
+  approvalStatus,
+  requisitionStatus,
+  roles,
+} from '../utils/constants.utils';
 import { sendEmails } from '../utils/sendMail.utils';
 import { UserAttributes } from '../database/models/User.models';
 import {
@@ -24,6 +29,7 @@ import ClientService from '../services/Client.service';
 import { IClients } from '../database/models/client';
 import UserService from '../services/User.service';
 import TagService from '../services/Tags.service';
+import InterviewService from '../services/Interview.service';
 
 const { sequelize } = require('../../models/index');
 
@@ -34,6 +40,7 @@ function requisition() {
   const clientService = new ClientService();
   const userService = new UserService();
   const tagService = new TagService();
+  const interviewService = new InterviewService();
 
   router.get(
     '/createPresignedURL',
@@ -226,6 +233,7 @@ function requisition() {
         designation,
         isScreeningRequired,
         totalToJoin,
+        priority,
       } = value ?? {
         jobDescriptionFileKey: { key: '', type: '' },
         band: '',
@@ -242,6 +250,7 @@ function requisition() {
         designation: '',
         isScreeningRequired: true,
         totalToJoin: 1,
+        priority: 0,
       };
       let { hiringManager, client, project, tags } = value ?? {
         hiringManager: '',
@@ -298,23 +307,31 @@ function requisition() {
         isScreeningRequired,
         tags: !tags ? [] : tags,
         totalToJoin,
+        priority,
       };
 
-      if (role === roles.BU_OWNER && buEmail === email) {
+      // if (role === roles.BU_OWNER && buEmail === email) {
+      //   requisitionObject.buApprovalStatus = 'APPROVED';
+      // }
+      // if (role === roles.HEAD_HR) {
+      //   requisitionObject.hrApprovalStatus = 'APPROVED';
+      //   if (buEmail === user.email) {
+      //     requisitionObject.buApprovalStatus = 'APPROVED';
+      //   }
+      // }
+      // if (role === roles.FINANCE) {
+      //   requisitionObject.financeApprovalStatus = 'APPROVED';
+      //   if (buEmail === user.email) {
+      //     requisitionObject.buApprovalStatus = 'APPROVED';
+      //   }
+      // }
+      if (buEmail === user.email) {
         requisitionObject.buApprovalStatus = 'APPROVED';
+        requisitionObject.requisitionStatus = 'ACTIVE';
       }
-      if (role === roles.HEAD_HR) {
-        requisitionObject.hrApprovalStatus = 'APPROVED';
-        if (buEmail === user.email) {
-          requisitionObject.buApprovalStatus = 'APPROVED';
-        }
-      }
-      if (role === roles.FINANCE) {
-        requisitionObject.financeApprovalStatus = 'APPROVED';
-        if (buEmail === user.email) {
-          requisitionObject.buApprovalStatus = 'APPROVED';
-        }
-      }
+
+      requisitionObject.financeApprovalStatus = 'APPROVED';
+      requisitionObject.hrApprovalStatus = 'APPROVED';
 
       // console.log(requisitionObject)
       const existingClientDetails = await clientService.readByClient(client);
@@ -413,7 +430,14 @@ function requisition() {
         [roles.FINANCE]: defaultMailForRoleFinance,
       };
 
-      const emailDetails = emailDetailsMap[role];
+      // const emailDetails = emailDetailsMap[role];
+
+      let emailDetails: UserAttributes[] = [];
+      if (buEmail !== user.email) {
+        emailDetails = [userDetails[1]];
+      }
+
+      // console.log({emailDetails});
       if (
         envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
       ) {
@@ -503,6 +527,7 @@ function requisition() {
           designation,
           isScreeningRequired,
           totalToJoin,
+          priority,
         } = value ?? {
           jobDescriptionFileKey: { key: '', type: '' },
           band: '',
@@ -521,6 +546,7 @@ function requisition() {
           designation: '',
           isScreeningRequired: true,
           totalToJoin: 1,
+          priority: 0,
         };
 
         let { client, project, title, tags } = value ?? {
@@ -583,6 +609,7 @@ function requisition() {
           isScreeningRequired,
           tags: !tags ? [] : tags,
           totalToJoin,
+          priority,
         };
         if (role === roles.HIRING_MANAGER)
           requisitionObject.hiringManager = email;
@@ -900,6 +927,115 @@ function requisition() {
         return res.success('Requisition cancelled Successfully', response);
       } catch (error) {
         await transaction.rollback();
+        next(error);
+      }
+    },
+  );
+  router.patch(
+    '/:requisitionID/close',
+    async (req: Request, res: Response, next: NextFunction) => {
+      //to close a requisition with reason
+      //TODO: add transaction to this
+      try {
+        const user: any = req?.user ?? '';
+        const email: string = user?.email ?? '';
+        const role = user?.role ?? '';
+        if (role === roles.PANELIST) {
+          throw {
+            statusCode: 403,
+            message: 'Forbidden to access this route',
+          };
+        }
+        const { error, value } = requisitionCloseReasonSchema.validate(
+          req?.body,
+        ); //joi validations for userInput
+        if (error) {
+          const errorData = error.details.map((detail) => detail.message);
+          return res.error(
+            'The request body is invalid or missing required fields',
+            errorData,
+            'RQ-CL-1',
+            400,
+          );
+        }
+        const requisitionID: string = req?.params?.requisitionID ?? '';
+        const requisitionDetails =
+          await service.getRequisitionById(requisitionID);
+        if (!requisitionDetails) {
+          return res.error('No such requisition found', null, 'RQ-CL-2', 400);
+        }
+        const assignedHrRecruiters = requisitionDetails?.hrRecruiters ?? [];
+        const hiringManager = requisitionDetails?.hiringManager ?? '';
+        const businessUnit = requisitionDetails?.businessUnit ?? '';
+        const businessUnitsOfRequestedUser =
+          await service.getBuNamesByEmail(email);
+        const joinedApplications = requisitionDetails?.joinedApplications ?? [];
+        const businessUnitsOfUser = businessUnitsOfRequestedUser.map(
+          (buObject) => {
+            return buObject?.businessUnit ?? '';
+          },
+        );
+        if (
+          [
+            requisitionStatus.CLOSED,
+            requisitionStatus.CANCELLED,
+            requisitionStatus.REJECTED,
+          ].includes(requisitionDetails?.requisitionStatus ?? '')
+        ) {
+          return res.error('Unable to close requisition', null, 'RQ-CL-7', 500);
+        }
+        if (
+          (role === roles.HR_RECRUITER &&
+            assignedHrRecruiters.includes(email)) ||
+          (role === roles.HIRING_MANAGER && hiringManager === email) ||
+          ([roles.FINANCE, roles.HEAD_HR, roles.BU_OWNER].includes(role) &&
+            businessUnitsOfUser.includes(businessUnit))
+        ) {
+          const { terminationReason } = value ?? { terminationReason: '' };
+          const updateRequisition = await service.closedStatus(
+            requisitionID as any,
+            requisitionStatus.CLOSED,
+            terminationReason,
+          );
+          if (!updateRequisition) {
+            return res.error(
+              'Error in updating Requisition',
+              null,
+              'RQ-CL-3',
+              500,
+            );
+          }
+          const updateOtherApplicantStatus =
+            await applicationService.updateStatusToCloseForRemainingApplicant(
+              requisitionID.toString(),
+              joinedApplications as number[],
+              email,
+            );
+
+          if (!updateOtherApplicantStatus)
+            return res.error(
+              'Unable to cancel the remaining applicant',
+              null,
+              'RQ-CL-4',
+              500,
+            );
+          const cancelOtherRemainingInterview =
+            await interviewService.cancelInterviewWithoutTransaction(
+              requisitionID,
+            );
+          if (!cancelOtherRemainingInterview) {
+            return res.error(
+              'Unable to cancel the remaining interview',
+              null,
+              'RQ-CL-5',
+              500,
+            );
+          }
+          return res.success('Requisition closed successfully', null, 200);
+        } else {
+          return res.error('Insufficient permission', null, 'RQ-CL-6', 500);
+        }
+      } catch (error) {
         next(error);
       }
     },

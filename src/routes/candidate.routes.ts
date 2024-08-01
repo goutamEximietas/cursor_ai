@@ -215,6 +215,7 @@ function candidate() {
               currentLocation,
               skills,
               experience,
+              isInternalSourcing: false,
               applicationStatus: isScreeningRequired
                 ? applicationStatus?.SCREENING ?? 'SCREENING'
                 : applicationStatus?.SCREEN_SELECT ?? 'SCREEN_SELECT',

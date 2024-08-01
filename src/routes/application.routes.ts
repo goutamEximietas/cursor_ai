@@ -152,6 +152,7 @@ function application() {
           currentLocation: currentLocation,
           skills: skills,
           experience: experience,
+          isInternalSourcing: true,
           applicationStatus: isScreeningRequired
             ? applicationStatus?.SCREENING ?? 'SCREENING'
             : applicationStatus?.SCREEN_SELECT ?? 'SCREEN_SELECT',
@@ -390,16 +391,23 @@ function application() {
               const applicationDetails = {
                 ...JSON.parse(JSON.stringify(application)),
               };
+              const { offerDetails } = JSON.parse(
+                JSON.stringify(
+                  await applicationService.getOfferDetails(applicationID),
+                ),
+              );
               const applicantData = {
                 ...applicationDetails,
-                ...(applicationDetails?.offerDetails ?? {}),
+                ...(offerDetails ?? {}),
                 businessUnit,
               };
+              // console.log({ applicantData });
               sendApprovalEmailToStakeHolders(
                 finalEmailListForMailing,
                 applicantData,
                 applicantData.requisitionID,
                 userEmail,
+                hiringManagerEmail,
               );
             } catch (error) {
               return res.success(
@@ -1015,6 +1023,7 @@ function application() {
               resumeFileKey: application?.resumeFileKey ?? '',
               applicationStatus: application?.applicationStatus ?? '',
               source: application?.source ?? '',
+              isInternalSourcing: application?.isInternalSourcing ?? true,
               recruiterRemark: application?.recruiterRemark ?? null,
               dateOfJoining: application?.dateOfJoining ?? null,
               screenRejectReason: application?.screenRejectReason ?? null,

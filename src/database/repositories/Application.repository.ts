@@ -44,6 +44,7 @@ class ApplicationRepository
         'resumeFileKey',
         'applicationStatus',
         'source',
+        'isInternalSourcing',
         'dateOfJoining',
         'createdBy',
         'updatedBy',

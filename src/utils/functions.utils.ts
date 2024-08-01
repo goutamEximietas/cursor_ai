@@ -753,6 +753,7 @@ export async function createExcelSheetForSummaryReport(
       'Age(in days)',
       'Applications',
       'Rounds',
+      'Total candidates to join',
       'Screening',
       'Screen selected',
       'Screen rejected',
@@ -807,6 +808,7 @@ export async function createExcelSheetForSummaryReport(
         createdAt,
         totalNumberOfApplications,
         interviewRounds,
+        totalToJoin,
         status: allStatus,
       } = requisition.dataValues;
 
@@ -823,6 +825,7 @@ export async function createExcelSheetForSummaryReport(
         days,
         totalNumberOfApplications,
         roundNumber,
+        totalToJoin,
         allStatus.SCREENING || 0,
         allStatus.SCREEN_SELECT || 0,
         allStatus.SCREEN_REJECT || 0,
@@ -840,7 +843,7 @@ export async function createExcelSheetForSummaryReport(
       const offeredStatus = allStatus?.OFFERED ?? 0;
       const buReject = allStatus?.BU_REJECT ?? 0;
       const offerDeclined = allStatus?.OFFER_DECLINED ?? 0;
-      const joinStatus = allStatus.JOINED ? 'Yes' : 'No';
+      const joinStatus = allStatus?.JOINED ?? 0;
       const didNotJoin = allStatus?.DID_NOT_JOIN ?? 0;
       const absconded = allStatus?.ABSCONDED ?? 0;
       const cancelled = allStatus?.CANCELLED ?? 0;

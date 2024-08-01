@@ -217,11 +217,13 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async closedStatus(
     requisitionID: string,
     status: string,
+    terminationReason?: string,
   ): Promise<IRequisition | undefined | string> {
     return Requisition.update(
       {
         requisitionStatus: status,
-        terminationReason: 'A candidate has been selected',
+        terminationReason:
+          terminationReason || 'Required number of candidates have joined',
       },
       { where: { requisitionID } },
     );
@@ -600,7 +602,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         requisitionID,
         isRequisitionDeleted: false,
       },
-      attributes: ['interviewRounds', 'client', 'project'],
+      attributes: ['interviewRounds', 'client', 'project', 'totalToJoin'],
     });
   }
   async getCreationDateByRequisitionID(requisitionID: number) {

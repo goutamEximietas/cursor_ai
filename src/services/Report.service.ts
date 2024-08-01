@@ -240,7 +240,7 @@ class ReportService {
         requisitions[index].dataValues.totalNumberOfApplications =
           noOfApplications;
 
-        const { interviewRounds, client, project } = JSON.parse(
+        const { interviewRounds, client, project, totalToJoin } = JSON.parse(
           JSON.stringify(
             await this.requisitionRepository.getInterviewRoundsByRequisitionID(
               requisitionId,
@@ -249,6 +249,8 @@ class ReportService {
         );
         requisitions[index].dataValues.client = client;
         requisitions[index].dataValues.project = project;
+        requisitions[index].dataValues.totalToJoin = totalToJoin;
+        // requisitions[index].dataValues.joinedApplications =joinedApplications.length;
 
         // console.log({ length: interviewRounds.length,interviewRounds});
         if (interviewRounds.length >= maxInterviewRounds)

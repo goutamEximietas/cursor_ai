@@ -78,8 +78,8 @@ class RequisitionService {
       }
     }
     if (role === roles.HEAD_HR) {
-      if (requisitionToUpdate.hrApprovalStatus === approvalStatus.PENDING) {
-        requisitionToUpdate.hrApprovalStatus = status;
+      if (requisitionToUpdate.requisitionStatus === approvalStatus.PENDING) {
+        // requisitionToUpdate.hrApprovalStatus = status;
         if (buEmail === email) {
           requisitionToUpdate.buApprovalStatus = status;
         }
@@ -87,10 +87,8 @@ class RequisitionService {
         return Promise.resolve('HR has already updated the status');
       }
     } else if (role === roles.FINANCE) {
-      if (
-        requisitionToUpdate.financeApprovalStatus === approvalStatus.PENDING
-      ) {
-        requisitionToUpdate.financeApprovalStatus = status;
+      if (requisitionToUpdate.requisitionStatus === approvalStatus.PENDING) {
+        // requisitionToUpdate.financeApprovalStatus = status;
         if (buEmail === email) {
           requisitionToUpdate.buApprovalStatus = status;
         }
@@ -132,8 +130,13 @@ class RequisitionService {
   public async closedStatus(
     requisitionID: string,
     status: string,
+    terminationReason?: string,
   ): Promise<string | IRequisition | undefined> {
-    return this.repository.closedStatus(requisitionID, status);
+    return this.repository.closedStatus(
+      requisitionID,
+      status,
+      terminationReason,
+    );
   }
 
   public async getRequisitionsByRole(
@@ -442,6 +445,19 @@ class RequisitionService {
   ) {
     try {
       const response = await this.repository.readById(requisitionID);
+      if (
+        [
+          requisitionStatus.CLOSED,
+          requisitionStatus.CANCELLED,
+          requisitionStatus.REJECTED,
+        ].includes(response?.requisitionStatus ?? '')
+      ) {
+        throw {
+          statusCode: 500,
+          message: 'Unable to cancel requisition',
+          code: 'RQ-CA-1',
+        };
+      }
       // console.log(response)
       if (response) {
         const { joinedApplications } = response;

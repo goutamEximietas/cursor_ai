@@ -10,7 +10,10 @@ import { getEmailBodyAndSubject } from './functions.utils';
 import { getS3DocumentURL } from './aws.utils';
 import { envConfiguration } from '../configs/env.config';
 import { OFFER_APPROVED_SUBJECT } from './constants.utils';
-import { getTemplateForHRHeadFinanceAndHiringManager } from './mailTemplates';
+import {
+  getTemplateForHiringManager,
+  getTemplateForHRHeadAndFinance,
+} from './mailTemplates';
 
 require('dotenv').config();
 
@@ -95,14 +98,23 @@ export const sendApprovalEmailToStakeHolders = (
   applicantData: any,
   requisitionID: string,
   approvedBy: string,
+  hiringManagerEmail: string,
 ) => {
+  // console.log({recipients,hiringManagerEmail})
   recipients.forEach((email: any) => {
     const subject = OFFER_APPROVED_SUBJECT;
-    const body = getTemplateForHRHeadFinanceAndHiringManager({
+    let body = getTemplateForHRHeadAndFinance({
       applicantData,
       requisitionID,
       approvedBy,
     });
+    if (email === hiringManagerEmail) {
+      body = getTemplateForHiringManager({
+        applicantData,
+        requisitionID,
+        approvedBy,
+      });
+    }
 
     sendEmail(email, subject, body)
       .then((response: any) => {
