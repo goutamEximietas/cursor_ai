@@ -282,7 +282,7 @@ export function getTemplateForBUOfferApproval({
   `;
 }
 
-export function getTemplateForHRHeadFinanceAndHiringManager({
+export function getTemplateForHRHeadAndFinance({
   applicantData,
   requisitionID,
   approvedBy,
@@ -362,7 +362,63 @@ export function getTemplateForHRHeadFinanceAndHiringManager({
             <td><strong>Manager</strong></td>
             <td>${getNameFromEmail(applicantData?.manager ?? '--')}</td>
         </tr>
-</table>
+</table><p>-- XceedHire</p>
+</html>
+  `;
+}
+
+export function getTemplateForHiringManager({
+  applicantData,
+  requisitionID,
+  approvedBy,
+}: IStakeHolderApprovalMailTemplate) {
+  return `
+    <html>
+    <style>
+        table {
+            width: 100%;
+            table-layout: auto;
+            border-collapse: collapse;
+        }
+        td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        .row {
+            display: flex;
+            align-items:center;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+    <p>Hi there,</p>
+    <p>A new offer has been approved by ${getNameFromEmail(approvedBy)} for requisition RQ-${requisitionID}. Below are the high level details for your reference.</p>
+    <table>
+       <tr>
+            <td><strong>Business Unit</strong></td>
+            <td>${applicantData?.businessUnit ?? 'Business Unit'}</td>
+        </tr>
+    <tr>
+            <td><strong>Name</strong></td>
+            <td>${applicantData?.name ?? 'Applicant Name'}</td>
+        </tr>
+        <tr>
+            <td><strong>Designation</strong></td>
+            <td>${applicantData?.designation ?? '--'}</td>
+        </tr>
+        <tr>
+            <td><strong>Grade</strong></td>
+            <td>${applicantData?.grade ?? '--'}</td>
+        </tr>
+         <tr>
+            <td><strong>Date of joining</strong></td>
+            <td>${getFormattedDate(applicantData?.dateOfJoining as unknown as string) ?? '--'}</td>
+        </tr>
+         <tr>
+            <td><strong>Manager</strong></td>
+            <td>${getNameFromEmail(applicantData?.manager ?? '--')}</td>
+        </tr>
+</table><p>-- XceedHire</p>
 </html>
   `;
 }
