@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { IRequisition } from '../database/models/Requisition.models';
 import RequisitionService from '../services/Requisition.service';
 import { Op } from 'sequelize';
+import { requisitionStatus as statusViewOfRequisition } from '../utils/constants.utils';
 
 function requisitions() {
   const router = Router();
@@ -109,6 +110,13 @@ function requisitions() {
     }
     if (requisitionStatus) {
       filter.requisitionStatus = requisitionStatus;
+    } else {
+      filter.requisitionStatus = {
+        [Op.in]: [
+          statusViewOfRequisition.PENDING,
+          statusViewOfRequisition.ACTIVE,
+        ],
+      };
     }
     if (createdAt) {
       filter.createdAt = createdAt;
@@ -142,14 +150,12 @@ function requisitions() {
       filter.tags = { [Op.contains]: tagsArray };
     }
     if (priority) {
-      filter.priority = priority;
+      filter.priority = Number(priority);
     }
 
     const user: any = req?.user ?? '';
     const role: string = user?.role ?? '';
     const email: string = user?.email ?? '';
-    // const role:string = "HR_RECRUITER"??""; //we will get the role from the user auth token
-    // const email: string = "john@example.com"??""; //email from auth token
     try {
       const data: { data: IRequisition[]; totalNumberOfRequisitions: number } =
         await service.getRequisitionsByRole(
@@ -163,14 +169,6 @@ function requisitions() {
           order,
           orderKey,
         );
-      // const totalNumberOfRequisitions = await service.getNumberOfRequisitions(
-      //   email,
-      //   role,
-      // );
-      // console.log(numberOfRequisitions)
-      // if (!data?.length)
-      //   return res.success('No requisitions found',[]);
-      // return res.success('Requisitions fetched successfully',data);
       return res.success('Requisitions fetched successfully', data); //use this to get the total number of requisitions
     } catch (err) {
       next(err);
