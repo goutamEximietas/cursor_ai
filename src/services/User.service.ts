@@ -42,7 +42,11 @@ class UserService {
     else return true;
   }
 
-  public async addPanelistFromRequisition(email: string, transaction: any) {
+  public async addPanelistFromRequisition(
+    email: string,
+    transaction: any,
+    createdBy: string,
+  ) {
     const role = roles?.PANELIST;
     const name = getPanelistName(email);
     const isUserValid = true;
@@ -53,6 +57,7 @@ class UserService {
       name,
       isUserValid,
       token,
+      createdBy,
     };
     // console.log({entity})
     const response = await this.repository.addPanelistFromRequisition(

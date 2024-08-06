@@ -9,6 +9,10 @@ interface UserAttributes {
   token?: string | null;
   googleAccessToken?: string | null;
   googleRefreshToken?: string | null;
+  createdAt?: Date;
+  updatedAt?: Date;
+  createdBy: string;
+  updatedBy: string;
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -50,11 +54,19 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.STRING,
         allowNull: true,
       },
+      createdBy: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      updatedBy: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
     },
     {
       sequelize,
       modelName: 'User',
-      timestamps: false,
+      timestamps: true,
     },
   );
 

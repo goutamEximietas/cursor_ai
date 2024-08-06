@@ -63,12 +63,14 @@ class UserRepository implements Repository<UserAttributes, string> {
     const name = entity?.name;
     const isUserValid = true;
     const token = null;
+    const createdBy = entity?.email;
     const user = {
       email,
       role,
       name,
       isUserValid,
       token,
+      createdBy,
     };
     const userDetails = await User.create(user);
     if (userDetails) {
