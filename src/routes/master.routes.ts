@@ -210,7 +210,7 @@ function masterRoutes() {
           [Op.in]: roles,
         },
       },
-      order: [['email', 'ASC']],
+      order: [['createdAt', 'DESC']],
       attributes: getResourceProjectionAttributesAccordingToRole(
         userAllowedAttributes,
         attributes,
