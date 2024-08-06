@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import auth from './middleware/auth.middleware';
-import { roles } from '../utils/constants.utils';
+import { ADMIN_USER_EMAIL, roles } from '../utils/constants.utils';
 import adminService from '../services/admin.service';
 import { UserAttributes } from '../database/models/User.models';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
@@ -27,6 +27,9 @@ function adminRoutes() {
           isUserValid = true,
           department = '',
         } = req.body;
+
+        const user: any = req?.user ?? '';
+        const loggedInUser = user?.email ?? ADMIN_USER_EMAIL;
         const schemaValidation = newUserSchema?.validate(req.body);
         if (schemaValidation?.error) {
           const errorData = schemaValidation?.error.details.map(
@@ -35,20 +38,21 @@ function adminRoutes() {
           return res.error(
             'Invalid Input or missing required fields',
             errorData,
-            'IN-PO-1',
+            'AD-PO-1',
             400,
           );
         }
         let allUserEmails = await userService.getAllUserEmails();
         allUserEmails = new Set(allUserEmails);
         if (allUserEmails.has(email)) {
-          return res.error('Email already Exists', null, 'IN-PO-2', 400);
+          return res.error('Email already Exists', null, 'AD-PO-2', 400);
         }
         const newUser: UserAttributes = {
           email,
           name,
           role,
           isUserValid,
+          createdBy: loggedInUser,
         };
         if (role === roles.BU_OWNER) {
           const newBU: IBusinessUnit = {

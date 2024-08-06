@@ -6,6 +6,10 @@ export interface UserAttributes {
   token?: string | null;
   googleAccessToken?: string | null;
   googleRefreshToken?: string | null;
+  createdBy: string;
+  createdAt?: Date;
+  updatedAt?: Date | null;
+  updatedBy?: string | null;
 }
 export interface UserToken {
   accessToken: string;

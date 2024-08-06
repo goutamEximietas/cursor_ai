@@ -16,6 +16,7 @@ class adminService {
       name: entity.name,
       role: entity.role,
       isUserValid: entity.isUserValid,
+      createdBy: entity.createdBy,
     };
     const newUser = await this.repository.createNewUser(userDetails);
     if (newUser) {
