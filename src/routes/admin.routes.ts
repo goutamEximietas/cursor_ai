@@ -30,6 +30,10 @@ function adminRoutes() {
 
         const user: any = req?.user ?? '';
         const loggedInUser = user?.email ?? ADMIN_USER_EMAIL;
+        const loggedInUserRole = user?.role ?? '';
+        if (![roles.BU_OWNER, roles.HEAD_HR].includes(role)) {
+          return res.error('Unauthorized access', null, 'AD-PO-1', 400);
+        }
         const schemaValidation = newUserSchema?.validate(req.body);
         if (schemaValidation?.error) {
           const errorData = schemaValidation?.error.details.map(
@@ -38,14 +42,14 @@ function adminRoutes() {
           return res.error(
             'Invalid Input or missing required fields',
             errorData,
-            'AD-PO-1',
+            'AD-PO-2',
             400,
           );
         }
         let allUserEmails = await userService.getAllUserEmails();
         allUserEmails = new Set(allUserEmails);
         if (allUserEmails.has(email)) {
-          return res.error('Email already Exists', null, 'AD-PO-2', 400);
+          return res.error('Email already Exists', null, 'AD-PO-3', 400);
         }
         const newUser: UserAttributes = {
           email,
@@ -64,7 +68,7 @@ function adminRoutes() {
             return res.error(
               'Error while creating new BU',
               null,
-              'AD-PO-3',
+              'AD-PO-4',
               500,
             );
           }
@@ -75,7 +79,7 @@ function adminRoutes() {
           return res.error(
             'Error while creating new User',
             null,
-            'AD-PO-4',
+            'AD-PO-5',
             500,
           );
         }
