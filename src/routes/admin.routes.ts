@@ -31,7 +31,7 @@ function adminRoutes() {
         const user: any = req?.user ?? '';
         const loggedInUser = user?.email ?? ADMIN_USER_EMAIL;
         const loggedInUserRole = user?.role ?? '';
-        if (![roles.BU_OWNER, roles.HEAD_HR].includes(role)) {
+        if (![roles.BU_OWNER, roles.HEAD_HR].includes(loggedInUserRole)) {
           return res.error('Unauthorized access', null, 'AD-PO-1', 400);
         }
         const schemaValidation = newUserSchema?.validate(req.body);
