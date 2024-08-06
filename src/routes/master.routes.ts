@@ -1,6 +1,16 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { NextFunction, Request, Response, Router } from 'express';
+import { Op } from 'sequelize';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { ILocation } from '../database/models/Location.models';
+import ClientService from '../services/Client.service';
+import SkillService from '../services/Skill.service';
+import SourceService from '../services/Source.service';
+import TagService from '../services/Tags.service';
+import UserService from '../services/User.service';
+import { userAllowedAttributes } from '../utils/allowedAttributes.utils';
+import { getResourceProjectionAttributesAccordingToRole } from '../utils/functions.utils';
+import { skillSchema } from '../validations/skills.validations';
+import { sourceSchema } from '../validations/source.validations';
 const {
   Skills,
   JobDetails,
@@ -8,14 +18,6 @@ const {
   Location,
   User,
 } = require('../database/modelDefinitions');
-import UserService from '../services/User.service';
-import ClientService from '../services/Client.service';
-import SkillService from '../services/Skill.service';
-import { Op } from 'sequelize';
-import { skillSchema } from '../validations/skills.validations';
-import TagService from '../services/Tags.service';
-import SourceService from '../services/Source.service';
-import { sourceSchema } from '../validations/source.validations';
 
 function masterRoutes() {
   const router = Router();
@@ -56,7 +58,6 @@ function masterRoutes() {
           });
         }
       } catch (error) {
-        console.log({ error });
         next(error);
       }
     },
@@ -193,30 +194,56 @@ function masterRoutes() {
 
   router.get('/users', async (req: Request, res: Response) => {
     const rolesParam: string = (req?.query?.roles as string) ?? '';
+    const loggedInUserDetails: any = req?.user;
+    const loggedInUserRole = loggedInUserDetails?.role ?? '';
+    const { page = -1, pageSize = -1 } = req?.query ?? {
+      page: -1,
+      pageSize: -1,
+    };
+    let limit = 0;
+    let offset = 0;
+    const { f: attributes = null }: { f?: string[] | null } = req.query;
     const roles: string[] = rolesParam?.split(',');
+    const clauses: Record<string, any> = {
+      where: {
+        role: {
+          [Op.in]: roles,
+        },
+      },
+      order: [['email', 'ASC']],
+      attributes: getResourceProjectionAttributesAccordingToRole(
+        userAllowedAttributes,
+        attributes,
+        loggedInUserRole,
+      ),
+    };
+    const convertedPage = Number(page);
+    const convertedPageSize = Number(pageSize);
 
+    if (convertedPage >= 0 && convertedPageSize >= 0) {
+      clauses['offset'] = convertedPage * convertedPageSize;
+      clauses['limit'] = convertedPageSize;
+    }
     try {
       const users = await User.findAll({
-        where: {
-          role: {
-            [Op.in]: roles,
-          },
-        },
-        order: [['email', 'ASC']],
-        attributes: ['name', 'email'],
+        ...clauses,
       });
-      // console.log({ users })
+      const clausesWithoutPageAndPageSize = { ...clauses };
+      delete clausesWithoutPageAndPageSize.limit;
+      delete clausesWithoutPageAndPageSize.offset;
+      delete clausesWithoutPageAndPageSize.attributes;
+      const counts = await User.count({ ...clausesWithoutPageAndPageSize });
       if (users.length === 0) {
         return res.status(200).json({
           success: true,
           message: 'No users found with the specified roles',
-          data: [],
+          data: { data: [], totalNoOfUsers: 0 },
         });
       }
 
       return res.status(200).json({
         success: true,
-        data: users,
+        data: { data: users, totalNoOfUsers: counts },
       });
     } catch (error) {
       res.status(500).json({ error: 'Internal Server Error' });
