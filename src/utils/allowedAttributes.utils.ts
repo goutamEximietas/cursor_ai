@@ -225,3 +225,22 @@ export const feedbackAttributes = {
   HR_RECRUITER: {},
   PANELIST: {},
 };
+
+export const allowedAttributesForUsers = {
+  name: 'name',
+  email: 'email',
+  role: 'role',
+  createdAt: 'createdAt',
+  createdBy: 'createdBy',
+  updatedAt: 'updatedAt',
+  updatedBy: 'updatedBy',
+};
+
+export const userAllowedAttributes: Record<string, string[]> = {
+  HEAD_HR: [...Object.values(allowedAttributesForUsers)],
+  FINANCE: [...Object.values(allowedAttributesForUsers)],
+  BU_OWNER: [...Object.values(allowedAttributesForUsers)],
+  HIRING_MANAGER: [...Object.values(allowedAttributesForUsers)],
+  HR_RECRUITER: [...Object.values(allowedAttributesForUsers)],
+  PANELIST: [],
+};

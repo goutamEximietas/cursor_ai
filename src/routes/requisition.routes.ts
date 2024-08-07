@@ -360,8 +360,13 @@ function requisition() {
       // console.log(typeof emailsOfAllUsers)
       for (const panelist of panelists) {
         if (!emailsOfAllUsers.has(panelist)) {
+          const loggedInUser = email;
           // Add the panelist to the user table
-          await userService.addPanelistFromRequisition(panelist, transaction);
+          await userService.addPanelistFromRequisition(
+            panelist,
+            transaction,
+            loggedInUser,
+          );
         }
       }
 
@@ -621,8 +626,13 @@ function requisition() {
 
         for (const panelist of panelists) {
           if (!emailsOfAllUsers.has(panelist)) {
+            const loggedInUser = email;
             // Add the panelist to the user table
-            await userService.addPanelistFromRequisition(panelist, transaction);
+            await userService.addPanelistFromRequisition(
+              panelist,
+              transaction,
+              loggedInUser,
+            );
           }
         }
 

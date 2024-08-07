@@ -16,6 +16,7 @@ import requisitionRoute from './requisition.routes';
 import requisitionsRoute from './requisitions.routes';
 import supportRoutes from './support.routes';
 import userRoute from './users.routes';
+import adminRoutes from './admin.routes';
 require('dotenv').config();
 
 export function useRoutes(app: Application, initialPath: string = '/') {
@@ -32,6 +33,7 @@ export function useRoutes(app: Application, initialPath: string = '/') {
 
   app.use(`${initialPath}/candidates`, candidatesRoute());
   app.use(`${initialPath}/master`, auth, masterRoutes());
+  app.use(`${initialPath}/admin`, auth, adminRoutes());
   app.use(`${initialPath}/support`, auth, supportRoutes());
 
   // Swagger documentation route
