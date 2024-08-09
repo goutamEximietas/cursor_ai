@@ -83,12 +83,33 @@ function application() {
         : applicationStatus?.SCREEN_SELECT ?? 'SCREEN_SELECT';
       // && [...requisitionDetails?.hrRecruiters ?? []].includes(email)
       if (
-        role === roles?.HR_RECRUITER &&
+        [
+          roles.HR_RECRUITER,
+          roles.BU_OWNER,
+          roles.HEAD_HR,
+          roles.FINANCE,
+        ].includes(role) &&
         requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED &&
         requisitionDetails?.financeApprovalStatus ===
           requisitionStatus?.APPROVED &&
         requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED
       ) {
+        if (role === roles.BU_OWNER) {
+          const businessUnitsOfRequestedUser =
+            await requisitionService.getBuNamesByEmail(email);
+          const businessUnitsOfUser = businessUnitsOfRequestedUser.map(
+            (buObject) => {
+              return buObject?.businessUnit ?? '';
+            },
+          );
+          if (
+            !businessUnitsOfUser.includes(
+              requisitionDetails?.businessUnit ?? '',
+            )
+          ) {
+            return res.error('Invalid Bu Owner', null, 'AP-RO-2', 500);
+          }
+        }
         let candidateDetails =
           await candidateService.getCandidateDetails(candidateID);
         if (
