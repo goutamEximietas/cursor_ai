@@ -132,7 +132,15 @@ class CandidateService {
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,
       );
-      if (userDetails?.role !== roles.HR_RECRUITER) {
+      // console.log({userDetails})
+      if (
+        ![
+          roles.HR_RECRUITER,
+          roles.BU_OWNER,
+          roles.HEAD_HR,
+          roles.FINANCE,
+        ].includes(userDetails?.role as string)
+      ) {
         throw {
           statusCode: 401,
           message: 'You are not authorized to create an applicant profile',
@@ -239,7 +247,11 @@ class CandidateService {
       const userDetails = await this.userRepository.readById(
         (updatedFields as any).updatedBy,
       );
-      if (userDetails?.role !== roles.HR_RECRUITER) {
+      if (
+        ![roles.HR_RECRUITER, roles?.BU_OWNER, roles?.HEAD_HR].includes(
+          userDetails?.role as string,
+        )
+      ) {
         throw {
           statusCode: 401,
           message: 'You are not authorized to update an applicant profile',
