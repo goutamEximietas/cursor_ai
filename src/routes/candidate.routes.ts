@@ -189,13 +189,6 @@ function candidate() {
               getInterviewRoundsDetails?.isScreeningRequired ?? true;
             const interviewRounds =
               getInterviewRoundsDetails?.interviewRounds ?? [];
-            const businessUnit = getInterviewRoundsDetails?.businessUnit ?? '';
-
-            const buOwnerEmail =
-              await requisitionService.getBusinessUnitEmail(businessUnit);
-            if (userRole === roles.BU_OWNER && email !== buOwnerEmail) {
-              return res.error('Unauthorized', null, 'CA-BU-01', 401);
-            }
             if (
               getInterviewRoundsDetails?.requisitionStatus !==
               requisitionStatus.ACTIVE
