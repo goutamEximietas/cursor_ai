@@ -330,6 +330,7 @@ export async function createExcelSheetForRequisitionIDs(
     const row1Values = [
       'Requisition ID',
       'Business Unit',
+      'Added By',
       'Client',
       'Project',
       'Candidate ID',
@@ -343,7 +344,6 @@ export async function createExcelSheetForRequisitionIDs(
       'Expected CTC',
       'Notice Period',
       'Experience',
-      'Added By',
       ...updatedFeedbackHeaders,
       // ...feedbackRemarkHeaders,
     ];
@@ -368,6 +368,7 @@ export async function createExcelSheetForRequisitionIDs(
         const nthRowValues = [
           'Requisition ID',
           'Business Unit',
+          'Added By',
           'Client',
           'Project',
           'Candidate ID',
@@ -381,7 +382,6 @@ export async function createExcelSheetForRequisitionIDs(
           'Expected CTC',
           'Notice Period',
           'Experience',
-          'Added By',
           ...updatedFeedbackHeaders,
           // ...feedbackRemarkHeaders,
         ];
@@ -414,6 +414,7 @@ export async function createExcelSheetForRequisitionIDs(
           ws.addRow([
             findDesignationByID(requisitionDetails, requisitionID),
             findBusinessUnitByID(requisitionDetails, requisitionID),
+            createdBy,
             findClientByRequisitionID(requisitionDetails, requisitionID),
             findProjectByRequisitionID(requisitionDetails, requisitionID),
             candidateID,
@@ -428,7 +429,6 @@ export async function createExcelSheetForRequisitionIDs(
             expectedCTC,
             Number(noticePeriod),
             experience,
-            createdBy,
             ...feedbackValues,
           ]);
         });
