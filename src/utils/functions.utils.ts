@@ -329,6 +329,7 @@ export async function createExcelSheetForRequisitionIDs(
     );
     const row1Values = [
       'Requisition ID',
+      'Business Unit',
       'Client',
       'Project',
       'Candidate ID',
@@ -342,6 +343,7 @@ export async function createExcelSheetForRequisitionIDs(
       'Expected CTC',
       'Notice Period',
       'Experience',
+      'Added By',
       ...updatedFeedbackHeaders,
       // ...feedbackRemarkHeaders,
     ];
@@ -365,6 +367,7 @@ export async function createExcelSheetForRequisitionIDs(
         const feedbackRemarkHeaders = getFeedbackRemarkHeaders(requisition);
         const nthRowValues = [
           'Requisition ID',
+          'Business Unit',
           'Client',
           'Project',
           'Candidate ID',
@@ -378,6 +381,7 @@ export async function createExcelSheetForRequisitionIDs(
           'Expected CTC',
           'Notice Period',
           'Experience',
+          'Added By',
           ...updatedFeedbackHeaders,
           // ...feedbackRemarkHeaders,
         ];
@@ -401,6 +405,7 @@ export async function createExcelSheetForRequisitionIDs(
             noticePeriod,
             experience,
             requisitionID,
+            createdBy,
           } = application;
           const feedbackValues = getFeedbackValues(
             application,
@@ -408,6 +413,7 @@ export async function createExcelSheetForRequisitionIDs(
           );
           ws.addRow([
             findDesignationByID(requisitionDetails, requisitionID),
+            findBusinessUnitByID(requisitionDetails, requisitionID),
             findClientByRequisitionID(requisitionDetails, requisitionID),
             findProjectByRequisitionID(requisitionDetails, requisitionID),
             candidateID,
@@ -422,6 +428,7 @@ export async function createExcelSheetForRequisitionIDs(
             expectedCTC,
             Number(noticePeriod),
             experience,
+            createdBy,
             ...feedbackValues,
           ]);
         });
@@ -732,7 +739,7 @@ export async function createExcelSheetForSummaryReport(
       (a: IRequisition, b: IRequisition) =>
         b.dataValues.requisitionID - a.dataValues.requisitionID,
     );
-
+    // console.log({ requisitions: JSON.parse(JSON.stringify(requisitions)) });
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Requisitions');
     let maxRounds = 0;
@@ -749,8 +756,11 @@ export async function createExcelSheetForSummaryReport(
       'Client',
       'Project',
       'RQ-Status',
-      'Created',
+      'Created At',
       'Age(in days)',
+      'Business Unit',
+      'HR Recruiters',
+      'Created By',
       'Applications',
       'Rounds',
       'Total candidates to join',
@@ -809,9 +819,16 @@ export async function createExcelSheetForSummaryReport(
         totalNumberOfApplications,
         interviewRounds,
         totalToJoin,
+        createdBy,
+        businessUnit,
+        hrRecruiters,
         status: allStatus,
       } = requisition.dataValues;
-
+      // console.log({ hrRecruiters });
+      const stringifiedHrRecruiters = Array.isArray(hrRecruiters)
+        ? hrRecruiters.join(',')
+        : 'N/A';
+      // console.log({ stringifiedHrRecruiters });
       const days = getDaysDifference(createdAt);
       const roundNumber = interviewRounds.length;
       const lowerRequisitionStatus = requisitionStatus.toLowerCase();
@@ -823,6 +840,9 @@ export async function createExcelSheetForSummaryReport(
         lowerRequisitionStatus,
         createdAt,
         days,
+        businessUnit,
+        stringifiedHrRecruiters,
+        createdBy,
         totalNumberOfApplications,
         roundNumber,
         totalToJoin,
@@ -1019,6 +1039,17 @@ const findClientByRequisitionID = (
   for (let i = 0; i < requisitionDetails.length; i++) {
     if (requisitionDetails[i].requisitionID === requisitionID) {
       return requisitionDetails[i].client ?? '--';
+    }
+  }
+  return '--';
+};
+const findBusinessUnitByID = (
+  requisitionDetails: any[],
+  requisitionID: number,
+) => {
+  for (let i = 0; i < requisitionDetails.length; i++) {
+    if (requisitionDetails[i].requisitionID === requisitionID) {
+      return requisitionDetails[i].businessUnit ?? '--';
     }
   }
   return '--';
