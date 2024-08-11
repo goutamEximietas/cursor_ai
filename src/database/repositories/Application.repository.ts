@@ -338,6 +338,7 @@ class ApplicationRepository
           'experience',
           'requisitionID',
           'interviewRounds',
+          'createdBy',
         ],
         // include: [
         //   {

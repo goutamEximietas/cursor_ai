@@ -589,6 +589,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         'maxExperience',
         'client',
         'project',
+        'businessUnit',
       ],
     });
 
@@ -602,7 +603,15 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         requisitionID,
         isRequisitionDeleted: false,
       },
-      attributes: ['interviewRounds', 'client', 'project', 'totalToJoin'],
+      attributes: [
+        'interviewRounds',
+        'client',
+        'project',
+        'totalToJoin',
+        'createdBy',
+        'businessUnit',
+        'hrRecruiters',
+      ],
     });
   }
   async getCreationDateByRequisitionID(requisitionID: number) {
