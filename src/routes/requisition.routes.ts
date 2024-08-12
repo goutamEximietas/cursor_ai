@@ -370,6 +370,8 @@ function requisition() {
         }
       }
 
+      service.addTitleFromRequisition(title);
+
       if (tags) {
         let allTags: any = await tagService.readAllTags();
         // console.log(allTags)
@@ -635,6 +637,7 @@ function requisition() {
             );
           }
         }
+        service.addTitleFromRequisition(title);
 
         if (tags) {
           let allTags: any = await tagService.readAllTags();

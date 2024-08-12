@@ -11,12 +11,14 @@ import { userAllowedAttributes } from '../utils/allowedAttributes.utils';
 import { getResourceProjectionAttributesAccordingToRole } from '../utils/functions.utils';
 import { skillSchema } from '../validations/skills.validations';
 import { sourceSchema } from '../validations/source.validations';
+import { ITitles } from 'database/models/title';
 const {
   Skills,
   JobDetails,
   BusinessUnit,
   Location,
   User,
+  Title,
 } = require('../database/modelDefinitions');
 
 function masterRoutes() {
@@ -191,7 +193,38 @@ function masterRoutes() {
       res.status(500).json({ error: 'Internal Server Error' });
     }
   });
+  router.get('/titles', async (req: Request, res: Response) => {
+    try {
+      const { searchQuery } = req?.query ?? { searchQuery: '' };
+      if (searchQuery) {
+        const response = await Title.findAll({
+          where: {
+            title: { [Op.iLike]: `%${searchQuery}%` },
+          },
+          order: [['title', 'ASC']],
+        });
+        const titleData = response.map((titleIndex: any) => titleIndex.title);
 
+        return res.status(200).json({
+          success: true,
+          message: 'Titles fetched successfully',
+          data: titleData,
+        });
+      } else {
+        const titles = (await Title.findAll({
+          order: [['title', 'ASC']],
+        })) as unknown as ITitles[];
+        const titleData = titles.map((titleIndex) => titleIndex.title);
+        return res.status(200).json({
+          success: true,
+          message: 'TItles fetched successfully',
+          data: titleData,
+        });
+      }
+    } catch (error) {
+      res.status(500).json({ error: 'Internal Server Error' });
+    }
+  });
   router.get('/users', async (req: Request, res: Response) => {
     const rolesParam: string = (req?.query?.roles as string) ?? '';
     const loggedInUserDetails: any = req?.user;
