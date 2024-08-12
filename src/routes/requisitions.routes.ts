@@ -110,13 +110,6 @@ function requisitions() {
     }
     if (requisitionStatus) {
       filter.requisitionStatus = requisitionStatus;
-    } else {
-      filter.requisitionStatus = {
-        [Op.in]: [
-          statusViewOfRequisition.PENDING,
-          statusViewOfRequisition.ACTIVE,
-        ],
-      };
     }
     if (createdAt) {
       filter.createdAt = createdAt;
@@ -151,6 +144,14 @@ function requisitions() {
     }
     if (priority) {
       filter.priority = Number(priority);
+    }
+    if (Object.values(filter).length === 0) {
+      filter.requisitionStatus = {
+        [Op.in]: [
+          statusViewOfRequisition.PENDING,
+          statusViewOfRequisition.ACTIVE,
+        ],
+      };
     }
 
     const user: any = req?.user ?? '';
