@@ -12,6 +12,7 @@ import {
   roles,
 } from '../utils/constants.utils';
 import InterviewService from './Interview.service';
+import { ITitles } from 'database/models/title';
 class RequisitionService {
   private repository: RequisitionRepository = new RequisitionRepository();
   private userRepository: UserRepository = new UserRepository();
@@ -542,6 +543,15 @@ class RequisitionService {
     return this.repository.getBusinessUnits(email);
   }
 
+  public async getAllTitles(): Promise<string[]> {
+    const allTitles = await this.repository.getAllTitles();
+    return allTitles?.map((titleIndex: ITitles) => titleIndex?.title);
+  }
+  public async addTitleFromRequisition(title: string) {
+    try {
+      this.repository.addTitleFromRequisition(title);
+    } catch (err) {}
+  }
   public async addApplicantAsJoinedToRequisition(
     requisitionID: number,
     applicationID: number,

@@ -12,6 +12,7 @@ const {
   User,
   Requisition,
   Application: ApplicationModel,
+  Title,
 } = require('../modelDefinitions');
 
 import {
@@ -24,6 +25,7 @@ import {
 } from '../../utils/functions.utils';
 import { IRequisition } from '../models/Requisition.models';
 import Repository from '../repository';
+import { ITitles } from 'database/models/title';
 class RequisitionRepository implements Repository<IRequisition, string> {
   read(): Promise<IRequisition[] | undefined> {
     throw new Error('Method not implemented.');
@@ -415,6 +417,16 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       //getting the business units of BU_OWNER
       where: { email: email },
     })) as IBusinessUnit[];
+  }
+
+  async getAllTitles() {
+    return (await Title.findAll()) as ITitles[];
+  }
+
+  async addTitleFromRequisition(title: string) {
+    try {
+      return await Title.create({ title });
+    } catch (err) {}
   }
 
   //for reports
