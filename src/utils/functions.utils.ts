@@ -332,6 +332,7 @@ export async function createExcelSheetForRequisitionIDs(
       'Business Unit',
       'Title',
       'Added By',
+      'Added On',
       'Client',
       'Project',
       'Candidate ID',
@@ -371,6 +372,7 @@ export async function createExcelSheetForRequisitionIDs(
           'Business Unit',
           'Title',
           'Added By',
+          'Added On',
           'Client',
           'Project',
           'Candidate ID',
@@ -408,6 +410,7 @@ export async function createExcelSheetForRequisitionIDs(
             experience,
             requisitionID,
             createdBy,
+            createdAt,
           } = application;
           const feedbackValues = getFeedbackValues(
             application,
@@ -418,6 +421,7 @@ export async function createExcelSheetForRequisitionIDs(
             findBusinessUnitByID(requisitionDetails, requisitionID),
             findTitleByRequisitionID(requisitionDetails, requisitionID),
             createdBy,
+            getFormattedDateForReports(createdAt),
             findClientByRequisitionID(requisitionDetails, requisitionID),
             findProjectByRequisitionID(requisitionDetails, requisitionID),
             candidateID,
@@ -844,7 +848,7 @@ export async function createExcelSheetForSummaryReport(
         client,
         project,
         lowerRequisitionStatus,
-        createdAt,
+        getFormattedDateForReports(createdAt),
         days,
         businessUnit,
         stringifiedHrRecruiters,
@@ -1105,6 +1109,20 @@ export function getFormattedDate(date: string) {
     month: 'long',
     year: 'numeric',
   });
+}
+export function getFormattedDateForReports(date: string) {
+  const options: Intl.DateTimeFormatOptions = {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  };
+
+  // Get the date string in the format of '11/08/2024' by using the 'en-GB' locale
+  const formattedDate = new Date(date).toLocaleDateString('en-GB', options);
+
+  // Replace slashes with dashes to get '11-08-2024'
+  return formattedDate.replace(/\//g, '-');
 }
 
 export function convertToLocalTimeStamp(isoString: any) {
