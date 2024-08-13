@@ -330,6 +330,7 @@ export async function createExcelSheetForRequisitionIDs(
     const row1Values = [
       'Requisition ID',
       'Business Unit',
+      'Title',
       'Added By',
       'Client',
       'Project',
@@ -368,6 +369,7 @@ export async function createExcelSheetForRequisitionIDs(
         const nthRowValues = [
           'Requisition ID',
           'Business Unit',
+          'Title',
           'Added By',
           'Client',
           'Project',
@@ -414,6 +416,7 @@ export async function createExcelSheetForRequisitionIDs(
           ws.addRow([
             findDesignationByID(requisitionDetails, requisitionID),
             findBusinessUnitByID(requisitionDetails, requisitionID),
+            findTitleByRequisitionID(requisitionDetails, requisitionID),
             createdBy,
             findClientByRequisitionID(requisitionDetails, requisitionID),
             findProjectByRequisitionID(requisitionDetails, requisitionID),
@@ -752,6 +755,7 @@ export async function createExcelSheetForSummaryReport(
     // Define headers for requisition data
     const row1Values = [
       'RQ-ID',
+      'Title',
       'Designation',
       'Client',
       'Project',
@@ -811,6 +815,7 @@ export async function createExcelSheetForSummaryReport(
     for (const requisition of requisitions) {
       const {
         requisitionID,
+        title,
         designation,
         client,
         project,
@@ -834,6 +839,7 @@ export async function createExcelSheetForSummaryReport(
       const lowerRequisitionStatus = requisitionStatus.toLowerCase();
       const rowData = [
         requisitionID,
+        title,
         designation,
         client,
         project,
@@ -1050,6 +1056,17 @@ const findBusinessUnitByID = (
   for (let i = 0; i < requisitionDetails.length; i++) {
     if (requisitionDetails[i].requisitionID === requisitionID) {
       return requisitionDetails[i].businessUnit ?? '--';
+    }
+  }
+  return '--';
+};
+const findTitleByRequisitionID = (
+  requisitionDetails: any[],
+  requisitionID: number,
+) => {
+  for (let i = 0; i < requisitionDetails.length; i++) {
+    if (requisitionDetails[i].requisitionID === requisitionID) {
+      return requisitionDetails[i].title ?? '--';
     }
   }
   return '--';
