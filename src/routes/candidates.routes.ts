@@ -3,7 +3,7 @@ import CandidateService from '../services/Candidate.service';
 // import { Candidates } from '../database/models/Candidates.models';
 import auth from './middleware/auth.middleware';
 import { Op } from 'sequelize';
-import { roles } from '../utils/constants.utils';
+import { applicationStatus, roles } from '../utils/constants.utils';
 
 function candidates() {
   const router = Router();
@@ -111,9 +111,10 @@ function candidates() {
           filter.name = { [Op.iLike]: `%${name}%` };
         }
         if (currentApplicationStatus) {
-          filter.currentApplicationStatus = {
-            [Op.iLike]: `%${currentApplicationStatus}%`,
-          };
+          filter.currentApplicationStatus =
+            currentApplicationStatus === applicationStatus?.REJECT
+              ? applicationStatus?.REJECT
+              : { [Op.iLike]: `%${currentApplicationStatus}%` };
         }
         const data = await candidateService.getAllCandidates(
           page!,
