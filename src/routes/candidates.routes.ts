@@ -111,7 +111,9 @@ function candidates() {
           filter.name = { [Op.iLike]: `%${name}%` };
         }
         if (currentApplicationStatus) {
-          filter.currentApplicationStatus = currentApplicationStatus;
+          filter.currentApplicationStatus = {
+            [Op.iLike]: `%${currentApplicationStatus}%`,
+          };
         }
         const data = await candidateService.getAllCandidates(
           page!,
