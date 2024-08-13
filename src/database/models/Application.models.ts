@@ -37,7 +37,7 @@ export interface FilterInterface {
     [Op.gte]?: number | string; // Adjust the type according to your minExperience type
     [Op.lte]?: number | string; // Adjust the type according to your maxExperience type
   };
-  applicationStatus?: string;
+  applicationStatus?: string | any;
 }
 export interface ApplicationAttributes {
   applicationID: number;
@@ -58,7 +58,7 @@ export interface ApplicationAttributes {
   resumeFileKey: resumeAttributes;
   applicationStatus: string;
   source?: string;
-  isInternalSourcing?:boolean;
+  isInternalSourcing?: boolean;
   dateOfJoining?: DateOnlyDataType;
   createdBy: string;
   updatedBy: string;

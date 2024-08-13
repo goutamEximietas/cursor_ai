@@ -259,8 +259,8 @@ function applications() {
           true
         ) {
           whereClause.requisitionID = requisitionID;
-          whereClause.applicationStatus =
-            applicationStatus?.[status ?? ''] ?? ('' as string);
+          whereClause.applicationStatus = { [Op.iLike]: `%${status}%` };
+          // applicationStatus?.[status ?? ''] ?? ('' as string);
           const applications: any[] | undefined =
             await applicationService.readApplicationByRequisitionIdAndFilter(
               page,
