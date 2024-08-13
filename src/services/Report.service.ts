@@ -248,6 +248,7 @@ class ReportService {
           createdBy,
           businessUnit,
           hrRecruiters,
+          title,
         } = JSON.parse(
           JSON.stringify(
             await this.requisitionRepository.getInterviewRoundsByRequisitionID(
@@ -261,6 +262,7 @@ class ReportService {
         requisitions[index].dataValues.createdBy = createdBy;
         requisitions[index].dataValues.businessUnit = businessUnit;
         requisitions[index].dataValues.hrRecruiters = hrRecruiters;
+        requisitions[index].dataValues.title = title;
         // requisitions[index].dataValues.joinedApplications =joinedApplications.length;
 
         // console.log({ length: interviewRounds.length,interviewRounds});

@@ -602,6 +602,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         'client',
         'project',
         'businessUnit',
+        'title',
       ],
     });
 
@@ -623,6 +624,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         'createdBy',
         'businessUnit',
         'hrRecruiters',
+        'title',
       ],
     });
   }

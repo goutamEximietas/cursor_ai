@@ -221,7 +221,6 @@ function requisition() {
         jobDescriptionFileKey,
         band,
         grade,
-        title,
         skills,
         businessUnit,
         panelists,
@@ -239,7 +238,6 @@ function requisition() {
         band: '',
         requisitionStory: null,
         grade: '',
-        title: '',
         skills: [],
         businessUnit: '',
         panelists: [],
@@ -252,11 +250,12 @@ function requisition() {
         totalToJoin: 1,
         priority: 0,
       };
-      let { hiringManager, client, project, tags } = value ?? {
+      let { hiringManager, client, project, tags, title } = value ?? {
         hiringManager: '',
         client: '',
         project: '',
         tags: null,
+        title: '',
       };
 
       const buDetails = await service.getEmailAndNameOfBU(businessUnit);
@@ -287,7 +286,7 @@ function requisition() {
         hiringManager,
         band,
         grade,
-        title: !title ? designation : title,
+        title: !title ? designation.trim() : title.trim(),
         skills,
         businessUnit,
         panelists,
@@ -369,9 +368,11 @@ function requisition() {
           );
         }
       }
-
-      service.addTitleFromRequisition(title);
-
+      title = !title ? designation.trim() : title.trim();
+      // console.log({title})
+      if (title.trim() !== '') {
+        service.addTitleFromRequisition(title.trim());
+      }
       if (tags) {
         let allTags: any = await tagService.readAllTags();
         // console.log(allTags)
@@ -598,7 +599,7 @@ function requisition() {
           jobDescriptionFileKey,
           band,
           grade,
-          title,
+          title: title?.trim(),
           skills,
           businessUnit,
           panelists,
@@ -637,8 +638,10 @@ function requisition() {
             );
           }
         }
-        service.addTitleFromRequisition(title);
-
+        // console.log({title})
+        if (title.trim() !== '') {
+          service.addTitleFromRequisition(title?.trim());
+        }
         if (tags) {
           let allTags: any = await tagService.readAllTags();
           // console.log(allTags)
