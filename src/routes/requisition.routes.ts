@@ -1026,6 +1026,7 @@ function requisition() {
           const updateRequisition = await service.closedStatus(
             requisitionID as any,
             requisitionStatus.CLOSED,
+            email,
             terminationReason,
           );
           if (!updateRequisition) {

@@ -806,6 +806,7 @@ function application() {
               const updateRequisition = await requisitionService.closedStatus(
                 requisitionId as any,
                 requisitionStatus?.CLOSED ?? '',
+                email,
               );
               if (!updateRequisition) {
                 return res.error(

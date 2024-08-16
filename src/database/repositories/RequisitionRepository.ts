@@ -237,6 +237,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async closedStatus(
     requisitionID: string,
     status: string,
+    email: string,
     terminationReason?: string,
   ): Promise<IRequisition | undefined | string> {
     return Requisition.update(
@@ -244,6 +245,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         requisitionStatus: status,
         terminationReason:
           terminationReason || 'Required number of candidates have joined',
+        updatedBy: email,
       },
       { where: { requisitionID } },
     );

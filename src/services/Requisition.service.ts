@@ -131,11 +131,13 @@ class RequisitionService {
   public async closedStatus(
     requisitionID: string,
     status: string,
+    email: string,
     terminationReason?: string,
   ): Promise<string | IRequisition | undefined> {
     return this.repository.closedStatus(
       requisitionID,
       status,
+      email,
       terminationReason,
     );
   }
