@@ -1,40 +1,37 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { NextFunction, Request, Response, Router } from 'express';
 import ApplicationService from '../services/Application.service';
 
-import {
-  applicationStatus,
-  roles,
-  requisitionStatus,
-  feedbackStatus,
-  candidateStatus,
-  BU_OFFER_VERIFICATION_SUBJECT,
-} from '../utils/constants.utils';
+import { offerDetailsAttributes } from 'database/models/Application.models';
+import { envConfiguration } from '../configs/env.config';
+import { FeedbackAttributes } from '../database/models/Feedback.models';
+import { InterviewAttributes } from '../database/models/Interview.models';
+import { UserAttributes } from '../database/models/User.models';
 import CandidateService from '../services/Candidate.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
 import UserService from '../services/User.service';
-import { InterviewAttributes } from '../database/models/Interview.models';
-import { IUser } from '../utils/interfaces';
 import {
-  sendApprovalEmailToStakeHolders,
-  sendEmail,
-} from '../utils/sendMail.utils';
+  applicationStatus,
+  BU_OFFER_VERIFICATION_SUBJECT,
+  candidateStatus,
+  feedbackStatus,
+  requisitionStatus,
+  roles,
+} from '../utils/constants.utils';
 import {
   getHiringMangerMailTemplateOnApplicationAddition,
   getTemplateForBUOfferApproval,
 } from '../utils/mailTemplates';
-import { envConfiguration } from '../configs/env.config';
+import {
+  sendApprovalEmailToStakeHolders,
+  sendEmail,
+} from '../utils/sendMail.utils';
 import {
   applicationOfferDiscussionSchema,
   applicationUpdateSchema,
   applicationUpdateSchemaForScreenReject,
   buRejectSchema,
 } from '../validations/application.validations';
-import { UserAttributes } from '../database/models/User.models';
-import { FeedbackAttributes } from '../database/models/Feedback.models';
-import { offerDetailsAttributes } from 'database/models/Application.models';
-import { IRequisition } from 'database/models/Requisition.models';
-import { add } from 'winston';
 
 function application() {
   const router = Router();
@@ -324,6 +321,7 @@ function application() {
           500,
         );
       }
+      const screeners = requisitionDetails?.screeners ?? [];
       const hiringManagerEmail = requisitionDetails?.hiringManager ?? '';
       if (!hiringManagerEmail) {
         return res.error('Unable to read hiring manager', null, 'AP-RO-8', 500);
@@ -497,9 +495,15 @@ function application() {
       }
 
       //This is added in case of bu owner or finance or hr head added as hiring manager
+      // console.log({screeners,email,role})
       if (
         (role === roles?.HIRING_MANAGER && email === hiringManagerEmail) ||
         (email === hiringManagerEmail &&
+          [
+            applicationStatus?.SCREEN_SELECT,
+            applicationStatus.SCREEN_REJECT,
+          ].includes(status)) ||
+        ((screeners as string[]).includes(email) &&
           [
             applicationStatus?.SCREEN_SELECT,
             applicationStatus.SCREEN_REJECT,
@@ -541,6 +545,10 @@ function application() {
               'AP-RO-11',
               500,
             );
+          await applicationService.updateScreenedByInApplications(
+            applicationID,
+            email,
+          );
           if (
             updatedApplicationStatus &&
             status === applicationStatus.SCREEN_REJECT
@@ -1049,6 +1057,7 @@ function application() {
               dateOfJoining: application?.dateOfJoining ?? null,
               screenRejectReason: application?.screenRejectReason ?? null,
               buRejectReason: application?.buRejectReason ?? null,
+              screenedBy: application?.screenedBy ?? null,
               designation: requisition?.designation ?? '',
               grade: requisition?.grade ?? '',
               businessUnit: requisition?.businessUnit ?? '',

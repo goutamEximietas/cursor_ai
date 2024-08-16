@@ -68,9 +68,9 @@ function requisition() {
         const requisitionID: string = req?.params?.requisitionID ?? '';
         const isSearchingForClone: boolean = req?.query?.clone === 'true';
         let response: IRequisition | undefined;
-        if (role === roles.PANELIST) {
-          return res.error('Forbidden', null, 'RQ-GE-1', 403);
-        }
+        // if (role === roles.PANELIST) {
+        //   return res.error('Forbidden', null, 'RQ-GE-1', 403);
+        // }
         if (isSearchingForClone === true) {
           response = await service.getRequisitionById(requisitionID); //get the requisition details
         } else {
@@ -91,8 +91,9 @@ function requisition() {
             );
           response.dataValues.numberOfApplications = numberOfApplications;
         }
-        return res.success('Job requisitions fetched successfully', response);
+        return res.success('Job requisition fetched successfully', response);
       } catch (err: any) {
+        // console.log({err})
         next(err);
       }
     },
@@ -233,6 +234,7 @@ function requisition() {
         isScreeningRequired,
         totalToJoin,
         priority,
+        screeners,
       } = value ?? {
         jobDescriptionFileKey: { key: '', type: '' },
         band: '',
@@ -249,6 +251,7 @@ function requisition() {
         isScreeningRequired: true,
         totalToJoin: 1,
         priority: 0,
+        screeners: [],
       };
       let { hiringManager, client, project, tags, title } = value ?? {
         hiringManager: '',
@@ -307,6 +310,7 @@ function requisition() {
         tags: !tags ? [] : tags,
         totalToJoin,
         priority,
+        screeners,
       };
 
       // if (role === roles.BU_OWNER && buEmail === email) {
@@ -357,12 +361,17 @@ function requisition() {
       // console.log(emailsOfAllUsers)
       emailsOfAllUsers = new Set(emailsOfAllUsers);
       // console.log(typeof emailsOfAllUsers)
-      for (const panelist of panelists) {
-        if (!emailsOfAllUsers.has(panelist)) {
+      // console.log({emails:[...panelists,...screeners]})
+      const uniquePanelistAndScreeners = [
+        ...new Set([...panelists, ...screeners]),
+      ];
+      // console.log({uniquePanelistAndScreeners})
+      for (const userEmail of uniquePanelistAndScreeners) {
+        if (!emailsOfAllUsers.has(userEmail)) {
           const loggedInUser = email;
           // Add the panelist to the user table
           await userService.addPanelistFromRequisition(
-            panelist,
+            userEmail,
             transaction,
             loggedInUser,
           );
@@ -536,6 +545,7 @@ function requisition() {
           isScreeningRequired,
           totalToJoin,
           priority,
+          screeners,
         } = value ?? {
           jobDescriptionFileKey: { key: '', type: '' },
           band: '',
@@ -555,6 +565,7 @@ function requisition() {
           isScreeningRequired: true,
           totalToJoin: 1,
           priority: 0,
+          screeners: [],
         };
 
         let { client, project, title, tags } = value ?? {
@@ -618,6 +629,7 @@ function requisition() {
           tags: !tags ? [] : tags,
           totalToJoin,
           priority,
+          screeners,
         };
         if (role === roles.HIRING_MANAGER)
           requisitionObject.hiringManager = email;
@@ -626,13 +638,16 @@ function requisition() {
         let emailsOfAllUsers = await userService.getAllUserEmails();
         // console.log(emailsOfAllUsers)
         emailsOfAllUsers = new Set(emailsOfAllUsers);
-
-        for (const panelist of panelists) {
-          if (!emailsOfAllUsers.has(panelist)) {
+        const uniquePanelistAndScreeners = [
+          ...new Set([...panelists, ...screeners]),
+        ];
+        // console.log({uniquePanelistAndScreeners})
+        for (const userEmail of uniquePanelistAndScreeners) {
+          if (!emailsOfAllUsers.has(userEmail)) {
             const loggedInUser = email;
             // Add the panelist to the user table
             await userService.addPanelistFromRequisition(
-              panelist,
+              userEmail,
               transaction,
               loggedInUser,
             );

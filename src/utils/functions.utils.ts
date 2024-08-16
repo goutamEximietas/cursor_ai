@@ -432,8 +432,8 @@ export async function createExcelSheetForRequisitionIDs(
             STATUS_VIEW?.[applicationStatus] ??
               `Round ${applicationStatus.split('-')[0].replace('IIP', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
             skills.join(', '),
-            currentCTC,
-            expectedCTC,
+            currentCTC ?? '--',
+            expectedCTC ?? '--',
             Number(noticePeriod),
             experience,
             ...feedbackValues,

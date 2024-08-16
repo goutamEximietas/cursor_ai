@@ -55,11 +55,13 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   ): Promise<IRequisition | undefined> {
     let whereClause = {};
     if ([roles.FINANCE, roles.HEAD_HR].includes(role)) {
+      //for finance and head hr
       whereClause = {
         requisitionID: Number(requisitionID),
         isRequisitionDeleted: false,
       };
     } else if ([roles.BU_OWNER].includes(role)) {
+      //for bu owner
       const buDetails = await this.getBusinessUnits(userEmail);
       const businessUnits = buDetails.map((item) => item.businessUnit);
       whereClause = {
@@ -68,15 +70,22 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         [Op.or]: [
           { businessUnit: { [Op.in]: [...(businessUnits ?? [])] } },
           { hiringManager: userEmail },
+          { screeners: { [Op.contains]: [userEmail] } },
         ],
       };
     } else if ([roles.HIRING_MANAGER].includes(role)) {
+      //for hiring manager
       whereClause = {
         requisitionID: Number(requisitionID),
         isRequisitionDeleted: false,
-        [Op.or]: [{ hiringManager: userEmail }, { createdBy: userEmail }],
+        [Op.or]: [
+          { hiringManager: userEmail },
+          { createdBy: userEmail },
+          { screeners: { [Op.contains]: [userEmail] } },
+        ],
       };
-    } else {
+    } else if ([roles.HR_RECRUITER].includes(role)) {
+      //for hr recruiter
       whereClause = {
         requisitionID: Number(requisitionID),
         isRequisitionDeleted: false,
@@ -84,10 +93,19 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           { hiringManager: userEmail },
           { createdBy: userEmail },
           { hrRecruiters: { [Op.contains]: [userEmail] } },
-          // { panelists: { [Op.contains]: [userEmail] } }
+          // { panelists: { [Op.contains]: [userEmail] } },
+          { screeners: { [Op.contains]: [userEmail] } },
         ],
       };
+    } else {
+      //for panelist
+      whereClause = {
+        requisitionID: Number(requisitionID),
+        isRequisitionDeleted: false,
+        screeners: { [Op.contains]: [userEmail] },
+      };
     }
+    // console.log({ userEmail, role, requisitionID, whereClause });
     // const responseData = await Requisition.findByPk(requisitionID);
     const responseData = await Requisition.findOne({
       where: { ...whereClause },
@@ -250,6 +268,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       if (!existingRequisition) {
         return Promise.resolve('Requisition with this ID not found');
       }
+      // console.log({ requisitionObject, email, existingRequisition });
 
       Object.keys(requisitionObject).forEach(
         (keys: any) => (existingRequisition[keys] = requisitionObject[keys]),
@@ -267,6 +286,10 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       if (requisitionObject.interviewRounds) {
         existingRequisition.interviewRounds = requisitionObject.interviewRounds;
       }
+      if (requisitionObject.screeners) {
+        existingRequisition.screeners = requisitionObject.screeners;
+      }
+      existingRequisition.updatedBy = email;
       // Save the changes
       await existingRequisition.save({ transaction: transaction });
 

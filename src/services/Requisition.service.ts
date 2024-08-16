@@ -200,6 +200,7 @@ class RequisitionService {
                     {
                       '$Requisition.businessUnit$': { [Op.in]: businessUnits },
                     },
+                    { screeners: { [Op.contains]: [email] } },
                   ],
                 },
               ],
@@ -213,7 +214,15 @@ class RequisitionService {
 
           case roles.HIRING_MANAGER:
             where = {
-              [Op.and]: [where, { hiringManager: email }],
+              [Op.and]: [
+                where,
+                {
+                  [Op.or]: [
+                    { hiringManager: email },
+                    { screeners: { [Op.contains]: [email] } },
+                  ],
+                },
+              ],
             };
             if (searchQuery) {
               where = {
@@ -222,7 +231,7 @@ class RequisitionService {
             }
             break;
 
-          default: //for HR_RECRUITER
+          case roles.HR_RECRUITER:
             where = {
               [Op.and]: [
                 where,
@@ -230,9 +239,21 @@ class RequisitionService {
                   [Op.or]: [
                     { createdBy: email },
                     { hrRecruiters: { [Op.contains]: [email] } },
+                    { screeners: { [Op.contains]: [email] } },
                   ],
                 },
               ],
+            };
+            if (searchQuery) {
+              where = {
+                [Op.and]: [where, buildSearchQueryWhereClause()],
+              };
+            }
+            break;
+
+          default: //for PANELIST
+            where = {
+              [Op.and]: [where, { screeners: { [Op.contains]: [email] } }],
             };
             if (searchQuery) {
               where = {

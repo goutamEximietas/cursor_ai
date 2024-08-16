@@ -29,6 +29,7 @@ export const safeFetchAllowedAttributesForRequisition = {
   joinedApplications: 'joinedApplications',
   totalToJoin: 'totalToJoin',
   priority: 'priority',
+  screeners: 'screeners',
   createdBy: 'createdBy',
   updatedBy: 'updatedBy',
   createdAt: 'createdAt',
@@ -80,6 +81,7 @@ export const safeFetchAllowedAttributesForApplication = {
   recruiterRemark: 'recruiterRemark',
   dateOfJoining: 'dateOfJoining',
   screenRejectReason: 'screenRejectReason',
+  screenedBy: 'screenedBy',
   createdBy: 'createdBy',
   updatedBy: 'updatedBy',
   createdAt: 'createdAt',
@@ -111,6 +113,7 @@ const allowedAttributesForApplication = [
   'isInternalSourcing',
   'screenRejectReason',
   'buRejectReason',
+  'screenedBy',
   'createdBy',
   'updatedBy',
   'createdAt',
@@ -172,6 +175,7 @@ const allowedAttributedForRequisition = [
   'totalToJoin',
   'joinedApplications',
   'priority',
+  'screeners',
   'createdBy',
   'updatedBy',
   'createdAt',
@@ -183,7 +187,7 @@ export const requisitionAttributes: Record<string, string[]> = {
   BU_OWNER: [...allowedAttributedForRequisition],
   HIRING_MANAGER: [...allowedAttributedForRequisition],
   HR_RECRUITER: [...allowedAttributedForRequisition],
-  PANELIST: [],
+  PANELIST: [...allowedAttributedForRequisition],
 };
 
 export const candidateAttributes: Record<string, string[]> = {
@@ -205,7 +209,7 @@ export const applicationAttributes = {
     'currentCTC',
     'expectedCTC',
   ],
-  PANELIST: [],
+  PANELIST: [...allowedAttributesForApplication],
 };
 
 export const interviewAttributes = {

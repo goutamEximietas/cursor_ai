@@ -42,6 +42,13 @@ export const requisitionSchema = Joi.object({
     .allow(null, Joi.array().length(0)),
   totalToJoin: Joi.number().required(),
   priority: Joi.number().required().min(0).max(3),
+  screeners: Joi.array()
+    .items(Joi.string().email({ tlds: { allow: false } }))
+    .when('isScreeningRequired', {
+      is: true,
+      then: Joi.array().min(1).required(),
+      otherwise: Joi.array().min(0).max(0).default([]),
+    }),
 });
 export const requisitionSchemaUpdate = Joi.object({
   //validating the request fields of the requisition schema
@@ -81,6 +88,13 @@ export const requisitionSchemaUpdate = Joi.object({
     .allow(null, Joi.array().length(0)),
   totalToJoin: Joi.number().required().min(1),
   priority: Joi.number().required().min(0).max(3),
+  screeners: Joi.array()
+    .items(Joi.string().email({ tlds: { allow: false } }))
+    .when('isScreeningRequired', {
+      is: true,
+      then: Joi.array().min(1).required(),
+      otherwise: Joi.array().min(0).max(0).default([]),
+    }),
 });
 
 export const updateRequisitionSchema = Joi.object({

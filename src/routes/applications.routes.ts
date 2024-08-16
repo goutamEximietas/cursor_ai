@@ -21,9 +21,9 @@ function applications() {
       if (!role || !email) {
         return res.error('Role and email is not valid', null, 'AP-ROS-1', 500);
       }
-      if (role === roles.PANELIST) {
-        return res.error('Forbidden', null, 'AP-GA-1', 403);
-      }
+      // if (role === roles.PANELIST) {
+      //   return res.error('Forbidden', null, 'AP-GA-1', 403);
+      // }
       const {
         status = '',
         requisitionID,
@@ -111,7 +111,10 @@ function applications() {
             return res.success('Data fetched successfully', [], 200);
           }
           whereClause.requisitionID = requisitionID;
-          if ([...(requisitionDetails?.hrRecruiters ?? [])].includes(email)) {
+          if (
+            [...(requisitionDetails?.hrRecruiters ?? [])].includes(email) ||
+            [...(requisitionDetails?.screeners ?? [])].includes(email)
+          ) {
             const applications: any[] | undefined =
               await applicationService.readApplicationByRequisitionIdAndFilter(
                 page,
@@ -181,6 +184,7 @@ function applications() {
           whereClause.requisitionID = requisitionID;
           if (
             email === requisitionDetails?.createdBy ||
+            [...(requisitionDetails?.screeners ?? [])].includes(email) ||
             [...(requisitionDetails?.panelists ?? [])].includes(email) ||
             [...Object.values(roles)].includes(role)
           ) {
@@ -194,6 +198,7 @@ function applications() {
                   role,
                 );
             } catch (error) {
+              // console.log({error})
               throw Error('Unable to find application details');
             }
             if (!applications) {
