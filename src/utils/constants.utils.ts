@@ -118,3 +118,5 @@ export const BU_OFFER_VERIFICATION_SUBJECT =
 
 export const OFFER_APPROVED_SUBJECT = 'New Offer has been approved';
 export const ADMIN_USER_EMAIL = 'admin@eximietas.design';
+
+export const MIGRATOR_USER_EMAIL = 'migrators@eximietas.design';
