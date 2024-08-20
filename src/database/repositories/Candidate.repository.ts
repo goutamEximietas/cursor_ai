@@ -1,7 +1,11 @@
 import { DateOnlyDataType, Op, Sequelize } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
-import { candidateStatus } from '../../utils/constants.utils'; // const Candidates = require("../models/candidates")
+import {
+  candidateStatus,
+  MIGRATOR_USER_EMAIL,
+  roles,
+} from '../../utils/constants.utils'; // const Candidates = require("../models/candidates")
 import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
 import {
   applicationAttributes,
@@ -120,12 +124,25 @@ export class CandidateRepository implements Repository<ICandidates, string> {
   async getCandidatesAndApplications(
     candidateID: any,
     role: string,
+    email: string,
   ): Promise<ICandidates | undefined> {
-    const candidateDetails = await Candidates.findOne({
-      where: {
+    let where: Record<string, any> = {};
+
+    if (role === roles?.HR_RECRUITER) {
+      where = {
         candidateID,
         isCandidateValid: true,
-      },
+        createdBy: email,
+      };
+    } else {
+      where = {
+        candidateID,
+        isCandidateValid: true,
+      };
+    }
+    // console.log({ where, role, email });
+    const candidateDetails = await Candidates.findOne({
+      where: { ...where },
       attributes: getResourceProjectionAttributesAccordingToRole(
         candidateAttributes,
         null,
@@ -135,7 +152,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     if (!candidateDetails) {
       throw {
         statusCode: 500,
-        message: 'Candidate with this candidate ID does not exist',
+        message: 'Unable to get candidate details',
       };
     }
     const applications = await Application.findAll({

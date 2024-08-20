@@ -2,7 +2,7 @@
 import UserRepository from '../database/repositories/UserRepository';
 import { ICandidates } from '../database/models/Candidates.models';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
-import { roles } from '../utils/constants.utils';
+import { MIGRATOR_USER_EMAIL, roles } from '../utils/constants.utils';
 import { Op, Sequelize } from 'sequelize';
 // const dbDetails = require("../../models/index.js")
 // const sequelize=dbDetails.sequelize;
@@ -298,10 +298,18 @@ class CandidateService {
     }
   }
 
-  async getCandidateAndApplications(candidateID: string, role: string) {
+  async getCandidateAndApplications(
+    candidateID: string,
+    role: string,
+    email: string,
+  ) {
     try {
       const candidateDetails =
-        await this.repository.getCandidatesAndApplications(candidateID, role);
+        await this.repository.getCandidatesAndApplications(
+          candidateID,
+          role,
+          email,
+        );
       if (candidateDetails) {
         candidateDetails.phone = candidateDetails?.phone as any;
         candidateDetails.resumeFileKey = candidateDetails?.resumeFileKey as any;
@@ -392,14 +400,25 @@ class CandidateService {
     order: string,
     orderKey: string,
     role: string,
+    email: string,
   ): Promise<any> {
     try {
       let paginatedData: ICandidates[] = [];
 
-      let where: Record<string, any> = {
-        isCandidateValid: true,
-        ...filters,
-      };
+      let where: Record<string, any> = {};
+
+      if (role === roles?.HR_RECRUITER) {
+        where = {
+          isCandidateValid: true,
+          createdBy: email,
+          ...filters,
+        };
+      } else {
+        where = {
+          isCandidateValid: true,
+          ...filters,
+        };
+      }
 
       if (searchQuery) {
         const searchConditions = {

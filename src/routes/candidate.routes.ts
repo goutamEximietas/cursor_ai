@@ -352,7 +352,11 @@ function candidate() {
 
         // const getCandidateDetails =await candidateService.getCandidateDetails(candidateID);
         const getCandidateDetails =
-          await candidateService.getCandidateAndApplications(candidateID, role);
+          await candidateService.getCandidateAndApplications(
+            candidateID,
+            role,
+            email,
+          );
         return res.success(
           'Candidate details fetched successfully',
           getCandidateDetails ?? {},
