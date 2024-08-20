@@ -16,6 +16,7 @@ function candidates() {
       try {
         const user: any = req?.user ?? '';
         const role: string = user?.role ?? '';
+        const email: string = user?.email ?? '';
         if (role === roles.PANELIST) {
           return res.error('Forbidden', null, 'CA-GA-1', 403);
         }
@@ -125,6 +126,7 @@ function candidates() {
           order!,
           orderKey!,
           role,
+          email,
         );
 
         return res.success('Candidates fetched successfully', data);
