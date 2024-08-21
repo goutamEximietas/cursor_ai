@@ -166,6 +166,7 @@ function applications() {
             roles.HEAD_HR,
             roles.FINANCE,
             roles.BU_OWNER,
+            roles.ADMIN,
           ].includes(role)
         ) {
           const requisitionDetailsResponse =

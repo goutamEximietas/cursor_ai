@@ -182,6 +182,7 @@ const allowedAttributedForRequisition = [
   'updatedAt',
 ];
 export const requisitionAttributes: Record<string, string[]> = {
+  ADMIN: [...allowedAttributedForRequisition],
   HEAD_HR: [...allowedAttributedForRequisition],
   FINANCE: [...allowedAttributedForRequisition],
   BU_OWNER: [...allowedAttributedForRequisition],
@@ -191,6 +192,7 @@ export const requisitionAttributes: Record<string, string[]> = {
 };
 
 export const candidateAttributes: Record<string, string[]> = {
+  ADMIN: [...allowedAttributesForCandidate, 'currentCTC', 'expectedCTC'],
   HEAD_HR: [...allowedAttributesForCandidate, 'currentCTC', 'expectedCTC'],
   FINANCE: [...allowedAttributesForCandidate, 'currentCTC', 'expectedCTC'],
   BU_OWNER: [...allowedAttributesForCandidate, 'currentCTC', 'expectedCTC'],
@@ -200,6 +202,7 @@ export const candidateAttributes: Record<string, string[]> = {
 };
 
 export const applicationAttributes = {
+  ADMIN: [...allowedAttributesForApplication, 'currentCTC', 'expectedCTC'],
   HEAD_HR: [...allowedAttributesForApplication, 'currentCTC', 'expectedCTC'],
   FINANCE: [...allowedAttributesForApplication, 'currentCTC', 'expectedCTC'],
   BU_OWNER: [...allowedAttributesForApplication, 'currentCTC', 'expectedCTC'],
@@ -241,6 +244,7 @@ export const allowedAttributesForUsers = {
 };
 
 export const userAllowedAttributes: Record<string, string[]> = {
+  ADMIN: [...Object.values(allowedAttributesForUsers)],
   HEAD_HR: [...Object.values(allowedAttributesForUsers)],
   FINANCE: [...Object.values(allowedAttributesForUsers)],
   BU_OWNER: [...Object.values(allowedAttributesForUsers)],

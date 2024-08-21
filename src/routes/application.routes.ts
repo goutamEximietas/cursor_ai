@@ -85,6 +85,7 @@ function application() {
           roles.BU_OWNER,
           roles.HEAD_HR,
           roles.FINANCE,
+          roles.ADMIN,
         ].includes(role) &&
         requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED &&
         requisitionDetails?.financeApprovalStatus ===
@@ -353,7 +354,8 @@ function application() {
         );
       }
       if (
-        email === (buOwnerDetails as UserAttributes)?.email &&
+        (email === (buOwnerDetails as UserAttributes)?.email ||
+          role === roles.ADMIN) &&
         [applicationStatus.OFFERED, applicationStatus.BU_REJECT].includes(
           status,
         )
@@ -497,6 +499,11 @@ function application() {
       //This is added in case of bu owner or finance or hr head added as hiring manager
       // console.log({screeners,email,role})
       if (
+        (role === roles.ADMIN &&
+          [
+            applicationStatus?.SCREEN_SELECT,
+            applicationStatus.SCREEN_REJECT,
+          ].includes(status)) ||
         (role === roles?.HIRING_MANAGER && email === hiringManagerEmail) ||
         (email === hiringManagerEmail &&
           [
@@ -589,8 +596,9 @@ function application() {
           return res.error('Invalid Status', null, 'AP-RO-12', 400);
         }
       } else if (
-        role === roles?.HR_RECRUITER &&
-        hrRecruiterEmailArray?.includes(email) &&
+        ((role === roles?.HR_RECRUITER &&
+          hrRecruiterEmailArray?.includes(email)) ||
+          role === roles.ADMIN) &&
         [
           applicationStatus.OFFER_DISCUSSION,
           applicationStatus.JOINED,
@@ -1183,7 +1191,11 @@ function application() {
           } else {
             return res.error('Unauthorized', null, 'AP-OS-7', 401);
           }
-        } else if (role === roles?.FINANCE || role === roles?.HEAD_HR) {
+        } else if (
+          role === roles?.FINANCE ||
+          role === roles?.HEAD_HR ||
+          role === roles?.ADMIN
+        ) {
           const userDetails = await userService.readUser(email);
           if (!userDetails) {
             return res.error(
@@ -1270,6 +1282,7 @@ function application() {
         // && (requisitionDetails?.hrRecruiters ?? []).includes(email)
         //Add Case Bu Owner changes check if role is bu owner and the requisition hiring manager is assigned to the email
         if (
+          role === roles?.ADMIN ||
           role === roles?.HIRING_MANAGER ||
           role === roles?.HR_RECRUITER ||
           role === roles.HEAD_HR ||
@@ -1475,7 +1488,7 @@ function application() {
           role: '',
           email: '',
         };
-        if (role !== roles.HR_RECRUITER) {
+        if (![roles.HR_RECRUITER, roles.ADMIN].includes(role)) {
           return res.error(
             'Unauthorized to access this feature',
             null,

@@ -342,6 +342,7 @@ class ReportService {
       }
 
       switch (role) {
+        case roles.ADMIN:
         case roles.HEAD_HR:
         case roles.FINANCE:
           for (const requisitionID of requisitionIDs) {

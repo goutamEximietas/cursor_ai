@@ -2,6 +2,7 @@ interface IRejectionMessage {
   hr?: string;
   bu?: string;
   finance?: string;
+  admin?: string;
 }
 interface IJobDescription {
   key: string;

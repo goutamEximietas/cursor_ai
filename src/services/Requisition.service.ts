@@ -63,6 +63,11 @@ class RequisitionService {
           ...requisitionToUpdate.rejectionMessage,
           finance: message,
         };
+      } else if (role === roles.ADMIN) {
+        requisitionToUpdate.rejectionMessage = {
+          ...requisitionToUpdate.rejectionMessage,
+          admin: message,
+        };
       } else if (role === roles.BU_OWNER) {
         const data: IBusinessUnit[] =
           await this.repository.getBusinessUnits(email);
@@ -96,11 +101,14 @@ class RequisitionService {
       } else {
         return Promise.resolve('FINANCE has already updated the status');
       }
-    } else if (role === roles.BU_OWNER) {
+    } else if ([roles.BU_OWNER, roles.ADMIN].includes(role)) {
       const data: IBusinessUnit[] =
         await this.repository.getBusinessUnits(email);
       const businessUnits = data.map((item) => item.businessUnit);
-      if (businessUnits.includes(requisitionToUpdate.businessUnit)) {
+      if (
+        businessUnits.includes(requisitionToUpdate.businessUnit) ||
+        role === roles.ADMIN
+      ) {
         if (requisitionToUpdate.buApprovalStatus === approvalStatus.PENDING) {
           requisitionToUpdate.buApprovalStatus = status;
         } else {
@@ -180,6 +188,7 @@ class RequisitionService {
         };
 
         switch (role) {
+          case roles.ADMIN:
           case roles.HEAD_HR:
           case roles.FINANCE:
             if (searchQuery) {

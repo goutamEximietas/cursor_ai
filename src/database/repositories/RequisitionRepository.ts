@@ -54,7 +54,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     userEmail: string,
   ): Promise<IRequisition | undefined> {
     let whereClause = {};
-    if ([roles.FINANCE, roles.HEAD_HR].includes(role)) {
+    if ([roles.FINANCE, roles.HEAD_HR, roles.ADMIN].includes(role)) {
       //for finance and head hr
       whereClause = {
         requisitionID: Number(requisitionID),

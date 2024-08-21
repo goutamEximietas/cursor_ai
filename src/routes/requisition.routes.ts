@@ -886,7 +886,7 @@ function requisition() {
 
         const { hrRecruiters } = value ?? { hrRecruiters: null };
 
-        if (role !== roles.HEAD_HR) {
+        if (![roles.HEAD_HR, roles.ADMIN].includes(role)) {
           return res.error(
             'You do not have access to update requisition',
             undefined,
@@ -1020,7 +1020,8 @@ function requisition() {
             assignedHrRecruiters.includes(email)) ||
           (role === roles.HIRING_MANAGER && hiringManager === email) ||
           ([roles.FINANCE, roles.HEAD_HR, roles.BU_OWNER].includes(role) &&
-            businessUnitsOfUser.includes(businessUnit))
+            businessUnitsOfUser.includes(businessUnit)) ||
+          role === roles.ADMIN
         ) {
           const { terminationReason } = value ?? { terminationReason: '' };
           const updateRequisition = await service.closedStatus(

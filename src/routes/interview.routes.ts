@@ -53,7 +53,7 @@ function interview() {
         const role = (req as any)?.user?.role;
         const createdBy = (req as any)?.user?.email ?? '';
         const updatedBy = (req as any)?.user?.email ?? '';
-        if (role !== roles.HR_RECRUITER) {
+        if (![roles.HR_RECRUITER, roles.ADMIN].includes(role)) {
           await transaction.rollback();
           return res.error(
             'You are not authorized to schedule Interview',
@@ -468,8 +468,10 @@ function interview() {
           interviewDetailsResponse?.interviewDetails ?? {};
         const interviewersList =
           interviewDetailsResponse?.interviewDetails?.interviewers ?? [];
-        if (!interviewersList.includes(userEmail)) {
-          return res.error('Unauthorized user', null, 'IR-GI-1');
+        if (role != roles.ADMIN) {
+          if (!interviewersList.includes(userEmail)) {
+            return res.error('Unauthorized user', null, 'IR-GI-1');
+          }
         }
         const feedbackDetails = interviewDetailsResponse?.feedbackDetails ?? {};
         const applicationID = interviewDetails.applicationID;
@@ -512,7 +514,7 @@ function interview() {
         const role = (req as any)?.user?.role;
         // const createdBy = (req as any)?.user?.email ?? '';
         const updatedBy = (req as any)?.user?.email ?? '';
-        if (role !== roles.HR_RECRUITER) {
+        if (![roles.HR_RECRUITER, roles.ADMIN].includes(role)) {
           await transaction.rollback();
           return res.error(
             'You are not authorized to schedule Interview',
