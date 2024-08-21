@@ -236,20 +236,48 @@ function masterRoutes() {
     let limit = 0;
     let offset = 0;
     const { f: attributes = null }: { f?: string[] | null } = req.query;
+    const { searchQuery } = req?.query ?? { searchQuery: '' };
+
     const roles: string[] = rolesParam?.split(',');
-    const clauses: Record<string, any> = {
-      where: {
-        role: {
-          [Op.in]: roles,
+    let clauses: Record<string, any> = {};
+    if (searchQuery) {
+      clauses = {
+        where: {
+          [Op.and]: [
+            {
+              role: {
+                [Op.in]: roles,
+              },
+            },
+            {
+              email: {
+                [Op.iLike]: `%${searchQuery}%`,
+              },
+            },
+          ],
         },
-      },
-      order: [['createdAt', 'DESC']],
-      attributes: getResourceProjectionAttributesAccordingToRole(
-        userAllowedAttributes,
-        attributes,
-        loggedInUserRole,
-      ),
-    };
+        order: [['createdAt', 'DESC']],
+        attributes: getResourceProjectionAttributesAccordingToRole(
+          userAllowedAttributes,
+          attributes,
+          loggedInUserRole,
+        ),
+      };
+    } else {
+      clauses = {
+        where: {
+          role: {
+            [Op.in]: roles,
+          },
+        },
+        order: [['createdAt', 'DESC']],
+        attributes: getResourceProjectionAttributesAccordingToRole(
+          userAllowedAttributes,
+          attributes,
+          loggedInUserRole,
+        ),
+      };
+    }
     const convertedPage = Number(page);
     const convertedPageSize = Number(pageSize);
 
