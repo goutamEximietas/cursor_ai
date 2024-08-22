@@ -262,7 +262,7 @@ function requisition() {
       };
 
       const buDetails = await service.getEmailAndNameOfBU(businessUnit);
-      const { email: buEmail } = buDetails as UserAttributes;
+      const { email: buEmails } = buDetails as UserAttributes;
 
       if (role === roles.HIRING_MANAGER) {
         hiringManager = email;
@@ -328,7 +328,7 @@ function requisition() {
       //     requisitionObject.buApprovalStatus = 'APPROVED';
       //   }
       // }
-      if (buEmail === user.email) {
+      if (buEmails.includes(user.email)) {
         requisitionObject.buApprovalStatus = 'APPROVED';
         requisitionObject.requisitionStatus = 'ACTIVE';
       }
@@ -412,7 +412,7 @@ function requisition() {
         HEAD_HRDetails,
         FINANCEDetails,
       ] as UserAttributes[];
-
+      //TODO: update mail template for multiple BU owner
       let defaultMailForRoleFinance = [
         userDetails[0],
         userDetails[1],
@@ -423,10 +423,10 @@ function requisition() {
         userDetails[1],
         userDetails[3],
       ];
-      if (buEmail === user.email && role === roles.FINANCE) {
+      if (buEmails.includes(user.email) && role === roles.FINANCE) {
         defaultMailForRoleFinance = [userDetails[0], userDetails[2]];
       }
-      if (buEmail === user.email && role === roles.HEAD_HR) {
+      if (buEmails.includes(user.email) && role === roles.HEAD_HR) {
         defaultMailForRoleHRHead = [userDetails[0], userDetails[3]];
       }
 
@@ -450,7 +450,7 @@ function requisition() {
       // const emailDetails = emailDetailsMap[role];
 
       let emailDetails: UserAttributes[] = [];
-      if (buEmail !== user.email) {
+      if (!buEmails.includes(user.email)) {
         emailDetails = [userDetails[1]];
       }
 
@@ -1000,12 +1000,14 @@ function requisition() {
         const businessUnit = requisitionDetails?.businessUnit ?? '';
         const businessUnitsOfRequestedUser =
           await service.getBuNamesByEmail(email);
+        console.log({ businessUnitsOfRequestedUser });
         const joinedApplications = requisitionDetails?.joinedApplications ?? [];
         const businessUnitsOfUser = businessUnitsOfRequestedUser.map(
           (buObject) => {
             return buObject?.businessUnit ?? '';
           },
         );
+        console.log({ businessUnitsOfUser });
         if (
           [
             requisitionStatus.CLOSED,

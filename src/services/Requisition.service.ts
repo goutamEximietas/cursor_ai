@@ -46,7 +46,7 @@ class RequisitionService {
     }
     const businessUnit = requisitionToUpdate?.businessUnit ?? '';
     const buDetails = await this.getEmailAndNameOfBU(businessUnit);
-    const { email: buEmail } = buDetails as UserAttributes;
+    const { email: buEmails } = buDetails as UserAttributes;
 
     // console.log({requisitionToUpdate})
     if (requisitionToUpdate.requisitionStatus === requisitionStatus.CANCELLED) {
@@ -81,7 +81,7 @@ class RequisitionService {
     if (role === roles.HEAD_HR) {
       if (requisitionToUpdate.requisitionStatus === approvalStatus.PENDING) {
         // requisitionToUpdate.hrApprovalStatus = status;
-        if (buEmail === email) {
+        if (buEmails.includes(email)) {
           requisitionToUpdate.buApprovalStatus = status;
         }
       } else {
@@ -90,7 +90,7 @@ class RequisitionService {
     } else if (role === roles.FINANCE) {
       if (requisitionToUpdate.requisitionStatus === approvalStatus.PENDING) {
         // requisitionToUpdate.financeApprovalStatus = status;
-        if (buEmail === email) {
+        if (buEmails.includes(email)) {
           requisitionToUpdate.buApprovalStatus = status;
         }
       } else {
@@ -425,7 +425,7 @@ class RequisitionService {
     return requisitionDetails;
   }
 
-  public async getBusinessUnitEmail(businessUnit: string) {
+  public async getBusinessUnitEmail(businessUnit: string): Promise<string[]> {
     return this.repository.getBusinessUnitEmail(businessUnit);
   }
 
@@ -507,10 +507,9 @@ class RequisitionService {
         }
         if (role === roles?.BU_OWNER) {
           const businessUnit = response?.businessUnit ?? '';
-          const emailOfBuOwner = await this.repository.getBusinessUnitEmail(
-            businessUnit as string,
-          );
-          if (emailOfBuOwner !== email) {
+          const emailOfBuOwner: string[] =
+            await this.repository.getBusinessUnitEmail(businessUnit as string);
+          if (!emailOfBuOwner.includes(email)) {
             throw { statusCode: 403, message: 'Unauthorized' };
           }
         }

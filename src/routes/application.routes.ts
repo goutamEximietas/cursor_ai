@@ -353,7 +353,7 @@ function application() {
         );
       }
       if (
-        email === (buOwnerDetails as UserAttributes)?.email &&
+        (buOwnerDetails as UserAttributes)?.email?.includes(email) &&
         [applicationStatus.OFFERED, applicationStatus.BU_REJECT].includes(
           status,
         )
@@ -731,7 +731,7 @@ function application() {
               applicantData,
               createdBy,
               requisitionID,
-              buOwnerDetails: (buOwnerDetails as any).email,
+              buOwnerDetails: (buOwnerDetails as any).email, //TODO:This has to be changed as multiple bu owners can be there
             },
           );
           if (envConfiguration.ENVIRONMENT !== 'development') {
@@ -989,7 +989,7 @@ function application() {
               500,
             );
           }
-          if (email === businessUnitEmail) {
+          if (businessUnitEmail.includes(email)) {
             return res.success(
               'Application fetched Successfully',
               applicationData,
@@ -1176,7 +1176,7 @@ function application() {
               500,
             );
           }
-          if (email === businessUnitEmail) {
+          if (businessUnitEmail.includes(email)) {
             data = await applicationService.getOfferDetails(
               applicationID as unknown as number,
             );
