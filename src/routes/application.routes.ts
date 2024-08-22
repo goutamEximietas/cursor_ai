@@ -1004,7 +1004,7 @@ function application() {
               200,
             );
           }
-        } else if (role === roles?.FINANCE || role === roles?.HEAD_HR) {
+        } else if ([roles.HEAD_HR, roles.ADMIN, roles.FINANCE].includes(role)) {
           const userDetails = await userService.readUser(email);
           if (!userDetails) {
             return res.error(
