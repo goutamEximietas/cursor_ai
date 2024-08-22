@@ -272,7 +272,7 @@ function reports() {
       // console.log({isSummaryReport})
       let requisitionIDs = convertToArray(requisitionID);
       requisitionIDs = requisitionIDs?.sort(
-        (a, b) => parseInt(a) - parseInt(b),
+        (a, b) => parseInt(b) - parseInt(a),
       );
       // console.log({requisitionIDs})
       let excelBuffer;
