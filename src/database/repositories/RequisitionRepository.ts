@@ -379,28 +379,19 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return requisitionToUpdate as IRequisition;
   }
 
-  async getEmailAndNameOfBU(bu: string): Promise<UserAttributes | string> {
+  async getEmailAndNameOfBU(
+    bu: string,
+  ): Promise<UserAttributes | string | any> {
     const data = (await BusinessUnit.findOne({
       where: { businessUnit: bu },
     })) as IBusinessUnit;
 
-    const email = data.email;
-
-    const user = (await User.findOne({
-      where: {
-        email: email,
-      },
-    })) as UserAttributes | null;
-
-    if (user === null) {
-      return Promise.resolve('User with this role not found');
-    }
+    const buOwnerEmails = data.email;
     const userDetails = {
-      name: user.name,
-      email: user.email,
-      role: user.role,
+      email: buOwnerEmails ?? [],
+      businessUnit: bu,
     };
-    return userDetails as UserAttributes;
+    return userDetails;
   }
 
   async getDetailsOfHiringManager(
@@ -424,24 +415,22 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   }
 
   // Master table table
-  async getBusinessUnitEmail(
-    businessUnit: string,
-  ): Promise<UserAttributes | string> {
+  async getBusinessUnitEmail(businessUnit: string): Promise<Array<string>> {
     const businessUnitDetails = await BusinessUnit.findOne({
       where: { businessUnit: businessUnit },
     });
     if (businessUnitDetails) {
-      return (businessUnitDetails as any).email as string;
+      return (businessUnitDetails as any).email as string[];
     } else {
-      return '';
+      return [] as string[];
     }
   }
 
   async getBusinessUnits(email: string) {
-    return (await BusinessUnit.findAll({
-      //getting the business units of BU_OWNER
-      where: { email: email },
+    let data = (await BusinessUnit.findAll({
+      where: { email: { [Op.contains]: [email] } },
     })) as IBusinessUnit[];
+    return data as IBusinessUnit[];
   }
 
   async getAllTitles() {
