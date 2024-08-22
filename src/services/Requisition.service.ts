@@ -424,6 +424,9 @@ class RequisitionService {
   public getEmailAndNameOfBU(bu: string) {
     return this.repository.getEmailAndNameOfBU(bu);
   }
+  public getNameAndEmailOfBuOwner(bu: string) {
+    return this.repository.getNameAndEmailOfBuOwner(bu);
+  }
 
   public getDetailsOfHiringManager(email: string) {
     return this.repository.getDetailsOfHiringManager(email);

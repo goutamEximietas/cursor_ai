@@ -261,8 +261,15 @@ function requisition() {
         title: '',
       };
 
-      const buDetails = await service.getEmailAndNameOfBU(businessUnit);
-      const { email: buEmails } = buDetails as UserAttributes;
+      const buDetails = await service.getNameAndEmailOfBuOwner(businessUnit);
+      // console.log({ buDetails });
+      // const { email: buEmails } = buDetails as UserAttributes;
+
+      const buEmails = buDetails.map(
+        (buDetail: { name: string; email: string; role: string }) => {
+          return buDetail.email;
+        },
+      );
 
       if (role === roles.HIRING_MANAGER) {
         hiringManager = email;
@@ -328,6 +335,7 @@ function requisition() {
       //     requisitionObject.buApprovalStatus = 'APPROVED';
       //   }
       // }
+      // console.log({ buEmails });
       if (buEmails.includes(user.email)) {
         requisitionObject.buApprovalStatus = 'APPROVED';
         requisitionObject.requisitionStatus = 'ACTIVE';
@@ -451,10 +459,10 @@ function requisition() {
 
       let emailDetails: UserAttributes[] = [];
       if (!buEmails.includes(user.email)) {
-        emailDetails = [userDetails[1]];
+        emailDetails = buDetails;
       }
 
-      // console.log({emailDetails});
+      // console.log({ emailDetails: JSON.parse(JSON.stringify(emailDetails)) });
       if (
         envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
       ) {
