@@ -342,6 +342,7 @@ class ReportService {
       }
 
       switch (role) {
+        case roles.ADMIN:
         case roles.HEAD_HR:
         case roles.FINANCE:
           for (const requisitionID of requisitionIDs) {
@@ -389,9 +390,10 @@ class ReportService {
           for (const requisitionID of requisitionIDs) {
             if (requisitionIDsOfHiringManager.includes(Number(requisitionID))) {
               const application =
-                await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(
+                await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionIdForHiringManager(
                   requisitionID,
                 );
+              // console.log({ application });
               if (application) applicationsOfRequisitions.push(application);
             }
           }

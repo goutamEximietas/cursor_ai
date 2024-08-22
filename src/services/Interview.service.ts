@@ -6,7 +6,11 @@ import {
   feedbackStatusAttributes,
 } from '../database/models/Feedback.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
-import { applicationStatus, feedbackStatus } from '../utils/constants.utils';
+import {
+  applicationStatus,
+  feedbackStatus,
+  roles,
+} from '../utils/constants.utils';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import CandidateService from './Candidate.service';
 // import { cancelGoogleMeetEvent } from '../utils/googleMeetFunctions.utils';
@@ -190,13 +194,13 @@ class InterviewService {
   }
   async getInterviewsForPanelist(
     panelistEmail: string,
+    role: string, // Add the role parameter
     page: number,
     pageSize: number,
     filter: Record<string, any> = {},
     searchQuery: any,
   ): Promise<any> {
     try {
-      // this.validatePaginationParameters(page, pageSize);
       const startIndex = page * pageSize;
       const endIndex = startIndex + pageSize;
 
@@ -206,29 +210,36 @@ class InterviewService {
       }
 
       let panelistInterviews;
-      if (filter.isVirtualInterview !== undefined) {
+      if (role === roles.ADMIN) {
+        // Fetch all interviews if the user is an admin
         panelistInterviews =
-          await this.repository.readByPanelistEmailWithWhereClause(
-            panelistEmail,
-            whereForInterview,
-          );
+          await this.repository.getAllInterviews(whereForInterview);
       } else {
-        panelistInterviews =
-          await this.repository.readByPanelistEmail(panelistEmail);
+        // Fetch interviews for the specific panelist
+        if (filter.isVirtualInterview !== undefined) {
+          panelistInterviews =
+            await this.repository.readByPanelistEmailWithWhereClause(
+              panelistEmail,
+              whereForInterview,
+            );
+        } else {
+          panelistInterviews =
+            await this.repository.readByPanelistEmail(panelistEmail);
+        }
       }
 
-      if (!panelistInterviews || panelistInterviews?.length === 0) {
+      if (!panelistInterviews || panelistInterviews.length === 0) {
         return [];
       }
-      // console.log(panelistInterviews)
+
       let whereForApplicant: Record<string, any> = {};
       if (searchQuery) {
         whereForApplicant = {
           name: { [Op.iLike]: `%${searchQuery}%` },
         };
       }
+
       const paginatedInterviews = [];
-      // console.log(whereForApplicant)
       for (const interview of panelistInterviews) {
         const applicantDetails =
           await this.applicationRepository.getApplicantDetailsByIdWithWhereClause(
@@ -260,6 +271,7 @@ class InterviewService {
           });
         }
       }
+
       const numberOfInterviews = paginatedInterviews.length;
       const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
       return { data: paginatedResult, numberOfInterviews };
@@ -295,18 +307,21 @@ class InterviewService {
       throw { statusCode: 400, message: 'ApplicationId not found' };
     }
   }
-  async updateFeedback({
-    interviewID,
-    applicationID,
-    roundName,
-    roundNumber,
-    feedback,
-    overallRemarks,
-    feedbackStatus,
-    createdBy,
-    feedbackID,
-    updatedBy,
-  }: FeedbackAttributes) {
+  async updateFeedback(
+    {
+      interviewID,
+      applicationID,
+      roundName,
+      roundNumber,
+      feedback,
+      overallRemarks,
+      feedbackStatus,
+      createdBy,
+      feedbackID,
+      updatedBy,
+    }: FeedbackAttributes,
+    role: string,
+  ) {
     try {
       const newFeedback: FeedbackAttributes = {
         interviewID,
@@ -345,11 +360,13 @@ class InterviewService {
         };
       }
       const panelists = interviewDetails?.interviewers ?? [];
-      if (!panelists.includes(updatedBy as any)) {
-        throw {
-          statusCode: 400,
-          message: 'Unauthorized to give feedback',
-        };
+      if (role !== roles.ADMIN) {
+        if (!panelists.includes(updatedBy as any)) {
+          throw {
+            statusCode: 400,
+            message: 'Unauthorized to give feedback',
+          };
+        }
       }
       const interviewRounds = application?.interviewRounds;
       const totalRounds = interviewRounds?.length;

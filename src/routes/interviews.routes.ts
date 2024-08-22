@@ -12,6 +12,7 @@ function interviews() {
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const email = (req as any)?.user?.email;
+        const role = (req as any)?.user?.role;
         const {
           page = 0,
           pageSize = 10,
@@ -43,6 +44,7 @@ function interviews() {
         //  service.validatePaginationParameters(page, pageSize);
         const panelistInterviews = await service.getInterviewsForPanelist(
           email,
+          role,
           Number(page),
           Number(pageSize),
           filter,

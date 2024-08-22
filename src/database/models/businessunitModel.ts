@@ -23,7 +23,7 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         primaryKey: true,
       },
       email: {
-        type: DataTypes.STRING,
+        type: DataTypes.ARRAY(DataTypes.STRING),
         allowNull: false,
       },
     },

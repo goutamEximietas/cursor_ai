@@ -58,7 +58,9 @@ class CandidateService {
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,
       );
-      if (userDetails?.role !== roles.HR_RECRUITER) {
+      if (
+        ![roles.HR_RECRUITER, roles.ADMIN].includes(userDetails?.role as string)
+      ) {
         throw {
           statusCode: 401,
           message: 'You are not authorized to create an applicant profile',
@@ -139,6 +141,7 @@ class CandidateService {
           roles.BU_OWNER,
           roles.HEAD_HR,
           roles.FINANCE,
+          roles.ADMIN,
         ].includes(userDetails?.role as string)
       ) {
         throw {
@@ -248,9 +251,12 @@ class CandidateService {
         (updatedFields as any).updatedBy,
       );
       if (
-        ![roles.HR_RECRUITER, roles?.BU_OWNER, roles?.HEAD_HR].includes(
-          userDetails?.role as string,
-        )
+        ![
+          roles.HR_RECRUITER,
+          roles?.BU_OWNER,
+          roles?.HEAD_HR,
+          roles.ADMIN,
+        ].includes(userDetails?.role as string)
       ) {
         throw {
           statusCode: 401,
@@ -284,7 +290,9 @@ class CandidateService {
   async deleteCandidate(candidateID: string, updatedBy: string) {
     try {
       const userDetails = await this.userRepository.readById(updatedBy);
-      if (userDetails?.role !== roles.HR_RECRUITER) {
+      if (
+        ![roles.HR_RECRUITER, roles.ADMIN].includes(userDetails?.role ?? '')
+      ) {
         throw {
           statusCode: 401,
           message: 'You are not authorized to delete an applicant profile',

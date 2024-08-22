@@ -25,6 +25,7 @@ function feedback() {
           feedbackID,
         } = req.body;
         const user: any = req?.user ?? {};
+        const role = user?.role ?? '';
         const updatedBy = user?.email ?? '';
         const errorValidation = feedbackSchema?.validate(req.body, {
           allowUnknown: true,
@@ -51,10 +52,13 @@ function feedback() {
           feedbackID,
           updatedBy,
         };
-        const savedFeedback = await service.updateFeedback({
-          ...feedbackData,
-          updatedBy,
-        });
+        const savedFeedback = await service.updateFeedback(
+          {
+            ...feedbackData,
+            updatedBy,
+          },
+          role,
+        );
         if (!savedFeedback) {
           return res.error(
             'Error while creating Feedback',

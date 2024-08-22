@@ -68,9 +68,9 @@ function requisition() {
         const requisitionID: string = req?.params?.requisitionID ?? '';
         const isSearchingForClone: boolean = req?.query?.clone === 'true';
         let response: IRequisition | undefined;
-        if (role === roles.PANELIST) {
-          return res.error('Forbidden', null, 'RQ-GE-1', 403);
-        }
+        // if (role === roles.PANELIST) {
+        //   return res.error('Forbidden', null, 'RQ-GE-1', 403);
+        // }
         if (isSearchingForClone === true) {
           response = await service.getRequisitionById(requisitionID); //get the requisition details
         } else {
@@ -91,8 +91,9 @@ function requisition() {
             );
           response.dataValues.numberOfApplications = numberOfApplications;
         }
-        return res.success('Job requisitions fetched successfully', response);
+        return res.success('Job requisition fetched successfully', response);
       } catch (err: any) {
+        // console.log({err})
         next(err);
       }
     },
@@ -233,6 +234,7 @@ function requisition() {
         isScreeningRequired,
         totalToJoin,
         priority,
+        screeners,
       } = value ?? {
         jobDescriptionFileKey: { key: '', type: '' },
         band: '',
@@ -249,6 +251,7 @@ function requisition() {
         isScreeningRequired: true,
         totalToJoin: 1,
         priority: 0,
+        screeners: [],
       };
       let { hiringManager, client, project, tags, title } = value ?? {
         hiringManager: '',
@@ -258,8 +261,15 @@ function requisition() {
         title: '',
       };
 
-      const buDetails = await service.getEmailAndNameOfBU(businessUnit);
-      const { email: buEmail } = buDetails as UserAttributes;
+      const buDetails = await service.getNameAndEmailOfBuOwner(businessUnit);
+      // console.log({ buDetails });
+      // const { email: buEmails } = buDetails as UserAttributes;
+
+      const buEmails = buDetails.map(
+        (buDetail: { name: string; email: string; role: string }) => {
+          return buDetail.email;
+        },
+      );
 
       if (role === roles.HIRING_MANAGER) {
         hiringManager = email;
@@ -307,6 +317,7 @@ function requisition() {
         tags: !tags ? [] : tags,
         totalToJoin,
         priority,
+        screeners,
       };
 
       // if (role === roles.BU_OWNER && buEmail === email) {
@@ -324,7 +335,8 @@ function requisition() {
       //     requisitionObject.buApprovalStatus = 'APPROVED';
       //   }
       // }
-      if (buEmail === user.email) {
+      // console.log({ buEmails });
+      if (buEmails.includes(user.email)) {
         requisitionObject.buApprovalStatus = 'APPROVED';
         requisitionObject.requisitionStatus = 'ACTIVE';
       }
@@ -357,12 +369,17 @@ function requisition() {
       // console.log(emailsOfAllUsers)
       emailsOfAllUsers = new Set(emailsOfAllUsers);
       // console.log(typeof emailsOfAllUsers)
-      for (const panelist of panelists) {
-        if (!emailsOfAllUsers.has(panelist)) {
+      // console.log({emails:[...panelists,...screeners]})
+      const uniquePanelistAndScreeners = [
+        ...new Set([...panelists, ...screeners]),
+      ];
+      // console.log({uniquePanelistAndScreeners})
+      for (const userEmail of uniquePanelistAndScreeners) {
+        if (!emailsOfAllUsers.has(userEmail)) {
           const loggedInUser = email;
           // Add the panelist to the user table
           await userService.addPanelistFromRequisition(
-            panelist,
+            userEmail,
             transaction,
             loggedInUser,
           );
@@ -403,7 +420,7 @@ function requisition() {
         HEAD_HRDetails,
         FINANCEDetails,
       ] as UserAttributes[];
-
+      //TODO: update mail template for multiple BU owner
       let defaultMailForRoleFinance = [
         userDetails[0],
         userDetails[1],
@@ -414,10 +431,10 @@ function requisition() {
         userDetails[1],
         userDetails[3],
       ];
-      if (buEmail === user.email && role === roles.FINANCE) {
+      if (buEmails.includes(user.email) && role === roles.FINANCE) {
         defaultMailForRoleFinance = [userDetails[0], userDetails[2]];
       }
-      if (buEmail === user.email && role === roles.HEAD_HR) {
+      if (buEmails.includes(user.email) && role === roles.HEAD_HR) {
         defaultMailForRoleHRHead = [userDetails[0], userDetails[3]];
       }
 
@@ -441,11 +458,11 @@ function requisition() {
       // const emailDetails = emailDetailsMap[role];
 
       let emailDetails: UserAttributes[] = [];
-      if (buEmail !== user.email) {
-        emailDetails = [userDetails[1]];
+      if (!buEmails.includes(user.email)) {
+        emailDetails = buDetails;
       }
 
-      // console.log({emailDetails});
+      // console.log({ emailDetails: JSON.parse(JSON.stringify(emailDetails)) });
       if (
         envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
       ) {
@@ -536,6 +553,7 @@ function requisition() {
           isScreeningRequired,
           totalToJoin,
           priority,
+          screeners,
         } = value ?? {
           jobDescriptionFileKey: { key: '', type: '' },
           band: '',
@@ -555,6 +573,7 @@ function requisition() {
           isScreeningRequired: true,
           totalToJoin: 1,
           priority: 0,
+          screeners: [],
         };
 
         let { client, project, title, tags } = value ?? {
@@ -618,6 +637,7 @@ function requisition() {
           tags: !tags ? [] : tags,
           totalToJoin,
           priority,
+          screeners,
         };
         if (role === roles.HIRING_MANAGER)
           requisitionObject.hiringManager = email;
@@ -626,13 +646,16 @@ function requisition() {
         let emailsOfAllUsers = await userService.getAllUserEmails();
         // console.log(emailsOfAllUsers)
         emailsOfAllUsers = new Set(emailsOfAllUsers);
-
-        for (const panelist of panelists) {
-          if (!emailsOfAllUsers.has(panelist)) {
+        const uniquePanelistAndScreeners = [
+          ...new Set([...panelists, ...screeners]),
+        ];
+        // console.log({uniquePanelistAndScreeners})
+        for (const userEmail of uniquePanelistAndScreeners) {
+          if (!emailsOfAllUsers.has(userEmail)) {
             const loggedInUser = email;
             // Add the panelist to the user table
             await userService.addPanelistFromRequisition(
-              panelist,
+              userEmail,
               transaction,
               loggedInUser,
             );
@@ -871,7 +894,7 @@ function requisition() {
 
         const { hrRecruiters } = value ?? { hrRecruiters: null };
 
-        if (role !== roles.HEAD_HR) {
+        if (![roles.HEAD_HR, roles.ADMIN].includes(role)) {
           return res.error(
             'You do not have access to update requisition',
             undefined,
@@ -985,12 +1008,14 @@ function requisition() {
         const businessUnit = requisitionDetails?.businessUnit ?? '';
         const businessUnitsOfRequestedUser =
           await service.getBuNamesByEmail(email);
+        console.log({ businessUnitsOfRequestedUser });
         const joinedApplications = requisitionDetails?.joinedApplications ?? [];
         const businessUnitsOfUser = businessUnitsOfRequestedUser.map(
           (buObject) => {
             return buObject?.businessUnit ?? '';
           },
         );
+        console.log({ businessUnitsOfUser });
         if (
           [
             requisitionStatus.CLOSED,
@@ -1005,12 +1030,14 @@ function requisition() {
             assignedHrRecruiters.includes(email)) ||
           (role === roles.HIRING_MANAGER && hiringManager === email) ||
           ([roles.FINANCE, roles.HEAD_HR, roles.BU_OWNER].includes(role) &&
-            businessUnitsOfUser.includes(businessUnit))
+            businessUnitsOfUser.includes(businessUnit)) ||
+          role === roles.ADMIN
         ) {
           const { terminationReason } = value ?? { terminationReason: '' };
           const updateRequisition = await service.closedStatus(
             requisitionID as any,
             requisitionStatus.CLOSED,
+            email,
             terminationReason,
           );
           if (!updateRequisition) {

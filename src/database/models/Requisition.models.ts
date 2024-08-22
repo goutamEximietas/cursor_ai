@@ -1,15 +1,8 @@
-// import { DataTypes } from 'sequelize';
-// import {sequelize} from '../../database/connection.database';
-import { approvalStatus, requisitionStatus } from '../../utils/constants.utils';
-// interface IInterviewRound {
-//   name?: string;
-//   interviewers?: string[];
-// }
-
 interface IRejectionMessage {
   hr?: string;
   bu?: string;
   finance?: string;
+  admin?: string;
 }
 interface IJobDescription {
   key: string;
@@ -55,6 +48,7 @@ export interface IRequisition {
   totalToJoin?: number;
   joinedApplications?: number[];
   priority?: number;
+  screeners?: string[];
   createdAt?: Date;
   updatedAt?: Date;
   createdBy?: string;

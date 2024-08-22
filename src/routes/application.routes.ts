@@ -1,40 +1,37 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { NextFunction, Request, Response, Router } from 'express';
 import ApplicationService from '../services/Application.service';
 
-import {
-  applicationStatus,
-  roles,
-  requisitionStatus,
-  feedbackStatus,
-  candidateStatus,
-  BU_OFFER_VERIFICATION_SUBJECT,
-} from '../utils/constants.utils';
+import { offerDetailsAttributes } from 'database/models/Application.models';
+import { envConfiguration } from '../configs/env.config';
+import { FeedbackAttributes } from '../database/models/Feedback.models';
+import { InterviewAttributes } from '../database/models/Interview.models';
+import { UserAttributes } from '../database/models/User.models';
 import CandidateService from '../services/Candidate.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
 import UserService from '../services/User.service';
-import { InterviewAttributes } from '../database/models/Interview.models';
-import { IUser } from '../utils/interfaces';
 import {
-  sendApprovalEmailToStakeHolders,
-  sendEmail,
-} from '../utils/sendMail.utils';
+  applicationStatus,
+  BU_OFFER_VERIFICATION_SUBJECT,
+  candidateStatus,
+  feedbackStatus,
+  requisitionStatus,
+  roles,
+} from '../utils/constants.utils';
 import {
   getHiringMangerMailTemplateOnApplicationAddition,
   getTemplateForBUOfferApproval,
 } from '../utils/mailTemplates';
-import { envConfiguration } from '../configs/env.config';
+import {
+  sendApprovalEmailToStakeHolders,
+  sendEmail,
+} from '../utils/sendMail.utils';
 import {
   applicationOfferDiscussionSchema,
   applicationUpdateSchema,
   applicationUpdateSchemaForScreenReject,
   buRejectSchema,
 } from '../validations/application.validations';
-import { UserAttributes } from '../database/models/User.models';
-import { FeedbackAttributes } from '../database/models/Feedback.models';
-import { offerDetailsAttributes } from 'database/models/Application.models';
-import { IRequisition } from 'database/models/Requisition.models';
-import { add } from 'winston';
 
 function application() {
   const router = Router();
@@ -88,6 +85,7 @@ function application() {
           roles.BU_OWNER,
           roles.HEAD_HR,
           roles.FINANCE,
+          roles.ADMIN,
         ].includes(role) &&
         requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED &&
         requisitionDetails?.financeApprovalStatus ===
@@ -252,7 +250,6 @@ function application() {
   // test
   router.patch('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
-      // console.log({ body: req.body, user: req?.user });
       const {
         applicationID,
         status,
@@ -324,6 +321,8 @@ function application() {
           500,
         );
       }
+      // console.log({requisitionDetails:JSON.parse(JSON.stringify(requisitionDetails))})
+      const screeners = requisitionDetails?.screeners ?? [];
       const hiringManagerEmail = requisitionDetails?.hiringManager ?? '';
       if (!hiringManagerEmail) {
         return res.error('Unable to read hiring manager', null, 'AP-RO-8', 500);
@@ -355,7 +354,8 @@ function application() {
         );
       }
       if (
-        email === (buOwnerDetails as UserAttributes)?.email &&
+        ((buOwnerDetails as UserAttributes)?.email?.includes(email) ||
+          role === roles.ADMIN) &&
         [applicationStatus.OFFERED, applicationStatus.BU_REJECT].includes(
           status,
         )
@@ -497,9 +497,20 @@ function application() {
       }
 
       //This is added in case of bu owner or finance or hr head added as hiring manager
+      // console.log({screeners,email,role})
       if (
+        (role === roles.ADMIN &&
+          [
+            applicationStatus?.SCREEN_SELECT,
+            applicationStatus.SCREEN_REJECT,
+          ].includes(status)) ||
         (role === roles?.HIRING_MANAGER && email === hiringManagerEmail) ||
         (email === hiringManagerEmail &&
+          [
+            applicationStatus?.SCREEN_SELECT,
+            applicationStatus.SCREEN_REJECT,
+          ].includes(status)) ||
+        ((screeners as string[]).includes(email) &&
           [
             applicationStatus?.SCREEN_SELECT,
             applicationStatus.SCREEN_REJECT,
@@ -541,6 +552,10 @@ function application() {
               'AP-RO-11',
               500,
             );
+          await applicationService.updateScreenedByInApplications(
+            applicationID,
+            email,
+          );
           if (
             updatedApplicationStatus &&
             status === applicationStatus.SCREEN_REJECT
@@ -581,8 +596,9 @@ function application() {
           return res.error('Invalid Status', null, 'AP-RO-12', 400);
         }
       } else if (
-        role === roles?.HR_RECRUITER &&
-        hrRecruiterEmailArray?.includes(email) &&
+        ((role === roles?.HR_RECRUITER &&
+          hrRecruiterEmailArray?.includes(email)) ||
+          role === roles.ADMIN) &&
         [
           applicationStatus.OFFER_DISCUSSION,
           applicationStatus.JOINED,
@@ -718,20 +734,21 @@ function application() {
           const applicantData = { ...offerDetails, applicationID };
           const createdBy = email;
           const requisitionID = requisitionDetails?.requisitionID ?? '--';
-          const generateBuApprovalEmailTemplate = getTemplateForBUOfferApproval(
-            {
-              applicantData,
-              createdBy,
-              requisitionID,
-              buOwnerDetails: (buOwnerDetails as any).email,
-            },
-          );
           if (envConfiguration.ENVIRONMENT !== 'development') {
-            sendEmail(
-              (buOwnerDetails as any).email,
-              BU_OFFER_VERIFICATION_SUBJECT,
-              generateBuApprovalEmailTemplate,
-            );
+            buOwnerDetails.email.forEach((email: string) => {
+              const generateBuApprovalEmailTemplate =
+                getTemplateForBUOfferApproval({
+                  applicantData,
+                  createdBy,
+                  requisitionID,
+                  // buOwnerDetails: email, //TODO:This has to be changed as multiple bu owners can be there  //done
+                });
+              sendEmail(
+                email,
+                BU_OFFER_VERIFICATION_SUBJECT,
+                generateBuApprovalEmailTemplate,
+              );
+            });
           }
           return res.success('updated successfully', null);
         } else if (
@@ -798,6 +815,7 @@ function application() {
               const updateRequisition = await requisitionService.closedStatus(
                 requisitionId as any,
                 requisitionStatus?.CLOSED ?? '',
+                email,
               );
               if (!updateRequisition) {
                 return res.error(
@@ -980,14 +998,14 @@ function application() {
               500,
             );
           }
-          if (email === businessUnitEmail) {
+          if (businessUnitEmail.includes(email)) {
             return res.success(
               'Application fetched Successfully',
               applicationData,
               200,
             );
           }
-        } else if (role === roles?.FINANCE || role === roles?.HEAD_HR) {
+        } else if ([roles.HEAD_HR, roles.ADMIN, roles.FINANCE].includes(role)) {
           const userDetails = await userService.readUser(email);
           if (!userDetails) {
             return res.error(
@@ -1049,6 +1067,7 @@ function application() {
               dateOfJoining: application?.dateOfJoining ?? null,
               screenRejectReason: application?.screenRejectReason ?? null,
               buRejectReason: application?.buRejectReason ?? null,
+              screenedBy: application?.screenedBy ?? null,
               designation: requisition?.designation ?? '',
               grade: requisition?.grade ?? '',
               businessUnit: requisition?.businessUnit ?? '',
@@ -1166,14 +1185,18 @@ function application() {
               500,
             );
           }
-          if (email === businessUnitEmail) {
+          if (businessUnitEmail.includes(email)) {
             data = await applicationService.getOfferDetails(
               applicationID as unknown as number,
             );
           } else {
             return res.error('Unauthorized', null, 'AP-OS-7', 401);
           }
-        } else if (role === roles?.FINANCE || role === roles?.HEAD_HR) {
+        } else if (
+          role === roles?.FINANCE ||
+          role === roles?.HEAD_HR ||
+          role === roles?.ADMIN
+        ) {
           const userDetails = await userService.readUser(email);
           if (!userDetails) {
             return res.error(
@@ -1260,6 +1283,7 @@ function application() {
         // && (requisitionDetails?.hrRecruiters ?? []).includes(email)
         //Add Case Bu Owner changes check if role is bu owner and the requisition hiring manager is assigned to the email
         if (
+          role === roles?.ADMIN ||
           role === roles?.HIRING_MANAGER ||
           role === roles?.HR_RECRUITER ||
           role === roles.HEAD_HR ||
@@ -1465,7 +1489,7 @@ function application() {
           role: '',
           email: '',
         };
-        if (role !== roles.HR_RECRUITER) {
+        if (![roles.HR_RECRUITER, roles.ADMIN].includes(role)) {
           return res.error(
             'Unauthorized to access this feature',
             null,

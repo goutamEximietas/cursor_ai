@@ -32,7 +32,7 @@ function adminRoutes() {
         const loggedInUser = user?.email ?? ADMIN_USER_EMAIL;
         const loggedInUserRole = user?.role ?? '';
         if (
-          ![roles.BU_OWNER, roles.HEAD_HR, roles.FINANCE].includes(
+          ![roles.BU_OWNER, roles.HEAD_HR, roles.FINANCE, roles.ADMIN].includes(
             loggedInUserRole,
           )
         ) {

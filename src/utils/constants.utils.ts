@@ -9,6 +9,7 @@ export const roles = {
   FINANCE: 'FINANCE',
   HEAD_HR: 'HEAD_HR',
   PANELIST: 'PANELIST',
+  ADMIN: 'ADMIN',
 };
 
 export const approvalStatus = {
