@@ -261,6 +261,7 @@ function requisition() {
         title: '',
       };
 
+<<<<<<< HEAD
       const buDetails = await service.getNameAndEmailOfBuOwner(businessUnit);
       // console.log({ buDetails });
       // const { email: buEmails } = buDetails as UserAttributes;
@@ -270,6 +271,10 @@ function requisition() {
           return buDetail.email;
         },
       );
+=======
+      const buDetails = await service.getEmailAndNameOfBU(businessUnit);
+      const { email: buEmails } = buDetails as UserAttributes;
+>>>>>>> fa6b55d (feature: add multiple bu owners to a single BU)
 
       if (role === roles.HIRING_MANAGER) {
         hiringManager = email;
@@ -335,7 +340,10 @@ function requisition() {
       //     requisitionObject.buApprovalStatus = 'APPROVED';
       //   }
       // }
+<<<<<<< HEAD
       // console.log({ buEmails });
+=======
+>>>>>>> fa6b55d (feature: add multiple bu owners to a single BU)
       if (buEmails.includes(user.email)) {
         requisitionObject.buApprovalStatus = 'APPROVED';
         requisitionObject.requisitionStatus = 'ACTIVE';
@@ -459,7 +467,11 @@ function requisition() {
 
       let emailDetails: UserAttributes[] = [];
       if (!buEmails.includes(user.email)) {
+<<<<<<< HEAD
         emailDetails = buDetails;
+=======
+        emailDetails = [userDetails[1]];
+>>>>>>> fa6b55d (feature: add multiple bu owners to a single BU)
       }
 
       // console.log({ emailDetails: JSON.parse(JSON.stringify(emailDetails)) });

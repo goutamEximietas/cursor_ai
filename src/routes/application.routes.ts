@@ -89,7 +89,7 @@ function application() {
         ].includes(role) &&
         requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED &&
         requisitionDetails?.financeApprovalStatus ===
-          requisitionStatus?.APPROVED &&
+        requisitionStatus?.APPROVED &&
         requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED
       ) {
         if (role === roles.BU_OWNER) {
@@ -354,8 +354,7 @@ function application() {
         );
       }
       if (
-        ((buOwnerDetails as UserAttributes)?.email?.includes(email) ||
-          role === roles.ADMIN) &&
+        ((buOwnerDetails as UserAttributes)?.email?.includes(email) || role === roles.ADMIN) &&
         [applicationStatus.OFFERED, applicationStatus.BU_REJECT].includes(
           status,
         )
@@ -734,7 +733,6 @@ function application() {
           const applicantData = { ...offerDetails, applicationID };
           const createdBy = email;
           const requisitionID = requisitionDetails?.requisitionID ?? '--';
-
           if (envConfiguration.ENVIRONMENT !== 'development') {
             buOwnerDetails.email.forEach((email: string) => {
               const generateBuApprovalEmailTemplate =

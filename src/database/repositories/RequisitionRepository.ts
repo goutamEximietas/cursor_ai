@@ -392,6 +392,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       businessUnit: bu,
     };
     return userDetails;
+<<<<<<< HEAD
   }
 
   async getNameAndEmailOfBuOwner(
@@ -414,6 +415,8 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     //   email: buOwnerEmails ?? [],
     // };
     return JSON.parse(JSON.stringify(users));
+=======
+>>>>>>> fa6b55d (feature: add multiple bu owners to a single BU)
   }
 
   async getDetailsOfHiringManager(
