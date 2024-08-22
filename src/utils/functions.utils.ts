@@ -321,8 +321,17 @@ export async function createExcelSheetForRequisitionIDs(
 
     // Define headers for application data
     // const feedbackHeaders = getFeedbackHeaders(applicationsOfRequisitions[0]);
-    const feedbackHeaders = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8'];
-    const updatedFeedbackHeaders = feedbackHeaders.map(
+    const feedbackHeadersToShow = [
+      'L1',
+      'L2',
+      'L3',
+      'L4',
+      'L5',
+      'L6',
+      'L7',
+      'L8',
+    ];
+    const updatedFeedbackHeaders = feedbackHeadersToShow.map(
       (str) => str + ' Status',
     );
     const feedbackRemarkHeaders = getFeedbackRemarkHeaders(
@@ -369,7 +378,7 @@ export async function createExcelSheetForRequisitionIDs(
       // console.log(x)
       if (requisition.length > 0) {
         // console.log("true")
-        // const feedbackHeaders = getFeedbackHeaders(requisition);
+        const feedbackHeaders = getFeedbackHeaders(requisition);
         // const updatedFeedbackHeaders = feedbackHeaders.map(
         //   (str) => str + ' Status',
         // );
@@ -485,6 +494,7 @@ function getFeedbackRemarkHeaders(applications: any[]): string[] {
 
 // Helper function to get feedback values for an application
 function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
+  // console.log({application,feedbackHeaders})
   const feedbackValues: any[] = [];
   const feedbacks = application.Feedbacks;
   const feedbackMap = new Map<string, any>();
