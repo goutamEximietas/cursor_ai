@@ -15,6 +15,7 @@ const {
   Title,
 } = require('../modelDefinitions');
 
+import { ITitles } from 'database/models/title';
 import {
   requisitionAttributes,
   safeFetchAllowedAttributesForRequisition,
@@ -25,7 +26,6 @@ import {
 } from '../../utils/functions.utils';
 import { IRequisition } from '../models/Requisition.models';
 import Repository from '../repository';
-import { ITitles } from 'database/models/title';
 class RequisitionRepository implements Repository<IRequisition, string> {
   read(): Promise<IRequisition[] | undefined> {
     throw new Error('Method not implemented.');
@@ -392,6 +392,28 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       businessUnit: bu,
     };
     return userDetails;
+  }
+
+  async getNameAndEmailOfBuOwner(
+    bu: string,
+  ): Promise<UserAttributes | string | any> {
+    const data = (await BusinessUnit.findOne({
+      where: { businessUnit: bu },
+    })) as IBusinessUnit;
+
+    const buOwnerEmails = data.email;
+
+    const users = await User.findAll({
+      where: {
+        email: buOwnerEmails,
+      },
+      attributes: ['name', 'email'],
+    });
+    // console.log({buOwnerEmails,users:JSON.parse(JSON.stringify(users))})
+    // const userDetails = {
+    //   email: buOwnerEmails ?? [],
+    // };
+    return JSON.parse(JSON.stringify(users));
   }
 
   async getDetailsOfHiringManager(

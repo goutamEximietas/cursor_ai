@@ -56,7 +56,7 @@ interface IBuOfferApprovalMailTemplate {
   applicantData: IApplicantDataForEmail;
   requisitionID: string;
   createdBy: string;
-  buOwnerDetails: IBuOwnerDetailsForMail;
+  // buOwnerDetails: IBuOwnerDetailsForMail;
 }
 interface IStakeHolderApprovalMailTemplate {
   applicantData: IApplicantDataForEmail;
@@ -199,7 +199,7 @@ export function getTemplateForBUOfferApproval({
   applicantData,
   requisitionID,
   createdBy,
-  buOwnerDetails,
+  // buOwnerDetails,
 }: IBuOfferApprovalMailTemplate) {
   return `
     <html>
@@ -220,7 +220,7 @@ export function getTemplateForBUOfferApproval({
             border-bottom: 1px solid #ddd;
         }
     </style>
-    <p>Hi ${buOwnerDetails?.name ?? 'There'},</p>
+    <p>Hi There,</p>
     <p>A new offer has been generated for requisition RQ-${requisitionID}. Below are the high level details for your reference.</p>
     <table>
     <tr>

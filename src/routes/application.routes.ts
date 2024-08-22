@@ -249,7 +249,6 @@ function application() {
   // test
   router.patch('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
-      // console.log({ body: req.body, user: req?.user });
       const {
         applicationID,
         status,
@@ -321,6 +320,7 @@ function application() {
           500,
         );
       }
+      // console.log({requisitionDetails:JSON.parse(JSON.stringify(requisitionDetails))})
       const screeners = requisitionDetails?.screeners ?? [];
       const hiringManagerEmail = requisitionDetails?.hiringManager ?? '';
       if (!hiringManagerEmail) {
@@ -726,20 +726,22 @@ function application() {
           const applicantData = { ...offerDetails, applicationID };
           const createdBy = email;
           const requisitionID = requisitionDetails?.requisitionID ?? '--';
-          const generateBuApprovalEmailTemplate = getTemplateForBUOfferApproval(
-            {
-              applicantData,
-              createdBy,
-              requisitionID,
-              buOwnerDetails: (buOwnerDetails as any).email, //TODO:This has to be changed as multiple bu owners can be there
-            },
-          );
+
           if (envConfiguration.ENVIRONMENT !== 'development') {
-            sendEmail(
-              (buOwnerDetails as any).email,
-              BU_OFFER_VERIFICATION_SUBJECT,
-              generateBuApprovalEmailTemplate,
-            );
+            buOwnerDetails.email.forEach((email: string) => {
+              const generateBuApprovalEmailTemplate =
+                getTemplateForBUOfferApproval({
+                  applicantData,
+                  createdBy,
+                  requisitionID,
+                  // buOwnerDetails: email, //TODO:This has to be changed as multiple bu owners can be there  //done
+                });
+              sendEmail(
+                email,
+                BU_OFFER_VERIFICATION_SUBJECT,
+                generateBuApprovalEmailTemplate,
+              );
+            });
           }
           return res.success('updated successfully', null);
         } else if (
