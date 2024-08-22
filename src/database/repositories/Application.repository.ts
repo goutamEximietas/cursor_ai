@@ -363,6 +363,7 @@ class ApplicationRepository
           'roundName',
           'overallRemarks',
           'feedbackStatus',
+          'roundNumber',
         ],
       });
       const applicationsWithFeedbacks = data.map((application: any) => {
@@ -422,6 +423,7 @@ class ApplicationRepository
           'roundName',
           'overallRemarks',
           'feedbackStatus',
+          'roundNumber',
         ],
       });
       const applicationsWithFeedbacks = data.map((application: any) => {

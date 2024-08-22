@@ -320,7 +320,8 @@ export async function createExcelSheetForRequisitionIDs(
     const ws = wb.addWorksheet('Applications');
 
     // Define headers for application data
-    // const feedbackHeaders = getFeedbackHeaders(applicationsOfRequisitions[0]);
+    // const feedbackHeaders = getFeedbackHeadersByRoundNumber(applicationsOfRequisitions[0]);
+    // console.log({feedbackHeaders})
     const feedbackHeadersToShow = [
       'L1',
       'L2',
@@ -378,7 +379,9 @@ export async function createExcelSheetForRequisitionIDs(
       // console.log(x)
       if (requisition.length > 0) {
         // console.log("true")
-        const feedbackHeaders = getFeedbackHeaders(requisition);
+        // console.log({requisition})
+        const feedbackHeaders = getFeedbackHeadersByRoundNumber(requisition);
+        // console.log({feedbackHeaders})
         // const updatedFeedbackHeaders = feedbackHeaders.map(
         //   (str) => str + ' Status',
         // );
@@ -428,10 +431,11 @@ export async function createExcelSheetForRequisitionIDs(
             createdBy,
             createdAt,
           } = application;
-          const feedbackValues = getFeedbackValues(
+          const feedbackValues = getFeedbackValuesByRoundNumber(
             application,
             feedbackHeaders,
           );
+          // console.log({feedbackHeaders})
           ws.addRow([
             findDesignationByID(requisitionDetails, requisitionID),
             findBusinessUnitByID(requisitionDetails, requisitionID),
@@ -481,6 +485,16 @@ function getFeedbackHeaders(applications: any[]): string[] {
   });
   return [...feedbackHeaders];
 }
+function getFeedbackHeadersByRoundNumber(applications: any[]): string[] {
+  const feedbackHeaders = new Set<string>();
+  applications.forEach((application) => {
+    application.Feedbacks.forEach((feedback: any) => {
+      // console.log({feedback})
+      feedbackHeaders.add(feedback.dataValues.roundNumber);
+    });
+  });
+  return [...feedbackHeaders];
+}
 //Function to get the Feedback Remark Headers
 function getFeedbackRemarkHeaders(applications: any[]): string[] {
   const feedbackRemarkHeaders = new Set<string>();
@@ -521,7 +535,32 @@ function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
 
   return feedbackValues;
 }
+function getFeedbackValuesByRoundNumber(
+  application: any,
+  feedbackHeaders: string[],
+): any[] {
+  // console.log({application,feedbackHeaders})
+  const feedbackValues: any[] = [];
+  const feedbacks = application.Feedbacks;
+  const feedbackMap = new Map<string, any>();
 
+  // Map feedbacks by roundName
+  feedbacks.forEach((feedback: any) => {
+    feedbackMap.set(feedback.dataValues.roundNumber, feedback.dataValues);
+  });
+
+  // Populate feedback values array with undefined if feedback is not present for a round
+  feedbackHeaders.forEach((header) => {
+    const feedback = feedbackMap.get(header);
+    if (feedback) {
+      feedbackValues.push(STATUS_VIEW[feedback.feedbackStatus]); // Put feedbackStatus under roundName
+    } else {
+      feedbackValues.push(undefined);
+    }
+  });
+
+  return feedbackValues;
+}
 export async function createRequisitionExcelSheet(requisitions: any[]) {
   try {
     requisitions.sort(
