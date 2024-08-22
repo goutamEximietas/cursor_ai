@@ -320,7 +320,8 @@ export async function createExcelSheetForRequisitionIDs(
     const ws = wb.addWorksheet('Applications');
 
     // Define headers for application data
-    const feedbackHeaders = getFeedbackHeaders(applicationsOfRequisitions[0]);
+    // const feedbackHeaders = getFeedbackHeaders(applicationsOfRequisitions[0]);
+    const feedbackHeaders = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8'];
     const updatedFeedbackHeaders = feedbackHeaders.map(
       (str) => str + ' Status',
     );
@@ -357,44 +358,50 @@ export async function createExcelSheetForRequisitionIDs(
         ws.getColumn(index + 1).width = col.length + 20;
       else ws.getColumn(index + 1).width = col.length;
     });
+    const nthRow = ws.addRow(row1Values);
+    nthRow.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'D3D3D3' }, // Light Grey color
+    };
     // Iterate through each application
     applicationsOfRequisitions.forEach((requisition, rowIndex) => {
       // console.log(x)
       if (requisition.length > 0) {
         // console.log("true")
-        const feedbackHeaders = getFeedbackHeaders(requisition);
-        const updatedFeedbackHeaders = feedbackHeaders.map(
-          (str) => str + ' Status',
-        );
-        const feedbackRemarkHeaders = getFeedbackRemarkHeaders(requisition);
-        const nthRowValues = [
-          'Requisition ID',
-          'Business Unit',
-          'Title',
-          'Added By',
-          'Added On',
-          'Client',
-          'Project',
-          'Candidate ID',
-          'ApplicationID',
-          'Name',
-          'Email',
-          'Phone',
-          'Application Status',
-          'Skills',
-          'Current CTC',
-          'Expected CTC',
-          'Notice Period',
-          'Experience',
-          ...updatedFeedbackHeaders,
-          // ...feedbackRemarkHeaders,
-        ];
-        const nthRow = ws.addRow(nthRowValues);
-        nthRow.fill = {
-          type: 'pattern',
-          pattern: 'solid',
-          fgColor: { argb: 'D3D3D3' }, // Light Grey color
-        };
+        // const feedbackHeaders = getFeedbackHeaders(requisition);
+        // const updatedFeedbackHeaders = feedbackHeaders.map(
+        //   (str) => str + ' Status',
+        // );
+        // const feedbackRemarkHeaders = getFeedbackRemarkHeaders(requisition);
+        // const nthRowValues = [
+        //   'Requisition ID',
+        //   'Business Unit',
+        //   'Title',
+        //   'Added By',
+        //   'Added On',
+        //   'Client',
+        //   'Project',
+        //   'Candidate ID',
+        //   'ApplicationID',
+        //   'Name',
+        //   'Email',
+        //   'Phone',
+        //   'Application Status',
+        //   'Skills',
+        //   'Current CTC',
+        //   'Expected CTC',
+        //   'Notice Period',
+        //   'Experience',
+        //   ...updatedFeedbackHeaders,
+        //   // ...feedbackRemarkHeaders,
+        // ];
+        // const nthRow = ws.addRow(nthRowValues);
+        // nthRow.fill = {
+        //   type: 'pattern',
+        //   pattern: 'solid',
+        //   fgColor: { argb: 'D3D3D3' }, // Light Grey color
+        // };
         requisition.forEach((application: any, rowIndex: any) => {
           const {
             applicationID,
@@ -421,7 +428,7 @@ export async function createExcelSheetForRequisitionIDs(
             findBusinessUnitByID(requisitionDetails, requisitionID),
             findTitleByRequisitionID(requisitionDetails, requisitionID),
             createdBy,
-            getFormattedDateForReports(createdAt),
+            new Date(createdAt),
             findClientByRequisitionID(requisitionDetails, requisitionID),
             findProjectByRequisitionID(requisitionDetails, requisitionID),
             candidateID,
@@ -848,7 +855,7 @@ export async function createExcelSheetForSummaryReport(
         client,
         project,
         lowerRequisitionStatus,
-        getFormattedDateForReports(createdAt),
+        new Date(createdAt),
         days,
         businessUnit,
         stringifiedHrRecruiters,
