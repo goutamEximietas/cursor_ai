@@ -46,7 +46,7 @@ class RequisitionService {
     }
     const businessUnit = requisitionToUpdate?.businessUnit ?? '';
     const buDetails = await this.getEmailAndNameOfBU(businessUnit);
-    const { email: buEmail } = buDetails as UserAttributes;
+    const { email: buEmails } = buDetails as UserAttributes;
 
     // console.log({requisitionToUpdate})
     if (requisitionToUpdate.requisitionStatus === requisitionStatus.CANCELLED) {
@@ -62,6 +62,11 @@ class RequisitionService {
         requisitionToUpdate.rejectionMessage = {
           ...requisitionToUpdate.rejectionMessage,
           finance: message,
+        };
+      } else if (role === roles.ADMIN) {
+        requisitionToUpdate.rejectionMessage = {
+          ...requisitionToUpdate.rejectionMessage,
+          admin: message,
         };
       } else if (role === roles.BU_OWNER) {
         const data: IBusinessUnit[] =
@@ -81,7 +86,7 @@ class RequisitionService {
     if (role === roles.HEAD_HR) {
       if (requisitionToUpdate.requisitionStatus === approvalStatus.PENDING) {
         // requisitionToUpdate.hrApprovalStatus = status;
-        if (buEmail === email) {
+        if (buEmails.includes(email)) {
           requisitionToUpdate.buApprovalStatus = status;
         }
       } else {
@@ -90,17 +95,20 @@ class RequisitionService {
     } else if (role === roles.FINANCE) {
       if (requisitionToUpdate.requisitionStatus === approvalStatus.PENDING) {
         // requisitionToUpdate.financeApprovalStatus = status;
-        if (buEmail === email) {
+        if (buEmails.includes(email)) {
           requisitionToUpdate.buApprovalStatus = status;
         }
       } else {
         return Promise.resolve('FINANCE has already updated the status');
       }
-    } else if (role === roles.BU_OWNER) {
+    } else if ([roles.BU_OWNER, roles.ADMIN].includes(role)) {
       const data: IBusinessUnit[] =
         await this.repository.getBusinessUnits(email);
       const businessUnits = data.map((item) => item.businessUnit);
-      if (businessUnits.includes(requisitionToUpdate.businessUnit)) {
+      if (
+        businessUnits.includes(requisitionToUpdate.businessUnit) ||
+        role === roles.ADMIN
+      ) {
         if (requisitionToUpdate.buApprovalStatus === approvalStatus.PENDING) {
           requisitionToUpdate.buApprovalStatus = status;
         } else {
@@ -131,11 +139,13 @@ class RequisitionService {
   public async closedStatus(
     requisitionID: string,
     status: string,
+    email: string,
     terminationReason?: string,
   ): Promise<string | IRequisition | undefined> {
     return this.repository.closedStatus(
       requisitionID,
       status,
+      email,
       terminationReason,
     );
   }
@@ -178,6 +188,7 @@ class RequisitionService {
         };
 
         switch (role) {
+          case roles.ADMIN:
           case roles.HEAD_HR:
           case roles.FINANCE:
             if (searchQuery) {
@@ -200,6 +211,7 @@ class RequisitionService {
                     {
                       '$Requisition.businessUnit$': { [Op.in]: businessUnits },
                     },
+                    { screeners: { [Op.contains]: [email] } },
                   ],
                 },
               ],
@@ -213,7 +225,15 @@ class RequisitionService {
 
           case roles.HIRING_MANAGER:
             where = {
-              [Op.and]: [where, { hiringManager: email }],
+              [Op.and]: [
+                where,
+                {
+                  [Op.or]: [
+                    { hiringManager: email },
+                    { screeners: { [Op.contains]: [email] } },
+                  ],
+                },
+              ],
             };
             if (searchQuery) {
               where = {
@@ -222,7 +242,7 @@ class RequisitionService {
             }
             break;
 
-          default: //for HR_RECRUITER
+          case roles.HR_RECRUITER:
             where = {
               [Op.and]: [
                 where,
@@ -230,9 +250,21 @@ class RequisitionService {
                   [Op.or]: [
                     { createdBy: email },
                     { hrRecruiters: { [Op.contains]: [email] } },
+                    { screeners: { [Op.contains]: [email] } },
                   ],
                 },
               ],
+            };
+            if (searchQuery) {
+              where = {
+                [Op.and]: [where, buildSearchQueryWhereClause()],
+              };
+            }
+            break;
+
+          default: //for PANELIST
+            where = {
+              [Op.and]: [where, { screeners: { [Op.contains]: [email] } }],
             };
             if (searchQuery) {
               where = {
@@ -392,6 +424,9 @@ class RequisitionService {
   public getEmailAndNameOfBU(bu: string) {
     return this.repository.getEmailAndNameOfBU(bu);
   }
+  public getNameAndEmailOfBuOwner(bu: string) {
+    return this.repository.getNameAndEmailOfBuOwner(bu);
+  }
 
   public getDetailsOfHiringManager(email: string) {
     return this.repository.getDetailsOfHiringManager(email);
@@ -402,7 +437,7 @@ class RequisitionService {
     return requisitionDetails;
   }
 
-  public async getBusinessUnitEmail(businessUnit: string) {
+  public async getBusinessUnitEmail(businessUnit: string): Promise<string[]> {
     return this.repository.getBusinessUnitEmail(businessUnit);
   }
 
@@ -484,10 +519,9 @@ class RequisitionService {
         }
         if (role === roles?.BU_OWNER) {
           const businessUnit = response?.businessUnit ?? '';
-          const emailOfBuOwner = await this.repository.getBusinessUnitEmail(
-            businessUnit as string,
-          );
-          if (emailOfBuOwner !== email) {
+          const emailOfBuOwner: string[] =
+            await this.repository.getBusinessUnitEmail(businessUnit as string);
+          if (!emailOfBuOwner.includes(email)) {
             throw { statusCode: 403, message: 'Unauthorized' };
           }
         }

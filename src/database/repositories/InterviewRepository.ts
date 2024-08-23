@@ -41,6 +41,12 @@ export class InteviewRepository
     });
     return interviewDetails as any;
   }
+  async getAllInterviews(whereForInterview: any) {
+    return await Interview.findAll({
+      where: whereForInterview,
+      order: [['createdAt', 'DESC']],
+    });
+  }
   async readByPanelistEmailWithWhereClause(
     panelistEmail: string,
     where: any,

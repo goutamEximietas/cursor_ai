@@ -36,6 +36,7 @@ interface RequisitionAttributes {
   totalToJoin: number;
   joinedApplications: number[];
   priority: number;
+  screeners: string[];
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -196,6 +197,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
+      screeners: {
+        type: DataTypes.ARRAY(DataTypes.STRING),
+        allowNull: false,
+        defaultValue: [],
+      },
       createdBy: {
         type: DataTypes.STRING,
         allowNull: false,
@@ -211,15 +217,6 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       timestamps: true,
     },
   );
-
-  // Requisition.belongsTo(User, { foreignKey: 'createdBy', targetKey: 'email', onDelete: 'CASCADE' });
-  // User.hasMany(Requisition, { foreignKey: 'createdBy' });
-
-  // Requisition.belongsTo(User, { foreignKey: 'updatedBy', targetKey: 'email', onDelete: 'CASCADE' });
-  // User.hasMany(Requisition, { foreignKey: 'updatedBy' });
-
-  // Requisition.belongsTo(BusinessUnit, { foreignKey: 'businessUnit', targetKey: 'businessUnit' });
-  // BusinessUnit.hasMany(Requisition, { foreignKey: 'businessUnit' });
 
   return Requisition;
 };

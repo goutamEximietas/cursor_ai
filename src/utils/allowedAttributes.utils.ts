@@ -29,6 +29,7 @@ export const safeFetchAllowedAttributesForRequisition = {
   joinedApplications: 'joinedApplications',
   totalToJoin: 'totalToJoin',
   priority: 'priority',
+  screeners: 'screeners',
   createdBy: 'createdBy',
   updatedBy: 'updatedBy',
   createdAt: 'createdAt',
@@ -80,6 +81,7 @@ export const safeFetchAllowedAttributesForApplication = {
   recruiterRemark: 'recruiterRemark',
   dateOfJoining: 'dateOfJoining',
   screenRejectReason: 'screenRejectReason',
+  screenedBy: 'screenedBy',
   createdBy: 'createdBy',
   updatedBy: 'updatedBy',
   createdAt: 'createdAt',
@@ -111,6 +113,7 @@ const allowedAttributesForApplication = [
   'isInternalSourcing',
   'screenRejectReason',
   'buRejectReason',
+  'screenedBy',
   'createdBy',
   'updatedBy',
   'createdAt',
@@ -172,21 +175,24 @@ const allowedAttributedForRequisition = [
   'totalToJoin',
   'joinedApplications',
   'priority',
+  'screeners',
   'createdBy',
   'updatedBy',
   'createdAt',
   'updatedAt',
 ];
 export const requisitionAttributes: Record<string, string[]> = {
+  ADMIN: [...allowedAttributedForRequisition],
   HEAD_HR: [...allowedAttributedForRequisition],
   FINANCE: [...allowedAttributedForRequisition],
   BU_OWNER: [...allowedAttributedForRequisition],
   HIRING_MANAGER: [...allowedAttributedForRequisition],
   HR_RECRUITER: [...allowedAttributedForRequisition],
-  PANELIST: [],
+  PANELIST: [...allowedAttributedForRequisition],
 };
 
 export const candidateAttributes: Record<string, string[]> = {
+  ADMIN: [...allowedAttributesForCandidate, 'currentCTC', 'expectedCTC'],
   HEAD_HR: [...allowedAttributesForCandidate, 'currentCTC', 'expectedCTC'],
   FINANCE: [...allowedAttributesForCandidate, 'currentCTC', 'expectedCTC'],
   BU_OWNER: [...allowedAttributesForCandidate, 'currentCTC', 'expectedCTC'],
@@ -196,6 +202,7 @@ export const candidateAttributes: Record<string, string[]> = {
 };
 
 export const applicationAttributes = {
+  ADMIN: [...allowedAttributesForApplication, 'currentCTC', 'expectedCTC'],
   HEAD_HR: [...allowedAttributesForApplication, 'currentCTC', 'expectedCTC'],
   FINANCE: [...allowedAttributesForApplication, 'currentCTC', 'expectedCTC'],
   BU_OWNER: [...allowedAttributesForApplication, 'currentCTC', 'expectedCTC'],
@@ -205,7 +212,7 @@ export const applicationAttributes = {
     'currentCTC',
     'expectedCTC',
   ],
-  PANELIST: [],
+  PANELIST: [...allowedAttributesForApplication],
 };
 
 export const interviewAttributes = {
@@ -237,6 +244,7 @@ export const allowedAttributesForUsers = {
 };
 
 export const userAllowedAttributes: Record<string, string[]> = {
+  ADMIN: [...Object.values(allowedAttributesForUsers)],
   HEAD_HR: [...Object.values(allowedAttributesForUsers)],
   FINANCE: [...Object.values(allowedAttributesForUsers)],
   BU_OWNER: [...Object.values(allowedAttributesForUsers)],

@@ -192,6 +192,13 @@ class ApplicationService {
     }
     return false;
   }
+
+  public async updateScreenedByInApplications(
+    applicationID: number,
+    email: string,
+  ): Promise<ApplicationAttributes> {
+    return this.repository.updateScreenedByInApplications(applicationID, email);
+  }
 }
 
 export default ApplicationService;

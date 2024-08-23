@@ -132,6 +132,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         allowNull: false,
         defaultValue: false,
       },
+      screenedBy: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
       createdBy: {
         type: DataTypes.STRING,
         allowNull: false,

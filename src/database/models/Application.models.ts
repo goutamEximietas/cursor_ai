@@ -66,4 +66,5 @@ export interface ApplicationAttributes {
   screenRejectReason?: string | null;
   offerDetails?: offerDetailsAttributes;
   buRejectReason?: string;
+  screenedBy?: string;
 }

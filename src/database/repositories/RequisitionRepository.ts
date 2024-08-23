@@ -15,6 +15,7 @@ const {
   Title,
 } = require('../modelDefinitions');
 
+import { ITitles } from 'database/models/title';
 import {
   requisitionAttributes,
   safeFetchAllowedAttributesForRequisition,
@@ -25,7 +26,6 @@ import {
 } from '../../utils/functions.utils';
 import { IRequisition } from '../models/Requisition.models';
 import Repository from '../repository';
-import { ITitles } from 'database/models/title';
 class RequisitionRepository implements Repository<IRequisition, string> {
   read(): Promise<IRequisition[] | undefined> {
     throw new Error('Method not implemented.');
@@ -54,12 +54,14 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     userEmail: string,
   ): Promise<IRequisition | undefined> {
     let whereClause = {};
-    if ([roles.FINANCE, roles.HEAD_HR].includes(role)) {
+    if ([roles.FINANCE, roles.HEAD_HR, roles.ADMIN].includes(role)) {
+      //for finance and head hr
       whereClause = {
         requisitionID: Number(requisitionID),
         isRequisitionDeleted: false,
       };
     } else if ([roles.BU_OWNER].includes(role)) {
+      //for bu owner
       const buDetails = await this.getBusinessUnits(userEmail);
       const businessUnits = buDetails.map((item) => item.businessUnit);
       whereClause = {
@@ -68,15 +70,22 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         [Op.or]: [
           { businessUnit: { [Op.in]: [...(businessUnits ?? [])] } },
           { hiringManager: userEmail },
+          { screeners: { [Op.contains]: [userEmail] } },
         ],
       };
     } else if ([roles.HIRING_MANAGER].includes(role)) {
+      //for hiring manager
       whereClause = {
         requisitionID: Number(requisitionID),
         isRequisitionDeleted: false,
-        [Op.or]: [{ hiringManager: userEmail }, { createdBy: userEmail }],
+        [Op.or]: [
+          { hiringManager: userEmail },
+          { createdBy: userEmail },
+          { screeners: { [Op.contains]: [userEmail] } },
+        ],
       };
-    } else {
+    } else if ([roles.HR_RECRUITER].includes(role)) {
+      //for hr recruiter
       whereClause = {
         requisitionID: Number(requisitionID),
         isRequisitionDeleted: false,
@@ -84,10 +93,19 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           { hiringManager: userEmail },
           { createdBy: userEmail },
           { hrRecruiters: { [Op.contains]: [userEmail] } },
-          // { panelists: { [Op.contains]: [userEmail] } }
+          // { panelists: { [Op.contains]: [userEmail] } },
+          { screeners: { [Op.contains]: [userEmail] } },
         ],
       };
+    } else {
+      //for panelist
+      whereClause = {
+        requisitionID: Number(requisitionID),
+        isRequisitionDeleted: false,
+        screeners: { [Op.contains]: [userEmail] },
+      };
     }
+    // console.log({ userEmail, role, requisitionID, whereClause });
     // const responseData = await Requisition.findByPk(requisitionID);
     const responseData = await Requisition.findOne({
       where: { ...whereClause },
@@ -219,6 +237,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async closedStatus(
     requisitionID: string,
     status: string,
+    email: string,
     terminationReason?: string,
   ): Promise<IRequisition | undefined | string> {
     return Requisition.update(
@@ -226,6 +245,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         requisitionStatus: status,
         terminationReason:
           terminationReason || 'Required number of candidates have joined',
+        updatedBy: email,
       },
       { where: { requisitionID } },
     );
@@ -250,6 +270,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       if (!existingRequisition) {
         return Promise.resolve('Requisition with this ID not found');
       }
+      // console.log({ requisitionObject, email, existingRequisition });
 
       Object.keys(requisitionObject).forEach(
         (keys: any) => (existingRequisition[keys] = requisitionObject[keys]),
@@ -267,6 +288,10 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       if (requisitionObject.interviewRounds) {
         existingRequisition.interviewRounds = requisitionObject.interviewRounds;
       }
+      if (requisitionObject.screeners) {
+        existingRequisition.screeners = requisitionObject.screeners;
+      }
+      existingRequisition.updatedBy = email;
       // Save the changes
       await existingRequisition.save({ transaction: transaction });
 
@@ -354,28 +379,41 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return requisitionToUpdate as IRequisition;
   }
 
-  async getEmailAndNameOfBU(bu: string): Promise<UserAttributes | string> {
+  async getEmailAndNameOfBU(
+    bu: string,
+  ): Promise<UserAttributes | string | any> {
     const data = (await BusinessUnit.findOne({
       where: { businessUnit: bu },
     })) as IBusinessUnit;
 
-    const email = data.email;
-
-    const user = (await User.findOne({
-      where: {
-        email: email,
-      },
-    })) as UserAttributes | null;
-
-    if (user === null) {
-      return Promise.resolve('User with this role not found');
-    }
+    const buOwnerEmails = data.email;
     const userDetails = {
-      name: user.name,
-      email: user.email,
-      role: user.role,
+      email: buOwnerEmails ?? [],
+      businessUnit: bu,
     };
-    return userDetails as UserAttributes;
+    return userDetails;
+  }
+
+  async getNameAndEmailOfBuOwner(
+    bu: string,
+  ): Promise<UserAttributes | string | any> {
+    const data = (await BusinessUnit.findOne({
+      where: { businessUnit: bu },
+    })) as IBusinessUnit;
+
+    const buOwnerEmails = data.email;
+
+    const users = await User.findAll({
+      where: {
+        email: buOwnerEmails,
+      },
+      attributes: ['name', 'email'],
+    });
+    // console.log({buOwnerEmails,users:JSON.parse(JSON.stringify(users))})
+    // const userDetails = {
+    //   email: buOwnerEmails ?? [],
+    // };
+    return JSON.parse(JSON.stringify(users));
   }
 
   async getDetailsOfHiringManager(
@@ -399,24 +437,22 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   }
 
   // Master table table
-  async getBusinessUnitEmail(
-    businessUnit: string,
-  ): Promise<UserAttributes | string> {
+  async getBusinessUnitEmail(businessUnit: string): Promise<Array<string>> {
     const businessUnitDetails = await BusinessUnit.findOne({
       where: { businessUnit: businessUnit },
     });
     if (businessUnitDetails) {
-      return (businessUnitDetails as any).email as string;
+      return (businessUnitDetails as any).email as string[];
     } else {
-      return '';
+      return [] as string[];
     }
   }
 
   async getBusinessUnits(email: string) {
-    return (await BusinessUnit.findAll({
-      //getting the business units of BU_OWNER
-      where: { email: email },
+    let data = (await BusinessUnit.findAll({
+      where: { email: { [Op.contains]: [email] } },
     })) as IBusinessUnit[];
+    return data as IBusinessUnit[];
   }
 
   async getAllTitles() {
