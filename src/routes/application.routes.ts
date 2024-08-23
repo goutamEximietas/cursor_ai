@@ -329,14 +329,14 @@ function application() {
       }
       const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? [];
       // console.log(hrRecruiterEmailArray)
-      if (!hrRecruiterEmailArray || hrRecruiterEmailArray?.length == 0) {
-        return res.error(
-          'Unable to read HR recruiter or HR recruiter may not be assigned',
-          null,
-          'AP-RO-9',
-          500,
-        );
-      }
+      // if (!hrRecruiterEmailArray || hrRecruiterEmailArray?.length == 0) {
+      //   return res.error(
+      //     'Unable to read HR recruiter or HR recruiter may not be assigned',
+      //     null,
+      //     'AP-RO-9',
+      //     500,
+      //   );
+      // }
       const businessUnit = requisitionDetails?.businessUnit ?? '';
       const buOwnerDetails =
         await requisitionService.getEmailAndNameOfBU(businessUnit);
