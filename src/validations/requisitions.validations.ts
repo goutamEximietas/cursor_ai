@@ -92,7 +92,7 @@ export const requisitionSchemaUpdate = Joi.object({
     .items(Joi.string().email({ tlds: { allow: false } }))
     .when('isScreeningRequired', {
       is: true,
-      then: Joi.array().min(1).required(),
+      then: Joi.array().min(0),
       otherwise: Joi.array().min(0).max(0).default([]),
     }),
 });
