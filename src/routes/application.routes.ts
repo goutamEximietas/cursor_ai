@@ -135,6 +135,7 @@ function application() {
           source = '',
           recruiterRemark = '',
           countryCode = '+91',
+          relevantExperience = null,
         } = candidateDetails as any;
         const candidateEmail = (candidateDetails as any)?.email ?? '';
         if (!candidateEmail) {
@@ -181,6 +182,7 @@ function application() {
           updatedBy: email,
           recruiterRemark,
           countryCode: countryCode,
+          relevantExperience,
         };
         const response = await applicationService.createApplication(
           application as any,
@@ -1076,6 +1078,7 @@ function application() {
               createdBy: application?.createdBy ?? '',
               updatedBy: application?.updatedBy ?? '',
               countryCode: application?.countryCode ?? '+91',
+              relevantExperience: application?.relevantExperience ?? null,
             };
             return res.success(
               'Application fetched successfully',

@@ -50,23 +50,23 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       currentCTC: {
         type: DataTypes.FLOAT,
-        allowNull: false,
+        allowNull: true,
       },
       expectedCTC: {
         type: DataTypes.FLOAT,
-        allowNull: false,
+        allowNull: true,
       },
       noticePeriod: {
         type: DataTypes.INTEGER,
-        allowNull: false,
+        allowNull: true,
       },
       experience: {
         type: DataTypes.FLOAT,
-        allowNull: false,
+        allowNull: true,
       },
       resumeFileKey: {
         type: DataTypes.JSONB,
-        allowNull: false,
+        allowNull: true,
         get: function () {
           const thisReference: any = this;
           const value = thisReference.getDataValue('resumeFileKey') as any;
@@ -117,6 +117,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       countryCode: {
         type: DataTypes.STRING,
+        allowNull: true,
+      },
+      relevantExperience: {
+        type: DataTypes.FLOAT,
         allowNull: true,
       },
     },

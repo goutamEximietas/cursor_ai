@@ -57,11 +57,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       currentLocation: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
       },
       permanentLocation: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
       },
       skills: {
         type: DataTypes.ARRAY(DataTypes.STRING),
@@ -69,19 +69,19 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       currentCTC: {
         type: DataTypes.FLOAT,
-        allowNull: false,
+        allowNull: true,
       },
       expectedCTC: {
         type: DataTypes.FLOAT,
-        allowNull: false,
+        allowNull: true,
       },
       noticePeriod: {
         type: DataTypes.DECIMAL,
-        allowNull: false,
+        allowNull: true,
       },
       experience: {
         type: DataTypes.FLOAT,
-        allowNull: false,
+        allowNull: true,
       },
       resumeFileKey: {
         type: DataTypes.JSONB,
@@ -134,6 +134,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       screenedBy: {
         type: DataTypes.STRING,
+        allowNull: true,
+      },
+      relevantExperience: {
+        type: DataTypes.FLOAT,
         allowNull: true,
       },
       createdBy: {

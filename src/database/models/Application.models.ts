@@ -68,4 +68,5 @@ export interface ApplicationAttributes {
   buRejectReason?: string;
   screenedBy?: string;
   countryCode?: string | null;
+  relevantExperience?: number;
 }
