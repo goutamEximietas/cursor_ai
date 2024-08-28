@@ -1,4 +1,4 @@
-import { DateOnlyDataType, Op, Sequelize } from 'sequelize';
+import { DateOnlyDataType, Op, Sequelize, where } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import {
@@ -41,27 +41,25 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     email: string,
     phone: string,
   ): Promise<ICandidates | undefined> {
+    const whereClauseForQuery = { where: {} };
+    const whereClause: any = [];
+    if (email) {
+      whereClause.push({ email: email.trim() });
+    }
+    if (phone) {
+      whereClause.push({
+        phone: phone.trim(),
+      });
+    }
+    if (whereClause.length > 1) {
+      whereClauseForQuery.where = { [Op.or]: [...whereClause] };
+    } else {
+      const clause = whereClause[0];
+      whereClauseForQuery.where = { ...clause };
+    }
+
     const candidateDetails = await Candidates.findOne({
-      where: {
-        [Op.or]: [
-          {
-            email: email.trim(),
-          },
-          //TODO: remove the below object when the db has been changed for phone number
-          {
-            phone: JSON.stringify({
-              countryCode: '+91',
-              number: phone.trim(),
-            }),
-          },
-          {
-            phone: {
-              countryCode: '+91',
-              number: phone.trim(),
-            },
-          },
-        ],
-      },
+      ...whereClauseForQuery,
     });
     return candidateDetails as any;
   }

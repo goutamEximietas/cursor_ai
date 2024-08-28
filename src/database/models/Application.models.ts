@@ -47,7 +47,7 @@ export interface ApplicationAttributes {
   candidateID: number;
   name: string;
   email: string;
-  phone: PhoneAttributes;
+  phone: string | null;
   currentCTC: Number;
   expectedCTC: Number;
   noticePeriod: Number;
@@ -67,4 +67,5 @@ export interface ApplicationAttributes {
   offerDetails?: offerDetailsAttributes;
   buRejectReason?: string;
   screenedBy?: string;
+  countryCode?: string | null;
 }

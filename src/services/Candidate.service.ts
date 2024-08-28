@@ -33,6 +33,7 @@ class CandidateService {
     currentApplicationStatus,
     source,
     recruiterRemark,
+    countryCode,
   }: ICandidates) {
     try {
       const newCandidate: ICandidates = {
@@ -54,6 +55,7 @@ class CandidateService {
         currentApplicationStatus,
         source,
         recruiterRemark,
+        countryCode,
       };
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,
@@ -68,7 +70,7 @@ class CandidateService {
       }
       const isExistingData = await this.repository.readByEmailPhone(
         email as string,
-        phone?.number as string,
+        phone as string,
       );
       if (isExistingData) {
         throw {
@@ -107,6 +109,7 @@ class CandidateService {
       currentApplicationStatus,
       source,
       recruiterRemark,
+      countryCode,
     }: ICandidates,
     transaction: any,
   ) {
@@ -130,6 +133,7 @@ class CandidateService {
         currentApplicationStatus,
         source,
         recruiterRemark,
+        countryCode,
       };
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,
@@ -151,7 +155,7 @@ class CandidateService {
       }
       const isExistingData = await this.repository.readByEmailPhone(
         email as string,
-        phone?.number as string,
+        phone as string,
       );
       if (isExistingData) {
         throw {
@@ -434,9 +438,7 @@ class CandidateService {
             { candidateID: parseInt(searchQuery, 10) || null },
             { name: { [Op.iLike]: `%${searchQuery}%` } },
             { email: { [Op.iLike]: `%${searchQuery}%` } },
-            Sequelize.where(Sequelize.literal(`phone->>'number'`), {
-              [Op.iLike]: `%${searchQuery}%`,
-            }),
+            { phone: { [Op.iLike]: `%${searchQuery}%` } },
           ],
         };
 

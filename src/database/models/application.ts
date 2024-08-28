@@ -47,12 +47,12 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       email: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
         unique: true,
       },
       phone: {
-        type: DataTypes.JSONB,
-        allowNull: false,
+        type: DataTypes.STRING,
+        allowNull: true,
         unique: true,
       },
       currentLocation: {
@@ -141,6 +141,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         allowNull: false,
       },
       updatedBy: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      countryCode: {
         type: DataTypes.STRING,
         allowNull: false,
       },

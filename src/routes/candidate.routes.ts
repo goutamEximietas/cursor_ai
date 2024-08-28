@@ -46,6 +46,7 @@ function candidate() {
           resumeFileKey,
           source,
           recruiterRemark = null,
+          countryCode = '+91',
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
@@ -76,6 +77,7 @@ function candidate() {
           currentApplicationStatus: '',
           source,
           recruiterRemark: !recruiterRemark ? null : recruiterRemark,
+          countryCode: countryCode || '+91',
         };
         const response = await candidateService.createCandidate(data);
         if (!response) {
@@ -135,6 +137,7 @@ function candidate() {
             resumeFileKey,
             source,
             recruiterRemark = null,
+            countryCode,
           } = errorValidation.value;
 
           const candidateData: ICandidates = {
@@ -158,6 +161,7 @@ function candidate() {
             currentApplicationStatus: '',
             source,
             recruiterRemark: !recruiterRemark ? null : recruiterRemark,
+            countryCode: countryCode || '+91',
           };
           // console.log({recruiterRemark1:recruiterRemark})
           const candidateResponse =
@@ -224,6 +228,7 @@ function candidate() {
               updatedBy: createdBy,
               source,
               recruiterRemark: !recruiterRemark ? null : recruiterRemark,
+              countryCode: countryCode || '+91',
             };
             // console.log({applicationData})
 

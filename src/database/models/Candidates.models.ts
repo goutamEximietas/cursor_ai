@@ -11,7 +11,7 @@ export interface ICandidates {
   candidateID?: number;
   name?: string;
   email?: string;
-  phone?: PhoneAttributes;
+  phone?: string;
   permanentLocation?: string;
   currentLocation?: string;
   skills?: string[];
@@ -31,4 +31,5 @@ export interface ICandidates {
   source?: string;
   recruiterRemark?: string;
   dateOfJoining?: DateOnlyDataType;
+  countryCode?: string;
 }

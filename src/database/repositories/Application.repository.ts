@@ -53,6 +53,7 @@ class ApplicationRepository
         'buRejectReason',
         'createdAt',
         'updatedAt',
+        'countryCode',
       ],
     });
     if (application) {
@@ -340,6 +341,7 @@ class ApplicationRepository
           'interviewRounds',
           'createdBy',
           'createdAt',
+          'countryCode',
         ],
         // include: [
         //   {
@@ -400,6 +402,7 @@ class ApplicationRepository
           'experience',
           'requisitionID',
           'interviewRounds',
+          'countryCode',
         ],
         // include: [
         //   {

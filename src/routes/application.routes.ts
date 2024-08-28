@@ -123,7 +123,7 @@ function application() {
         }
         const {
           name = '',
-          phone = {},
+          phone = null,
           currentCTC = '',
           expectedCTC = '',
           noticePeriod = '',
@@ -134,6 +134,7 @@ function application() {
           currentLocation = '',
           source = '',
           recruiterRemark = '',
+          countryCode = '+91',
         } = candidateDetails as any;
         const candidateEmail = (candidateDetails as any)?.email ?? '';
         if (!candidateEmail) {
@@ -179,6 +180,7 @@ function application() {
           createdBy: email,
           updatedBy: email,
           recruiterRemark,
+          countryCode: countryCode,
         };
         const response = await applicationService.createApplication(
           application as any,
@@ -1073,6 +1075,7 @@ function application() {
               businessUnit: requisition?.businessUnit ?? '',
               createdBy: application?.createdBy ?? '',
               updatedBy: application?.updatedBy ?? '',
+              countryCode: application?.countryCode ?? '+91',
             };
             return res.success(
               'Application fetched successfully',

@@ -28,22 +28,13 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       email: {
         type: DataTypes.STRING,
-        allowNull: false,
+        allowNull: true,
         unique: true,
       },
       phone: {
-        type: DataTypes.JSONB,
-        allowNull: false,
+        type: DataTypes.STRING,
+        allowNull: true,
         unique: true,
-        get() {
-          const thisReference: any = this;
-          const value = thisReference.getDataValue('phone') as any;
-          return typeof value !== 'undefined'
-            ? typeof value === 'string'
-              ? JSON.parse(value)
-              : value
-            : { default: 'Undefined' };
-        },
       },
       permanentLocation: {
         type: DataTypes.STRING,
@@ -122,6 +113,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       dateOfJoining: {
         type: DataTypes.DATEONLY,
+        allowNull: true,
+      },
+      countryCode: {
+        type: DataTypes.STRING,
         allowNull: true,
       },
     },
