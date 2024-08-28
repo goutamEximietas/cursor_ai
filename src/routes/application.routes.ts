@@ -138,14 +138,14 @@ function application() {
           relevantExperience = null,
         } = candidateDetails as any;
         const candidateEmail = (candidateDetails as any)?.email ?? '';
-        if (!candidateEmail) {
-          return res.error(
-            'Unable to fetch Candidate email',
-            null,
-            'AP-RO-4',
-            500,
-          );
-        }
+        // if (!candidateEmail) {
+        //   return res.error(
+        //     'Unable to fetch Candidate email',
+        //     null,
+        //     'AP-RO-4',
+        //     500,
+        //   );
+        // }
         const duplicateApplication =
           await applicationService.readApplicationsByRequisitionIDAndCandidateID(
             requisitionID,
