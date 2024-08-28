@@ -1,4 +1,4 @@
-import { DateOnlyDataType, Op, Sequelize, where } from 'sequelize';
+import { DateOnlyDataType, Op, Sequelize, Transaction, where } from 'sequelize';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import {
@@ -37,6 +37,40 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     });
     return candidateDetails as any;
   }
+
+  async readByIdWithTransaction(
+    candidateID: number,
+    transaction: Transaction,
+  ): Promise<ICandidates | undefined> {
+    const candidateDetails = await Candidates.findOne({
+      where: {
+        isCandidateValid: true,
+        candidateID: candidateID,
+      },
+      transaction,
+    });
+    return candidateDetails as any;
+  }
+
+  async updateByIdWithTransaction(
+    candidateID: number,
+    candidateData: Partial<ICandidates>,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { ...candidateData },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows[0] ? false : updatedRows[0];
+  }
   async readByEmailPhone(
     email: string,
     phone: string,
@@ -60,6 +94,35 @@ export class CandidateRepository implements Repository<ICandidates, string> {
 
     const candidateDetails = await Candidates.findOne({
       ...whereClauseForQuery,
+    });
+    return candidateDetails as any;
+  }
+
+  async readByEmailAndPhoneWithTransaction(
+    email: string | null,
+    phone: string | null,
+    transaction: Transaction,
+  ): Promise<ICandidates | undefined> {
+    const whereClauseForQuery = { where: {} };
+    const whereClause: any = [];
+    if (email) {
+      whereClause.push({ email: email.trim() });
+    }
+    if (phone) {
+      whereClause.push({
+        phone: phone.trim(),
+      });
+    }
+    if (whereClause.length > 1) {
+      whereClauseForQuery.where = { [Op.or]: [...whereClause] };
+    } else {
+      const clause = whereClause[0];
+      whereClauseForQuery.where = { ...clause };
+    }
+
+    const candidateDetails = await Candidates.findOne({
+      ...whereClauseForQuery,
+      transaction,
     });
     return candidateDetails as any;
   }

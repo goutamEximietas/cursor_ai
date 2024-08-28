@@ -1,20 +1,20 @@
 // import { Feedback } from '../models/Feedback.models';
+import { DateOnlyDataType, Op, Transaction } from 'sequelize';
+import { applicationAttributes } from '../../utils/allowedAttributes.utils';
+import { applicationStatus } from '../../utils/constants.utils';
+import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
 import {
   ApplicationAttributes,
   FilterInterface,
   offerDetailsAttributes,
 } from '../models/Application.models';
+import Repository from '../repository';
 // const ApplicationModel =  require("../models/application")
 const {
   Application: ApplicationModel,
   Feedback,
   Requisition,
 } = require('../modelDefinitions');
-import Repository from '../repository';
-import { applicationStatus } from '../../utils/constants.utils';
-import { DateOnlyDataType, Op } from 'sequelize';
-import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
-import { applicationAttributes } from '../../utils/allowedAttributes.utils';
 
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string>
@@ -51,6 +51,7 @@ class ApplicationRepository
         'recruiterRemark',
         'screenRejectReason',
         'buRejectReason',
+        'relevantExperience',
         'createdAt',
         'updatedAt',
         'countryCode',
@@ -569,6 +570,51 @@ class ApplicationRepository
         where: {
           applicationID,
         },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows[0] ? false : updatedRows[0];
+  }
+
+  async getActiveApplicationByCandidateIDWithTransaction(
+    candidateID: number,
+    transaction: Transaction,
+  ) {
+    const response = await ApplicationModel.findOne({
+      where: {
+        candidateID,
+        applicationStatus: {
+          [Op.notIn]: [
+            applicationStatus.ABSCONDED,
+            applicationStatus.BU_REJECT,
+            applicationStatus.CANCELLED,
+            applicationStatus.DID_NOT_JOIN,
+            applicationStatus.JOINED,
+            applicationStatus.OFFER_DECLINED,
+            applicationStatus.REJECT,
+            applicationStatus.SCREEN_REJECT,
+          ],
+        },
+      },
+      transaction,
+    });
+    return JSON.parse(JSON.stringify(response));
+  }
+
+  async updateApplicationWithTransaction(
+    applicationID: number,
+    applicationDetails: Partial<ApplicationAttributes>,
+    transaction: Transaction,
+  ) {
+    // console.log({ applicationDetails });
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { ...applicationDetails },
+      {
+        where: {
+          applicationID,
+        },
+        transaction,
         returning: true, // This ensures that the updated rows are returned
       },
     );

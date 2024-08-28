@@ -1,17 +1,17 @@
 // import { v4 as uuidv4 } from 'uuid';
-import UserRepository from '../database/repositories/UserRepository';
+import { ApplicationAttributes } from 'database/models/Application.models';
+import { Op, Transaction } from 'sequelize';
 import { ICandidates } from '../database/models/Candidates.models';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
-import { MIGRATOR_USER_EMAIL, roles } from '../utils/constants.utils';
-import { Op, Sequelize } from 'sequelize';
-// const dbDetails = require("../../models/index.js")
-// const sequelize=dbDetails.sequelize;
-// import { InteviewRepository } from '../database/repositories/InterviewRepository';
+import UserRepository from '../database/repositories/UserRepository';
+import { candidateStatus, roles } from '../utils/constants.utils';
+import ApplicationRepository from '../database/repositories/Application.repository';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
   private userRepository: UserRepository = new UserRepository();
-  // private interviewRepository: InteviewRepository = new InteviewRepository();
+  private applicationRepository: ApplicationRepository =
+    new ApplicationRepository();
 
   //Create candidate
   async createCandidate({
@@ -34,6 +34,7 @@ class CandidateService {
     source,
     recruiterRemark,
     countryCode,
+    relevantExperience,
   }: ICandidates) {
     try {
       const newCandidate: ICandidates = {
@@ -56,6 +57,7 @@ class CandidateService {
         source,
         recruiterRemark,
         countryCode,
+        relevantExperience,
       };
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,
@@ -110,6 +112,7 @@ class CandidateService {
       source,
       recruiterRemark,
       countryCode,
+      relevantExperience,
     }: ICandidates,
     transaction: any,
   ) {
@@ -134,6 +137,7 @@ class CandidateService {
         source,
         recruiterRemark,
         countryCode,
+        relevantExperience,
       };
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,
@@ -181,6 +185,37 @@ class CandidateService {
   async getCandidateDetailsByEmailPhone(input: string) {
     try {
       const details = await this.repository.readByEmailPhone(input, input);
+      return details;
+    } catch (error: any) {
+      throw error;
+    }
+  }
+
+  async checkCandidateExistsByEmailWithTransaction(
+    email: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const details = await this.repository.readByEmailAndPhoneWithTransaction(
+        email,
+        null,
+        transaction,
+      );
+      return details;
+    } catch (error: any) {
+      throw error;
+    }
+  }
+  async checkCandidateExistsByPhoneWithTransaction(
+    phone: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const details = await this.repository.readByEmailAndPhoneWithTransaction(
+        null,
+        phone,
+        transaction,
+      );
       return details;
     } catch (error: any) {
       throw error;
@@ -326,6 +361,65 @@ class CandidateService {
         candidateDetails.phone = candidateDetails?.phone as any;
         candidateDetails.resumeFileKey = candidateDetails?.resumeFileKey as any;
         return candidateDetails;
+      }
+    } catch (error: any) {
+      throw error; // Rethrow the custom error
+    }
+  }
+
+  async updateCandidateAndCurrentApplication(
+    candidateID: number,
+    updateCurrentApplication: boolean,
+    updatedDetails: any,
+    transaction: Transaction,
+  ) {
+    try {
+      const candidateDetails = JSON.parse(
+        JSON.stringify(
+          await this.repository.readByIdWithTransaction(
+            candidateID,
+            transaction,
+          ),
+        ),
+      );
+      // console.log({ candidateDetails });
+
+      if (!candidateDetails) {
+        throw {
+          statusCode: 500,
+          message: 'Candidate with this ID does not exist',
+        };
+      }
+      //update the candidate details
+      const updatedCandidate = await this.repository.updateByIdWithTransaction(
+        candidateID,
+        updatedDetails,
+        transaction,
+      );
+      if (!updatedCandidate) {
+        throw { statusCode: 500, message: 'Unable to update candidate' };
+      }
+      if (
+        candidateDetails?.candidateStatus === candidateStatus?.ACTIVE &&
+        updateCurrentApplication
+      ) {
+        //update the current application
+        const currentApplication =
+          await this.applicationRepository.getActiveApplicationByCandidateIDWithTransaction(
+            candidateID,
+            transaction,
+          );
+        // console.log({ currentApplication });
+        const applicationID = currentApplication?.applicationID ?? '';
+        const updateApplication =
+          await this.applicationRepository.updateApplicationWithTransaction(
+            applicationID,
+            updatedDetails,
+            transaction,
+          );
+        if (!updateApplication) {
+          throw { statusCode: 500, message: 'Unable to update candidate' };
+        }
       }
     } catch (error: any) {
       throw error; // Rethrow the custom error

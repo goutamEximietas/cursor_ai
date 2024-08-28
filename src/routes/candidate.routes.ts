@@ -1,7 +1,10 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import CandidateService from '../services/Candidate.service';
 import { ICandidates } from '../database/models/Candidates.models';
-import { candidateSchema } from '../validations/candidate.validations';
+import {
+  candidateSchema,
+  orchestrateUpdateSchema,
+} from '../validations/candidate.validations';
 import auth from './middleware/auth.middleware';
 import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
 import {
@@ -47,6 +50,7 @@ function candidate() {
           source,
           recruiterRemark = null,
           countryCode = '+91',
+          relevantExperience,
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
@@ -67,18 +71,20 @@ function candidate() {
           currentLocation: currentLocation,
           permanentLocation: permanentLocation,
           skills: skills,
-          currentCTC: currentCTC,
-          expectedCTC: expectedCTC,
+          currentCTC: currentCTC ?? null,
+          expectedCTC: expectedCTC ?? null,
           noticePeriod: noticePeriod,
           experience: experience,
-          resumeFileKey: resumeFileKey,
+          resumeFileKey: resumeFileKey ?? null,
           createdBy: createdBy,
           updatedBy: updatedBy,
           currentApplicationStatus: '',
           source,
           recruiterRemark: !recruiterRemark ? null : recruiterRemark,
           countryCode: countryCode || '+91',
+          relevantExperience,
         };
+        console.log({ data });
         const response = await candidateService.createCandidate(data);
         if (!response) {
           return res.error(
@@ -138,20 +144,21 @@ function candidate() {
             source,
             recruiterRemark = null,
             countryCode,
+            relevantExperience,
           } = errorValidation.value;
 
           const candidateData: ICandidates = {
             name,
             email,
             phone,
-            permanentLocation,
-            currentLocation,
+            permanentLocation: permanentLocation ?? null,
+            currentLocation: currentLocation ?? null,
             skills,
-            currentCTC,
-            expectedCTC,
-            noticePeriod,
-            experience,
-            resumeFileKey,
+            currentCTC: currentCTC ?? null,
+            expectedCTC: expectedCTC ?? null,
+            noticePeriod: noticePeriod ?? null,
+            experience: experience ?? null,
+            resumeFileKey: resumeFileKey ?? null,
             createdBy,
             updatedBy,
             candidateStatus: requisitionID
@@ -162,6 +169,7 @@ function candidate() {
             source,
             recruiterRemark: !recruiterRemark ? null : recruiterRemark,
             countryCode: countryCode || '+91',
+            relevantExperience: relevantExperience ?? null,
           };
           // console.log({recruiterRemark1:recruiterRemark})
           const candidateResponse =
@@ -212,14 +220,14 @@ function candidate() {
               name,
               email,
               phone,
-              currentCTC,
-              expectedCTC,
-              noticePeriod,
+              currentCTC: currentCTC ?? null,
+              expectedCTC: expectedCTC ?? null,
+              noticePeriod: noticePeriod ?? null,
               resumeFileKey,
-              permanentLocation,
-              currentLocation,
+              permanentLocation: permanentLocation ?? null,
+              currentLocation: currentLocation ?? null,
               skills,
-              experience,
+              experience: experience ?? null,
               isInternalSourcing: false,
               applicationStatus: isScreeningRequired
                 ? applicationStatus?.SCREENING ?? 'SCREENING'
@@ -229,6 +237,7 @@ function candidate() {
               source,
               recruiterRemark: !recruiterRemark ? null : recruiterRemark,
               countryCode: countryCode || '+91',
+              relevantExperience: relevantExperience ?? null,
             };
             // console.log({applicationData})
 
@@ -294,6 +303,127 @@ function candidate() {
         });
       } catch (error) {
         // await t.rollback(); // Rollback the transaction if there is an error
+        next(error);
+      }
+    },
+  );
+
+  //api to update both candidate and current application of the candidate
+
+  //todo:update the role and permissions to access this
+  router.put(
+    '/orchestrate',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      const t = await sequelize.transaction();
+      try {
+        // const candidateID:number|null = (req?.query?.candidateID as unknown as  number)?? null;
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
+        const emailOfUser: string = user?.email ?? '';
+        if ([roles.PANELIST].includes(role)) {
+          return res.error('Forbidden', null, 'CO-PUT-3', 403);
+        }
+        const { error, value } = orchestrateUpdateSchema?.validate(
+          req?.body ?? {},
+        );
+        if (error) {
+          const errorData = error.details.map((detail) => detail.message);
+          await t.rollback(); // Rollback the transaction if there is an error
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'CO-PUT-1',
+            400,
+          );
+        }
+        const {
+          candidateID,
+          willUpdateCurrentApplication,
+          name,
+          email,
+          phone,
+          countryCode,
+          currentLocation,
+          permanentLocation,
+          skills,
+          currentCTC,
+          expectedCTC,
+          noticePeriod,
+          experience,
+          resumeFileKey,
+          source,
+          recruiterRemark,
+          relevantExperience,
+        } = value ?? {};
+        if (email) {
+          const duplicateCandidateWithEmail =
+            await candidateService.checkCandidateExistsByEmailWithTransaction(
+              email,
+              t,
+            );
+          // console.log({ email, duplicateCandidateWithEmail });
+          if (
+            duplicateCandidateWithEmail !== null &&
+            duplicateCandidateWithEmail?.candidateID !== candidateID
+          ) {
+            throw {
+              statusCode: 500,
+              message: 'Another candidate with same email exists',
+            };
+          }
+        }
+        if (phone) {
+          const duplicateCandidateWithPhone =
+            await candidateService.checkCandidateExistsByPhoneWithTransaction(
+              phone,
+              t,
+            );
+          // console.log({ duplicateCandidateWithPhone, phone });
+
+          if (
+            duplicateCandidateWithPhone !== null &&
+            duplicateCandidateWithPhone?.candidateID !== candidateID
+          ) {
+            throw {
+              statusCode: 500,
+              message: 'Another candidate with same phone exists',
+            };
+          }
+        }
+
+        const dataToAdd = {
+          email,
+          phone,
+          countryCode: countryCode ?? '+91',
+          currentLocation,
+          permanentLocation,
+          skills,
+          currentCTC,
+          expectedCTC,
+          noticePeriod,
+          experience,
+          resumeFileKey,
+          source,
+          recruiterRemark,
+          relevantExperience,
+          updatedBy: emailOfUser,
+        };
+        if (!candidateID) {
+          await t.rollback(); // Rollback the transaction if there is an error
+          return res.error('Unable to get candidateID', null, 'CO-PUT-2');
+        }
+        const response =
+          await candidateService.updateCandidateAndCurrentApplication(
+            candidateID,
+            willUpdateCurrentApplication,
+            dataToAdd,
+            t,
+          );
+        t.commit(); //commit the transaction on success
+        return res.success('Updated successfully', response);
+      } catch (error) {
+        await t.rollback(); // Rollback the transaction if there is an error
         next(error);
       }
     },

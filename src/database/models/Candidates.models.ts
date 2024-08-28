@@ -11,7 +11,7 @@ export interface ICandidates {
   candidateID?: number;
   name?: string;
   email?: string;
-  phone?: string;
+  phone?: string | null;
   permanentLocation?: string;
   currentLocation?: string;
   skills?: string[];
@@ -19,7 +19,7 @@ export interface ICandidates {
   expectedCTC?: number;
   noticePeriod?: number;
   experience?: number;
-  resumeFileKey?: resumeAttributes;
+  resumeFileKey?: resumeAttributes | null;
   isCandidateValid?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -32,4 +32,5 @@ export interface ICandidates {
   recruiterRemark?: string;
   dateOfJoining?: DateOnlyDataType;
   countryCode?: string;
+  relevantExperience?: number;
 }
