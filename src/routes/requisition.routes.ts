@@ -1008,14 +1008,14 @@ function requisition() {
         const businessUnit = requisitionDetails?.businessUnit ?? '';
         const businessUnitsOfRequestedUser =
           await service.getBuNamesByEmail(email);
-        console.log({ businessUnitsOfRequestedUser });
+        // console.log({ businessUnitsOfRequestedUser });
         const joinedApplications = requisitionDetails?.joinedApplications ?? [];
         const businessUnitsOfUser = businessUnitsOfRequestedUser.map(
           (buObject) => {
             return buObject?.businessUnit ?? '';
           },
         );
-        console.log({ businessUnitsOfUser });
+        // console.log({ businessUnitsOfUser });
         if (
           [
             requisitionStatus.CLOSED,
