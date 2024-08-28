@@ -9,13 +9,12 @@ const allowedMimeTypes = [
 export const candidateSchema = Joi.object({
   name: Joi.string().required(),
   requisitionID: Joi.number().optional(),
-  email: Joi.string().email().required(),
-  phone: Joi.object({
-    countryCode: Joi.string().required(),
-    number: Joi.string()
-      .pattern(/^[0-9]{10}$/)
-      .required(),
-  }).required(),
+  email: Joi.string().email().allow(null),
+  phone: Joi.string()
+    .pattern(/^[0-9]{10}$/)
+    .allow(null)
+    .optional(),
+  countryCode: Joi.string().allow(null),
   currentLocation: Joi.string().required(),
   permanentLocation: Joi.string().required(),
   skills: Joi.array().items(Joi.string()).required(),
@@ -31,4 +30,4 @@ export const candidateSchema = Joi.object({
   }).required(),
   source: Joi.string().required(),
   recruiterRemark: Joi.string().optional().allow('', null),
-});
+}).or('email', 'phone'); // Allows both to be present as well;
