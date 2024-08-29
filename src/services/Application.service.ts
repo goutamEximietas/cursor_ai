@@ -27,6 +27,9 @@ class ApplicationService {
   public readApplication(id: string) {
     return this.repository.readById(id);
   }
+  public readOneApplication(id: string, role: string, email: string) {
+    return this.repository.readApplication(id, role, email);
+  }
   public readApplicationByStatusAndFilter(
     status: string,
     page: number,
@@ -104,12 +107,14 @@ class ApplicationService {
     pageSize: number,
     condition: FilterInterface,
     role: string,
+    email: string,
   ) {
     return this.repository.readByRequisitionIdAndFilter(
       page,
       pageSize,
       condition,
       role,
+      email,
     );
   }
   public readNumberOfApplicationsByRequisitionID(requisitionID: string) {

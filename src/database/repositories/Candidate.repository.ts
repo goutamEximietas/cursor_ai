@@ -1,8 +1,11 @@
 import { DateOnlyDataType, Op, Sequelize, Transaction, where } from 'sequelize';
+const db = require('../../../models/index.js');
+const sequelize = db.sequelize;
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import {
   candidateStatus,
+  HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
   MIGRATOR_USER_EMAIL,
   roles,
 } from '../../utils/constants.utils'; // const Candidates = require("../models/candidates")
@@ -187,28 +190,70 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     role: string,
     email: string,
   ): Promise<ICandidates | undefined> {
-    let where: Record<string, any> = {};
+    let updatedWhereCondition: Record<string, any> = {};
+    let updatedWhereConditionForApplication: Record<string, any> = {};
 
-    if (role === roles?.HR_RECRUITER) {
-      where = {
-        candidateID,
-        isCandidateValid: true,
-        createdBy: email,
+    if (role !== roles.HR_RECRUITER) {
+      updatedWhereCondition = {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        attributes: getResourceProjectionAttributesAccordingToRole(
+          candidateAttributes,
+          null,
+          role,
+        ),
+      };
+      updatedWhereConditionForApplication = {
+        where: {
+          candidateID: candidateID,
+        },
+        attributes: getResourceProjectionAttributesAccordingToRole(
+          applicationAttributes,
+          null,
+          role,
+        ),
       };
     } else {
-      where = {
-        candidateID,
-        isCandidateValid: true,
+      updatedWhereCondition = {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            candidateAttributes,
+            null,
+            roles.HR_RECRUITER,
+          ),
+          ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+        ],
+        replacements: {
+          userEmail: email,
+        },
+      };
+      updatedWhereConditionForApplication = {
+        where: {
+          candidateID: candidateID,
+        },
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            applicationAttributes,
+            null,
+            roles.HR_RECRUITER,
+          ),
+          ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+        ],
+        replacements: {
+          userEmail: email,
+        },
       };
     }
+
     // console.log({ where, role, email });
     const candidateDetails = await Candidates.findOne({
-      where: { ...where },
-      attributes: getResourceProjectionAttributesAccordingToRole(
-        candidateAttributes,
-        null,
-        role,
-      ),
+      ...updatedWhereCondition,
     });
     if (!candidateDetails) {
       throw {
@@ -217,14 +262,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       };
     }
     const applications = await Application.findAll({
-      where: {
-        candidateID: candidateID,
-      },
-      attributes: getResourceProjectionAttributesAccordingToRole(
-        applicationAttributes,
-        null,
-        role,
-      ),
+      ...updatedWhereConditionForApplication,
     });
     // const applicationIDs:Array<number> =applications?.map((application:any) =>application?.dataValues?.candidateID);
 
@@ -366,19 +404,43 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     order: string,
     orderKey: string,
     role: string,
+    email: string,
   ) {
+    let updatedWhereCondition = {};
+    if (role !== roles.HR_RECRUITER) {
+      updatedWhereCondition = {
+        where: {
+          ...where,
+        },
+        attributes: getResourceProjectionAttributesAccordingToRole(
+          candidateAttributes,
+          attributes,
+          role,
+        ),
+      };
+    } else {
+      updatedWhereCondition = {
+        where: {
+          ...where,
+        },
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            candidateAttributes,
+            attributes,
+            roles.HR_RECRUITER,
+          ),
+          ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+        ],
+        replacements: {
+          userEmail: email,
+        },
+      };
+    }
     // console.log({orderKey,order})
     return Candidates.findAll({
       limit: limit,
       offset: offset,
-      where: {
-        ...where,
-      },
-      attributes: getResourceProjectionAttributesAccordingToRole(
-        candidateAttributes,
-        attributes,
-        role,
-      ),
+      ...updatedWhereCondition,
       order: [[orderKey, order]],
     });
   }

@@ -410,8 +410,10 @@ class ReportService {
           for (const requisitionID of requisitionIDs) {
             if (requisitionsOfHrRecruiter.includes(Number(requisitionID))) {
               const application =
-                await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(
+                await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionIDWithRole(
                   requisitionID,
+                  role,
+                  email,
                 );
               if (application) applicationsOfRequisitions.push(application);
             }

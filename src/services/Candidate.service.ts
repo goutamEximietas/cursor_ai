@@ -516,7 +516,6 @@ class CandidateService {
       if (role === roles?.HR_RECRUITER) {
         where = {
           isCandidateValid: true,
-          createdBy: email,
           ...filters,
         };
       } else {
@@ -553,6 +552,7 @@ class CandidateService {
           order,
           orderKey,
           role,
+          email,
         );
       } else {
         paginatedData =
