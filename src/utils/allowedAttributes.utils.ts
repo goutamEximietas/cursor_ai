@@ -238,14 +238,7 @@ export const candidateAttributes: Record<string, string[]> = {
     'phone',
     'resumeFileKey',
   ],
-  HR_RECRUITER: [
-    ...allowedAttributesForCandidate,
-    'currentCTC',
-    'expectedCTC',
-    'email',
-    'phone',
-    'resumeFileKey',
-  ],
+  HR_RECRUITER: [...allowedAttributesForCandidate, 'currentCTC', 'expectedCTC'],
   PANELIST: [],
 };
 

@@ -262,14 +262,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       };
     }
     const applications = await Application.findAll({
-      where: {
-        candidateID: candidateID,
-      },
-      attributes: getResourceProjectionAttributesAccordingToRole(
-        applicationAttributes,
-        null,
-        role,
-      ),
+      ...updatedWhereConditionForApplication,
     });
     // const applicationIDs:Array<number> =applications?.map((application:any) =>application?.dataValues?.candidateID);
 

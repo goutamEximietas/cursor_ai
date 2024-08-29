@@ -254,6 +254,10 @@ function application() {
   // test
   router.patch('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
+      const { role, email } = (req as any)?.user ?? {
+        role: '',
+        email: '',
+      };
       const {
         applicationID,
         status,
@@ -350,10 +354,6 @@ function application() {
       const buOwnerDetails =
         await requisitionService.getEmailAndNameOfBU(businessUnit);
       // console.log({buOwnerDetails})
-      const { email, role } = (req as any)?.user ?? {
-        email: '',
-        role: '',
-      };
       if (!email || !role) {
         return res.error(
           'Unable to read email and role',
@@ -1012,8 +1012,11 @@ function application() {
             400,
           );
         }
-        const application =
-          await applicationService.readApplication(applicationId);
+        const application = await applicationService.readOneApplication(
+          applicationId,
+          role,
+          email,
+        );
         // console.log({application})
         if (!application) {
           return res.error('Unable to read application', null, 'AP-PA-22', 500);
