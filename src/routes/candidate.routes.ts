@@ -230,8 +230,8 @@ function candidate() {
               experience: experience ?? null,
               isInternalSourcing: false,
               applicationStatus: isScreeningRequired
-                ? applicationStatus?.SCREENING ?? 'SCREENING'
-                : applicationStatus?.SCREEN_SELECT ?? 'SCREEN_SELECT',
+                ? applicationStatus.SCREENING
+                : applicationStatus.SCREEN_SELECT,
               createdBy,
               updatedBy: createdBy,
               source,

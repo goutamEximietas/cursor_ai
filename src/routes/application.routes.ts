@@ -76,8 +76,8 @@ function application() {
       const isScreeningRequired =
         requisitionDetails?.isScreeningRequired ?? true;
       const applicationStatusForCandidate = isScreeningRequired
-        ? applicationStatus?.SCREENING ?? 'SCREENING'
-        : applicationStatus?.SCREEN_SELECT ?? 'SCREEN_SELECT';
+        ? applicationStatus.SCREENING
+        : applicationStatus.SCREEN_SELECT;
       // && [...requisitionDetails?.hrRecruiters ?? []].includes(email)
       if (
         [
@@ -175,8 +175,8 @@ function application() {
           experience: experience,
           isInternalSourcing: true,
           applicationStatus: isScreeningRequired
-            ? applicationStatus?.SCREENING ?? 'SCREENING'
-            : applicationStatus?.SCREEN_SELECT ?? 'SCREEN_SELECT',
+            ? applicationStatus.SCREENING
+            : applicationStatus.SCREEN_SELECT,
           source,
           createdBy: email,
           updatedBy: email,
@@ -643,15 +643,15 @@ function application() {
           // console.log({ offerDetails });
           if (
             [
-              applicationStatus?.SCREENING,
-              applicationStatus?.SCREEN_REJECT,
-              applicationStatus?.ABSCONDED,
-              applicationStatus?.CANCELLED,
-              applicationStatus?.DID_NOT_JOIN,
-              applicationStatus?.JOINED,
-              applicationStatus?.OFFER_DECLINED,
-              applicationStatus?.OFFER_DISCUSSION,
-              applicationStatus?.REJECT,
+              applicationStatus.SCREENING,
+              applicationStatus.SCREEN_REJECT,
+              applicationStatus.ABSCONDED,
+              applicationStatus.CANCELLED,
+              applicationStatus.DID_NOT_JOIN,
+              applicationStatus.JOINED,
+              applicationStatus.OFFER_DECLINED,
+              applicationStatus.OFFER_DISCUSSION,
+              applicationStatus.REJECT, //TODO: use regex here
               // applicationStatus?.OFFERED,
             ].includes(application?.applicationStatus)
           ) {

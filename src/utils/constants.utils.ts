@@ -40,8 +40,8 @@ export const applicationStatus = {
   OFFER_DISCUSSION: 'OFFER_DISCUSSION',
   ABSCONDED: 'ABSCONDED',
   BU_REJECT: 'BU_REJECT',
+  SCREEN_HOLD: 'A2.SCREEN_HOLD',
 };
-
 export const feedbackStatus = {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
