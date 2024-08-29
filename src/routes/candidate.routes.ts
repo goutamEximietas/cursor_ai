@@ -84,7 +84,6 @@ function candidate() {
           countryCode: countryCode || '+91',
           relevantExperience,
         };
-        console.log({ data });
         const response = await candidateService.createCandidate(data);
         if (!response) {
           return res.error(

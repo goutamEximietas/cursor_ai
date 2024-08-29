@@ -284,7 +284,7 @@ function application() {
           return res.error(
             'Invalid Input or missing required fields',
             errorData,
-            'AP-PATCH-1-1',
+            'AP-PATCH-1',
             400,
           );
         }
@@ -298,7 +298,7 @@ function application() {
           return res.error(
             'Invalid Input or missing required fields',
             errorData,
-            'AP-PATCH-1-2',
+            'AP-PATCH-2',
             400,
           );
         }
@@ -309,7 +309,7 @@ function application() {
         return res.error(
           'Unable to fetch the application details',
           null,
-          'AP-RO-6',
+          'AP-PATCH-3',
           500,
         );
       }
@@ -321,7 +321,7 @@ function application() {
         return res.error(
           'error in reading requisition Details',
           null,
-          'AP-RO-7',
+          'AP-PATCH-4',
           500,
         );
       }
@@ -329,7 +329,12 @@ function application() {
       const screeners = requisitionDetails?.screeners ?? [];
       const hiringManagerEmail = requisitionDetails?.hiringManager ?? '';
       if (!hiringManagerEmail) {
-        return res.error('Unable to read hiring manager', null, 'AP-RO-8', 500);
+        return res.error(
+          'Unable to read hiring manager',
+          null,
+          'AP-PATCH-5',
+          500,
+        );
       }
       const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? [];
       // console.log(hrRecruiterEmailArray)
@@ -353,7 +358,7 @@ function application() {
         return res.error(
           'Unable to read email and role',
           null,
-          'AP-ROUTE-20',
+          'AP-PATCH-6',
           500,
         );
       }
@@ -377,7 +382,7 @@ function application() {
             return res.error(
               'Error in updating Application',
               null,
-              'AP-RO-16',
+              'AP-PATCH-7',
               500,
             );
           const updatedCurrentApplication =
@@ -456,7 +461,7 @@ function application() {
             return res.error(
               'Error in updating Application',
               null,
-              'AP-RO-16',
+              'AP-PATCH-8',
               500,
             );
           const updatedBuApplicationStatus =
@@ -469,7 +474,7 @@ function application() {
             return res.error(
               'Error in updating Application',
               null,
-              'AP-PA-16',
+              'AP-PATCH-9',
               500,
             );
           const updatedCurrentApplication =
@@ -490,7 +495,7 @@ function application() {
           // );
           res.success('Updated successfully', null, 200);
         } else {
-          return res.error('Invalid Status', null, 'AP-PA-25', 400);
+          return res.error('Invalid Status', null, 'AP-PATCH-10', 400);
         }
         //   return res.error(
         //     'Invalid status for current state',
@@ -507,6 +512,7 @@ function application() {
           [
             applicationStatus?.SCREEN_SELECT,
             applicationStatus.SCREEN_REJECT,
+            applicationStatus.SCREEN_HOLD,
           ].includes(status)) ||
         (role === roles?.HIRING_MANAGER && email === hiringManagerEmail) ||
         (email === hiringManagerEmail &&
@@ -530,7 +536,7 @@ function application() {
             return res.error(
               'Invalid Input or missing required fields',
               errorData,
-              'AP-PATCH-1',
+              'AP-PATCH-11',
               400,
             );
           }
@@ -538,10 +544,12 @@ function application() {
 
         if (
           [
-            applicationStatus?.SCREEN_SELECT,
+            applicationStatus.SCREEN_SELECT,
             applicationStatus.SCREEN_REJECT,
           ].includes(status) &&
-          application?.applicationStatus === applicationStatus?.SCREENING
+          [applicationStatus.SCREENING, applicationStatus.SCREEN_HOLD].includes(
+            application?.applicationStatus,
+          )
         ) {
           const updatedApplicationStatus =
             await applicationService.updateApplication(
@@ -553,7 +561,7 @@ function application() {
             return res.error(
               'Error in updating application',
               null,
-              'AP-RO-11',
+              'AP-PATCH-12',
               500,
             );
           await applicationService.updateScreenedByInApplications(
@@ -597,18 +605,20 @@ function application() {
 
           return res.success('Updated successfully', null, 200);
         } else {
-          return res.error('Invalid Status', null, 'AP-RO-12', 400);
+          return res.error('Invalid Status', null, 'AP-PATCH-13', 400);
         }
       } else if (
         ((role === roles?.HR_RECRUITER &&
           hrRecruiterEmailArray?.includes(email)) ||
-          role === roles.ADMIN) &&
+          role === roles.ADMIN ||
+          role === roles.HEAD_HR) &&
         [
           applicationStatus.OFFER_DISCUSSION,
           applicationStatus.JOINED,
           applicationStatus.DID_NOT_JOIN,
           applicationStatus.ABSCONDED,
           applicationStatus.OFFER_DECLINED,
+          applicationStatus.SCREEN_HOLD,
         ].includes(status)
       ) {
         // console.log('Inside Hr recruiter role');
@@ -621,7 +631,7 @@ function application() {
             return res.error(
               'Invalid Input or missing required fields',
               errorData,
-              'CR-POST-11',
+              'AP-PATCH-14',
               400,
             );
           }
@@ -658,7 +668,7 @@ function application() {
             return res.error(
               'Application cannot be updated at this state',
               null,
-              'AP-PA-9',
+              'AP-PATCH-15',
               500,
             );
           }
@@ -672,7 +682,7 @@ function application() {
             return res.error(
               'Unable to update application status.',
               null,
-              'AP-PA-10',
+              'AP-PATCH-16',
               500,
             );
             // }
@@ -684,7 +694,7 @@ function application() {
               return res.error(
                 'All feedbacks are not yet approved',
                 null,
-                'AP-PA-11',
+                'AP-PATCH-17',
                 500,
               );
           });
@@ -729,7 +739,7 @@ function application() {
             return res.error(
               'Unable to update current application status of candidate',
               null,
-              'AP-PA-12',
+              'AP-PATCH-17',
               500,
             );
           }
@@ -779,7 +789,7 @@ function application() {
             return res.error(
               'Error in updating Application',
               null,
-              'AP-RO-13',
+              'AP-PATCH-18',
               500,
             );
           if (status === applicationStatus.JOINED) {
@@ -788,7 +798,7 @@ function application() {
               return res.error(
                 'Requisition is id is not provided',
                 null,
-                'AP-RO-14',
+                'AP-PATCH-19',
                 500,
               );
             }
@@ -807,7 +817,7 @@ function application() {
               return res.error(
                 'Unable to add applicant as joined in requisition',
                 null,
-                'AP-ROUTE-14',
+                'AP-PATCH-20',
                 500,
               );
             }
@@ -825,7 +835,7 @@ function application() {
                 return res.error(
                   'Error in updating Requisition',
                   null,
-                  'AP-RO-15',
+                  'AP-PATCH-21',
                   500,
                 );
               }
@@ -841,7 +851,7 @@ function application() {
                 return res.error(
                   'Unable to cancel the remaining applicant',
                   null,
-                  'AR-OS-4',
+                  'AP-PATCH-22',
                   500,
                 );
               const cancelOtherRemainingInterview =
@@ -852,7 +862,7 @@ function application() {
                 return res.error(
                   'Unable to cancel the remaining interview',
                   null,
-                  'AR-OS-23',
+                  'AP-PATCH-23',
                   500,
                 );
               }
@@ -879,7 +889,7 @@ function application() {
             return res.error(
               'Unable to update the current application status of candidate',
               null,
-              'AR-OS-5',
+              'AP-PATCH-24',
               500,
             );
 
@@ -925,20 +935,56 @@ function application() {
             return res.error(
               'Unable to update the current application status of candidate',
               null,
-              'AR-OS-5',
+              'AP-PATCH-25',
+              500,
+            );
+          return res.success('Updated successfully', null, 200);
+        } else if (
+          status === applicationStatus.SCREEN_HOLD &&
+          application?.applicationStatus === applicationStatus.SCREENING
+        ) {
+          // console.log({applicationID,status})
+          await applicationService.updateApplication(
+            applicationID,
+            status,
+            email,
+          );
+          // console.log({updatedApplication})
+          const updateCurrentApplicationStatusOfCandidate =
+            await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+              application.candidateID,
+              applicationStatus.SCREEN_HOLD,
+              email,
+            );
+          // console.log(updateCurrentApplicationStatusOfCandidate)
+          if (!updateCurrentApplicationStatusOfCandidate)
+            return res.error(
+              'Unable to update the current application status of candidate',
+              null,
+              'AP-PATCH-26',
               500,
             );
           return res.success('Updated successfully', null, 200);
         } else {
-          return res.error('Invalid Status', null, 'AP-RO-21 ', 400);
+          return res.error('Invalid Status', null, 'AP-PATCH-27', 400);
         }
         // } else if (role === roles?.HEAD_HR) {
 
         // }
 
-        return res.error('Unauthorized to this route', null, 'AP-PA-19', 401);
+        return res.error(
+          'Unauthorized to this route',
+          null,
+          'AP-PATCH-28',
+          401,
+        );
       } else {
-        return res.error('Unauthorized to this route', null, 'AP-PA-21', 401);
+        return res.error(
+          'Unauthorized to this route',
+          null,
+          'AP-PATCH-29',
+          401,
+        );
       }
     } catch (error) {
       next(error);
