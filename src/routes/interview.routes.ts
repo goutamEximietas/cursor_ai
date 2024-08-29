@@ -1,13 +1,11 @@
 import { NextFunction, Request, Response, Router } from 'express';
+import { envConfiguration } from '../configs/env.config';
 import { InterviewAttributes } from '../database/models/Interview.models';
-import InterviewService from '../services/Interview.service';
-import { interviewSchema } from '../validations/interview.validation';
-import auth from './middleware/auth.middleware';
 import ApplicationRepository from '../database/repositories/Application.repository';
-import RequisitionRepository from '../database/repositories/RequisitionRepository';
-import { applicationStatus, roles } from '../utils/constants.utils';
-import { sendEmail } from '../utils/sendMail.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
+import RequisitionRepository from '../database/repositories/RequisitionRepository';
+import InterviewService from '../services/Interview.service';
+import { applicationStatus, roles } from '../utils/constants.utils';
 import {
   compareTimes,
   isCurrentDateGreaterThanPastDate,
@@ -17,8 +15,9 @@ import {
   getRescheduleInterviewTemplate,
   getScheduleInterviewTemplate,
 } from '../utils/mailTemplates';
-import { envConfiguration } from '../configs/env.config';
-import { frontendURL } from '../utils/constants.utils';
+import { sendEmail } from '../utils/sendMail.utils';
+import { interviewSchema } from '../validations/interview.validation';
+import auth from './middleware/auth.middleware';
 // import user from './users.routes'
 // import {
 //   createGoogleMeetEvent,
@@ -27,8 +26,6 @@ import { frontendURL } from '../utils/constants.utils';
 //   cancelGoogleMeetEvent,
 // } from '../utils/googleMeetFunctions.utils';
 // import { oauth2Client } from './users.routes';
-import { refreshTokenMiddleware } from './middleware/refreshToken.middleware';
-import { getS3DocumentURL } from '../utils/aws.utils';
 import UserService from '../services/User.service';
 const { sequelize } = require('../../models/index');
 
@@ -176,37 +173,39 @@ function interview() {
             500,
           );
         }
-        let newInterview: InterviewAttributes = {} as InterviewAttributes;
-        const hrRecruiterDetails =
-          await service.getHrRecruiterDetails(createdBy);
+        // let newInterview: InterviewAttributes = {} as InterviewAttributes;
+        // const hrRecruiterDetails =
+        //   await service.getHrRecruiterDetails(createdBy);
         // const recruiterName = hrRecruiterDetails.name;
-        const feedbackID = createFeedbackResponse.feedbackID;
-        const resumeFileKey = getApplicationDetails.resumeFileKey;
-        const presignedUrlLink = await getS3DocumentURL({
-          Key: resumeFileKey.key,
-          Expires: 24 * 60 * 60 * 7, //7 days max for presigned url cannot be more than that
-        });
-        if (!presignedUrlLink.success) {
-          await transaction.rollback();
-          throw new Error('Unable to get the presigned url link.');
-        }
-        const resumeFileLink = presignedUrlLink.data;
+        // const feedbackID = createFeedbackResponse.feedbackID;
+        // const resumeFileKey = getApplicationDetails.resumeFileKey;
+        // if (!resumeFileKey) {
+        //   throw new Error('Unable to get resume file key');
+        // }
+        // const presignedUrlLink = await getS3DocumentURL({
+        //   Key: resumeFileKey?.key,
+        //   Expires: 24 * 60 * 60 * 7, //7 days max for presigned url cannot be more than that
+        // });
+        // if (!presignedUrlLink.success) {
+        //   throw new Error('Unable to get the presigned url link.');
+        // }
+        // const resumeFileLink = presignedUrlLink.data;
         const applicantEmail = getApplicationDetails?.email ?? '';
         const applicantName = getApplicationDetails?.name ?? '';
-        const attendees = [...panelists, applicantEmail];
-        const attendeesFormatted = attendees?.map((email) => ({
-          email,
-        }));
-        const resume = {
-          key: resumeFileLink,
-          type: resumeFileKey.type,
-          name: applicantName,
-        };
-        const requisitionDetails =
-          await requisitionRepository.readById(requisitionID);
-        const designation = requisitionDetails?.designation ?? '';
-        const feedbackLink = `https://${frontendURL[envConfiguration.ENVIRONMENT]}/add-feedback/${feedbackID}`;
-        const title = requisitionDetails?.title ?? '';
+        // const attendees = [...panelists, applicantEmail];
+        // const attendeesFormatted = attendees?.map((email) => ({
+        //   email,
+        // }));
+        // const resume = {
+        //   key: resumeFileLink,
+        //   type: resumeFileKey.type,
+        //   name: applicantName,
+        // };
+        // const requisitionDetails =
+        //   await requisitionRepository.readById(requisitionID);
+        // const designation = requisitionDetails?.designation ?? '';
+        // const feedbackLink = `https://${frontendURL[envConfiguration.ENVIRONMENT]}/add-feedback/${feedbackID}`;
+        // const title = requisitionDetails?.title ?? '';
         // if (isVirtualInterview === false) {
         //   const calenderId = await googleCalenderEventForWalkInInterview(
         //     oauth2Client,
@@ -352,7 +351,8 @@ function interview() {
           envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
         ) {
           if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
-            sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
+            if (applicantEmail)
+              sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
           }
         }
         // const resumeFileLink = presignedUrlLink.data;

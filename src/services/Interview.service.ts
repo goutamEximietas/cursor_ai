@@ -127,10 +127,11 @@ class InterviewService {
           transaction,
         );
         const updatedCurrentApplication =
-          await this.candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+          await this.candidateService.updateCurrentApplicationStatusOfCandidate(
             application?.candidateID as number,
             newApplicationStatus,
             createdBy as string,
+            transaction,
           );
         // console.log({updatedCurrentApplication})
         if (!updatedCurrentApplication) {

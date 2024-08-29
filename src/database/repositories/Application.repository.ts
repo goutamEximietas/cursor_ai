@@ -198,8 +198,7 @@ class ApplicationRepository
   ): Promise<ApplicationAttributes | undefined> {
     const updateApplication = await ApplicationModel.update(
       { applicationStatus: status, updatedBy: email },
-      { where: { applicationID: id } },
-      transaction,
+      { where: { applicationID: id }, transaction },
     );
     if (updateApplication) {
       return updateApplication as any;
