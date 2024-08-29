@@ -1,7 +1,11 @@
 // import { Feedback } from '../models/Feedback.models';
 import { DateOnlyDataType, Op, Transaction } from 'sequelize';
 import { applicationAttributes } from '../../utils/allowedAttributes.utils';
-import { applicationStatus } from '../../utils/constants.utils';
+import {
+  applicationStatus,
+  HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+  roles,
+} from '../../utils/constants.utils';
 import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
 import {
   ApplicationAttributes,
@@ -56,6 +60,47 @@ class ApplicationRepository
         'updatedAt',
         'countryCode',
       ],
+    });
+    if (application) {
+      return application as any;
+    } else {
+      return undefined;
+    }
+  }
+  async readApplication(
+    id: string,
+    role: string,
+    email: string,
+  ): Promise<ApplicationAttributes | undefined> {
+    let updatedWhereConditionForApplication = {};
+    if (role !== roles.HR_RECRUITER) {
+      updatedWhereConditionForApplication = {
+        where: { applicationID: id },
+        attributes: getResourceProjectionAttributesAccordingToRole(
+          applicationAttributes,
+          null,
+          role,
+        ),
+      };
+    } else {
+      updatedWhereConditionForApplication = {
+        where: { applicationID: id },
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            applicationAttributes,
+            null,
+            roles.HR_RECRUITER,
+          ),
+          ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+        ],
+        replacements: {
+          userEmail: email,
+        },
+      };
+    }
+
+    const application = await ApplicationModel.findOne({
+      ...updatedWhereConditionForApplication,
     });
     if (application) {
       return application as any;
@@ -231,21 +276,45 @@ class ApplicationRepository
     pageSize: number,
     condition: FilterInterface,
     role: string,
+    email: string,
   ): Promise<ApplicationAttributes[] | undefined> {
     // console.log({role})
     let paginatedData = [];
     const offset = page * pageSize;
+    let updatedWhereConditionForApplication = {};
+    if (role !== roles.HR_RECRUITER) {
+      updatedWhereConditionForApplication = {
+        where: {
+          ...condition,
+        },
+        attributes: getResourceProjectionAttributesAccordingToRole(
+          applicationAttributes,
+          null,
+          role,
+        ),
+      };
+    } else {
+      updatedWhereConditionForApplication = {
+        where: {
+          ...condition,
+        },
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            applicationAttributes,
+            null,
+            roles.HR_RECRUITER,
+          ),
+          ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+        ],
+        replacements: {
+          userEmail: email,
+        },
+      };
+    }
     paginatedData = await ApplicationModel.findAll({
       limit: pageSize,
       offset: offset,
-      where: {
-        ...condition,
-      },
-      attributes: getResourceProjectionAttributesAccordingToRole(
-        applicationAttributes,
-        null,
-        role,
-      ),
+      ...updatedWhereConditionForApplication,
       order: [['applicationID', 'DESC']],
     });
     if (paginatedData) {
@@ -354,6 +423,70 @@ class ApplicationRepository
         //     },
         //   },
         // ],
+      });
+      const applicationIds: any = data.map(
+        (app: any) => app?.dataValues?.applicationID,
+      );
+      const feedbacks = await Feedback.findAll({
+        where: { applicationID: applicationIds },
+        attributes: [
+          'applicationID',
+          'roundName',
+          'overallRemarks',
+          'feedbackStatus',
+          'roundNumber',
+        ],
+      });
+      const applicationsWithFeedbacks = data.map((application: any) => {
+        const applicationID = application.dataValues.applicationID;
+        const applicationFeedbacks = feedbacks.filter(
+          (feedback: any) =>
+            feedback.dataValues.applicationID === applicationID,
+        );
+        return {
+          ...application.dataValues,
+          Feedbacks: applicationFeedbacks,
+        };
+      });
+      return applicationsWithFeedbacks;
+    } catch (err) {
+      return [];
+    }
+  }
+  async readAllApplicationsAndFeedbacksByRequisitionIDWithRole(
+    requisitionID: string,
+    role: string,
+    email: string,
+  ): Promise<any> {
+    try {
+      let updatedWhereConditionForApplication = {};
+      if (role !== roles.HR_RECRUITER) {
+        updatedWhereConditionForApplication = {
+          where: { requisitionID: Number(requisitionID) },
+          attributes: getResourceProjectionAttributesAccordingToRole(
+            applicationAttributes,
+            null,
+            role,
+          ),
+        };
+      } else {
+        updatedWhereConditionForApplication = {
+          where: { requisitionID: Number(requisitionID) },
+          attributes: [
+            ...getResourceProjectionAttributesAccordingToRole(
+              applicationAttributes,
+              null,
+              roles.HR_RECRUITER,
+            ),
+            ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+          ],
+          replacements: {
+            userEmail: email,
+          },
+        };
+      }
+      const data = await ApplicationModel.findAll({
+        ...updatedWhereConditionForApplication,
       });
       const applicationIds: any = data.map(
         (app: any) => app?.dataValues?.applicationID,

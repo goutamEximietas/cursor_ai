@@ -1,4 +1,6 @@
 import { envConfiguration } from '../configs/env.config';
+const db = require('../../models/index.js');
+const sequelize = db.sequelize;
 
 //constants file
 require('dotenv').config();
@@ -40,8 +42,8 @@ export const applicationStatus = {
   OFFER_DISCUSSION: 'OFFER_DISCUSSION',
   ABSCONDED: 'ABSCONDED',
   BU_REJECT: 'BU_REJECT',
+  SCREEN_HOLD: 'A2.SCREEN_HOLD',
 };
-
 export const feedbackStatus = {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
@@ -121,3 +123,36 @@ export const OFFER_APPROVED_SUBJECT = 'New Offer has been approved';
 export const ADMIN_USER_EMAIL = 'admin@eximietas.design';
 
 export const MIGRATOR_USER_EMAIL = 'migrators@eximietas.design';
+
+export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
+  [
+    sequelize.literal(`
+              CASE
+                  WHEN "createdBy" = :userEmail
+                  THEN "phone"
+                  ELSE NULL
+              END
+          `),
+    'phone',
+  ],
+  [
+    sequelize.literal(`
+              CASE
+                  WHEN "createdBy" = :userEmail
+                  THEN "email"
+                  ELSE NULL
+              END
+          `),
+    'email',
+  ],
+  [
+    sequelize.literal(`
+              CASE
+                  WHEN "createdBy" = :userEmail
+                  THEN "resumeFileKey"
+                  ELSE NULL
+              END
+          `),
+    'resumeFileKey',
+  ],
+];

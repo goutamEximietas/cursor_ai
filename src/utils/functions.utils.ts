@@ -451,7 +451,7 @@ export async function createExcelSheetForRequisitionIDs(
             applicationID,
             name,
             email,
-            (countryCode || '+91') + phone,
+            phone ? (countryCode || '+91') + phone : '',
             STATUS_VIEW?.[applicationStatus] ??
               `Round ${applicationStatus.split('-')[0].replace('IIP', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
             skills.join(', '),

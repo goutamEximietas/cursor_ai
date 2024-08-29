@@ -121,6 +121,7 @@ function applications() {
                 pageSize,
                 whereClause,
                 role,
+                email,
               );
             if (!applications) {
               return res.error(
@@ -197,6 +198,7 @@ function applications() {
                   pageSize,
                   whereClause,
                   role,
+                  email,
                 );
             } catch (error) {
               // console.log({error})
@@ -277,6 +279,7 @@ function applications() {
               pageSize,
               whereClause,
               role,
+              email,
             );
           if (!applications) {
             return res.error(
