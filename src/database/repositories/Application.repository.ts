@@ -357,6 +357,7 @@ class ApplicationRepository
         name: string | undefined;
         resumeFileKey: JSON | undefined;
         candidateID: number;
+        applicationStatus: string;
       }
     | undefined
   > {
@@ -373,6 +374,7 @@ class ApplicationRepository
         name: appAttributes.name,
         resumeFileKey: appAttributes.resumeFileKey as any,
         candidateID: appAttributes.candidateID,
+        applicationStatus: appAttributes.applicationStatus,
       };
     } else {
       return undefined;
@@ -721,12 +723,13 @@ class ApplicationRepository
             applicationStatus.ABSCONDED,
             applicationStatus.BU_REJECT,
             applicationStatus.CANCELLED,
-            applicationStatus.DID_NOT_JOIN,
+            applicationStatus.CANDIDATE_DROP,
             applicationStatus.JOINED,
             applicationStatus.OFFER_DECLINED,
-            applicationStatus.REJECT,
+            // applicationStatus.REJECT,
             applicationStatus.SCREEN_REJECT,
           ],
+          [Op.notRegexp]: '^B\\d+\\.L\\d+-REJECT$',
         },
       },
       transaction,

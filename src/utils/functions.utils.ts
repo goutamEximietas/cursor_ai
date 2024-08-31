@@ -290,7 +290,7 @@ export async function createExcelSheet(
         // phone.countryCode + phone.number,
         (countryCode || '+91') + phone,
         STATUS_VIEW?.[applicationStatus] ??
-          `Round ${applicationStatus.split('-')[0].replace('IIP', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
+          `Round ${applicationStatus.split('-')[0].replace('L', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
         skills.join(', '),
         currentCTC,
         expectedCTC,
@@ -452,13 +452,16 @@ export async function createExcelSheetForRequisitionIDs(
             name,
             email,
             phone ? (countryCode || '+91') + phone : '',
-            STATUS_VIEW?.[applicationStatus] ??
-              `Round ${applicationStatus.split('-')[0].replace('IIP', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
+            // STATUS_VIEW?.[applicationStatus] ??
+            //   `Round ${applicationStatus.split('-')[0].replace('L', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
+            applicationStatus,
             skills.join(', '),
             currentCTC ?? '--',
             expectedCTC ?? '--',
-            Number(noticePeriod),
-            experience,
+            noticePeriod === null || noticePeriod === ''
+              ? '--'
+              : Number(noticePeriod),
+            experience ?? '--',
             ...feedbackValues,
           ]);
         });
@@ -650,7 +653,7 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
         if (i <= roundNumber) {
           let selectedApplicationsCount = 0;
           applicationData.forEach((application: any) => {
-            if (application.applicationStatus === `IIP${i}-SELECTED`) {
+            if (application.applicationStatus === `L${i}-SELECTED`) {
               selectedApplicationsCount++;
             }
           });
@@ -769,7 +772,7 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
 //         if (i <= roundNumber) {
 //           let selectedApplicationsCount = 0;
 //           applicationData.forEach((application: any) => {
-//             if (application.applicationStatus === `IIP${i}-SELECTED`) {
+//             if (application.applicationStatus === `L${i}-SELECTED`) {
 //               selectedApplicationsCount++;
 //             }
 //           });
@@ -831,20 +834,27 @@ export async function createExcelSheetForSummaryReport(
       'Applications',
       'Rounds',
       'Total candidates to join',
-      'Screening',
+      'Screening pending',
       'Screen selected',
       'Screen rejected',
+      'Screen hold',
     ];
-    for (let i = 1; i <= maxRounds; i++) {
-      row1Values.push(`L${i} Scheduled`, `L${i} Selected`, `L${i} Rejected`);
+    for (let i = 1; i <= 8; i++) {
+      row1Values.push(
+        `L${i} Yet to be scheduled`,
+        `L${i} Scheduled`,
+        `L${i} Selected`,
+        `L${i} Rejected`,
+      );
     }
     row1Values.push(
+      'Technical hold',
       'Offer-Discussion',
       'Offered',
       'BU-Rejected',
       'Offer-Declined',
       'Joined',
-      'Did not join',
+      'Candidate Drop',
       'Absconded',
       'Cancelled',
     );
@@ -892,7 +902,7 @@ export async function createExcelSheetForSummaryReport(
         hrRecruiters,
         status: allStatus,
       } = requisition.dataValues;
-      // console.log({ hrRecruiters });
+      // console.log({ allStatus });
       const stringifiedHrRecruiters = Array.isArray(hrRecruiters)
         ? hrRecruiters.join(',')
         : 'N/A';
@@ -915,35 +925,40 @@ export async function createExcelSheetForSummaryReport(
         totalNumberOfApplications,
         roundNumber,
         totalToJoin,
-        allStatus.SCREENING || 0,
-        allStatus.SCREEN_SELECT || 0,
-        allStatus.SCREEN_REJECT || 0,
+        allStatus[applicationStatus.SCREENING] || 0,
+        allStatus[applicationStatus.SCREEN_SELECT] || 0,
+        allStatus[applicationStatus.SCREEN_REJECT] || 0,
+        allStatus[applicationStatus.SCREEN_HOLD] || 0,
       ];
 
       // Fill in interview round data dynamically
-      for (let i = 1; i <= maxRounds; i++) {
+      for (let i = 1; i <= 8; i++) {
         rowData.push(
-          allStatus[`IIP${i}-SCHEDULED`] || 0,
-          allStatus[`IIP${i}-SELECTED`] || 0,
-          allStatus[`IIP${i}-REJECTED`] || 0,
+          allStatus[`B${(i - 1) * 4 + 1}.L${i}-YTS`] || 0,
+          allStatus[`B${(i - 1) * 4 + 2}.L${i}-SCHEDULED`] || 0,
+          allStatus[`B${(i - 1) * 4 + 3}.L${i}-REJECT`] || 0,
+          allStatus[`B${(i - 1) * 4 + 4}.L${i}-SELECT`] || 0,
         );
       }
-      const offerDiscussion = allStatus?.OFFER_DISCUSSION ?? 0;
-      const offeredStatus = allStatus?.OFFERED ?? 0;
-      const buReject = allStatus?.BU_REJECT ?? 0;
-      const offerDeclined = allStatus?.OFFER_DECLINED ?? 0;
-      const joinStatus = allStatus?.JOINED ?? 0;
-      const didNotJoin = allStatus?.DID_NOT_JOIN ?? 0;
-      const absconded = allStatus?.ABSCONDED ?? 0;
-      const cancelled = allStatus?.CANCELLED ?? 0;
+      const offerDiscussion =
+        allStatus[applicationStatus.OFFER_DISCUSSION] ?? 0;
+      const offeredStatus = allStatus[applicationStatus.OFFERED] ?? 0;
+      const buReject = allStatus[applicationStatus.BU_REJECT] ?? 0;
+      const offerDeclined = allStatus[applicationStatus.OFFER_DECLINED] ?? 0;
+      const joinStatus = allStatus[applicationStatus.JOINED] ?? 0;
+      const candidateDrop = allStatus[applicationStatus.CANDIDATE_DROP] ?? 0;
+      const absconded = allStatus[applicationStatus.ABSCONDED] ?? 0;
+      const cancelled = allStatus[applicationStatus.CANCELLED] ?? 0;
+      const technicalHold = allStatus[applicationStatus.TECHNICAL_HOLD] ?? 0;
 
       rowData.push(
+        technicalHold,
         offerDiscussion,
         offeredStatus,
         buReject,
         offerDeclined,
         joinStatus,
-        didNotJoin,
+        candidateDrop,
         absconded,
         cancelled,
       );
@@ -1206,4 +1221,15 @@ export function getTokenFromHeader(authHeader: string) {
   } catch (error) {
     return '';
   }
+}
+
+export function getStatusNumberFromRoundNumber(
+  roundNumber: number,
+  status: 'SELECT' | 'REJECT' | 'SCHEDULED' | 'YTS',
+): number | null {
+  if (status === 'YTS') return 4 * (roundNumber - 1) + 1;
+  else if (status === 'SCHEDULED') return 4 * (roundNumber - 1) + 2;
+  else if (status === 'REJECT') return 4 * (roundNumber - 1) + 3;
+  else if (status === 'SELECT') return 4 * (roundNumber - 1) + 4;
+  else return null;
 }

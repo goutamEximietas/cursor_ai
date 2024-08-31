@@ -17,7 +17,12 @@ import {
   feedbackStatus,
   requisitionStatus,
   roles,
+  ROUND_REJECT_REGEX,
+  ROUND_SCHEDULED_REGEX,
+  ROUND_SELECTED_REGEX,
+  YTS_REGEX,
 } from '../utils/constants.utils';
+import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
 import {
   getHiringMangerMailTemplateOnApplicationAddition,
   getTemplateForBUOfferApproval,
@@ -251,7 +256,7 @@ function application() {
       next(error);
     }
   });
-  // test
+  // all application statuses are updated here
   router.patch('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { role, email } = (req as any)?.user ?? {
@@ -546,6 +551,7 @@ function application() {
           [
             applicationStatus.SCREEN_SELECT,
             applicationStatus.SCREEN_REJECT,
+            applicationStatus.SCREEN_HOLD,
           ].includes(status) &&
           [applicationStatus.SCREENING, applicationStatus.SCREEN_HOLD].includes(
             application?.applicationStatus,
@@ -587,7 +593,6 @@ function application() {
               email,
             );
           }
-          // console.log({candidateID:application.candidateID})
           if (status === applicationStatus.SCREEN_SELECT) {
             const updatedCurrentApplication =
               await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
@@ -595,7 +600,19 @@ function application() {
                 status,
                 email,
               );
-            // console.log({updatedCurrentApplication})
+            if (!updatedCurrentApplication) {
+              throw Error(
+                'Unable to update current application status of candidate',
+              );
+            }
+          }
+          if (status === applicationStatus.SCREEN_HOLD) {
+            const updatedCurrentApplication =
+              await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+                application.candidateID,
+                applicationStatus.SCREEN_HOLD,
+                email,
+              );
             if (!updatedCurrentApplication) {
               throw Error(
                 'Unable to update current application status of candidate',
@@ -612,16 +629,18 @@ function application() {
           hrRecruiterEmailArray?.includes(email)) ||
           role === roles.ADMIN ||
           role === roles.HEAD_HR) &&
-        [
+        ([
           applicationStatus.OFFER_DISCUSSION,
           applicationStatus.JOINED,
-          applicationStatus.DID_NOT_JOIN,
+          applicationStatus.CANDIDATE_DROP,
           applicationStatus.ABSCONDED,
           applicationStatus.OFFER_DECLINED,
           applicationStatus.SCREEN_HOLD,
-        ].includes(status)
+          applicationStatus.YTS,
+          applicationStatus.TECHNICAL_HOLD,
+        ].includes(status) ||
+          YTS_REGEX.test(status))
       ) {
-        // console.log('Inside Hr recruiter role');
         if ([applicationStatus?.OFFER_DISCUSSION].includes(status)) {
           const { error, value } = applicationOfferDiscussionSchema.validate(
             req?.body,
@@ -636,34 +655,18 @@ function application() {
             );
           }
           const offerDetails: offerDetailsAttributes = value;
-          // const {
-          // name,
-          // designation,
-          // grade,
-          // ctc,
-          // fixedCTC,
-          // variableCTC,
-          // joiningBonus,
-          // joiningBonusClauses,
-          // stocks,
-          // joiningDate,
-          // manager,
-          // status,
-          // } = value;
-          // console.log({ offerDetails });
           if (
             [
-              applicationStatus.SCREENING,
-              applicationStatus.SCREEN_REJECT,
-              applicationStatus.ABSCONDED,
-              applicationStatus.CANCELLED,
-              applicationStatus.DID_NOT_JOIN,
-              applicationStatus.JOINED,
-              applicationStatus.OFFER_DECLINED,
-              applicationStatus.OFFER_DISCUSSION,
-              applicationStatus.REJECT, //TODO: use regex here
-              // applicationStatus?.OFFERED,
-            ].includes(application?.applicationStatus)
+              applicationStatus?.SCREENING,
+              applicationStatus?.SCREEN_REJECT,
+              applicationStatus?.ABSCONDED,
+              applicationStatus?.CANCELLED,
+              applicationStatus?.CANDIDATE_DROP,
+              applicationStatus?.JOINED,
+              applicationStatus?.OFFER_DECLINED,
+              applicationStatus?.OFFER_DISCUSSION,
+            ].includes(application?.applicationStatus) ||
+            ROUND_REJECT_REGEX.test(application.applicationStatus)
           ) {
             return res.error(
               'Application cannot be updated at this state',
@@ -675,10 +678,6 @@ function application() {
           const feedbacks =
             await interviewService.getAllFeedbacksForApplication(applicationID);
           if (feedbacks.length === 0) {
-            // if (
-            //   application?.applicationStatus !==
-            //   applicationStatus?.SCREEN_SELECT
-            // ) {
             return res.error(
               'Unable to update application status.',
               null,
@@ -767,7 +766,7 @@ function application() {
           return res.success('updated successfully', null);
         } else if (
           ([
-            applicationStatus?.DID_NOT_JOIN,
+            applicationStatus?.CANDIDATE_DROP,
             applicationStatus?.JOINED,
           ].includes(status) &&
             application?.applicationStatus === applicationStatus?.OFFERED) ||
@@ -779,7 +778,10 @@ function application() {
             status,
             email,
           );
-          if (updatedApplication && status === applicationStatus.DID_NOT_JOIN) {
+          if (
+            updatedApplication &&
+            status === applicationStatus.CANDIDATE_DROP
+          ) {
             await candidateService.updateRequisitionStatusOfCandidateAsPending(
               application.candidateID,
               email,
@@ -894,9 +896,121 @@ function application() {
             );
 
           res.success('Updated successfully', null, 200);
+        }
+        //for technical hold
+        else if (
+          [applicationStatus.TECHNICAL_HOLD].includes(status) &&
+          ROUND_SCHEDULED_REGEX.test(application.applicationStatus)
+        ) {
+          const updatedApplication = await applicationService.updateApplication(
+            applicationID,
+            applicationStatus.TECHNICAL_HOLD,
+            email,
+          );
+          if (!updatedApplication)
+            return res.error(
+              'Error in updating Application',
+              null,
+              'AP-PATCH-32',
+              500,
+            );
+          const updateCurrentApplicationStatusOfCandidate =
+            await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+              application.candidateID,
+              applicationStatus.TECHNICAL_HOLD,
+              email,
+            );
+          if (!updateCurrentApplicationStatusOfCandidate)
+            return res.error(
+              'Unable to update the current application status of candidate',
+              null,
+              'AP-PATCH-33',
+              500,
+            );
+
+          res.success('Updated successfully', null, 200);
+        }
+        //checking if it is YTS and previous status is SCREEN_SELECT or any round selected
+        else if (
+          status === applicationStatus.YTS &&
+          ([applicationStatus.SCREEN_SELECT].includes(
+            application.applicationStatus,
+          ) ||
+            ROUND_SELECTED_REGEX.test(application.applicationStatus))
+        ) {
+          let statusToUpdate = '';
+          //check if yts number is less than interview select number in case when previous status is not  screen_select
+          if (
+            application.applicationStatus === applicationStatus.SCREEN_SELECT
+          ) {
+            //case for applicant selected in screening
+            statusToUpdate = `B${getStatusNumberFromRoundNumber(1, 'YTS')}.L1-YTS`;
+          } else {
+            //case for applicant if selected in interview
+            const currentRoundNumber = parseInt(
+              (application.applicationStatus.match(/(?<=L)\d+/) as any)[0],
+            );
+            const totalNumberOfInterviewRounds = (
+              application?.interviewRounds ?? []
+            ).length;
+            // console.log({
+            //   interviews: application.interviewRounds,
+            //   currentApplicationStatus: application.applicationStatus,
+            //   totalNumberOfInterviewRounds,
+            // });
+            if (currentRoundNumber === totalNumberOfInterviewRounds) {
+              return res.error(
+                'Already in the last round of interview',
+                null,
+                'AP-PATCH-32',
+                500,
+              );
+            }
+            statusToUpdate = `B${getStatusNumberFromRoundNumber(currentRoundNumber + 1, 'YTS')}.L${currentRoundNumber + 1}-YTS`;
+          }
+          // console.log({ statusToUpdate });
+          //update the candidate and application
+          const updatedApplication = await applicationService.updateApplication(
+            applicationID,
+            statusToUpdate,
+            email,
+          );
+          if (!updatedApplication)
+            return res.error(
+              'Error in updating Application',
+              null,
+              'AP-PATCH-30',
+              500,
+            );
+          const updateCurrentApplicationStatusOfCandidate =
+            await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+              application.candidateID,
+              statusToUpdate,
+              email,
+            );
+          if (!updateCurrentApplicationStatusOfCandidate)
+            return res.error(
+              'Unable to update the current application status of candidate',
+              null,
+              'AP-PATCH-31',
+              500,
+            );
+
+          res.success('Updated successfully', null, 200);
         } else if (status === applicationStatus.ABSCONDED) {
-          if (application?.applicationStatus === applicationStatus.ABSCONDED) {
-            return res.error('Application status is already absconded', null);
+          if (
+            [
+              applicationStatus.ABSCONDED,
+              applicationStatus.TECHNICAL_HOLD,
+              applicationStatus.CANCELLED,
+              applicationStatus.JOINED,
+              applicationStatus.OFFER_DECLINED,
+            ].includes(application?.applicationStatus)
+          ) {
+            return res.error(
+              'Application status is already in end state',
+              null,
+            );
           }
           // console.log({applicationID,status})
           await applicationService.updateApplication(
@@ -968,21 +1082,11 @@ function application() {
         } else {
           return res.error('Invalid Status', null, 'AP-PATCH-27', 400);
         }
-        // } else if (role === roles?.HEAD_HR) {
-
-        // }
-
-        return res.error(
-          'Unauthorized to this route',
-          null,
-          'AP-PATCH-28',
-          401,
-        );
       } else {
         return res.error(
           'Unauthorized to this route',
           null,
-          'AP-PATCH-29',
+          'AP-PATCH-28',
           401,
         );
       }
@@ -1564,14 +1668,15 @@ function application() {
           [
             applicationStatus.ABSCONDED,
             applicationStatus.CANCELLED,
-            applicationStatus.DID_NOT_JOIN,
+            applicationStatus.CANDIDATE_DROP,
             applicationStatus.JOINED,
             applicationStatus.OFFERED,
             applicationStatus.OFFER_DECLINED,
             applicationStatus.SCREENING,
             applicationStatus.SCREEN_REJECT,
-            applicationStatus.REJECT,
-          ].includes(application?.applicationStatus)
+            // applicationStatus.REJECT,
+          ].includes(application?.applicationStatus) ||
+          ROUND_REJECT_REGEX.test(application.applicationStatus)
         ) {
           return res.error(
             'Unable to add new interview rounds at this stage',

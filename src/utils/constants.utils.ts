@@ -30,19 +30,21 @@ export const requisitionStatus = {
 };
 
 export const applicationStatus = {
-  SCREENING: 'SCREENING',
-  SCREEN_SELECT: 'SCREEN_SELECT',
-  SCREEN_REJECT: 'SCREEN_REJECT',
-  OFFERED: 'OFFERED',
-  DID_NOT_JOIN: 'DID_NOT_JOIN',
-  JOINED: 'JOINED',
+  SCREENING: 'A1.SCREENING_PENDING',
+  SCREEN_HOLD: 'A2.SCREENING_HOLD',
+  SCREEN_REJECT: 'A3.SCREEN_REJECT',
+  SCREEN_SELECT: 'A4.SCREEN_SELECT',
+  TECHNICAL_HOLD: 'C1.TECHNICAL_HOLD',
+  OFFER_DISCUSSION: 'E1.OFFER_DISCUSSION',
+  OFFERED: 'E2.OFFERED',
+  BU_REJECT: 'E3.BU_REJECT',
+  OFFER_DECLINED: 'F1.OFFER_DECLINE',
+  CANDIDATE_DROP: 'F2.CANDIDATE_DROP',
+  ABSCONDED: 'F3.ABSCONDED',
+  JOINED: 'G1.JOINED',
   CANCELLED: 'CANCELLED',
-  OFFER_DECLINED: 'OFFER_DECLINED',
-  REJECT: 'REJECT',
-  OFFER_DISCUSSION: 'OFFER_DISCUSSION',
-  ABSCONDED: 'ABSCONDED',
-  BU_REJECT: 'BU_REJECT',
-  SCREEN_HOLD: 'A2.SCREEN_HOLD',
+  YTS: 'YTS', //only used as an input for API
+  // REJECT: 'REJECT',
 };
 export const feedbackStatus = {
   PENDING: 'PENDING',
@@ -98,17 +100,18 @@ export const STATUS_VIEW: Record<string, string> = {
   SCREEN_SELECT: 'Screening Selected',
   SCREEN_REJECT: 'Screening Rejected',
   OFFERED: 'Offered',
-  DID_NOT_JOIN: 'Did not join',
+  // DID_NOT_JOIN: 'Did not join',
   JOINED: 'Joined',
   CANCELLED: 'Cancelled',
   OFFER_DECLINED: 'Offer Declined',
-  REJECTED: 'Rejected',
-  REJECT: 'Interview Rejected',
+  // REJECTED: 'Rejected',
+  // REJECT: 'Interview Rejected',
   OFFER_DISCUSSION: 'Offer discussion',
   PENDING: 'Pending',
   APPROVED: 'Approved',
   ABSCONDED: 'Absconded',
   BU_REJECT: 'BU-Rejected',
+  CANDIDATE_DROP: 'Candidate Dropped',
 };
 
 export const candidateStatus = {
@@ -156,3 +159,8 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
     'resumeFileKey',
   ],
 ];
+
+export const ROUND_REJECT_REGEX = /^B\d+\.L\d+-REJECT$/;
+export const ROUND_SELECTED_REGEX = /^B\d+\.L\d+-SELECT$/;
+export const ROUND_SCHEDULED_REGEX = /^B\d+\.L\d+-SCHEDULED$/;
+export const YTS_REGEX = /^B\d+\.L\d+-YTS$/;
