@@ -10,12 +10,14 @@ import {
   applicationStatus,
   feedbackStatus,
   roles,
+  ROUND_REJECT_REGEX,
 } from '../utils/constants.utils';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import CandidateService from './Candidate.service';
 // import { cancelGoogleMeetEvent } from '../utils/googleMeetFunctions.utils';
 // import { oauth2Client } from '../routes/users.routes';
 import { Op } from 'sequelize';
+import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
 // import { feedbackStatus } from '../utils/constants.utils';
 // import RequisitionRepository from '../database/repositories/RequisitionRepository';
 
@@ -80,8 +82,9 @@ class InterviewService {
       );
       if (
         application?.applicationStatus === applicationStatus.SCREEN_REJECT ||
-        application?.applicationStatus === applicationStatus.REJECT ||
-        application?.applicationStatus === applicationStatus.SCREENING
+        // application?.applicationStatus === applicationStatus.REJECT ||
+        application?.applicationStatus === applicationStatus.SCREENING ||
+        ROUND_REJECT_REGEX.test(application?.applicationStatus ?? '')
       ) {
         throw {
           statusCode: 400,
@@ -115,9 +118,9 @@ class InterviewService {
       );
       let newApplicationStatus = '';
       if (application?.applicationStatus === applicationStatus.SCREEN_SELECT) {
-        newApplicationStatus = `IIP${roundNumber}-SCHEDULED`;
+        newApplicationStatus = `B${getStatusNumberFromRoundNumber(roundNumber as number, 'SCHEDULED')}.L${roundNumber}-SCHEDULED`;
       } else {
-        newApplicationStatus = `IIP${roundNumber}-SCHEDULED`;
+        newApplicationStatus = `B${getStatusNumberFromRoundNumber(roundNumber as number, 'SCHEDULED')}.L${roundNumber}-SCHEDULED`;
       }
       if (newApplicationStatus) {
         await this.applicationRepository.updateStatusWithTransaction(
@@ -347,6 +350,16 @@ class InterviewService {
       // const interviewRounds = await this.requisitionRepository.readById(
       //   requisitionId as any,
       // );
+
+      if (application.applicationStatus === applicationStatus.TECHNICAL_HOLD) {
+        {
+          throw {
+            statusCode: 500,
+            message:
+              'unable to update feedback.Application is in technical Hold',
+          };
+        }
+      }
       const interviewDetails = await this.repository.getInterviewById(
         interviewID as any,
       );
@@ -373,13 +386,14 @@ class InterviewService {
       const totalRounds = interviewRounds?.length;
       // const totalRounds = interviewRounds?.interviewRounds?.length;
       if (feedbackData.feedbackStatus === 'APPROVED') {
-        updatedApplicationStatus = `IIP${roundNumber}-SELECTED`;
+        updatedApplicationStatus = `B${getStatusNumberFromRoundNumber(roundNumber as number, 'SELECT')}.L${roundNumber}-SELECT`;
       } else if (feedbackData.feedbackStatus === 'REJECTED') {
-        updatedApplicationStatus = applicationStatus.REJECT;
+        updatedApplicationStatus = `B${getStatusNumberFromRoundNumber(roundNumber as number, 'REJECT')}.L${roundNumber}-REJECT`;
       }
 
       if (updatedApplicationStatus) {
-        if (updatedApplicationStatus === applicationStatus.REJECT) {
+        // if (updatedApplicationStatus === applicationStatus.REJECT) {
+        if (ROUND_REJECT_REGEX.test(updatedApplicationStatus)) {
           const email = updatedBy;
           await this.candidateService.updateRequisitionStatusOfCandidateAsPending(
             application.candidateID,
@@ -520,7 +534,7 @@ class InterviewService {
   ): Promise<any> {
     try {
       const allInterviews: any =
-        await this.repository.getAllInterviewForrequisitionID(requisitionID);
+        await this.repository.getAllInterviewForRequisitionID(requisitionID);
       if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
         for (const interview of allInterviews) {
           const meetId = interview.googleMeetEventId;
@@ -559,7 +573,7 @@ class InterviewService {
   ): Promise<any> {
     try {
       const allInterviews: any =
-        await this.repository.getAllInterviewForrequisitionID(requisitionID);
+        await this.repository.getAllInterviewForRequisitionID(requisitionID);
       if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
         for (const interview of allInterviews) {
           const meetId = interview.googleMeetEventId;

@@ -13,6 +13,7 @@ import {
   applicationStatus,
   feedbackStatus,
   roles,
+  ROUND_REJECT_REGEX,
 } from '../utils/constants.utils';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import { FeedbackAttributes } from '../database/models/Feedback.models';
@@ -172,17 +173,17 @@ class ReportService {
 
         // Loop through the applications and count the statuses
         applicationDatas.forEach(async (application) => {
-          if (application.applicationStatus === applicationStatus.REJECT) {
+          if (ROUND_REJECT_REGEX.test(application.applicationStatus)) {
             const feedbacksOfApplication =
               await this.feedbackRepository.getFeedbacksByApplicationID(
                 application.applicationID,
               );
             feedbacksOfApplication.forEach((feedback: FeedbackAttributes) => {
               if (feedback.feedbackStatus === feedbackStatus.REJECTED) {
-                if (statusCount[`IIP${feedback.roundNumber}-REJECTED`]) {
-                  statusCount[`IIP${feedback.roundNumber}-REJECTED`] += 1;
+                if (statusCount[`L${feedback.roundNumber}-REJECTED`]) {
+                  statusCount[`L${feedback.roundNumber}-REJECTED`] += 1;
                 } else {
-                  statusCount[`IIP${feedback.roundNumber}-REJECTED`] = 1;
+                  statusCount[`L${feedback.roundNumber}-REJECTED`] = 1;
                 }
               }
             });
@@ -281,21 +282,21 @@ class ReportService {
 
         // Loop through the applications and count the statuses
         applicationDatas.forEach(async (application) => {
-          if (application.applicationStatus === applicationStatus.REJECT) {
-            const feedbacksOfApplication =
-              await this.feedbackRepository.getFeedbacksByApplicationID(
-                application.applicationID,
-              );
-            feedbacksOfApplication.forEach((feedback: FeedbackAttributes) => {
-              if (feedback.feedbackStatus === feedbackStatus.REJECTED) {
-                if (statusCount[`IIP${feedback.roundNumber}-REJECTED`]) {
-                  statusCount[`IIP${feedback.roundNumber}-REJECTED`] += 1;
-                } else {
-                  statusCount[`IIP${feedback.roundNumber}-REJECTED`] = 1;
-                }
-              }
-            });
-          }
+          // if (ROUND_REJECT_REGEX.test(application.applicationStatus)) {
+          //   const feedbacksOfApplication =
+          //     await this.feedbackRepository.getFeedbacksByApplicationID(
+          //       application.applicationID,
+          //     );
+          //   feedbacksOfApplication.forEach((feedback: FeedbackAttributes) => {
+          //     if (feedback.feedbackStatus === feedbackStatus.REJECTED) {
+          //       if (statusCount[`L${feedback.roundNumber}-REJECTED`]) {
+          //         statusCount[`L${feedback.roundNumber}-REJECTED`] += 1;
+          //       } else {
+          //         statusCount[`L${feedback.roundNumber}-REJECTED`] = 1;
+          //       }
+          //     }
+          //   });
+          // }
           const status = application.applicationStatus;
           if (statusCount[status]) {
             statusCount[status] += 1;

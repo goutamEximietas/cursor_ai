@@ -113,9 +113,12 @@ function candidates() {
         }
         if (currentApplicationStatus) {
           filter.currentApplicationStatus =
-            currentApplicationStatus === applicationStatus?.REJECT
-              ? applicationStatus?.REJECT
-              : { [Op.iLike]: `%${currentApplicationStatus}%` };
+            currentApplicationStatus === applicationStatus?.CANCELLED
+              ? applicationStatus?.CANCELLED
+              : { [Op.iLike]: `${currentApplicationStatus}%` };
+          // filter.currentApplicationStatus = {
+          //   [Op.iLike]: `%${currentApplicationStatus}%`,
+          // };
         }
         const data = await candidateService.getAllCandidates(
           page!,
