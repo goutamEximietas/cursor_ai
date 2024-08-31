@@ -1,27 +1,28 @@
 import Joi from 'joi';
+import { applicationStatus } from '../utils/constants.utils';
 
 // const allowedStatus = ['OFFERED', 'JOINED'];
 
 export const applicationUpdateSchema = Joi.object({
   dateOfJoining: Joi.date().iso().required(),
   applicationID: Joi.number().required(),
-  status: Joi.string().valid('JOINED').required(),
+  status: Joi.string().valid(applicationStatus.JOINED).required(),
 });
 export const buRejectSchema = Joi.object({
   applicationID: Joi.number().required(),
-  status: Joi.string().valid('BU_REJECT').required(),
+  status: Joi.string().valid(applicationStatus.BU_REJECT).required(),
   buRejectReason: Joi.string().required(),
 });
 
 export const applicationUpdateSchemaForScreenReject = Joi.object({
   applicationID: Joi.number().required(),
-  status: Joi.string().valid('SCREEN_REJECT').required(),
+  status: Joi.string().valid(applicationStatus.SCREEN_REJECT).required(),
   screenRejectReason: Joi.string().required(),
 });
 
 export const applicationOfferDiscussionSchema = Joi.object({
   applicationID: Joi.number().required(),
-  status: Joi.string().valid('OFFER_DISCUSSION').required(),
+  status: Joi.string().valid(applicationStatus.OFFER_DISCUSSION).required(),
   name: Joi.string().required(),
   designation: Joi.string().required(),
   grade: Joi.string().required(),

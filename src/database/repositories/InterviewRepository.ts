@@ -220,7 +220,7 @@ export class InteviewRepository
       return undefined;
     }
   }
-  async getAllInterviewForrequisitionID(
+  async getAllInterviewForRequisitionID(
     requisitionID: number,
   ): Promise<InterviewAttributes[] | undefined> {
     const allInterviews = Interview.findAll({
@@ -234,7 +234,7 @@ export class InteviewRepository
       return undefined;
     }
   }
-  // async getAllInterviewForrequisitionIDWithoutTransaction(requisitionID: number):Promise<InterviewAttributes[] | undefined> {
+  // async getAllInterviewForRequisitionIDWithoutTransaction(requisitionID: number):Promise<InterviewAttributes[] | undefined> {
   //   const allInterviews = Interview.findAll({
   //     where: {
   //       requisitionID: requisitionID

@@ -33,18 +33,7 @@ function applications() {
         minExperience,
         maxExperience,
       }: {
-        status?:
-          | ''
-          | 'SCREENING'
-          | 'SCREEN_SELECT'
-          | 'SCREEN_REJECT'
-          | 'OFFERED'
-          | 'DID_NOT_JOIN'
-          | 'JOINED'
-          | 'CANCELLED'
-          | 'OFFER_DECLINED'
-          | 'REJECT'
-          | 'OFFER_DISCUSSION';
+        status?: string;
         requisitionID?: string;
         page?: number;
         pageSize?: number;
@@ -269,9 +258,10 @@ function applications() {
           whereClause.requisitionID = requisitionID;
           // whereClause.applicationStatus = { [Op.iLike]: `%${status}%` };
           whereClause.applicationStatus =
-            status === applicationStatus?.REJECT
-              ? applicationStatus?.REJECT
-              : { [Op.iLike]: `%${status}%` };
+            status === applicationStatus?.CANCELLED
+              ? applicationStatus?.CANCELLED
+              : { [Op.iLike]: `${status}%` };
+
           // applicationStatus?.[status ?? ''] ?? ('' as string);
           const applications: any[] | undefined =
             await applicationService.readApplicationByRequisitionIdAndFilter(

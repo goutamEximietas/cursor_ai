@@ -5,7 +5,11 @@ import ApplicationRepository from '../database/repositories/Application.reposito
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import InterviewService from '../services/Interview.service';
-import { applicationStatus, roles } from '../utils/constants.utils';
+import {
+  applicationStatus,
+  roles,
+  ROUND_REJECT_REGEX,
+} from '../utils/constants.utils';
 import {
   compareTimes,
   isCurrentDateGreaterThanPastDate,
@@ -101,14 +105,17 @@ function interview() {
           [
             applicationStatus.ABSCONDED,
             applicationStatus.CANCELLED,
-            applicationStatus.DID_NOT_JOIN,
+            applicationStatus.CANDIDATE_DROP,
             applicationStatus.JOINED,
             applicationStatus.OFFERED,
             applicationStatus.OFFER_DECLINED,
             applicationStatus.SCREENING,
+            applicationStatus.SCREEN_HOLD,
             applicationStatus.SCREEN_REJECT,
-            applicationStatus.REJECT,
-          ].includes(getApplicationDetails?.applicationStatus)
+            applicationStatus.TECHNICAL_HOLD,
+            // applicationStatus.REJECT,
+          ].includes(getApplicationDetails?.applicationStatus) ||
+          ROUND_REJECT_REGEX.test(getApplicationDetails?.applicationStatus)
         ) {
           await transaction.rollback();
           return res.error(
