@@ -173,21 +173,21 @@ class ReportService {
 
         // Loop through the applications and count the statuses
         applicationDatas.forEach(async (application) => {
-          if (ROUND_REJECT_REGEX.test(application.applicationStatus)) {
-            const feedbacksOfApplication =
-              await this.feedbackRepository.getFeedbacksByApplicationID(
-                application.applicationID,
-              );
-            feedbacksOfApplication.forEach((feedback: FeedbackAttributes) => {
-              if (feedback.feedbackStatus === feedbackStatus.REJECTED) {
-                if (statusCount[`L${feedback.roundNumber}-REJECTED`]) {
-                  statusCount[`L${feedback.roundNumber}-REJECTED`] += 1;
-                } else {
-                  statusCount[`L${feedback.roundNumber}-REJECTED`] = 1;
-                }
-              }
-            });
-          }
+          // if (ROUND_REJECT_REGEX.test(application.applicationStatus)) {
+          //   const feedbacksOfApplication =
+          //     await this.feedbackRepository.getFeedbacksByApplicationID(
+          //       application.applicationID,
+          //     );
+          //   feedbacksOfApplication.forEach((feedback: FeedbackAttributes) => {
+          //     if (feedback.feedbackStatus === feedbackStatus.REJECTED) {
+          //       if (statusCount[`L${feedback.roundNumber}-REJECTED`]) {
+          //         statusCount[`L${feedback.roundNumber}-REJECTED`] += 1;
+          //       } else {
+          //         statusCount[`L${feedback.roundNumber}-REJECTED`] = 1;
+          //       }
+          //     }
+          //   });
+          // }
           const status = application.applicationStatus;
           if (statusCount[status]) {
             statusCount[status] += 1;
