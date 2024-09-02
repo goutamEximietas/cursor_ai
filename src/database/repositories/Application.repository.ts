@@ -1,5 +1,5 @@
 // import { Feedback } from '../models/Feedback.models';
-import { DateOnlyDataType, Op, Transaction } from 'sequelize';
+import { DateOnlyDataType, Op, Sequelize, Transaction } from 'sequelize';
 import { applicationAttributes } from '../../utils/allowedAttributes.utils';
 import {
   applicationStatus,
@@ -128,31 +128,45 @@ class ApplicationRepository
       return undefined;
     }
   }
-  async closeApplications(requisitionID: string, applicationIDs: number[]) {
-    // return await ApplicationModel.update(
-    //   { applicationStatus: applicationStatus.CANCELLED },
-    //   {
-    //     where: {
-    //       requisitionID: Number(requisitionID),
-    //       applicationID: {
-    //         [Op.ne]: Number(applicationID),
-    //       },
-    //     },
-    //   },
-    // );
-    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
-      { applicationStatus: applicationStatus.CANCELLED },
-      {
-        where: {
-          requisitionID: Number(requisitionID),
-          applicationID: {
-            [Op.notIn]: applicationIDs,
-          },
+  // async closeApplications(requisitionID: string, applicationIDs: number[]) {
+  //   // return await ApplicationModel.update(
+  //   //   { applicationStatus: applicationStatus.CANCELLED },
+  //   //   {
+  //   //     where: {
+  //   //       requisitionID: Number(requisitionID),
+  //   //       applicationID: {
+  //   //         [Op.ne]: Number(applicationID),
+  //   //       },
+  //   //     },
+  //   //   },
+  //   // );
+  //   const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+  //     { applicationStatus: applicationStatus.CANCELLED },
+  //     {
+  //       where: {
+  //         requisitionID: Number(requisitionID),
+  //         applicationID: {
+  //           [Op.notIn]: applicationIDs,
+  //         },
+  //       },
+  //       returning: true, // This ensures that the updated rows are returned
+  //     },
+  //   );
+  //   return { updatedRowCount, updatedRows };
+  // }
+  async getAllApplicationsWhichAreNotJoined(
+    requisitionID: string,
+    applicationIDs: number[],
+  ) {
+    const data = await ApplicationModel.findAll({
+      where: {
+        requisitionID: Number(requisitionID),
+        applicationID: {
+          [Op.notIn]: applicationIDs,
         },
-        returning: true, // This ensures that the updated rows are returned
       },
-    );
-    return { updatedRowCount, updatedRows };
+    });
+    return JSON.parse(JSON.stringify(data));
   }
   async create(
     entity: ApplicationAttributes,
@@ -602,28 +616,48 @@ class ApplicationRepository
     });
     return applicationData;
   }
-  async closeAllApplications(
-    requisitionID: string,
-    email: string,
-    transaction: any,
-  ) {
-    //to close all the applications when requisition is cancelled
 
-    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
-      {
-        applicationStatus: applicationStatus.CANCELLED,
-        updatedBy: email,
-      },
-      {
-        where: {
-          requisitionID: Number(requisitionID),
-        },
-        returning: true, // This ensures that the updated rows are returned
-        transaction: transaction,
+  async readApplicationByRequisitionIdWithTransaction(
+    requisitionID: any,
+    transaction: Transaction,
+  ) {
+    const applications = JSON.parse(
+      JSON.stringify(
+        await ApplicationModel.findAll({
+          where: { requisitionID },
+          transaction,
+        }),
+      ),
+    );
+    const candidateIDs = applications.map(
+      (application: ApplicationAttributes) => {
+        return application.candidateID;
       },
     );
-    return { updatedRowCount, updatedRows };
+    return candidateIDs;
   }
+  // async closeAllApplications(
+  //   requisitionID: string,
+  //   email: string,
+  //   transaction: any,
+  // ) {
+  //   //to close all the applications when requisition is cancelled
+
+  //   const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+  //     {
+  //       applicationStatus: applicationStatus.CANCELLED,
+  //       updatedBy: email,
+  //     },
+  //     {
+  //       where: {
+  //         requisitionID: Number(requisitionID),
+  //       },
+  //       returning: true, // This ensures that the updated rows are returned
+  //       transaction: transaction,
+  //     },
+  //   );
+  //   return { updatedRowCount, updatedRows };
+  // }
   async updateInterviewRounds(
     applicationID: string,
     newInterviewRoundName: string,
@@ -722,7 +756,7 @@ class ApplicationRepository
           [Op.notIn]: [
             applicationStatus.ABSCONDED,
             applicationStatus.BU_REJECT,
-            applicationStatus.CANCELLED,
+            // applicationStatus.CANCELLED,
             applicationStatus.CANDIDATE_DROP,
             applicationStatus.JOINED,
             applicationStatus.OFFER_DECLINED,

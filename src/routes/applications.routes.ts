@@ -257,10 +257,7 @@ function applications() {
         ) {
           whereClause.requisitionID = requisitionID;
           // whereClause.applicationStatus = { [Op.iLike]: `%${status}%` };
-          whereClause.applicationStatus =
-            status === applicationStatus?.CANCELLED
-              ? applicationStatus?.CANCELLED
-              : { [Op.iLike]: `${status}%` };
+          whereClause.applicationStatus = { [Op.iLike]: `${status}%` };
 
           // applicationStatus?.[status ?? ''] ?? ('' as string);
           const applications: any[] | undefined =

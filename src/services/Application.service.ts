@@ -128,15 +128,18 @@ class ApplicationService {
     email: string,
   ) {
     try {
-      const { updatedRows } = await this.repository.closeApplications(
+      const data = await this.repository.getAllApplicationsWhichAreNotJoined(
         requisitionID,
         applicationIDs,
       );
-      const candidateIds: Array<number> = updatedRows?.map(
-        (row: any) => row?.dataValues?.candidateID,
+      const candidateIDs: Array<number> = data?.map(
+        (row: any) => row?.candidateID,
       );
-      await this.candidateRepository.updateCandidateStatus(candidateIds, email);
-      return updatedRows;
+      await this.candidateRepository.updateCandidateStatus({
+        candidateIDs,
+        email,
+      });
+      return data;
     } catch (error) {
       throw error;
     }

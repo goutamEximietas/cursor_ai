@@ -338,13 +338,18 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     }
   }
 
-  async updateCandidateStatus(candidateIDs: Array<number>, email: string) {
+  async updateCandidateStatus({
+    candidateIDs,
+    email,
+  }: {
+    candidateIDs: Array<number>;
+    email: string;
+  }): Promise<any> {
     try {
       // console.log({candidateIDs});
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
-          currentApplicationStatus: 'CANCELLED',
           updatedBy: email,
         },
         {
@@ -372,7 +377,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
-          currentApplicationStatus: 'CANCELLED',
           updatedBy: email,
         },
         {

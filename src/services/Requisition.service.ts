@@ -545,20 +545,25 @@ class RequisitionService {
         transaction,
       );
 
-      const { updatedRows } =
-        await this.applicationRepository.closeAllApplications(
+      // const { updatedRows } =
+      //   await this.applicationRepository.closeAllApplications(
+      //     requisitionID,
+      //     email,
+      //     transaction,
+      //   );
+      const candidateIDs =
+        await this.applicationRepository.readApplicationByRequisitionIdWithTransaction(
           requisitionID,
-          email,
           transaction,
         );
       // console.log({updatedRows})
-      const candidateIds: Array<number> = updatedRows?.map(
-        (row: any) => row?.dataValues?.candidateID,
-      );
+      // const candidateIds: Array<number> = updatedRows?.map(
+      //   (row: any) => row?.dataValues?.candidateID,
+      // );
       // console.log({candidateIds})
       const res =
         await this.candidateRepository.updateCandidateStatusWithTransaction(
-          candidateIds,
+          candidateIDs,
           email,
           transaction,
         );
