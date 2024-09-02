@@ -104,7 +104,7 @@ function interview() {
         if (
           [
             applicationStatus.ABSCONDED,
-            applicationStatus.CANCELLED,
+            // applicationStatus.CANCELLED,
             applicationStatus.CANDIDATE_DROP,
             applicationStatus.JOINED,
             applicationStatus.OFFERED,

@@ -159,14 +159,14 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         'Requisition with this ID not found/ Unable to delete requisition',
       );
     }
-    await ApplicationModel.update(
-      { applicationStatus: applicationStatus.CANCELLED },
-      {
-        where: {
-          requisitionID: requisitionID,
-        },
-      },
-    );
+    // await ApplicationModel.update(
+    //   { applicationStatus: applicationStatus.CANCELLED },
+    //   {
+    //     where: {
+    //       requisitionID: requisitionID,
+    //     },
+    //   },
+    // );
     if (affectedRowCount == 0) {
       return Promise.resolve('Requisition with this ID not found');
     }

@@ -112,13 +112,13 @@ function candidates() {
           filter.name = { [Op.iLike]: `%${name}%` };
         }
         if (currentApplicationStatus) {
-          filter.currentApplicationStatus =
-            currentApplicationStatus === applicationStatus?.CANCELLED
-              ? applicationStatus?.CANCELLED
-              : { [Op.iLike]: `${currentApplicationStatus}%` };
-          // filter.currentApplicationStatus = {
-          //   [Op.iLike]: `%${currentApplicationStatus}%`,
-          // };
+          // filter.currentApplicationStatus =
+          //   currentApplicationStatus === applicationStatus?.CANCELLED
+          //     ? applicationStatus?.CANCELLED
+          //     : { [Op.iLike]: `${currentApplicationStatus}%` };
+          filter.currentApplicationStatus = {
+            [Op.iLike]: `${currentApplicationStatus}%`,
+          };
         }
         const data = await candidateService.getAllCandidates(
           page!,

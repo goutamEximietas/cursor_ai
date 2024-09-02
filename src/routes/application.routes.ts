@@ -660,7 +660,7 @@ function application() {
               applicationStatus?.SCREENING,
               applicationStatus?.SCREEN_REJECT,
               applicationStatus?.ABSCONDED,
-              applicationStatus?.CANCELLED,
+              // applicationStatus?.CANCELLED,
               applicationStatus?.CANDIDATE_DROP,
               applicationStatus?.JOINED,
               applicationStatus?.OFFER_DECLINED,
@@ -1002,7 +1002,7 @@ function application() {
             [
               applicationStatus.ABSCONDED,
               applicationStatus.TECHNICAL_HOLD,
-              applicationStatus.CANCELLED,
+              // applicationStatus.CANCELLED,
               applicationStatus.JOINED,
               applicationStatus.OFFER_DECLINED,
             ].includes(application?.applicationStatus)
@@ -1141,6 +1141,7 @@ function application() {
           designation: requisition?.designation ?? '',
           grade: requisition?.grade ?? '',
           businessUnit: requisition?.businessUnit ?? '',
+          requisitionStatus: requisition?.requisitionStatus ?? '',
         };
         if (role === roles?.BU_OWNER) {
           const businessUnitEmail =
@@ -1667,7 +1668,7 @@ function application() {
         if (
           [
             applicationStatus.ABSCONDED,
-            applicationStatus.CANCELLED,
+            // applicationStatus.CANCELLED,
             applicationStatus.CANDIDATE_DROP,
             applicationStatus.JOINED,
             applicationStatus.OFFERED,

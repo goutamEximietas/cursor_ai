@@ -1048,6 +1048,8 @@ function requisition() {
               500,
             );
           }
+          //update the candidateStatus to pending for remaining candidates
+
           const updateOtherApplicantStatus =
             await applicationService.updateStatusToCloseForRemainingApplicant(
               requisitionID.toString(),
@@ -1062,6 +1064,7 @@ function requisition() {
               'RQ-CL-4',
               500,
             );
+
           const cancelOtherRemainingInterview =
             await interviewService.cancelInterviewWithoutTransaction(
               requisitionID,

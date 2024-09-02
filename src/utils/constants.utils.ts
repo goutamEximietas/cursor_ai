@@ -42,7 +42,7 @@ export const applicationStatus = {
   CANDIDATE_DROP: 'F2.CANDIDATE_DROP',
   ABSCONDED: 'F3.ABSCONDED',
   JOINED: 'G1.JOINED',
-  CANCELLED: 'CANCELLED',
+  // CANCELLED: 'CANCELLED',
   YTS: 'YTS', //only used as an input for API
   // REJECT: 'REJECT',
 };
