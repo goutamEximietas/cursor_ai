@@ -856,7 +856,7 @@ export async function createExcelSheetForSummaryReport(
       'Joined',
       'Candidate Drop',
       'Absconded',
-      'Cancelled',
+      // 'Cancelled',
     );
     ws.getRow(1).values = row1Values;
 
@@ -948,7 +948,7 @@ export async function createExcelSheetForSummaryReport(
       const joinStatus = allStatus[applicationStatus.JOINED] ?? 0;
       const candidateDrop = allStatus[applicationStatus.CANDIDATE_DROP] ?? 0;
       const absconded = allStatus[applicationStatus.ABSCONDED] ?? 0;
-      const cancelled = allStatus[applicationStatus.CANCELLED] ?? 0;
+      // const cancelled = allStatus[applicationStatus.CANCELLED] ?? 0;
       const technicalHold = allStatus[applicationStatus.TECHNICAL_HOLD] ?? 0;
 
       rowData.push(
@@ -960,7 +960,7 @@ export async function createExcelSheetForSummaryReport(
         joinStatus,
         candidateDrop,
         absconded,
-        cancelled,
+        // cancelled,
       );
       // console.log({row1Values,rowData})
       ws.addRow(rowData);
