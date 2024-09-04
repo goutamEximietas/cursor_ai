@@ -135,12 +135,13 @@ function application() {
           resumeFileKey = {},
           skills = '',
           experience = '',
-          permanentLocation = '',
+          preferredLocation = '',
           currentLocation = '',
           source = '',
           recruiterRemark = '',
           countryCode = '+91',
           relevantExperience = null,
+          referredBy = null,
         } = candidateDetails as any;
         const candidateEmail = (candidateDetails as any)?.email ?? '';
         // if (!candidateEmail) {
@@ -174,7 +175,7 @@ function application() {
           expectedCTC: expectedCTC,
           noticePeriod: noticePeriod,
           resumeFileKey: resumeFileKey,
-          permanentLocation: permanentLocation,
+          preferredLocation: preferredLocation,
           currentLocation: currentLocation,
           skills: skills,
           experience: experience,
@@ -188,6 +189,7 @@ function application() {
           recruiterRemark,
           countryCode: countryCode,
           relevantExperience,
+          referredBy: referredBy,
         };
         const response = await applicationService.createApplication(
           application as any,
@@ -1213,7 +1215,7 @@ function application() {
               email: application?.email ?? '',
               phone: application?.phone ?? '',
               currentLocation: application?.currentLocation ?? '',
-              permanentLocation: application?.permanentLocation ?? '',
+              preferredLocation: application?.preferredLocation ?? '',
               skills: application?.skills ?? [],
               noticePeriod: application?.noticePeriod ?? null,
               experience: application?.experience ?? null,
@@ -1233,6 +1235,7 @@ function application() {
               updatedBy: application?.updatedBy ?? '',
               countryCode: application?.countryCode ?? '+91',
               relevantExperience: application?.relevantExperience ?? null,
+              referredBy: application?.referredBy ?? null,
             };
             return res.success(
               'Application fetched successfully',

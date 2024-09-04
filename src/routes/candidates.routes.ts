@@ -28,7 +28,7 @@ function candidates() {
           minExperience,
           maxExperience,
           currentLocation,
-          permanentLocation,
+          preferredLocation,
           skills,
           searchQuery,
           currentApplicationStatus,
@@ -43,7 +43,7 @@ function candidates() {
           minExperience?: string | number;
           maxExperience?: string | number;
           currentLocation?: string;
-          permanentLocation?: string;
+          preferredLocation?: string;
           skills?: [];
           searchQuery?: string;
           currentApplicationStatus?: string;
@@ -58,7 +58,7 @@ function candidates() {
           minExperience: null,
           maxExperience: null,
           currentLocation: '',
-          permanentLocation: '',
+          preferredLocation: '',
           skills: [],
           searchQuery: '',
           name: null,
@@ -96,8 +96,8 @@ function candidates() {
         if (currentLocation) {
           filter.currentLocation = currentLocation;
         }
-        if (permanentLocation) {
-          filter.permanentLocation = permanentLocation;
+        if (preferredLocation) {
+          filter.preferredLocation = preferredLocation;
         }
         if (skills) {
           // filter.skills=skills;

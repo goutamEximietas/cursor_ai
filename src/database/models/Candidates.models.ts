@@ -12,7 +12,7 @@ export interface ICandidates {
   name?: string;
   email?: string;
   phone?: string | null;
-  permanentLocation?: string;
+  preferredLocation?: string;
   currentLocation?: string;
   skills?: string[];
   currentCTC?: number;
@@ -33,4 +33,5 @@ export interface ICandidates {
   dateOfJoining?: DateOnlyDataType;
   countryCode?: string;
   relevantExperience?: number;
+  referredBy?: string;
 }

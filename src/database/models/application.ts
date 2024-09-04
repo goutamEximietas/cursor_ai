@@ -59,7 +59,7 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.STRING,
         allowNull: true,
       },
-      permanentLocation: {
+      preferredLocation: {
         type: DataTypes.STRING,
         allowNull: true,
       },
@@ -151,6 +151,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       countryCode: {
         type: DataTypes.STRING,
         allowNull: false,
+      },
+      referredBy: {
+        type: DataTypes.STRING,
+        allowNull: true,
       },
     },
     {
