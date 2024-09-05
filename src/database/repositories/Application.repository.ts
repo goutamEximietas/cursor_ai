@@ -42,7 +42,7 @@ class ApplicationRepository
         'expectedCTC',
         'noticePeriod',
         'currentLocation',
-        'permanentLocation',
+        'preferredLocation',
         'skills',
         'experience',
         'resumeFileKey',

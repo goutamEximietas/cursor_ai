@@ -52,7 +52,7 @@ export interface ApplicationAttributes {
   expectedCTC: Number;
   noticePeriod: Number;
   currentLocation?: string;
-  permanentLocation?: string;
+  preferredLocation?: string;
   skills?: string[];
   experience?: number;
   resumeFileKey: resumeAttributes;
@@ -69,4 +69,5 @@ export interface ApplicationAttributes {
   screenedBy?: string;
   countryCode?: string | null;
   relevantExperience?: number;
+  referredBy?: string;
 }

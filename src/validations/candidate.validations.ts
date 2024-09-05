@@ -1,4 +1,5 @@
 import Joi from 'joi';
+import { REFERRAL_SOURCE } from '../utils/constants.utils';
 
 const allowedMimeTypes = [
   'application/pdf',
@@ -16,7 +17,7 @@ export const candidateSchema = Joi.object({
     .optional(),
   countryCode: Joi.string().allow(null),
   currentLocation: Joi.string().allow(null).optional(),
-  permanentLocation: Joi.string().allow(null).optional(),
+  preferredLocation: Joi.string().allow(null).optional(),
   skills: Joi.array().items(Joi.string()).required(),
   currentCTC: Joi.number().optional().allow(null),
   expectedCTC: Joi.number().optional().allow(null),
@@ -33,6 +34,14 @@ export const candidateSchema = Joi.object({
   source: Joi.string().required(),
   recruiterRemark: Joi.string().optional().allow('', null),
   relevantExperience: Joi.number().allow(null).optional(),
+  referredBy: Joi.string()
+    .optional()
+    .allow(null)
+    .when('source', {
+      is: REFERRAL_SOURCE,
+      then: Joi.string().required(),
+      otherwise: Joi.string().allow(null),
+    }),
 }).or('email', 'phone'); // Allows both to be present as well;
 
 export const orchestrateUpdateSchema = Joi.object({
@@ -46,7 +55,7 @@ export const orchestrateUpdateSchema = Joi.object({
     .optional(),
   countryCode: Joi.string().allow(null),
   currentLocation: Joi.string().allow(null).optional(),
-  permanentLocation: Joi.string().allow(null).optional(),
+  preferredLocation: Joi.string().allow(null).optional(),
   skills: Joi.array().items(Joi.string()).required(),
   currentCTC: Joi.number().optional().allow(null),
   expectedCTC: Joi.number().optional().allow(null),
@@ -63,4 +72,12 @@ export const orchestrateUpdateSchema = Joi.object({
   source: Joi.string().required(),
   recruiterRemark: Joi.string().optional().allow('', null),
   relevantExperience: Joi.number().allow(null).optional(),
+  referredBy: Joi.string()
+    .optional()
+    .allow(null)
+    .when('source', {
+      is: REFERRAL_SOURCE,
+      then: Joi.string().allow(null),
+      otherwise: Joi.string().allow(null),
+    }),
 });

@@ -18,7 +18,7 @@ class CandidateService {
     name,
     email,
     phone,
-    permanentLocation,
+    preferredLocation,
     currentLocation,
     skills,
     currentCTC,
@@ -35,13 +35,14 @@ class CandidateService {
     recruiterRemark,
     countryCode,
     relevantExperience,
+    referredBy,
   }: ICandidates) {
     try {
       const newCandidate: ICandidates = {
         name,
         email,
         phone,
-        permanentLocation,
+        preferredLocation,
         currentLocation,
         skills,
         currentCTC,
@@ -58,6 +59,7 @@ class CandidateService {
         recruiterRemark,
         countryCode,
         relevantExperience,
+        referredBy,
       };
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,
@@ -96,7 +98,7 @@ class CandidateService {
       name,
       email,
       phone,
-      permanentLocation,
+      preferredLocation,
       currentLocation,
       skills,
       currentCTC,
@@ -113,6 +115,7 @@ class CandidateService {
       recruiterRemark,
       countryCode,
       relevantExperience,
+      referredBy,
     }: ICandidates,
     transaction: any,
   ) {
@@ -121,7 +124,7 @@ class CandidateService {
         name,
         email,
         phone,
-        permanentLocation,
+        preferredLocation,
         currentLocation,
         skills,
         currentCTC,
@@ -138,6 +141,7 @@ class CandidateService {
         recruiterRemark,
         countryCode,
         relevantExperience,
+        referredBy,
       };
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,

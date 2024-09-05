@@ -164,3 +164,5 @@ export const ROUND_REJECT_REGEX = /^B\d+\.L\d+-REJECT$/;
 export const ROUND_SELECTED_REGEX = /^B\d+\.L\d+-SELECT$/;
 export const ROUND_SCHEDULED_REGEX = /^B\d+\.L\d+-SCHEDULED$/;
 export const YTS_REGEX = /^B\d+\.L\d+-YTS$/;
+
+export const REFERRAL_SOURCE = 'Referral';
