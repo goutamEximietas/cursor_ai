@@ -1,11 +1,10 @@
-import { Router, Request, Response, NextFunction } from 'express';
-import CandidateService from '../services/Candidate.service';
+import { NextFunction, Request, Response, Router } from 'express';
+import { envConfiguration } from '../configs/env.config';
 import { ICandidates } from '../database/models/Candidates.models';
-import {
-  candidateSchema,
-  orchestrateUpdateSchema,
-} from '../validations/candidate.validations';
-import auth from './middleware/auth.middleware';
+import ApplicationService from '../services/Application.service';
+import CandidateService from '../services/Candidate.service';
+import RequisitionService from '../services/Requisition.service';
+import UserService from '../services/User.service';
 import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
 import {
   applicationStatus,
@@ -13,12 +12,13 @@ import {
   requisitionStatus,
   roles,
 } from '../utils/constants.utils';
-import ApplicationService from '../services/Application.service';
-import RequisitionService from '../services/Requisition.service';
 import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
 import { sendEmail } from '../utils/sendMail.utils';
-import { envConfiguration } from '../configs/env.config';
-import UserService from '../services/User.service';
+import {
+  candidateSchema,
+  orchestrateUpdateSchema,
+} from '../validations/candidate.validations';
+import auth from './middleware/auth.middleware';
 const { sequelize } = require('../../models/index');
 
 function candidate() {
@@ -44,13 +44,14 @@ function candidate() {
           expectedCTC,
           noticePeriod,
           currentLocation,
-          permanentLocation,
+          preferredLocation,
           experience,
           resumeFileKey,
           source,
           recruiterRemark = null,
           countryCode = '+91',
           relevantExperience,
+          referredBy,
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
@@ -69,7 +70,7 @@ function candidate() {
           email: email,
           phone: phone,
           currentLocation: currentLocation,
-          permanentLocation: permanentLocation,
+          preferredLocation: preferredLocation,
           skills: skills,
           currentCTC: currentCTC ?? null,
           expectedCTC: expectedCTC ?? null,
@@ -83,6 +84,7 @@ function candidate() {
           recruiterRemark: !recruiterRemark ? null : recruiterRemark,
           countryCode: countryCode || '+91',
           relevantExperience,
+          referredBy: referredBy ?? null,
         };
         const response = await candidateService.createCandidate(data);
         if (!response) {
@@ -132,7 +134,7 @@ function candidate() {
             name,
             email,
             phone,
-            permanentLocation,
+            preferredLocation,
             currentLocation,
             skills,
             currentCTC,
@@ -144,13 +146,14 @@ function candidate() {
             recruiterRemark = null,
             countryCode,
             relevantExperience,
+            referredBy,
           } = errorValidation.value;
 
           const candidateData: ICandidates = {
             name,
             email,
             phone,
-            permanentLocation: permanentLocation ?? null,
+            preferredLocation: preferredLocation ?? null,
             currentLocation: currentLocation ?? null,
             skills,
             currentCTC: currentCTC ?? null,
@@ -169,6 +172,7 @@ function candidate() {
             recruiterRemark: !recruiterRemark ? null : recruiterRemark,
             countryCode: countryCode || '+91',
             relevantExperience: relevantExperience ?? null,
+            referredBy: referredBy ?? null,
           };
           // console.log({recruiterRemark1:recruiterRemark})
           const candidateResponse =
@@ -223,7 +227,7 @@ function candidate() {
               expectedCTC: expectedCTC ?? null,
               noticePeriod: noticePeriod ?? null,
               resumeFileKey,
-              permanentLocation: permanentLocation ?? null,
+              preferredLocation: preferredLocation ?? null,
               currentLocation: currentLocation ?? null,
               skills,
               experience: experience ?? null,
@@ -237,6 +241,7 @@ function candidate() {
               recruiterRemark: !recruiterRemark ? null : recruiterRemark,
               countryCode: countryCode || '+91',
               relevantExperience: relevantExperience ?? null,
+              referredBy: referredBy ?? null,
             };
             // console.log({applicationData})
 
@@ -344,7 +349,7 @@ function candidate() {
           phone,
           countryCode,
           currentLocation,
-          permanentLocation,
+          preferredLocation,
           skills,
           currentCTC,
           expectedCTC,
@@ -354,6 +359,7 @@ function candidate() {
           source,
           recruiterRemark,
           relevantExperience,
+          referredBy,
         } = value ?? {};
         if (email) {
           const duplicateCandidateWithEmail =
@@ -396,7 +402,7 @@ function candidate() {
           phone,
           countryCode: countryCode ?? '+91',
           currentLocation,
-          permanentLocation,
+          preferredLocation,
           skills,
           currentCTC,
           expectedCTC,
@@ -407,6 +413,7 @@ function candidate() {
           recruiterRemark,
           relevantExperience,
           updatedBy: emailOfUser,
+          referredBy: referredBy ?? null,
         };
         if (!candidateID) {
           await t.rollback(); // Rollback the transaction if there is an error
@@ -514,7 +521,7 @@ function candidate() {
           name,
           email,
           phone,
-          permanentLocation,
+          preferredLocation,
           currentLocation,
           skills,
           currentCTC,
@@ -524,6 +531,7 @@ function candidate() {
           resumeFileKey,
           source,
           recruiterRemark,
+          referredBy,
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
@@ -541,7 +549,7 @@ function candidate() {
           name,
           email,
           phone,
-          permanentLocation,
+          preferredLocation,
           currentLocation,
           skills,
           currentCTC,
@@ -552,6 +560,7 @@ function candidate() {
           updatedBy,
           source,
           recruiterRemark: !recruiterRemark ? null : recruiterRemark,
+          referredBy: referredBy ?? null,
         };
         const updatedCandidateDetails = await candidateService.updateCandidate(
           candidateID,

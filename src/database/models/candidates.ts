@@ -36,7 +36,7 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         allowNull: true,
         unique: true,
       },
-      permanentLocation: {
+      preferredLocation: {
         type: DataTypes.STRING,
         allowNull: true,
       },
@@ -121,6 +121,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       relevantExperience: {
         type: DataTypes.FLOAT,
+        allowNull: true,
+      },
+      referredBy: {
+        type: DataTypes.STRING,
         allowNull: true,
       },
     },
