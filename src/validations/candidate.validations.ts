@@ -48,7 +48,7 @@ export const orchestrateUpdateSchema = Joi.object({
   willUpdateCurrentApplication: Joi.boolean().required(),
   candidateID: Joi.number().required(),
   name: Joi.string().required(),
-  email: Joi.string().email().required(),
+  email: Joi.string().email().allow(null),
   phone: Joi.string()
     .pattern(/^[0-9]{10}$/)
     .allow(null)
