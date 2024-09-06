@@ -97,6 +97,17 @@ function application() {
           requisitionStatus?.APPROVED &&
         requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED
       ) {
+        if (
+          role === roles.HR_RECRUITER &&
+          !(requisitionDetails?.hrRecruiters ?? []).includes(email)
+        ) {
+          return res.error(
+            'Recruiter is not assigned in the requisition',
+            null,
+            'AP-RO-9',
+            500,
+          );
+        }
         if (role === roles.BU_OWNER) {
           const businessUnitsOfRequestedUser =
             await requisitionService.getBuNamesByEmail(email);
@@ -110,7 +121,7 @@ function application() {
               requisitionDetails?.businessUnit ?? '',
             )
           ) {
-            return res.error('Invalid Bu Owner', null, 'AP-RO-2', 500);
+            return res.error('Invalid Bu Owner', null, 'AP-RO-12', 500);
           }
         }
         let candidateDetails =
