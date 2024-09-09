@@ -197,6 +197,7 @@ function application() {
           source,
           createdBy: email,
           updatedBy: email,
+          owner: email,
           recruiterRemark,
           countryCode: countryCode,
           relevantExperience,

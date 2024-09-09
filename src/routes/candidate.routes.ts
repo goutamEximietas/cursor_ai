@@ -80,6 +80,7 @@ function candidate() {
           resumeFileKey: resumeFileKey ?? null,
           createdBy: createdBy,
           updatedBy: updatedBy,
+          owner: createdBy,
           currentApplicationStatus: '',
           source,
           recruiterRemark: !recruiterRemark ? null : recruiterRemark,
@@ -164,6 +165,7 @@ function candidate() {
             resumeFileKey: resumeFileKey ?? null,
             createdBy,
             updatedBy,
+            owner: createdBy,
             candidateStatus: requisitionID
               ? candidateStatus.ACTIVE
               : candidateStatus.PENDING,
@@ -235,6 +237,7 @@ function candidate() {
                 : applicationStatus.SCREEN_SELECT,
               createdBy,
               updatedBy: createdBy,
+              owner: createdBy,
               source,
               recruiterRemark: !recruiterRemark ? null : recruiterRemark,
               countryCode: countryCode || '+91',
