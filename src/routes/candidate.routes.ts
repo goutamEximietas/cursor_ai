@@ -19,6 +19,7 @@ import {
   orchestrateUpdateSchema,
 } from '../validations/candidate.validations';
 import auth from './middleware/auth.middleware';
+import { IUser } from 'utils/interfaces';
 const { sequelize } = require('../../models/index');
 
 function candidate() {
@@ -174,7 +175,6 @@ function candidate() {
             relevantExperience: relevantExperience ?? null,
             referredBy: referredBy ?? null,
           };
-          // console.log({recruiterRemark1:recruiterRemark})
           const candidateResponse =
             await candidateService.createCandidateWithTransaction(
               candidateData,
@@ -192,7 +192,6 @@ function candidate() {
               201,
             );
           } else {
-            // console.log({recruiterRemark})
             // If requisitionID is provided, create both candidate and application
 
             const getInterviewRoundsDetails =
@@ -215,7 +214,6 @@ function candidate() {
             }
             // const candidateEmail = candidateDetails.email;
             const candidateID = candidateResponse.candidateID;
-            // console.log({recruiterRemark})
             const applicationData = {
               requisitionID,
               interviewRounds: interviewRounds,
@@ -243,7 +241,6 @@ function candidate() {
               relevantExperience: relevantExperience ?? null,
               referredBy: referredBy ?? null,
             };
-            // console.log({applicationData})
 
             const applicationResponse =
               await applicationService.createApplicationWithTransaction(
@@ -262,14 +259,12 @@ function candidate() {
                 emailOfRequestedUser,
                 transaction,
               );
-            // console.log({updatedCurrentApplicationStatus})
             if (!updatedCurrentApplicationStatus) {
               throw Error(
                 'Error in updating currentApplicationStatus of candidate',
               );
             }
             // const updatedCandidateDetails = await candidateService.updateRequisitionsOfCandidate(candidateID as any,requisitionID)
-            // console.log(updatedCandidateDetails)
             // await t.commit(); // Commit the transaction if everything is successful
             if (isScreeningRequired) {
               const getHiringMangerName =
@@ -367,7 +362,6 @@ function candidate() {
               email,
               t,
             );
-          // console.log({ email, duplicateCandidateWithEmail });
           if (
             duplicateCandidateWithEmail !== null &&
             duplicateCandidateWithEmail?.candidateID !== candidateID
@@ -384,7 +378,6 @@ function candidate() {
               phone,
               t,
             );
-          // console.log({ duplicateCandidateWithPhone, phone });
 
           if (
             duplicateCandidateWithPhone !== null &&
@@ -622,6 +615,79 @@ function candidate() {
 
         return res.success(result as any, { candidateID: candidateID }, 200);
       } catch (error: any) {
+        next(error);
+      }
+    },
+  );
+  router.patch(
+    '/owner',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      try {
+        const { role } = req.user as IUser;
+        if (![roles.ADMIN, roles.HEAD_HR].includes(role)) {
+          await transaction.rollback();
+          return res.error('Insufficient access', null, 'CA-PA-1', 400);
+        }
+        const { previousOwnerEmail = '', newOwnerEmail = '' } = req?.body;
+        const updateResponse =
+          await candidateService.updateAssigneeOfCandidatesAndApplications(
+            previousOwnerEmail,
+            newOwnerEmail,
+            transaction,
+          );
+        if (!updateResponse) {
+          await transaction.rollback();
+          return res.error(
+            updateResponse?.message ?? 'Something went wrong',
+            null,
+            updateResponse?.code ?? 'CA-PA-2',
+            updateResponse?.status ?? 500,
+          );
+        }
+        await transaction.commit();
+        return res.success(
+          'Success! Updated the candidates and application owner',
+          updateResponse,
+          200,
+        );
+      } catch (error) {
+        await transaction.rollback();
+        next(error);
+      }
+    },
+  );
+  router.patch(
+    '/:candidateID/:newOwnerEmail',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      try {
+        const { role } = req.user as IUser;
+        if (![roles.ADMIN, roles.HEAD_HR].includes(role)) {
+          await transaction.rollback();
+          return res.error('Insufficient access', null, 'CA-PACO-1', 400);
+        }
+        const { candidateID = '', newOwnerEmail = '' } = req?.params;
+        const updateResponse =
+          await candidateService.updateAssigneeOfCandidateAndApplications(
+            candidateID,
+            newOwnerEmail,
+            transaction,
+          );
+        if (!updateResponse) {
+          await transaction.rollback();
+          return res.error('Something went wrong', null, 'CA-PACO-2', 500);
+        }
+        await transaction.commit();
+        return res.success(
+          'Success! Updated the candidates and application owner',
+          updateResponse,
+          200,
+        );
+      } catch (error) {
+        await transaction.rollback();
         next(error);
       }
     },

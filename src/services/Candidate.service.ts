@@ -6,6 +6,10 @@ import { CandidateRepository } from '../database/repositories/Candidate.reposito
 import UserRepository from '../database/repositories/UserRepository';
 import { candidateStatus, roles } from '../utils/constants.utils';
 import ApplicationRepository from '../database/repositories/Application.repository';
+import {
+  generateErrorMessageObject,
+  generateSuccessMessageObject,
+} from '../utils/functions.utils';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
@@ -146,7 +150,6 @@ class CandidateService {
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,
       );
-      // console.log({userDetails})
       if (
         ![
           roles.HR_RECRUITER,
@@ -310,7 +313,7 @@ class CandidateService {
       if (!candidate) {
         throw {
           statusCode: 500,
-          message: 'Candidate with this candidateID doesnot exist',
+          message: 'Candidate with this candidateID does not exist',
         };
       }
       const updatedCandidate = await this.repository.updateById(
@@ -386,7 +389,6 @@ class CandidateService {
           ),
         ),
       );
-      // console.log({ candidateDetails });
 
       if (!candidateDetails) {
         throw {
@@ -413,7 +415,6 @@ class CandidateService {
             candidateID,
             transaction,
           );
-        // console.log({ currentApplication });
         const applicationID = currentApplication?.applicationID ?? '';
         const updateApplication =
           await this.applicationRepository.updateApplicationWithTransaction(
@@ -573,6 +574,100 @@ class CandidateService {
       return { data: paginatedData, totalNumberOfCandidates };
     } catch (error: any) {
       return [];
+    }
+  }
+  /**
+   * This is used for multiple candidate
+   * @param previousOwnerEmail string
+   * @param newOwnerEmail string
+   * @returns
+   */
+  async updateAssigneeOfCandidatesAndApplications(
+    previousOwnerEmail: string,
+    newOwnerEmail: string,
+    transaction: Transaction,
+  ): Promise<any> {
+    try {
+      if (!previousOwnerEmail || !newOwnerEmail) {
+        throw {
+          statusCode: 400,
+          code: 'CS-UAOCAA-1',
+          message:
+            'Previous assignee email or new assignee email is missing in body',
+        };
+      }
+
+      let findNewAssigneeEmailRole =
+        await this.userRepository.readById(newOwnerEmail);
+      if (!findNewAssigneeEmailRole) {
+        throw {
+          statusCode: 400,
+          code: 'CS-UAOCAA-2',
+          message: 'New owner email is does not exist',
+        };
+      }
+
+      if (findNewAssigneeEmailRole.role !== roles.HR_RECRUITER) {
+        throw {
+          statusCode: 400,
+          code: 'CS-UAOCAA-3',
+          message: 'New owner email is does is not of a recruiter',
+        };
+      }
+      const updateCandidateAndApplicationResponse =
+        await this.repository.updateCandidateAndApplicationAssigneeWithTransaction(
+          previousOwnerEmail,
+          newOwnerEmail,
+          transaction,
+        );
+      return updateCandidateAndApplicationResponse;
+    } catch (error: any) {
+      throw error;
+    }
+  }
+
+  //Single candidate update
+  async updateAssigneeOfCandidateAndApplications(
+    candidateID: string,
+    newOwnerEmail: string,
+    transaction: Transaction,
+  ): Promise<any> {
+    try {
+      if (!candidateID || !newOwnerEmail) {
+        throw {
+          statusCode: 400,
+          code: 'CS-UAO-CAAS-1',
+          message:
+            'Previous assignee email or new assignee email is missing in body',
+        };
+      }
+
+      let findNewAssigneeEmailRole =
+        await this.userRepository.readById(newOwnerEmail);
+      if (!findNewAssigneeEmailRole) {
+        throw {
+          statusCode: 400,
+          code: 'CS-UAO-CAAS-2',
+          message: 'New owner email is does not exist',
+        };
+      }
+
+      if (findNewAssigneeEmailRole.role !== roles.HR_RECRUITER) {
+        throw {
+          statusCode: 400,
+          code: 'CS-UAO-CAAS-3',
+          message: 'New owner email is does is not of a recruiter',
+        };
+      }
+      const updateCandidateAndApplicationResponse =
+        await this.repository.updateSingleCandidateOwnership(
+          candidateID,
+          newOwnerEmail,
+          transaction,
+        );
+      return updateCandidateAndApplicationResponse;
+    } catch (error: any) {
+      throw error;
     }
   }
 }

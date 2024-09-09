@@ -127,6 +127,7 @@ const allowedAttributesForApplication = [
   'updatedBy',
   'createdAt',
   'updatedAt',
+  'owner',
 ];
 const allowedAttributesForCandidate = [
   'candidateID',
@@ -155,6 +156,7 @@ const allowedAttributesForCandidate = [
   'updatedBy',
   'createdAt',
   'updatedAt',
+  'owner',
 ];
 const allowedAttributedForRequisition = [
   'requisitionID',

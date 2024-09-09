@@ -19,6 +19,7 @@ export default function (
   res.status(errStatus).json({
     success: false,
     data: null,
+    code: errorCode,
     message: errMsg,
     stack: process.env.NODE_ENV === 'development' ? err.stack : {},
   });

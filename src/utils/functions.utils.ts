@@ -1233,3 +1233,37 @@ export function getStatusNumberFromRoundNumber(
   else if (status === 'SELECT') return 4 * (roundNumber - 1) + 4;
   else return null;
 }
+
+export function generateErrorMessageObject({
+  message = '',
+  code = '',
+  data = null,
+  status = 500,
+}: {
+  message: string;
+  code: string;
+  data?: any;
+  status?: number;
+}) {
+  return {
+    success: false,
+    message,
+    data,
+    code,
+    status,
+  };
+}
+
+export function generateSuccessMessageObject({
+  message = '',
+  data = null,
+}: {
+  message: string;
+  data: any;
+}) {
+  return {
+    success: true,
+    message,
+    data,
+  };
+}
