@@ -131,7 +131,7 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
   [
     sequelize.literal(`
               CASE
-                  WHEN "createdBy" = :userEmail
+                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail
                   THEN "phone"
                   ELSE NULL
               END
@@ -141,7 +141,7 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
   [
     sequelize.literal(`
               CASE
-                  WHEN "createdBy" = :userEmail
+                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail
                   THEN "email"
                   ELSE NULL
               END
@@ -151,7 +151,7 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
   [
     sequelize.literal(`
               CASE
-                  WHEN "createdBy" = :userEmail
+                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail
                   THEN "resumeFileKey"
                   ELSE NULL
               END
