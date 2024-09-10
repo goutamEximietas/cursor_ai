@@ -234,7 +234,7 @@ export function sendEmailNotification() {
     // development: '*/10 * * * * *', //every 10th second
     development: '0 9 * * *', //everyday at 9AM
     production: '0 9 * * *', //everyday at 9AM
-    staging: '*/10 * * * *', //at every 10th minute
+    staging: '0 */1 * * *', //at every 10th minute
   };
   const environment = envConfiguration?.ENVIRONMENT ?? 'development';
   if (envConfiguration?.ENVIRONMENT !== 'development') {
