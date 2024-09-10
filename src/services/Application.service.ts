@@ -1,12 +1,16 @@
-import ApplicationRepository from '../database/repositories/Application.repository';
+import { DateOnlyDataType } from 'sequelize';
+import { envConfiguration } from '../configs/env.config';
 import {
   ApplicationAttributes,
   FilterInterface,
   offerDetailsAttributes,
 } from '../database/models/Application.models';
+import ApplicationRepository from '../database/repositories/Application.repository';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
-import { DateOnlyDataType } from 'sequelize';
+import { emailTemplateForRecruiter } from '../utils/mailTemplates';
+import { sendEmail } from '../utils/sendMail.utils';
+import logger from '../logger';
 class ApplicationService {
   private repository: ApplicationRepository = new ApplicationRepository();
   private candidateRepository: CandidateRepository = new CandidateRepository();
@@ -206,6 +210,43 @@ class ApplicationService {
     email: string,
   ): Promise<ApplicationAttributes> {
     return this.repository.updateScreenedByInApplications(applicationID, email);
+  }
+
+  public async sendEmailOnStatusChange(
+    recruiterEmail: string,
+    candidateID: number,
+    applicationID: number,
+    name: string,
+    requisitionID: number,
+    previousState: string,
+    currentState: string,
+    screenRejectReason?: string,
+  ) {
+    try {
+      // console.log({ recruiterEmail });
+      if (envConfiguration.ENVIRONMENT !== 'development') {
+        const currentTimestamp = new Date().toLocaleString(undefined, {
+          timeZone: 'Asia/Kolkata',
+        });
+        const emailBody = emailTemplateForRecruiter({
+          requisitionID,
+          candidateID,
+          name,
+          applicationID,
+          previousState,
+          currentState,
+          updatedOn: currentTimestamp,
+          screenRejectReason,
+        });
+
+        const emailSubject = `Status change for application-${applicationID ?? '--'}`;
+        if (recruiterEmail) {
+          sendEmail(recruiterEmail, emailSubject, emailBody);
+        }
+      }
+    } catch (error) {
+      logger.error('Unable to sendEmail on status change', error);
+    }
   }
 }
 

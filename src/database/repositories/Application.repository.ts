@@ -59,6 +59,7 @@ class ApplicationRepository
         'createdAt',
         'updatedAt',
         'countryCode',
+        'owner',
       ],
     });
     if (application) {

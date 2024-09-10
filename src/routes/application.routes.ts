@@ -336,7 +336,11 @@ function application() {
           500,
         );
       }
-
+      const requisitionID = application.requisitionID;
+      const candidateID = application.candidateID;
+      const previousState = application.applicationStatus;
+      const name = application.name;
+      const applicationOwner = application.owner as string;
       const requisitionDetails = await requisitionService.getRequisitionById(
         (application as any)?.requisitionID ?? '',
       );
@@ -415,7 +419,15 @@ function application() {
               'Unable to update current application status of candidate',
             );
           }
-
+          applicationService.sendEmailOnStatusChange(
+            applicationOwner,
+            candidateID,
+            applicationID,
+            name,
+            requisitionID,
+            previousState,
+            status,
+          );
           //send mail to HR head finance
           if (
             envConfiguration.ENVIRONMENT !== 'development' &&
@@ -512,6 +524,15 @@ function application() {
           //   application.candidateID,
           //   email,
           // );
+          applicationService.sendEmailOnStatusChange(
+            applicationOwner,
+            candidateID,
+            applicationID,
+            name,
+            requisitionID,
+            previousState,
+            status,
+          );
           res.success('Updated successfully', null, 200);
         } else {
           return res.error('Invalid Status', null, 'AP-PATCH-10', 400);
@@ -633,7 +654,18 @@ function application() {
               );
             }
           }
-
+          applicationService.sendEmailOnStatusChange(
+            applicationOwner,
+            candidateID,
+            applicationID,
+            name,
+            requisitionID,
+            previousState,
+            status,
+            status === applicationStatus.SCREEN_REJECT
+              ? screenRejectReason
+              : null,
+          );
           return res.success('Updated successfully', null, 200);
         } else {
           return res.error('Invalid Status', null, 'AP-PATCH-13', 400);
@@ -760,7 +792,6 @@ function application() {
           // if (envConfiguration.ENVIRONMENT !== 'development') {
           const applicantData = { ...offerDetails, applicationID };
           const createdBy = email;
-          const requisitionID = requisitionDetails?.requisitionID ?? '--';
           if (envConfiguration.ENVIRONMENT !== 'development') {
             buOwnerDetails.email.forEach((email: string) => {
               const generateBuApprovalEmailTemplate =
@@ -777,6 +808,16 @@ function application() {
               );
             });
           }
+          console.log({ application, owner: application.owner });
+          applicationService.sendEmailOnStatusChange(
+            applicationOwner,
+            candidateID,
+            applicationID,
+            name,
+            requisitionID,
+            previousState,
+            status,
+          );
           return res.success('updated successfully', null);
         } else if (
           ([
@@ -908,7 +949,15 @@ function application() {
               'AP-PATCH-24',
               500,
             );
-
+          applicationService.sendEmailOnStatusChange(
+            applicationOwner,
+            candidateID,
+            applicationID,
+            name,
+            requisitionID,
+            previousState,
+            status,
+          );
           res.success('Updated successfully', null, 200);
         }
         //for technical hold
@@ -941,7 +990,15 @@ function application() {
               'AP-PATCH-33',
               500,
             );
-
+          applicationService.sendEmailOnStatusChange(
+            applicationOwner,
+            candidateID,
+            applicationID,
+            name,
+            requisitionID,
+            previousState,
+            status,
+          );
           res.success('Updated successfully', null, 200);
         }
         //checking if it is YTS and previous status is SCREEN_SELECT or any round selected
@@ -1009,7 +1066,15 @@ function application() {
               'AP-PATCH-31',
               500,
             );
-
+          applicationService.sendEmailOnStatusChange(
+            applicationOwner,
+            candidateID,
+            applicationID,
+            name,
+            requisitionID,
+            previousState,
+            statusToUpdate,
+          );
           res.success('Updated successfully', null, 200);
         } else if (status === applicationStatus.ABSCONDED) {
           if (
@@ -1066,6 +1131,15 @@ function application() {
               'AP-PATCH-25',
               500,
             );
+          applicationService.sendEmailOnStatusChange(
+            applicationOwner,
+            candidateID,
+            applicationID,
+            name,
+            requisitionID,
+            previousState,
+            status,
+          );
           return res.success('Updated successfully', null, 200);
         } else if (
           status === applicationStatus.SCREEN_HOLD &&
@@ -1092,6 +1166,15 @@ function application() {
               'AP-PATCH-26',
               500,
             );
+          applicationService.sendEmailOnStatusChange(
+            applicationOwner,
+            candidateID,
+            applicationID,
+            name,
+            requisitionID,
+            previousState,
+            status,
+          );
           return res.success('Updated successfully', null, 200);
         } else {
           return res.error('Invalid Status', null, 'AP-PATCH-27', 400);

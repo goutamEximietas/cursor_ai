@@ -54,7 +54,7 @@ interface IHiringManagerMailTemplateInterface {
 }
 interface IBuOfferApprovalMailTemplate {
   applicantData: IApplicantDataForEmail;
-  requisitionID: string;
+  requisitionID: number;
   createdBy: string;
   // buOwnerDetails: IBuOwnerDetailsForMail;
 }
@@ -221,7 +221,7 @@ export function getTemplateForBUOfferApproval({
         }
     </style>
     <p>Hi There,</p>
-    <p>A new offer has been generated for requisition RQ-${requisitionID}. Below are the high level details for your reference.</p>
+    <p>A new offer has been generated for requisition RQ-${requisitionID ?? '--'}. Below are the high level details for your reference.</p>
     <table>
     <tr>
             <td><strong>Name</strong></td>
@@ -423,3 +423,92 @@ export function getTemplateForHiringManager({
   `;
 }
 // <div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/applicationDetails/${applicantData.applicationID}'>here</a> to approve/reject the generated offer.</p><p>-- XceedHire</p></div>
+
+type templateForRecruiter = {
+  requisitionID: number;
+  candidateID: number;
+  name: string;
+  applicationID: number;
+  previousState: string;
+  currentState: string;
+  updatedOn: string;
+  screenRejectReason?: string;
+};
+export function emailTemplateForRecruiter({
+  requisitionID,
+  candidateID,
+  name,
+  applicationID,
+  previousState,
+  currentState,
+  updatedOn,
+  screenRejectReason,
+}: templateForRecruiter) {
+  return `<html lang="en">
+
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+
+    <table style="width: 100%; max-width: 600px; margin: auto; border: 1px solid #ddd; padding: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
+        <tr>
+            <td>
+                <p>Hi there,</p>
+                <p>The application status for <strong>${name ?? '--'}</strong> has been updated.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <h3 style="color: #555;">Details:</h3>
+                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                   
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Requisition ID:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${requisitionID ?? '--'}</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Candidate ID:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${candidateID ?? '--'}</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Application ID:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${applicationID ?? '--'}</strong></td>
+                    </tr>
+                    ${
+                      previousState
+                        ? `<tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Previous Status:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${previousState ?? '--'}</strong></td>
+                    </tr>`
+                        : ''
+                    }
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Current Status:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${currentState ?? '--'}</strong></td>
+                    </tr>
+                     ${
+                       screenRejectReason
+                         ? `<tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Reject Reason:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${screenRejectReason ?? '--'}</strong></td>
+                    </tr>`
+                         : ''
+                     }
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Updated On:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${updatedOn ?? '--'}</strong></td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p style="margin-top: 20px;">Please take any necessary action or review the application in your dashboard.</p>
+              
+                <p><strong>--XceedHire</strong></strong></p>
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>
+`;
+}
