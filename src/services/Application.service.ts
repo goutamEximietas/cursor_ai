@@ -248,6 +248,11 @@ class ApplicationService {
       logger.error('Unable to sendEmail on status change', error);
     }
   }
+  public async getAllUnscreenedApplications() {
+    return JSON.parse(
+      JSON.stringify(await this.repository.getAllUnscreenedApplications()),
+    );
+  }
 }
 
 export default ApplicationService;

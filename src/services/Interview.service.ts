@@ -629,6 +629,11 @@ class InterviewService {
       };
     }
   }
+  public async getAllPendingFeedbacks() {
+    return JSON.parse(
+      JSON.stringify(await this.repository.getAllPendingFeedbacks()),
+    );
+  }
 }
 
 export default InterviewService;

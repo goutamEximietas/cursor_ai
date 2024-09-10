@@ -1,9 +1,18 @@
+import { IBusinessUnit } from '../database/models/BusinessUnit.models';
+import { IRequisition } from '../database/models/Requisition.models';
 import * as cron from 'node-cron';
+import { envConfiguration } from '../configs/env.config';
+import { isCurrentDateGreaterThanPastDate } from '../utils/functions.utils';
 import {
   getAllTokens,
   replaceDetailsAfterCronJob,
 } from '../utils/revokedTokens.utils';
-import { envConfiguration } from '../configs/env.config';
+import ApplicationService from './Application.service';
+import InterviewService from './Interview.service';
+import RequisitionService from './Requisition.service';
+import logger from '../logger';
+import { getReminderMailForPendingTaskTemplate } from '../utils/mailTemplates';
+import { sendEmail } from '../utils/sendMail.utils';
 
 export function removeExpiredTokens() {
   try {
@@ -42,4 +51,203 @@ export function clearExpiredToken() {
       removeExpiredTokens();
     })
     .start();
+}
+const requisitionService = new RequisitionService();
+const interviewService = new InterviewService();
+const applicationService = new ApplicationService();
+
+async function getAllPendingRequisitions() {
+  try {
+    const allPendingRequisitions: IRequisition[] =
+      await requisitionService.getAllPendingRequisitions();
+
+    const businessUnits = allPendingRequisitions.map(
+      (requisition) => requisition?.businessUnit ?? '',
+    );
+    const uniqueBusinessUnits = [...new Set(businessUnits)];
+
+    const allBusinessUnitOwners =
+      await requisitionService.getEmailAndNameOfBUOwners(uniqueBusinessUnits);
+    // Create the object with email as key and array of requisitions as value
+    const buOwnerRequisitionMapper: { [key: string]: IRequisition[] } = {};
+
+    allPendingRequisitions.forEach((requisition) => {
+      const buOwner = allBusinessUnitOwners.find(
+        (businessUnit: IBusinessUnit) =>
+          businessUnit.businessUnit === requisition.businessUnit,
+      );
+
+      if (
+        buOwner &&
+        Array.isArray(buOwner.email) &&
+        buOwner.email.length !== 0
+      ) {
+        buOwner.email.forEach((email: string) => {
+          if (!buOwnerRequisitionMapper[email]) {
+            buOwnerRequisitionMapper[email] = [];
+          }
+          buOwnerRequisitionMapper[email].push(requisition);
+        });
+      }
+    });
+
+    return buOwnerRequisitionMapper;
+  } catch (err) {
+    logger.error(
+      'Something went wrong in getting all pending requisitions',
+      err,
+    );
+    return {};
+  }
+}
+async function getAllUnscreenedApplications() {
+  try {
+    type Item = {
+      requisitionID: number;
+      applicationID: number;
+      applicationStatus: string;
+    };
+
+    type RequisitionDetail = {
+      requisitionID: number;
+      hiringManager: string;
+      screeners: string[];
+    };
+
+    // Fetch all unscreened applications
+    const allUnscreenedApplications =
+      await applicationService.getAllUnscreenedApplications();
+
+    // Group applications by requisitionID
+    const groupedData: Record<number, Item[]> =
+      allUnscreenedApplications.reduce(
+        (acc: Record<number, Item[]>, item: Item) => {
+          if (!acc[item.requisitionID]) {
+            acc[item.requisitionID] = [];
+          }
+          acc[item.requisitionID].push(item);
+          return acc;
+        },
+        {},
+      );
+
+    // Fetch details of requisitions
+    const requisitionIDs = Object.keys(groupedData).map((id) =>
+      parseInt(id, 10),
+    );
+    const requisitionDetails: RequisitionDetail[] =
+      await requisitionService.getRequisitionDetailsOfRequisitions(
+        requisitionIDs,
+      );
+
+    // Map hiring managers and screeners to their applications
+    const hiringManagerApplicationMapper: Record<string, Item[]> = {};
+
+    requisitionDetails.forEach((requisitionDetail) => {
+      const applications = groupedData[requisitionDetail.requisitionID];
+      if (applications) {
+        // Add hiring manager applications
+        if (!hiringManagerApplicationMapper[requisitionDetail.hiringManager]) {
+          hiringManagerApplicationMapper[requisitionDetail.hiringManager] = [];
+        }
+        hiringManagerApplicationMapper[requisitionDetail.hiringManager].push(
+          ...applications,
+        );
+        // Add screener applications
+        requisitionDetail.screeners.forEach((screener) => {
+          if (!hiringManagerApplicationMapper[screener]) {
+            hiringManagerApplicationMapper[screener] = [];
+          }
+          hiringManagerApplicationMapper[screener].push(...applications);
+        });
+      }
+    });
+
+    return hiringManagerApplicationMapper;
+  } catch (err) {
+    // Log error with context
+    logger.error('Failed to get all unscreened applications', err);
+    return {};
+  }
+}
+
+async function getAllPendingFeedbacks() {
+  try {
+    const pendingFeedbacks = await interviewService.getAllPendingFeedbacks();
+    const interviewerFeedbackMap: Record<string, any> = {};
+    const currentDate = new Date();
+    pendingFeedbacks.forEach((pendingFeedback: any) => {
+      const { interviewers, Feedback } = pendingFeedback;
+      interviewers.forEach((interviewer: string) => {
+        if (!interviewerFeedbackMap[interviewer]) {
+          interviewerFeedbackMap[interviewer] = [];
+        }
+        const givenDate = new Date(pendingFeedback.date);
+        if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
+          interviewerFeedbackMap[interviewer].push({
+            date: pendingFeedback.date,
+            interviewID: pendingFeedback.interviewID,
+            feedbackStatus: Feedback.feedbackStatus,
+            feedbackID: Feedback.feedbackID,
+            applicationID: pendingFeedback.applicationID,
+          });
+        }
+      });
+    });
+    return interviewerFeedbackMap;
+  } catch (err) {
+    logger.error('Something went wrong in getting all pending feedbacks', err);
+    return {};
+  }
+}
+
+async function sendPeriodicNotification() {
+  try {
+    const buOwnerRequisitionMapper = await getAllPendingRequisitions();
+    const hiringManagerApplicationMapper = await getAllUnscreenedApplications();
+    const interviewerFeedbackMapper = await getAllPendingFeedbacks();
+    const emailMapper = [
+      ...Object.keys(buOwnerRequisitionMapper),
+      ...Object.keys(hiringManagerApplicationMapper),
+      ...Object.keys(interviewerFeedbackMapper),
+    ];
+    const uniqueEmails = [...new Set(emailMapper)];
+    let sendEmailObj: Record<string, any> = {};
+    uniqueEmails.forEach((email: string) => {
+      sendEmailObj[email] = {
+        requisitions: buOwnerRequisitionMapper[email] || [],
+        applications: hiringManagerApplicationMapper[email] || [],
+        feedbacks: interviewerFeedbackMapper[email] || [],
+      };
+      const data = JSON.parse(JSON.stringify(sendEmailObj[email]));
+      const mailData = getReminderMailForPendingTaskTemplate(data);
+      sendEmail(email, `Action Required: Pending Items on XceedHire`, mailData);
+    });
+
+    //use this sendEmailObj to send emails to the users
+  } catch (err) {
+    logger.error('Something went wrong in creating periodic notification', err);
+  }
+}
+export function sendEmailNotification() {
+  const envToCronTimeMapper: Record<string, string> = {
+    // development: '*/10 * * * * *', //every 10th second
+    development: '0 9 * * *', //everyday at 9AM
+    production: '0 9 * * *', //everyday at 9AM
+    staging: '*/10 * * * *', //at every 10th minute
+  };
+  const environment = envConfiguration?.ENVIRONMENT ?? 'development';
+  if (envConfiguration?.ENVIRONMENT !== 'development') {
+    cron.schedule(
+      envToCronTimeMapper[environment],
+      () => {
+        sendPeriodicNotification();
+        logger.info('Sent email notification for pending tasks');
+      },
+      {
+        scheduled: true,
+        timezone: 'Asia/Kolkata',
+      },
+    );
+  }
 }

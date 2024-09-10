@@ -1,4 +1,4 @@
-import { ISupportAttributes } from 'database/models/support';
+import { ISupportAttributes } from '../database/models/support';
 import { envConfiguration } from '../configs/env.config';
 import { frontendURL, roles } from './constants.utils';
 import {
@@ -507,7 +507,128 @@ export function emailTemplateForRecruiter({
             </td>
         </tr>
     </table>
+</body>
+`;
+}
 
+export function getReminderMailForPendingTaskTemplate(
+  emailObject: Record<string, any>,
+) {
+  return `<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet">
+    <style>
+        table.container {
+            width: 100%;
+            border-collapse: collapse;
+            color: black;
+            table-layout: fixed; /* Ensures the table respects the set widths */
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border: 1px solid black;
+        }
+
+        .cell-1 {
+            width: 50px;
+            white-space: nowrap;
+        }
+
+        .cell-2 {
+            width: 200px; /* Set fixed width */
+            overflow: hidden;
+            white-space: nowrap;
+
+        }
+
+        .cell-2-wrapper {
+            overflow-x: auto; /* Enable horizontal scrolling */
+            width: 100%; /* Ensure it takes up the full width of .cell-2 */
+        }
+
+        .cell-2 a {
+            display: inline-block;
+            margin-right: 5px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="toplevel">
+    <div style="margin: 15px;">
+    </div>
+    <div style="margin: 20px;">
+        <p>Hi There,</p>
+        <p>We wanted to bring to your attention a few items that need your input and action on XceedHire.</p>
+        <p>Please review and address the following items at your earliest convenience.</p>
+        <table class="container">
+            ${
+              emailObject.requisitions.length > 0
+                ? `
+                <tr>
+                    <td class="cell-1">Requisition Action:</td>
+                    <td class="cell-2">
+                        <div class="cell-2-wrapper">
+                            ${emailObject.requisitions
+                              .map(
+                                (requisition: { requisitionID: any }) =>
+                                  `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
+                              )
+                              .join('')}
+                        </div>
+                    </td>
+                </tr>
+            `
+                : ''
+            }
+            ${
+              emailObject.applications.length > 0
+                ? `
+                <tr>
+                    <td class="cell-1">Screening Action:</td>
+                    <td class="cell-2">
+                        <div class="cell-2-wrapper">
+                            ${emailObject.applications
+                              .map(
+                                (application: {
+                                  applicationID: number;
+                                  requisitionID: number;
+                                }) =>
+                                  `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${application.requisitionID}'>${application.applicationID}</a>`,
+                              )
+                              .join('')}
+                        </div>
+                    </td>
+                </tr>
+            `
+                : ''
+            }
+            ${
+              emailObject.feedbacks.length > 0
+                ? `
+                <tr>
+                    <td class="cell-1">Feedback Action:</td>
+                    <td class="cell-2">
+                        <div class="cell-2-wrapper">
+                            ${emailObject.feedbacks
+                              .map(
+                                (feedback: { interviewID: any }) =>
+                                  `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/add-feedback/${feedback.interviewID}'>${feedback.interviewID}</a>`,
+                              )
+                              .join('')}
+                        </div>
+                    </td>
+                </tr>
+            `
+                : ''
+            }
+               </table>
+        <p style="font-weight: bold; font-size: 15px;">-- <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}" target="_blank">XceedHire</a></p>
+    </div>
 </body>
 </html>
 `;

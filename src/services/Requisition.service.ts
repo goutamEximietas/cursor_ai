@@ -625,6 +625,24 @@ class RequisitionService {
       email,
     );
   }
+  public async getAllPendingRequisitions() {
+    return JSON.parse(
+      JSON.stringify(await this.repository.getAllPendingRequisitions()),
+    );
+  }
+  public async getRequisitionDetailsOfRequisitions(requisitionIDs: number[]) {
+    const requisitionDetails =
+      await this.repository.getRequisitionDetailsOfRequisitions(requisitionIDs);
+    return JSON.parse(JSON.stringify(requisitionDetails));
+  }
+
+  public async getEmailAndNameOfBUOwners(businessUnits: string[]) {
+    return JSON.parse(
+      JSON.stringify(
+        await this.repository.getEmailAndNameOfBUOwners(businessUnits),
+      ),
+    );
+  }
 }
 
 export default RequisitionService;

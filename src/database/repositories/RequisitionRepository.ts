@@ -709,6 +709,45 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     // return { updatedRowCount, updatedRows };
     return !updatedRows[0] ? false : updatedRows[0];
   }
+  async getAllPendingRequisitions() {
+    return await Requisition.findAll({
+      where: {
+        requisitionStatus: requisitionStatus?.PENDING,
+        isRequisitionDeleted: false,
+      },
+      attributes: [
+        'requisitionID',
+        'businessUnit',
+        'designation',
+        'requisitionStatus',
+      ],
+    });
+  }
+
+  async getRequisitionDetailsOfRequisitions(requisitionIDs: number[]) {
+    return await Requisition.findAll({
+      where: {
+        requisitionID: {
+          [Op.in]: requisitionIDs,
+        },
+        isRequisitionDeleted: false,
+      },
+      attributes: [
+        'requisitionID',
+        'businessUnit',
+        'designation',
+        'hiringManager',
+        'screeners',
+      ],
+    });
+  }
+  async getEmailAndNameOfBUOwners(businessUnits: string[]) {
+    return await BusinessUnit.findAll({
+      where: {
+        businessUnit: { [Op.in]: businessUnits },
+      },
+    });
+  }
 }
 
 export default RequisitionRepository;

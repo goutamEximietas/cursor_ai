@@ -808,7 +808,6 @@ function application() {
               );
             });
           }
-          console.log({ application, owner: application.owner });
           applicationService.sendEmailOnStatusChange(
             applicationOwner,
             candidateID,
