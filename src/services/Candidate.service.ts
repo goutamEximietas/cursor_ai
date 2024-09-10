@@ -584,6 +584,7 @@ class CandidateService {
    * This is used for multiple candidate
    * @param previousOwnerEmail string
    * @param newOwnerEmail string
+   * @param transaction Transaction
    * @returns
    */
   async updateAssigneeOfCandidatesAndApplications(

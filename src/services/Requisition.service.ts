@@ -1,5 +1,5 @@
 import { UserAttributes } from 'database/models/User.models';
-import { Op } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { IRequisition } from '../database/models/Requisition.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
@@ -439,6 +439,18 @@ class RequisitionService {
 
   public async getBusinessUnitEmail(businessUnit: string): Promise<string[]> {
     return this.repository.getBusinessUnitEmail(businessUnit);
+  }
+
+  public async addNewOwnerToExistingBusinessUnit(
+    businessUnit: string,
+    additionalBUOwner: string,
+    transaction: Transaction,
+  ) {
+    return this.repository.updateBUOwners(
+      businessUnit,
+      additionalBUOwner,
+      transaction,
+    );
   }
 
   public async getNumberOfRequisitions(email: string, role: string) {

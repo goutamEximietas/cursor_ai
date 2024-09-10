@@ -3,6 +3,7 @@ import { UserAttributes } from '../database/models/User.models';
 import { roles } from '../utils/constants.utils';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { error } from 'console';
+import { Transaction } from 'sequelize';
 
 class adminService {
   private repository: UserRepository = new UserRepository();
@@ -10,6 +11,7 @@ class adminService {
   //methods
   public async createNewUser(
     entity: UserAttributes,
+    transaction: Transaction,
   ): Promise<UserAttributes | undefined> {
     const userDetails: UserAttributes = {
       email: entity.email,
@@ -18,7 +20,10 @@ class adminService {
       isUserValid: entity.isUserValid,
       createdBy: entity.createdBy,
     };
-    const newUser = await this.repository.createNewUser(userDetails);
+    const newUser = await this.repository.createNewUser(
+      userDetails,
+      transaction,
+    );
     if (newUser) {
       return newUser;
     } else {
@@ -28,6 +33,7 @@ class adminService {
 
   public async createNewBusinessUnit(
     entity: IBusinessUnit,
+    transaction: Transaction,
   ): Promise<IBusinessUnit | undefined> {
     try {
       const newBU: IBusinessUnit = {
@@ -40,8 +46,10 @@ class adminService {
           message: 'Business unit can not be empty',
         };
       }
-      const newBusinessUnit =
-        await this.repository.createNewBusinessUnit(newBU);
+      const newBusinessUnit = await this.repository.createNewBusinessUnit(
+        newBU,
+        transaction,
+      );
       if (newBusinessUnit) {
         return newBusinessUnit;
       } else {

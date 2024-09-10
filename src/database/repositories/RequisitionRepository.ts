@@ -1,4 +1,4 @@
-import { Op } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
 import {
   applicationStatus,
@@ -377,6 +377,25 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     await (requisitionToUpdate as any).save();
 
     return requisitionToUpdate as IRequisition;
+  }
+
+  async updateBUOwners(
+    businessUnitName: string,
+    additionalBUOwner: string,
+    transaction: Transaction,
+  ): Promise<any> {
+    const previousOwner = (await BusinessUnit.findOne({
+      where: { businessUnit: businessUnitName },
+    })) as IBusinessUnit;
+    const updatedOwnerEmails = [
+      ...(previousOwner?.email ?? []),
+      additionalBUOwner,
+    ];
+    const uniqueEmails = Array.from(new Set(updatedOwnerEmails));
+    const updatedDetails = await BusinessUnit.update(
+      { email: uniqueEmails },
+      { where: { businessUnit: businessUnitName } },
+    );
   }
 
   async getEmailAndNameOfBU(

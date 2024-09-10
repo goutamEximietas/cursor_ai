@@ -326,6 +326,7 @@ export const allowedAttributesForUsers = {
   createdBy: 'createdBy',
   updatedAt: 'updatedAt',
   updatedBy: 'updatedBy',
+  isUserValid: 'isUserValid',
 };
 
 export const userAllowedAttributes: Record<string, string[]> = {

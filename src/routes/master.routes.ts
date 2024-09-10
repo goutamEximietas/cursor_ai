@@ -80,7 +80,6 @@ function masterRoutes() {
             400,
           );
         }
-        // console.log(value)
         const { skill, aliases } = value ?? { skill: '', aliases: [] };
         const response = await skillService.create(skill, aliases);
         return res.success('Skill added successfully', response);
@@ -254,6 +253,9 @@ function masterRoutes() {
                 [Op.iLike]: `%${searchQuery}%`,
               },
             },
+            {
+              isUserValid: true,
+            },
           ],
         },
         order: [['createdAt', 'DESC']],
@@ -266,9 +268,16 @@ function masterRoutes() {
     } else {
       clauses = {
         where: {
-          role: {
-            [Op.in]: roles,
-          },
+          [Op.and]: [
+            {
+              role: {
+                [Op.in]: roles,
+              },
+            },
+            {
+              isUserValid: true,
+            },
+          ],
         },
         order: [['createdAt', 'DESC']],
         attributes: getResourceProjectionAttributesAccordingToRole(
@@ -326,6 +335,7 @@ function masterRoutes() {
                   [Op.iLike]: `%${searchQuery}%`,
                 },
               },
+              { isUserValid: true },
             ],
           },
           order: [['email', 'ASC']],
@@ -341,6 +351,7 @@ function masterRoutes() {
         const users = await User.findAll({
           where: {
             role: role,
+            isUserValid: true,
           },
           order: [['email', 'ASC']],
           attributes: ['name', 'email'],
@@ -361,7 +372,6 @@ function masterRoutes() {
         });
       }
     } catch (error) {
-      // console.log({ error });
       res.status(500).json({ error: 'Internal Server Error' });
     }
   });
@@ -373,7 +383,6 @@ function masterRoutes() {
       //to get the name,email and businessunits of BU_OWNER
       try {
         const buDetails = await userService.getAllBusinessUnitDetails();
-        // console.log(buDetails)
         return res.success(
           'Business Unit details fetched successfully',
           buDetails,
@@ -468,7 +477,6 @@ function masterRoutes() {
             400,
           );
         }
-        // console.log(value)
         const { source } = value ?? { source: '' };
         const response = await sourceService.create(source);
         return res.success('Source added successfully', response);
