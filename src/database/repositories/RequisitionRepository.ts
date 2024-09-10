@@ -1,4 +1,4 @@
-import { Op } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
 import {
   applicationStatus,
@@ -379,6 +379,25 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return requisitionToUpdate as IRequisition;
   }
 
+  async updateBUOwners(
+    businessUnitName: string,
+    additionalBUOwner: string,
+    transaction: Transaction,
+  ): Promise<any> {
+    const previousOwner = (await BusinessUnit.findOne({
+      where: { businessUnit: businessUnitName },
+    })) as IBusinessUnit;
+    const updatedOwnerEmails = [
+      ...(previousOwner?.email ?? []),
+      additionalBUOwner,
+    ];
+    const uniqueEmails = Array.from(new Set(updatedOwnerEmails));
+    const updatedDetails = await BusinessUnit.update(
+      { email: uniqueEmails },
+      { where: { businessUnit: businessUnitName } },
+    );
+  }
+
   async getEmailAndNameOfBU(
     bu: string,
   ): Promise<UserAttributes | string | any> {
@@ -689,6 +708,45 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     );
     // return { updatedRowCount, updatedRows };
     return !updatedRows[0] ? false : updatedRows[0];
+  }
+  async getAllPendingRequisitions() {
+    return await Requisition.findAll({
+      where: {
+        requisitionStatus: requisitionStatus?.PENDING,
+        isRequisitionDeleted: false,
+      },
+      attributes: [
+        'requisitionID',
+        'businessUnit',
+        'designation',
+        'requisitionStatus',
+      ],
+    });
+  }
+
+  async getRequisitionDetailsOfRequisitions(requisitionIDs: number[]) {
+    return await Requisition.findAll({
+      where: {
+        requisitionID: {
+          [Op.in]: requisitionIDs,
+        },
+        isRequisitionDeleted: false,
+      },
+      attributes: [
+        'requisitionID',
+        'businessUnit',
+        'designation',
+        'hiringManager',
+        'screeners',
+      ],
+    });
+  }
+  async getEmailAndNameOfBUOwners(businessUnits: string[]) {
+    return await BusinessUnit.findAll({
+      where: {
+        businessUnit: { [Op.in]: businessUnits },
+      },
+    });
   }
 }
 

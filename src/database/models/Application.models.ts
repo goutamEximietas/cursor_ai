@@ -70,4 +70,5 @@ export interface ApplicationAttributes {
   countryCode?: string | null;
   relevantExperience?: number;
   referredBy?: string;
+  owner?: string;
 }

@@ -2,9 +2,11 @@ import UserRepository from '../database/repositories/UserRepository';
 import { UserAttributes } from '../database/models/User.models';
 import { roles } from '../utils/constants.utils';
 import { getPanelistName } from '../utils/functions.utils';
+import { Transaction } from 'sequelize';
+import CandidateService from '../services/Candidate.service';
 class UserService {
   private repository: UserRepository = new UserRepository();
-
+  private candidateService = new CandidateService();
   // methods
   public createUser(
     entity: UserAttributes,
@@ -16,6 +18,15 @@ class UserService {
   }
   public updateUser(user: UserAttributes) {
     return this.repository.update(user);
+  }
+  public updateUserWithTransaction(
+    user: UserAttributes,
+    transaction: Transaction,
+  ) {
+    return this.repository.updateUserDisabilityWithTransaction(
+      user,
+      transaction,
+    );
   }
   public updateGoogleTokenOfUser(user: UserAttributes) {
     return this.repository.updateGoogleTokens(user);
@@ -59,7 +70,6 @@ class UserService {
       token,
       createdBy,
     };
-    // console.log({entity})
     const response = await this.repository.addPanelistFromRequisition(
       entity,
       transaction,
@@ -74,6 +84,37 @@ class UserService {
       roles,
       (attributes = ['email']),
     );
+  }
+
+  public async updateUserValidityStatus(
+    role: string,
+    emailID: string,
+    newOwnerEmail: string,
+    transaction: Transaction,
+  ) {
+    const roleOfUserToBeDisabled = role; //TODO add functionality on basis of role
+    let readUserResponse = await this.readUser(emailID);
+    if (!readUserResponse) throw Error('No such user found');
+    if (readUserResponse.role !== roles.HR_RECRUITER)
+      throw Error('User role is not of recruiter'); //TODO change this later when other roles are to be deactivated;
+
+    const updateCandidateAndApplicationOwnershipResponse =
+      await this.candidateService.updateAssigneeOfCandidatesAndApplications(
+        emailID,
+        newOwnerEmail,
+        transaction,
+      );
+    if (!updateCandidateAndApplicationOwnershipResponse)
+      throw Error(
+        'Unable to update the ownership of the candidates for the user',
+      );
+
+    const updateUserResponse = await this.updateUserWithTransaction(
+      readUserResponse,
+      transaction,
+    );
+    if (!updateUserResponse) throw Error('Unable to disable user');
+    return updateCandidateAndApplicationOwnershipResponse;
   }
 }
 

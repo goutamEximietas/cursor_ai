@@ -7,10 +7,12 @@ import { IUser } from 'utils/interfaces';
 import { envConfiguration } from '../configs/env.config';
 import { UserAttributes } from '../database/models/User.models';
 import UserService from '../services/User.service';
+
 import {
   callbackURL,
   DOMAIN_NAME,
   envMapper,
+  roles,
   successRedirectURLForCallback,
 } from '../utils/constants.utils';
 import { getTokenFromHeader } from '../utils/functions.utils';
@@ -18,7 +20,7 @@ import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils';
 import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
 import auth from './middleware/auth.middleware';
 const OAuth2Strategy = require('passport-google-oauth2').Strategy;
-
+const { sequelize } = require('../../models/index');
 require('dotenv').config();
 
 const userService = new UserService();
@@ -406,6 +408,46 @@ function user() {
         });
         res.success('Logged out successfully', null, 200);
       } catch (error) {
+        next(error);
+      }
+    },
+  );
+  router.patch(
+    '/validity',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction();
+      try {
+        const { emailID = '', newOwnerEmail } = req?.body ?? {};
+        const { role = '' } = req.user as IUser;
+        if (![roles.HEAD_HR, roles.ADMIN].includes(role)) {
+          await transaction.rollback();
+          return res.error('Invalid User', null, 'US-PA-1', 500);
+        }
+        const disableUserUpdateResponse =
+          await service.updateUserValidityStatus(
+            '',
+            emailID,
+            newOwnerEmail,
+            transaction,
+          );
+        if (!disableUserUpdateResponse) {
+          await transaction.rollback();
+          return res.error(
+            'Unable to update user validity status',
+            null,
+            'US-PA-2',
+            500,
+          );
+        }
+        await transaction.commit();
+        return res.success(
+          'Successfully validity of user',
+          disableUserUpdateResponse,
+          200,
+        );
+      } catch (error) {
+        await transaction.rollback();
         next(error);
       }
     },

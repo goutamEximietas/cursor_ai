@@ -2,7 +2,10 @@ import dotenv from 'dotenv';
 import express from 'express';
 import App from './app';
 import { envConfiguration } from './configs/env.config';
-import { clearExpiredToken } from './services/cronJobs.service';
+import {
+  clearExpiredToken,
+  sendEmailNotification,
+} from './services/cronJobs.service';
 
 import './configs/global.config';
 import logger from './logger';
@@ -32,3 +35,4 @@ app.listen(port, () => {
 
 //cronjobs
 clearExpiredToken();
+sendEmailNotification();

@@ -9,16 +9,19 @@ import {
   newBusinessUnitSchema,
 } from '../validations/admin.validation';
 import UserService from '../services/User.service';
-
+import RequisitionService from '../services/Requisition.service';
+const { sequelize } = require('../../models/index');
 function adminRoutes() {
   const router = Router();
   const service = new adminService();
   const userService = new UserService();
+  const requisitionService = new RequisitionService();
 
   router.post(
     '/newUser',
     auth,
     async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction();
       try {
         const {
           email,
@@ -36,6 +39,7 @@ function adminRoutes() {
             loggedInUserRole,
           )
         ) {
+          await transaction.rollback();
           return res.error('Unauthorized access', null, 'AD-PO-1', 400);
         }
         const schemaValidation = newUserSchema?.validate(req.body);
@@ -43,6 +47,7 @@ function adminRoutes() {
           const errorData = schemaValidation?.error.details.map(
             (details) => details.message,
           );
+          await transaction.rollback();
           return res.error(
             'Invalid Input or missing required fields',
             errorData,
@@ -53,6 +58,7 @@ function adminRoutes() {
         let allUserEmails = await userService.getAllUserEmails();
         allUserEmails = new Set(allUserEmails);
         if (allUserEmails.has(email)) {
+          await transaction.rollback();
           return res.error('Email already Exists', null, 'AD-PO-3', 400);
         }
         const newUser: UserAttributes = {
@@ -63,30 +69,56 @@ function adminRoutes() {
           createdBy: loggedInUser,
         };
         if (role === roles.BU_OWNER) {
-          const newBU: IBusinessUnit = {
-            businessUnit: department,
-            email,
-          };
-          const buResponse = await service.createNewBusinessUnit(newBU);
-          if (!buResponse) {
-            return res.error(
-              'Error while creating new BU',
-              null,
-              'AD-PO-4',
-              500,
+          const isExistingBusinessUnit =
+            await requisitionService.getBusinessUnitEmail(department);
+          if (isExistingBusinessUnit && isExistingBusinessUnit.length !== 0) {
+            const updateBusinessUnitOwnerResponse =
+              requisitionService.addNewOwnerToExistingBusinessUnit(
+                department,
+                email,
+                transaction,
+              );
+            if (!updateBusinessUnitOwnerResponse) {
+              await transaction.rollback();
+              return res.error(
+                'Error while updating existing BU',
+                null,
+                'AD-PO-4',
+                500,
+              );
+            }
+          } else {
+            const newBU: IBusinessUnit = {
+              businessUnit: department,
+              email: [email],
+            };
+            const buResponse = await service.createNewBusinessUnit(
+              newBU,
+              transaction,
             );
+            if (!buResponse) {
+              await transaction.rollback();
+              return res.error(
+                'Error while creating new BU',
+                null,
+                'AD-PO-5',
+                500,
+              );
+            }
           }
         }
-        const response = await service.createNewUser(newUser);
+        const response = await service.createNewUser(newUser, transaction);
 
         if (!response) {
+          await transaction.rollback();
           return res.error(
             'Error while creating new User',
             null,
-            'AD-PO-5',
+            'AD-PO-6',
             500,
           );
         }
+        await transaction.commit();
         return res.success('User created Successfully', response, 200);
       } catch (error) {
         next(error);
@@ -118,43 +150,6 @@ function adminRoutes() {
           },
           200,
         );
-      } catch (error) {
-        next(error);
-      }
-    },
-  );
-  router.post(
-    '/addBusinessUnit',
-    auth,
-    async (req: Request, res: Response, next: NextFunction) => {
-      try {
-        const { businessUnit, email } = req.body;
-        const schemaValidation = newBusinessUnitSchema?.validate(req.body);
-        if (schemaValidation?.error) {
-          const errorData = schemaValidation?.error.details.map(
-            (details) => details.message,
-          );
-          return res.error(
-            'Invalid Input or missing required fields',
-            errorData,
-            'IN-PO-5',
-            400,
-          );
-        }
-        const newBu: IBusinessUnit = {
-          businessUnit,
-          email,
-        };
-        const response = await service.createNewBusinessUnit(newBu);
-        if (!response) {
-          return res.error(
-            'Error while creating new Business Unit',
-            null,
-            'AD-PO-6',
-            500,
-          );
-        }
-        return res.success('BusinessUnit created Successfully', response, 200);
       } catch (error) {
         next(error);
       }
