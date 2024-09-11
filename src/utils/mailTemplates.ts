@@ -513,6 +513,8 @@ export function emailTemplateForRecruiter({
 
 export function getReminderMailForPendingTaskTemplate(
   emailObject: Record<string, any>,
+  role: string,
+  name: string,
 ) {
   return `<html lang="en">
 <head>
@@ -535,12 +537,12 @@ export function getReminderMailForPendingTaskTemplate(
         }
 
         .cell-1 {
-            width: 50px;
+            width: 70px;
             white-space: nowrap;
         }
 
         .cell-2 {
-            width: 200px; /* Set fixed width */
+            width: 200px;
             overflow: hidden;
             white-space: nowrap;
 
@@ -562,7 +564,7 @@ export function getReminderMailForPendingTaskTemplate(
     <div style="margin: 15px;">
     </div>
     <div style="margin: 20px;">
-        <p>Hi There,</p>
+        <p>Hi ${name ?? 'There'},</p>
         <p>We wanted to bring to your attention a few items that need your input and action on XceedHire.</p>
         <p>Please review and address the following items at your earliest convenience.</p>
         <table class="container">
@@ -578,7 +580,7 @@ export function getReminderMailForPendingTaskTemplate(
                                 (requisition: { requisitionID: any }) =>
                                   `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
                               )
-                              .join('')}
+                              .join(', ')}
                         </div>
                     </td>
                 </tr>
@@ -589,24 +591,29 @@ export function getReminderMailForPendingTaskTemplate(
               emailObject.applications.length > 0
                 ? `
                 <tr>
-                    <td class="cell-1">Screening Action:</td>
-                    <td class="cell-2">
-                        <div class="cell-2-wrapper">
-                            ${emailObject.applications
-                              .map(
-                                (application: {
-                                  applicationID: number;
-                                  requisitionID: number;
-                                }) =>
-                                  `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${application.requisitionID}'>${application.applicationID}</a>`,
-                              )
-                              .join('')}
-                        </div>
-                    </td>
+                  <td class="cell-1">Screening Action:</td>
+                  <td class="cell-2">
+                    <div class="cell-2-wrapper">
+                      ${emailObject.applications
+                        .map(
+                          (application: {
+                            applicationID: number;
+                            requisitionID: number;
+                          }) =>
+                            [roles.HIRING_MANAGER, roles.PANELIST].includes(
+                              role,
+                            )
+                              ? `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${application.requisitionID}'>${application.applicationID}</a>`
+                              : `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${application.requisitionID}'>${application.applicationID}</a>`,
+                        )
+                        .join(', ')}
+                    </div>
+                  </td>
                 </tr>
-            `
+              `
                 : ''
             }
+            
             ${
               emailObject.feedbacks.length > 0
                 ? `
@@ -619,7 +626,7 @@ export function getReminderMailForPendingTaskTemplate(
                                 (feedback: { interviewID: any }) =>
                                   `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/add-feedback/${feedback.interviewID}'>${feedback.interviewID}</a>`,
                               )
-                              .join('')}
+                              .join(', ')}
                         </div>
                     </td>
                 </tr>
