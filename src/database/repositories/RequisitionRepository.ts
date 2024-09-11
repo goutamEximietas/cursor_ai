@@ -1,10 +1,6 @@
 import { Op, Transaction } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
-import {
-  applicationStatus,
-  requisitionStatus,
-  roles,
-} from '../../utils/constants.utils';
+import { requisitionStatus, roles } from '../../utils/constants.utils';
 import { IBusinessUnit } from '../models/BusinessUnit.models';
 
 const {
@@ -731,6 +727,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           [Op.in]: requisitionIDs,
         },
         isRequisitionDeleted: false,
+        requisitionStatus: requisitionStatus.ACTIVE,
       },
       attributes: [
         'requisitionID',
