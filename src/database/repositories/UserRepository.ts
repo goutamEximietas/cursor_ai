@@ -212,6 +212,16 @@ class UserRepository implements Repository<UserAttributes, string> {
       return undefined;
     }
   }
+  async getRoleByEmail(email: string): Promise<Partial<UserAttributes>> {
+    try {
+      const user: UserAttributes = JSON.parse(
+        JSON.stringify(await User.findOne({ where: { email } })),
+      );
+      return { role: user.role, name: user.name };
+    } catch (error) {
+      throw error;
+    }
+  }
 }
 
 export default UserRepository;

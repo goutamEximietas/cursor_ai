@@ -116,6 +116,13 @@ class UserService {
     if (!updateUserResponse) throw Error('Unable to disable user');
     return updateCandidateAndApplicationOwnershipResponse;
   }
+  public async getRoleByEmail(email: string) {
+    try {
+      return this.repository.getRoleByEmail(email);
+    } catch (error) {
+      throw error;
+    }
+  }
 }
 
 export default UserService;

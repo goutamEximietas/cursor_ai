@@ -989,6 +989,10 @@ function application() {
               'AP-PATCH-33',
               500,
             );
+          await candidateService.updateRequisitionStatusOfCandidateAsPending(
+            application.candidateID,
+            email,
+          );
           applicationService.sendEmailOnStatusChange(
             applicationOwner,
             candidateID,

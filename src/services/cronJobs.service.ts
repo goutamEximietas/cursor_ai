@@ -1,18 +1,19 @@
-import { IBusinessUnit } from '../database/models/BusinessUnit.models';
-import { IRequisition } from '../database/models/Requisition.models';
 import * as cron from 'node-cron';
 import { envConfiguration } from '../configs/env.config';
+import { IBusinessUnit } from '../database/models/BusinessUnit.models';
+import { IRequisition } from '../database/models/Requisition.models';
+import logger from '../logger';
 import { isCurrentDateGreaterThanPastDate } from '../utils/functions.utils';
+import { getReminderMailForPendingTaskTemplate } from '../utils/mailTemplates';
 import {
   getAllTokens,
   replaceDetailsAfterCronJob,
 } from '../utils/revokedTokens.utils';
+import { sendEmail } from '../utils/sendMail.utils';
 import ApplicationService from './Application.service';
 import InterviewService from './Interview.service';
 import RequisitionService from './Requisition.service';
-import logger from '../logger';
-import { getReminderMailForPendingTaskTemplate } from '../utils/mailTemplates';
-import { sendEmail } from '../utils/sendMail.utils';
+import UserService from './User.service';
 
 export function removeExpiredTokens() {
   try {
@@ -55,6 +56,7 @@ export function clearExpiredToken() {
 const requisitionService = new RequisitionService();
 const interviewService = new InterviewService();
 const applicationService = new ApplicationService();
+const userService = new UserService();
 
 async function getAllPendingRequisitions() {
   try {
@@ -213,14 +215,19 @@ async function sendPeriodicNotification() {
     ];
     const uniqueEmails = [...new Set(emailMapper)];
     let sendEmailObj: Record<string, any> = {};
-    uniqueEmails.forEach((email: string) => {
+    uniqueEmails.forEach(async (email: string) => {
       sendEmailObj[email] = {
         requisitions: buOwnerRequisitionMapper[email] || [],
         applications: hiringManagerApplicationMapper[email] || [],
         feedbacks: interviewerFeedbackMapper[email] || [],
       };
       const data = JSON.parse(JSON.stringify(sendEmailObj[email]));
-      const mailData = getReminderMailForPendingTaskTemplate(data);
+      const { role, name } = await userService.getRoleByEmail(email);
+      const mailData = getReminderMailForPendingTaskTemplate(
+        data,
+        role as string,
+        name as string,
+      );
       sendEmail(email, `Action Required: Pending Items on XceedHire`, mailData);
     });
 
@@ -234,7 +241,7 @@ export function sendEmailNotification() {
     // development: '*/10 * * * * *', //every 10th second
     development: '0 9 * * *', //everyday at 9AM
     production: '0 9 * * *', //everyday at 9AM
-    staging: '0 */1 * * *', //at every 10th minute
+    staging: '0 */1 * * *', //at every hour
   };
   const environment = envConfiguration?.ENVIRONMENT ?? 'development';
   if (envConfiguration?.ENVIRONMENT !== 'development') {
