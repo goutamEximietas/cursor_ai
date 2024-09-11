@@ -66,7 +66,7 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
     {
       sequelize,
       modelName: 'User',
-      timestamps: true,
+      timestamps: false,
     },
   );
 

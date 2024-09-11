@@ -127,6 +127,7 @@ const allowedAttributesForApplication = [
   'updatedBy',
   'createdAt',
   'updatedAt',
+  'owner',
 ];
 const allowedAttributesForCandidate = [
   'candidateID',
@@ -155,6 +156,7 @@ const allowedAttributesForCandidate = [
   'updatedBy',
   'createdAt',
   'updatedAt',
+  'owner',
 ];
 const allowedAttributedForRequisition = [
   'requisitionID',
@@ -324,6 +326,7 @@ export const allowedAttributesForUsers = {
   createdBy: 'createdBy',
   updatedAt: 'updatedAt',
   updatedBy: 'updatedBy',
+  isUserValid: 'isUserValid',
 };
 
 export const userAllowedAttributes: Record<string, string[]> = {

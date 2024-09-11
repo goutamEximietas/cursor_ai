@@ -59,6 +59,7 @@ class ApplicationRepository
         'createdAt',
         'updatedAt',
         'countryCode',
+        'owner',
       ],
     });
     if (application) {
@@ -789,6 +790,14 @@ class ApplicationRepository
     );
     // return { updatedRowCount, updatedRows };
     return !updatedRows[0] ? false : updatedRows[0];
+  }
+  async getAllUnscreenedApplications(): Promise<ApplicationAttributes[]> {
+    return await ApplicationModel.findAll({
+      where: {
+        applicationStatus: applicationStatus?.SCREENING,
+      },
+      attributes: ['applicationID', 'applicationStatus', 'requisitionID'],
+    });
   }
 }
 

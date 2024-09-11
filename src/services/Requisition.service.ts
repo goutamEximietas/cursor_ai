@@ -1,5 +1,5 @@
 import { UserAttributes } from 'database/models/User.models';
-import { Op } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { IRequisition } from '../database/models/Requisition.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
@@ -441,6 +441,18 @@ class RequisitionService {
     return this.repository.getBusinessUnitEmail(businessUnit);
   }
 
+  public async addNewOwnerToExistingBusinessUnit(
+    businessUnit: string,
+    additionalBUOwner: string,
+    transaction: Transaction,
+  ) {
+    return this.repository.updateBUOwners(
+      businessUnit,
+      additionalBUOwner,
+      transaction,
+    );
+  }
+
   public async getNumberOfRequisitions(email: string, role: string) {
     if (role === roles.HIRING_MANAGER)
       return this.repository.getNumberOfRequisitionsForHiringManager(email);
@@ -611,6 +623,24 @@ class RequisitionService {
       requisitionID,
       totalJoinedApplications,
       email,
+    );
+  }
+  public async getAllPendingRequisitions() {
+    return JSON.parse(
+      JSON.stringify(await this.repository.getAllPendingRequisitions()),
+    );
+  }
+  public async getRequisitionDetailsOfRequisitions(requisitionIDs: number[]) {
+    const requisitionDetails =
+      await this.repository.getRequisitionDetailsOfRequisitions(requisitionIDs);
+    return JSON.parse(JSON.stringify(requisitionDetails));
+  }
+
+  public async getEmailAndNameOfBUOwners(businessUnits: string[]) {
+    return JSON.parse(
+      JSON.stringify(
+        await this.repository.getEmailAndNameOfBUOwners(businessUnits),
+      ),
     );
   }
 }

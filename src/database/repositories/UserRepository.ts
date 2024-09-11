@@ -7,9 +7,8 @@ const { User } = require('../modelDefinitions');
 const { BusinessUnit } = require('../modelDefinitions');
 
 import Repository from '../repository';
-import { datacatalog } from 'googleapis/build/src/apis/datacatalog';
 import { IBusinessUnit } from '../models/BusinessUnit.models';
-import { Op } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 
 class UserRepository implements Repository<UserAttributes, string> {
   read(): Promise<UserAttributes[] | undefined> {
@@ -88,6 +87,22 @@ class UserRepository implements Repository<UserAttributes, string> {
     } else {
       return undefined;
     }
+  }
+  async updateUserDisabilityWithTransaction(
+    entity: UserAttributes,
+    transaction: Transaction,
+  ): Promise<UserAttributes | undefined> {
+    const [updateUserCount, updatedUsers] = await User.update(
+      { isUserValid: false },
+      {
+        where: {
+          email: entity.email,
+        },
+        returning: true,
+        transaction,
+      },
+    );
+    return !updatedUsers[0] ? false : updatedUsers[0];
   }
   async updateGoogleTokens(
     entity: UserAttributes,
@@ -176,8 +191,9 @@ class UserRepository implements Repository<UserAttributes, string> {
   }
   async createNewUser(
     entity: UserAttributes,
+    transaction: Transaction,
   ): Promise<UserAttributes | undefined> {
-    const userDetails = await User.create(entity);
+    const userDetails = await User.create(entity, { transaction });
     if (userDetails) {
       return userDetails.toJSON() as any;
     } else {
@@ -187,12 +203,23 @@ class UserRepository implements Repository<UserAttributes, string> {
 
   async createNewBusinessUnit(
     entity: IBusinessUnit,
+    transaction: Transaction,
   ): Promise<IBusinessUnit | undefined> {
-    const buDetails = await BusinessUnit.create(entity);
+    const buDetails = await BusinessUnit.create(entity, { transaction });
     if (buDetails) {
       return buDetails;
     } else {
       return undefined;
+    }
+  }
+  async getRoleByEmail(email: string): Promise<Partial<UserAttributes>> {
+    try {
+      const user: UserAttributes = JSON.parse(
+        JSON.stringify(await User.findOne({ where: { email } })),
+      );
+      return { role: user.role, name: user.name };
+    } catch (error) {
+      throw error;
     }
   }
 }

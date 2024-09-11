@@ -266,4 +266,18 @@ export class InteviewRepository
     };
     return userDetails as UserAttributes;
   }
+
+  async getAllPendingFeedbacks() {
+    Interview.hasOne(Feedback, { foreignKey: 'interviewID' });
+    Feedback.belongsTo(Interview, { foreignKey: 'interviewID' });
+    const interviewDetails = await Interview.findAll({
+      include: {
+        model: Feedback,
+        where: { feedbackStatus: feedbackStatus?.PENDING },
+        attributes: ['feedbackStatus', 'feedbackID'],
+      },
+      attributes: ['date', 'interviewers', 'interviewID', 'applicationID'],
+    });
+    return interviewDetails;
+  }
 }

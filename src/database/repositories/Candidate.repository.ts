@@ -4,6 +4,7 @@ const sequelize = db.sequelize;
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import {
+  applicationStatus,
   candidateStatus,
   HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
   MIGRATOR_USER_EMAIL,
@@ -143,6 +144,64 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     });
     return newCandidate as ICandidates;
   }
+
+  async updateCandidateAndApplicationAssigneeWithTransaction(
+    previousOwnerEmail: string,
+    newOwnerEmail: string,
+    transaction: Transaction,
+  ) {
+    const [updatedCandidateCount] = await Candidates.update(
+      { owner: newOwnerEmail },
+      {
+        where: {
+          owner: previousOwnerEmail,
+          isCandidateValid: true,
+        },
+        transaction,
+        returning: true,
+      },
+    );
+    const [updatedApplicationCount] = await Application.update(
+      { owner: newOwnerEmail },
+      {
+        where: {
+          owner: previousOwnerEmail,
+        },
+        transaction,
+        returning: true,
+      },
+    );
+    return { updatedCandidateCount, updatedApplicationCount };
+  }
+  async updateSingleCandidateOwnership(
+    candidateID: string | number,
+    newOwnerEmail: string,
+    transaction: Transaction,
+  ) {
+    const [updatedCandidateCount] = await Candidates.update(
+      { owner: newOwnerEmail },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        transaction,
+        returning: true,
+      },
+    );
+
+    const [updatedApplicationCount] = await Application.update(
+      { owner: newOwnerEmail },
+      {
+        where: {
+          candidateID,
+        },
+        transaction,
+        returning: true,
+      },
+    );
+    return { updatedCandidateCount, updatedApplicationCount };
+  }
   update(entity: ICandidates): Promise<ICandidates> {
     throw new Error('Method not implemented.');
   }
@@ -251,7 +310,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       };
     }
 
-    // console.log({ where, role, email });
     const candidateDetails = await Candidates.findOne({
       ...updatedWhereCondition,
     });
@@ -284,7 +342,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     email: string,
   ) {
     try {
-      // console.log({ candidateID, requisitionID });
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.ACTIVE,
@@ -299,7 +356,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
           },
         },
       );
-      // console.log(res)
       if (!res) {
         return Promise.resolve('Candidate with this ID not found');
       } else {
@@ -327,7 +383,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
           },
         },
       );
-      // console.log(res)
       if (!res) {
         return Promise.resolve('Candidate with this ID not found');
       } else {
@@ -346,7 +401,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     email: string;
   }): Promise<any> {
     try {
-      // console.log({candidateIDs});
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
@@ -363,7 +417,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       return res;
     } catch (error) {
       // Handle error
-      console.error('Error occurred while updating candidate status:', error);
       throw error;
     }
   }
@@ -373,7 +426,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     transaction: any,
   ) {
     try {
-      // console.log({candidateIDs});
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.PENDING,
@@ -391,7 +443,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       return res;
     } catch (error) {
       // Handle error
-      console.error('Error occurred while updating candidate status:', error);
       throw error;
     }
   }
@@ -440,7 +491,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         },
       };
     }
-    // console.log({orderKey,order})
     return Candidates.findAll({
       limit: limit,
       offset: offset,
@@ -500,7 +550,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     status: string,
     email: string,
   ) {
-    // console.log({candidateID,status,email});
     const [updatedRowCount, updatedRows] = await Candidates.update(
       { currentApplicationStatus: status, updatedBy: email },
       {

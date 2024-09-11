@@ -18,6 +18,7 @@ import CandidateService from './Candidate.service';
 // import { oauth2Client } from '../routes/users.routes';
 import { Op } from 'sequelize';
 import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
+import ApplicationService from './Application.service';
 // import { feedbackStatus } from '../utils/constants.utils';
 // import RequisitionRepository from '../database/repositories/RequisitionRepository';
 
@@ -38,6 +39,7 @@ class InterviewService {
   private applicationRepository: ApplicationRepository =
     new ApplicationRepository();
   private candidateService = new CandidateService();
+  private applicationService: ApplicationService = new ApplicationService();
 
   // methods
   async createInterview(
@@ -422,6 +424,17 @@ class InterviewService {
         feedbackID,
         newFeedback,
       );
+      if (updateFeedbackResponse) {
+        this.applicationService.sendEmailOnStatusChange(
+          application.owner as string,
+          application.candidateID,
+          application.applicationID,
+          application.name,
+          application.requisitionID,
+          application.applicationStatus,
+          updatedApplicationStatus,
+        );
+      }
       return updateFeedbackResponse;
     } catch (err) {
       throw err;
@@ -615,6 +628,11 @@ class InterviewService {
         message: 'Unable to fetch recruiter details',
       };
     }
+  }
+  public async getAllPendingFeedbacks() {
+    return JSON.parse(
+      JSON.stringify(await this.repository.getAllPendingFeedbacks()),
+    );
   }
 }
 

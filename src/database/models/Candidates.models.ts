@@ -34,4 +34,5 @@ export interface ICandidates {
   countryCode?: string;
   relevantExperience?: number;
   referredBy?: string;
+  owner?: string;
 }

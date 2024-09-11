@@ -30,6 +30,7 @@ import auth from './middleware/auth.middleware';
 //   cancelGoogleMeetEvent,
 // } from '../utils/googleMeetFunctions.utils';
 // import { oauth2Client } from './users.routes';
+import ApplicationService from '../services/Application.service';
 import UserService from '../services/User.service';
 const { sequelize } = require('../../models/index');
 
@@ -39,6 +40,7 @@ function interview() {
   const service = new InterviewService();
   const applicationRepository: ApplicationRepository =
     new ApplicationRepository();
+  const applicationService: ApplicationService = new ApplicationService();
   const requisitionRepository: RequisitionRepository =
     new RequisitionRepository();
   const feedbackRepository: FeedbackRepository = new FeedbackRepository();
@@ -445,8 +447,18 @@ function interview() {
         //     500,
         //   );
         // }
-
         await transaction.commit();
+        const applicationDetails =
+          await applicationRepository.readById(applicationID);
+        applicationService.sendEmailOnStatusChange(
+          getApplicationDetails.owner as string,
+          getApplicationDetails.candidateID,
+          getApplicationDetails.applicationID,
+          getApplicationDetails.name,
+          getApplicationDetails.requisitionID,
+          getApplicationDetails.applicationStatus,
+          applicationDetails?.applicationStatus as string,
+        );
         return res.success(
           'Interview created successfully and email has been send to panelist',
           response,
