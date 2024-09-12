@@ -3,7 +3,7 @@ import { envConfiguration } from '../configs/env.config';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { IRequisition } from '../database/models/Requisition.models';
 import logger from '../logger';
-import { isCurrentDateGreaterThanPastDate } from '../utils/functions.utils';
+import { isCurrentDateLesserThanGivenDate } from '../utils/functions.utils';
 import { getReminderMailForPendingTaskTemplate } from '../utils/mailTemplates';
 import {
   getAllTokens,
@@ -185,7 +185,7 @@ async function getAllPendingFeedbacks() {
           interviewerFeedbackMap[interviewer] = [];
         }
         const givenDate = new Date(pendingFeedback.date);
-        if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
+        if (!isCurrentDateLesserThanGivenDate(currentDate, givenDate)) {
           interviewerFeedbackMap[interviewer].push({
             date: pendingFeedback.date,
             interviewID: pendingFeedback.interviewID,
@@ -241,7 +241,7 @@ export function sendEmailNotification() {
     // development: '*/10 * * * * *', //every 10th second
     development: '0 9 * * *', //everyday at 9AM
     production: '0 9 * * *', //everyday at 9AM
-    staging: '0 */1 * * *', //at every hour
+    staging: '0/15 * * * *', //at every 15 minutes
   };
   const environment = envConfiguration?.ENVIRONMENT ?? 'development';
   if (envConfiguration?.ENVIRONMENT !== 'development') {

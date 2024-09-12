@@ -12,7 +12,7 @@ import {
 } from '../utils/constants.utils';
 import {
   compareTimes,
-  isCurrentDateGreaterThanPastDate,
+  isCurrentDateLesserThanGivenDate,
 } from '../utils/functions.utils';
 import {
   getApplicantMailTemplate,
@@ -351,7 +351,7 @@ function interview() {
             envConfiguration.ENVIRONMENT !==
             envConfiguration.DEV_ENVIRONMENT_NAME
           ) {
-            if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
+            if (isCurrentDateLesserThanGivenDate(currentDate, givenDate)) {
               await sendEmail(panelistEmail, emailSubject, emailBody);
             }
           }
@@ -359,7 +359,7 @@ function interview() {
         if (
           envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
         ) {
-          if (isCurrentDateGreaterThanPastDate(currentDate, givenDate)) {
+          if (isCurrentDateLesserThanGivenDate(currentDate, givenDate)) {
             if (applicantEmail)
               sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
           }

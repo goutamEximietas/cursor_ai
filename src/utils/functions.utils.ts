@@ -34,7 +34,7 @@ export function generateEncryptedHash(JWTToken: string): string {
   return hash.digest('hex');
 }
 
-export function isCurrentDateGreaterThanPastDate(
+export function isCurrentDateLesserThanGivenDate(
   currentDate: Date,
   dateToCompare: Date,
 ) {
