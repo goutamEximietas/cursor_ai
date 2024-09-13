@@ -35,4 +35,10 @@ export const applicationOfferDiscussionSchema = Joi.object({
   dateOfJoining: Joi.date().iso().required(),
   manager: Joi.string().email().required(),
   rejectReason: Joi.string(),
+  remarks: Joi.string().required().allow(null),
+});
+
+export const applicationMoveSchema = Joi.object({
+  applicationID: Joi.number().required(),
+  requisitionID: Joi.number().required(),
 });

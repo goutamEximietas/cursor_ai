@@ -856,6 +856,7 @@ export async function createExcelSheetForSummaryReport(
       'Joined',
       'Candidate Drop',
       'Absconded',
+      'Moved',
       // 'Cancelled',
     );
     ws.getRow(1).values = row1Values;
@@ -940,6 +941,7 @@ export async function createExcelSheetForSummaryReport(
           allStatus[`B${(i - 1) * 4 + 4}.L${i}-SELECT`] || 0,
         );
       }
+      const technicalHold = allStatus[applicationStatus.TECHNICAL_HOLD] ?? 0;
       const offerDiscussion =
         allStatus[applicationStatus.OFFER_DISCUSSION] ?? 0;
       const offeredStatus = allStatus[applicationStatus.OFFERED] ?? 0;
@@ -948,8 +950,8 @@ export async function createExcelSheetForSummaryReport(
       const joinStatus = allStatus[applicationStatus.JOINED] ?? 0;
       const candidateDrop = allStatus[applicationStatus.CANDIDATE_DROP] ?? 0;
       const absconded = allStatus[applicationStatus.ABSCONDED] ?? 0;
+      const moved = allStatus[applicationStatus.MOVED] ?? 0;
       // const cancelled = allStatus[applicationStatus.CANCELLED] ?? 0;
-      const technicalHold = allStatus[applicationStatus.TECHNICAL_HOLD] ?? 0;
 
       rowData.push(
         technicalHold,
@@ -960,6 +962,7 @@ export async function createExcelSheetForSummaryReport(
         joinStatus,
         candidateDrop,
         absconded,
+        moved,
         // cancelled,
       );
       // console.log({row1Values,rowData})
@@ -1266,4 +1269,11 @@ export function generateSuccessMessageObject({
     message,
     data,
   };
+}
+export function movedTo(requisitionID: number) {
+  return `Moved to RQ-${requisitionID}`;
+}
+
+export function movedFrom(requisitionID: number) {
+  return `Moved from RQ-${requisitionID}`;
 }
