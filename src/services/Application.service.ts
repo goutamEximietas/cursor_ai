@@ -1,20 +1,34 @@
-import { DateOnlyDataType } from 'sequelize';
+import { DateOnlyDataType, Transaction } from 'sequelize';
 import { envConfiguration } from '../configs/env.config';
 import {
   ApplicationAttributes,
   FilterInterface,
   offerDetailsAttributes,
 } from '../database/models/Application.models';
+import { ICandidates } from '../database/models/Candidates.models';
+import { InterviewAttributes } from '../database/models/Interview.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
+import { InterviewRepository } from '../database/repositories/InterviewRepository';
+import RequisitionRepository from '../database/repositories/RequisitionRepository';
+import logger from '../logger';
+import {
+  applicationStatus,
+  candidateStatus as CANDIDATE_STATUS,
+  requisitionStatus,
+  roles,
+} from '../utils/constants.utils';
+import { movedFrom, movedTo } from '../utils/functions.utils';
 import { emailTemplateForRecruiter } from '../utils/mailTemplates';
 import { sendEmail } from '../utils/sendMail.utils';
-import logger from '../logger';
 class ApplicationService {
   private repository: ApplicationRepository = new ApplicationRepository();
   private candidateRepository: CandidateRepository = new CandidateRepository();
   private feedbackRepository: FeedbackRepository = new FeedbackRepository();
+  private interviewRepository: InterviewRepository = new InterviewRepository();
+  private requisitionRepository: RequisitionRepository =
+    new RequisitionRepository();
 
   // methods
   public createApplication(
@@ -23,7 +37,7 @@ class ApplicationService {
     return this.repository.create(entity);
   }
   public createApplicationWithTransaction(
-    entity: ApplicationAttributes,
+    entity: Partial<ApplicationAttributes>,
     transaction: any,
   ): Promise<ApplicationAttributes | undefined> {
     return this.repository.createWithTransaction(entity, transaction);
@@ -158,6 +172,17 @@ class ApplicationService {
       candidateID,
     );
   }
+  public readApplicationsByRequisitionIDAndCandidateIDWithTransaction(
+    requisitionID: number,
+    candidateID: number,
+    transaction: Transaction,
+  ) {
+    return this.repository.readApplicationsByRequisitionIDAndCandidateIdWithTransaction(
+      requisitionID,
+      candidateID,
+      transaction,
+    );
+  }
 
   public updateFeedbackWhenApplicantAbsconds(
     feedbackID: number,
@@ -252,6 +277,306 @@ class ApplicationService {
     return JSON.parse(
       JSON.stringify(await this.repository.getAllUnscreenedApplications()),
     );
+  }
+  public async moveApplicationToDifferentRequisition(
+    applicationID: number,
+    requisitionID: number,
+    transaction: Transaction,
+    role: string,
+    email: string,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByIdWithTransaction(
+        applicationID,
+        transaction,
+      );
+
+      const requisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          requisitionID,
+          transaction,
+        );
+      if (!applicationDetails || !requisitionDetails) {
+        throw {
+          statusCode: 500,
+          message: 'Unable to get application details or requisition details',
+        };
+      }
+      if (applicationDetails.applicationStatus === applicationStatus.JOINED) {
+        throw {
+          statusCode: 500,
+          message: 'Applicant is already joined in a requisition',
+        };
+      }
+      if (applicationDetails.applicationStatus === applicationStatus.MOVED) {
+        throw {
+          statusCode: 500,
+          message: 'Application has already moved to requisition',
+        };
+      }
+      const candidateID = applicationDetails?.candidateID;
+      //check for candidate status
+      const candidateDetails: ICandidates = JSON.parse(
+        JSON.stringify(
+          await this.candidateRepository.readByIdWithTransaction(
+            candidateID as number,
+            transaction,
+          ),
+        ),
+      );
+
+      if (candidateDetails.candidateStatus === CANDIDATE_STATUS.PENDING) {
+        throw {
+          statusCode: 500,
+          message: 'Candidate is not assigned/application is in end state',
+        };
+      }
+      const duplicateApplication =
+        await this.readApplicationsByRequisitionIDAndCandidateIDWithTransaction(
+          requisitionID,
+          candidateID as number,
+          transaction,
+        );
+      // console.log({ requisitionID, candidateID, duplicateApplication });
+      if (duplicateApplication.length !== 0) {
+        throw {
+          statusCode: 500,
+          message: 'This candidate is already present in this requisition',
+        };
+      }
+      if (
+        ![requisitionStatus.ACTIVE].includes(
+          requisitionDetails?.requisitionStatus as string,
+        )
+      ) {
+        throw {
+          statusCode: 500,
+          message: 'Can not add candidate to inactive requisition',
+        };
+      }
+      const currentRequisitionOfApplicant = applicationDetails?.requisitionID;
+      // const currentCandidateIdOfApplicant = applicationDetails?.candidateID;
+      // console.log({ applicationDetails });
+
+      const currentRequisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          currentRequisitionOfApplicant,
+          transaction,
+        );
+
+      if (!currentRequisitionDetails) {
+        throw {
+          statusCode: 500,
+          message: 'Unable to read the current requisition of applicant',
+        };
+      }
+      if (
+        currentRequisitionDetails.requisitionStatus !== requisitionStatus.ACTIVE
+      ) {
+        throw {
+          statusCode: 500,
+          message: 'Current requisition is in an end state',
+        };
+      }
+      if (
+        requisitionDetails.businessUnit !==
+        currentRequisitionDetails.businessUnit
+      ) {
+        throw {
+          statusCode: 500,
+          message: 'BusinessUnit is different in both requisitions',
+        };
+      }
+      if (
+        !(
+          role === roles.ADMIN ||
+          (role === roles.HR_RECRUITER &&
+            (requisitionDetails?.hrRecruiters ?? []).includes(email) &&
+            (currentRequisitionDetails?.hrRecruiters ?? []).includes(email))
+        )
+      ) {
+        throw {
+          statusCode: 500,
+          message: 'HR recruiter is not assigned in both requisitions',
+        };
+      }
+
+      const interviewRoundsOfApplicant =
+        applicationDetails?.interviewRounds ?? [];
+      const additionalInterviewRoundsOfApplicant =
+        applicationDetails?.additionalInterviewRounds ?? [];
+      const interviewRoundsOfRequisition =
+        requisitionDetails?.interviewRounds ?? [];
+
+      const allRoundsOfApplication = [
+        ...interviewRoundsOfApplicant,
+        ...additionalInterviewRoundsOfApplicant,
+      ];
+      let interviewRoundsOfNewApplication: string[] = []; //to add it in new application
+      let additionalInterviewRoundsOfNewApplication: string[] = []; //to add it in new application
+
+      if (allRoundsOfApplication.length > interviewRoundsOfRequisition.length) {
+        const numberOfAdditionalRounds =
+          allRoundsOfApplication.length - interviewRoundsOfRequisition.length;
+        interviewRoundsOfNewApplication = allRoundsOfApplication;
+        additionalInterviewRoundsOfNewApplication =
+          allRoundsOfApplication.slice(-numberOfAdditionalRounds);
+      } else {
+        interviewRoundsOfNewApplication = allRoundsOfApplication;
+      }
+
+      const newRequisitionsOfCandidate = Array.from(
+        new Set([...(candidateDetails?.requisitions ?? []), requisitionID]),
+      ); //to update in the candidate
+      //create a new application
+      const newApplication: Partial<ApplicationAttributes> = {
+        requisitionID: requisitionID,
+        interviewRounds: interviewRoundsOfNewApplication,
+        additionalInterviewRounds: additionalInterviewRoundsOfNewApplication,
+        candidateID: candidateID,
+        name: applicationDetails.name,
+        email: applicationDetails.email,
+        phone: applicationDetails.phone,
+        currentCTC: applicationDetails.currentCTC,
+        expectedCTC: applicationDetails.expectedCTC,
+        noticePeriod: applicationDetails.noticePeriod,
+        resumeFileKey: applicationDetails.resumeFileKey,
+        preferredLocation: applicationDetails.preferredLocation,
+        currentLocation: applicationDetails.currentLocation,
+        skills: applicationDetails.skills,
+        experience: applicationDetails.experience,
+        isInternalSourcing: applicationDetails.isInternalSourcing,
+        applicationStatus: applicationDetails.applicationStatus,
+        source: applicationDetails.source,
+        createdBy: email,
+        updatedBy: email,
+        recruiterRemark: applicationDetails.recruiterRemark,
+        countryCode: applicationDetails.countryCode,
+        relevantExperience: applicationDetails.relevantExperience,
+        referredBy: applicationDetails.referredBy,
+        movedFrom: applicationDetails.requisitionID,
+      };
+      const applicationResponse = await this.createApplicationWithTransaction(
+        newApplication,
+        transaction,
+      );
+
+      const interviewsOfApplicant =
+        await this.interviewRepository.findByApplicationIDWithTransaction(
+          applicationID,
+          transaction,
+        );
+
+      const interviewPromises = interviewsOfApplicant.map(async (interview) => {
+        const interviewObj: InterviewAttributes = {
+          requisitionID,
+          applicationID: applicationResponse?.applicationID,
+          roundNumber: interview.roundNumber,
+          roundName: interview.roundName,
+          interviewStartTime: interview.interviewStartTime,
+          interviewEndTime: interview.interviewEndTime,
+          date: interview.date,
+          interviewers: interview.interviewers,
+          isVirtualInterview: interview.isVirtualInterview,
+          interviewLink: interview.interviewLink,
+          createdBy: email,
+          updatedBy: email,
+        };
+        // console.log({ interviewObj });
+        const interviewResponse: InterviewAttributes = JSON.parse(
+          JSON.stringify(
+            await this.interviewRepository.createWithTransaction(
+              interviewObj,
+              transaction,
+            ),
+          ),
+        );
+
+        const feedbackOfInterview =
+          await this.feedbackRepository.findByInterviewIdWithTransaction(
+            interview.interviewID as number,
+            transaction,
+          );
+        // console.log({ feedbackOfInterview });
+        const createFeedbackResponse = JSON.parse(
+          JSON.stringify(
+            await this.feedbackRepository.createWithTransaction(
+              {
+                interviewID: interviewResponse.interviewID,
+                applicationID: applicationResponse?.applicationID,
+                roundName: feedbackOfInterview.roundName,
+                roundNumber: feedbackOfInterview.roundNumber,
+                feedback: feedbackOfInterview.feedback,
+                overallRemarks: feedbackOfInterview.overallRemarks,
+                feedbackStatus: feedbackOfInterview.feedbackStatus,
+                createdBy: email,
+                updatedBy: email,
+              },
+              transaction,
+            ),
+          ),
+        );
+        // console.log({ createFeedbackResponse, interviewResponse });
+        return { createFeedbackResponse, interviewResponse };
+      });
+      const response = await Promise.all(interviewPromises);
+      const feedbackIDs = response.map(
+        (item) => item.createFeedbackResponse.feedbackID,
+      );
+      const interviewIDs = response.map(
+        (item) => item.interviewResponse.interviewID,
+      );
+
+      //update the current application in which the candidate is present
+
+      const applicationUpdateResponse =
+        await this.repository.updateApplicationStatusWithTransaction(
+          applicationID,
+          applicationStatus.MOVED,
+          email,
+          transaction,
+        );
+      if (!applicationUpdateResponse) {
+        throw {
+          statusCode: 500,
+          message: 'Unable to update application status',
+        };
+      }
+      const updateMoveLogs = await this.repository.updateMovedTo(
+        applicationID,
+        email,
+        requisitionID,
+        transaction,
+      );
+      if (!updateMoveLogs) {
+        throw {
+          statusCode: 500,
+          message: 'Unable to update move status',
+        };
+      }
+      //update requisitions in candidate
+      const candidateUpdateResponse =
+        await this.candidateRepository.updateRequisitionsInCandidate(
+          candidateID,
+          newRequisitionsOfCandidate,
+          email,
+          transaction,
+        );
+      if (!candidateUpdateResponse) {
+        throw {
+          statusCode: 500,
+          message: 'Unable to update requisitions in candidate',
+        };
+      }
+
+      return {
+        applicationID: applicationResponse?.applicationID,
+        interviewIDs,
+        feedbackIDs,
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 }
 

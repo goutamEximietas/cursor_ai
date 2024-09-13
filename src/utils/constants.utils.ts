@@ -45,6 +45,7 @@ export const applicationStatus = {
   // CANCELLED: 'CANCELLED',
   YTS: 'YTS', //only used as an input for API
   // REJECT: 'REJECT',
+  MOVED: 'H1.MOVED',
 };
 export const feedbackStatus = {
   PENDING: 'PENDING',

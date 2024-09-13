@@ -1,6 +1,7 @@
 import Repository from '../repository';
 import { FeedbackAttributes } from '../models/Feedback.models';
 import { feedbackStatus } from '../../utils/constants.utils';
+import { Transaction } from 'sequelize';
 // const Feedback = require("../models/feedback")
 const { Feedback } = require('../modelDefinitions');
 
@@ -37,6 +38,19 @@ export class FeedbackRepository
       },
     });
     return feedback as any;
+  }
+
+  async findByInterviewIdWithTransaction(
+    interviewID: number,
+    transaction: Transaction,
+  ): Promise<FeedbackAttributes> {
+    const feedback = await Feedback.findOne({
+      where: {
+        interviewID,
+      },
+      transaction,
+    });
+    return JSON.parse(JSON.stringify(feedback)) as FeedbackAttributes;
   }
   async findByInterviewIdWithWhereClause(
     id: any,
@@ -85,7 +99,18 @@ export class FeedbackRepository
     });
     return feedbackDetails as any;
   }
-
+  async findByApplicationIdWithTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ): Promise<FeedbackAttributes | undefined> {
+    const feedbackDetails = await Feedback.findAll({
+      where: {
+        applicationID: applicationID,
+      },
+      transaction,
+    });
+    return JSON.parse(JSON.stringify(feedbackDetails)) as FeedbackAttributes;
+  }
   async deleteById(FeedbackID: any) {
     return Feedback.destroy({
       where: { FeedbackID },

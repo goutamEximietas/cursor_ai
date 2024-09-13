@@ -2,13 +2,13 @@ import Repository from '../repository';
 import { InterviewAttributes } from '../models/Interview.models';
 import { FeedbackAttributes } from '../models/Feedback.models';
 import { feedbackStatus } from '../../utils/constants.utils';
-import { Op } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import { UserAttributes } from '../models/User.models';
 // const Interview = require("../models/interview");
 // const Feedback = require("../models/feedback")
 const { Interview, Feedback, User } = require('../modelDefinitions');
 
-export class InteviewRepository
+export class InterviewRepository
   implements Repository<InterviewAttributes, string>
 {
   create(
@@ -134,6 +134,21 @@ export class InteviewRepository
     } else {
       return undefined;
     }
+  }
+
+  async findByApplicationIDWithTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ): Promise<[InterviewAttributes] | []> {
+    const response = await Interview.findAll({
+      where: {
+        applicationID,
+      },
+      transaction,
+    });
+    return (
+      (JSON.parse(JSON.stringify(response)) as [InterviewAttributes]) || []
+    );
   }
   async findInterviewByEmail(
     email: string,

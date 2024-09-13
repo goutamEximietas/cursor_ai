@@ -36,3 +36,8 @@ export const applicationOfferDiscussionSchema = Joi.object({
   manager: Joi.string().email().required(),
   rejectReason: Joi.string(),
 });
+
+export const applicationMoveSchema = Joi.object({
+  applicationID: Joi.number().required(),
+  requisitionID: Joi.number().required(),
+});

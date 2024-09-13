@@ -38,6 +38,22 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
     // return data[0]; //change it to get responses from database
   }
+  async readByIdWithTransaction(
+    requisitionID: number,
+    transaction: Transaction,
+  ): Promise<IRequisition | undefined> {
+    // const responseData = await Requisition.findByPk(requisitionID);
+    const responseData = await Requisition.findOne({
+      where: {
+        requisitionID: Number(requisitionID),
+        isRequisitionDeleted: false,
+      },
+      transaction,
+    });
+    return responseData as IRequisition;
+
+    // return data[0]; //change it to get responses from database
+  }
   async countRequisitionWithWhereClause(
     where: Record<string, any>,
   ): Promise<number> {

@@ -60,10 +60,26 @@ class ApplicationRepository
         'updatedAt',
         'countryCode',
         'owner',
+        'movedFrom',
+        'movedTo',
       ],
     });
     if (application) {
       return application as any;
+    } else {
+      return undefined;
+    }
+  }
+  async readByIdWithTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | undefined> {
+    const application = await ApplicationModel.findOne({
+      where: { applicationID },
+      transaction,
+    });
+    if (application) {
+      return JSON.parse(JSON.stringify(application)) as ApplicationAttributes;
     } else {
       return undefined;
     }
@@ -184,7 +200,7 @@ class ApplicationRepository
     }
   }
   async createWithTransaction(
-    entity: ApplicationAttributes,
+    entity: Partial<ApplicationAttributes>,
     transaction: any,
   ): Promise<ApplicationAttributes | undefined> {
     try {
@@ -266,6 +282,57 @@ class ApplicationRepository
       return undefined;
     }
   }
+  async updateApplicationStatusWithTransaction(
+    applicationID: number,
+    status: string,
+    email: string,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | undefined> {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { applicationStatus: status, updatedBy: email },
+      {
+        where: { applicationID },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows[0] ? false : updatedRows[0];
+  }
+  async updateMovedTo(
+    applicationID: number,
+    email: string,
+    movedTo: number,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | undefined> {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { movedTo, updatedBy: email },
+      {
+        where: { applicationID },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows[0] ? false : updatedRows[0];
+  }
+  // async updateMovedFrom(
+  //   applicationID: number,
+  //   email: string,
+  //   movedFrom: number,
+  //   transaction: Transaction,
+  // ): Promise<ApplicationAttributes | undefined> {
+  //   const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+  //     { movedFrom, updatedBy: email },
+  //     {
+  //       where: { applicationID },
+  //       transaction,
+  //       returning: true, // This ensures that the updated rows are returned
+  //     },
+  //   );
+  //   // return { updatedRowCount, updatedRows };
+  //   return !updatedRows[0] ? false : updatedRows[0];
+  // }
   async readByRequisitionId(
     requisitionID: string,
     page: number,
@@ -605,6 +672,21 @@ class ApplicationRepository
         requisitionID: Number(requisitionID),
         candidateID: Number(candidateID),
       },
+    });
+    // console.log(data)
+    return data;
+  }
+  async readApplicationsByRequisitionIDAndCandidateIdWithTransaction(
+    requisitionID: number,
+    candidateID: number,
+    transaction: Transaction,
+  ) {
+    const data = await ApplicationModel.findAll({
+      where: {
+        requisitionID: Number(requisitionID),
+        candidateID: Number(candidateID),
+      },
+      transaction,
     });
     // console.log(data)
     return data;

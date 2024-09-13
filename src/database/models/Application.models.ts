@@ -42,8 +42,8 @@ export interface FilterInterface {
 export interface ApplicationAttributes {
   applicationID: number;
   requisitionID: number;
-  interviewRounds: interviewRoundInterface[];
-  additionalInterviewRounds?: interviewRoundInterface[];
+  interviewRounds: string[];
+  additionalInterviewRounds?: string[];
   candidateID: number;
   name: string;
   email: string;
@@ -71,4 +71,6 @@ export interface ApplicationAttributes {
   relevantExperience?: number;
   referredBy?: string;
   owner?: string;
+  movedFrom?: number | null;
+  movedTo?: number | null;
 }

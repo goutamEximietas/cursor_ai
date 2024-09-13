@@ -582,6 +582,26 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     // return { updatedRowCount, updatedRows };
     return !updatedRows[0] ? false : updatedRows[0];
   }
+
+  async updateRequisitionsInCandidate(
+    candidateID: number,
+    requisitions: number[],
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { requisitions, updatedBy: email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows[0] ? false : updatedRows[0];
+  }
 }
 
 // export default  CandidateRepository();
