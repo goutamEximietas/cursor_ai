@@ -216,6 +216,16 @@ class ApplicationRepository
       return undefined;
     }
   }
+  async readByTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | null> {
+    const application = await ApplicationModel.findOne({
+      where: { applicationID },
+      transaction,
+    });
+    return JSON.parse(JSON.stringify(application)) as ApplicationAttributes;
+  }
   update(
     entity: ApplicationAttributes,
   ): Promise<ApplicationAttributes | undefined> {
@@ -250,6 +260,21 @@ class ApplicationRepository
     } else {
       return undefined;
     }
+  }
+  async updateReasonInScreenRejectToNullWithTransaction(
+    applicationID: number,
+    email: string,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = JSON.parse(
+      JSON.stringify(
+        await ApplicationModel.update(
+          { screenRejectReason: null, updatedBy: email },
+          { where: { applicationID }, transaction },
+        ),
+      ),
+    );
+    return updateApplication as ApplicationAttributes;
   }
   async updateReasonInBUReject(
     applicationID: number,
@@ -785,7 +810,7 @@ class ApplicationRepository
       },
     );
     // return { updatedRowCount, updatedRows };
-    return !updatedRows[0] ? false : updatedRows[0];
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
 
   async updateOfferDetails(
@@ -803,7 +828,7 @@ class ApplicationRepository
       },
     );
     // return { updatedRowCount, updatedRows };
-    return !updatedRows[0] ? false : updatedRows[0];
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
 
   async getOfferDetails(applicationID: number) {
@@ -825,7 +850,7 @@ class ApplicationRepository
       },
     );
     // return { updatedRowCount, updatedRows };
-    return !updatedRows[0] ? false : updatedRows[0];
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
 
   async getActiveApplicationByCandidateIDWithTransaction(
@@ -871,7 +896,7 @@ class ApplicationRepository
       },
     );
     // return { updatedRowCount, updatedRows };
-    return !updatedRows[0] ? false : updatedRows[0];
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
   async getAllUnscreenedApplications(): Promise<ApplicationAttributes[]> {
     return await ApplicationModel.findAll({

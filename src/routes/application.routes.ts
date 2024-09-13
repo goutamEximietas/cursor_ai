@@ -1815,6 +1815,40 @@ function application() {
       }
     },
   );
+  router.patch(
+    '/:applicationID/revert',
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      try {
+        const { role, email } = (req as any)?.user ?? {
+          role: '',
+          email: '',
+        };
+
+        const applicationID = req.params.applicationID ?? null;
+        if (!applicationID) {
+          return res.error('applicationID is required', undefined, 'AP-RV-1');
+        }
+        const applicationUpdateResponse =
+          await applicationService.revertApplicationToScreening(
+            applicationID as unknown as number,
+            email,
+            role,
+            transaction,
+          );
+
+        await transaction.commit();
+        return res.success(
+          'Application status reverted successfully',
+          applicationUpdateResponse,
+          200,
+        );
+      } catch (error) {
+        await transaction.rollback();
+        next(error);
+      }
+    },
+  );
   router.post(
     '/move',
     async (req: Request, res: Response, next: NextFunction) => {

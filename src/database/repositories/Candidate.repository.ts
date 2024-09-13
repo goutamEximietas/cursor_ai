@@ -73,7 +73,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       },
     );
     // return { updatedRowCount, updatedRows };
-    return !updatedRows[0] ? false : updatedRows[0];
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
   async readByEmailPhone(
     email: string,
@@ -446,6 +446,25 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       throw error;
     }
   }
+  async updateSingleCandidateStatusWithTransaction(
+    candidateID: number,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      {
+        candidateStatus: candidateStatus.ACTIVE,
+        updatedBy: email,
+      },
+      {
+        where: {
+          candidateID,
+        },
+        transaction,
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
   async countCandidatesWithWhereClause(
     where: Record<string, any>,
   ): Promise<number> {
@@ -580,7 +599,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       },
     );
     // return { updatedRowCount, updatedRows };
-    return !updatedRows[0] ? false : updatedRows[0];
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
 
   async updateRequisitionsInCandidate(

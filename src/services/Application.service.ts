@@ -19,16 +19,17 @@ import {
   requisitionStatus,
   roles,
 } from '../utils/constants.utils';
-import { movedFrom, movedTo } from '../utils/functions.utils';
 import { emailTemplateForRecruiter } from '../utils/mailTemplates';
 import { sendEmail } from '../utils/sendMail.utils';
+import CandidateService from './Candidate.service';
 class ApplicationService {
   private repository: ApplicationRepository = new ApplicationRepository();
   private candidateRepository: CandidateRepository = new CandidateRepository();
   private feedbackRepository: FeedbackRepository = new FeedbackRepository();
-  private interviewRepository: InterviewRepository = new InterviewRepository();
   private requisitionRepository: RequisitionRepository =
     new RequisitionRepository();
+  private candidateService: CandidateService = new CandidateService();
+  private interviewRepository: InterviewRepository = new InterviewRepository();
 
   // methods
   public createApplication(
@@ -279,6 +280,94 @@ class ApplicationService {
     return JSON.parse(
       JSON.stringify(await this.repository.getAllUnscreenedApplications()),
     );
+  }
+  public async revertApplicationToScreening(
+    applicationID: number,
+    emailOfRequestedUser: string,
+    roleOfRequestedUser: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails) {
+        throw new Error(`Application with this id doesn't exist`);
+      }
+      const requisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          applicationDetails.requisitionID,
+          transaction,
+        );
+      if (!requisitionDetails) {
+        throw new Error(`Requisition with this id doesn't exist`);
+      }
+      let updatedApplication = null;
+      if (
+        requisitionDetails.screeners?.includes(emailOfRequestedUser) ||
+        requisitionDetails.hiringManager === emailOfRequestedUser ||
+        roleOfRequestedUser === roles.ADMIN
+      ) {
+        if (
+          applicationDetails.applicationStatus ===
+          applicationStatus.SCREEN_REJECT
+        ) {
+          //remove reject reason
+          //update applications status and candidate status to screening
+          this.repository.updateStatusWithTransaction(
+            applicationID as unknown as string,
+            applicationStatus.SCREENING,
+            emailOfRequestedUser,
+            transaction,
+          );
+          this.candidateService.updateCurrentApplicationStatusOfCandidate(
+            applicationDetails.candidateID,
+            applicationStatus.SCREENING,
+            emailOfRequestedUser,
+            transaction,
+          );
+
+          //update screenRejectReason to null
+
+          updatedApplication =
+            this.repository.updateReasonInScreenRejectToNullWithTransaction(
+              applicationID,
+              emailOfRequestedUser,
+              transaction,
+            );
+          this.candidateRepository.updateSingleCandidateStatusWithTransaction(
+            applicationDetails.candidateID,
+            emailOfRequestedUser,
+            transaction,
+          );
+        } else if (
+          applicationDetails.applicationStatus ===
+          applicationStatus.SCREEN_SELECT
+        ) {
+          //update application status to screening and candidate status to screening
+          updatedApplication = this.repository.updateStatusWithTransaction(
+            applicationID as unknown as string,
+            applicationStatus.SCREENING,
+            emailOfRequestedUser,
+            transaction,
+          );
+          this.candidateService.updateCurrentApplicationStatusOfCandidate(
+            applicationDetails.candidateID,
+            applicationStatus.SCREENING,
+            emailOfRequestedUser,
+            transaction,
+          );
+        } else {
+          throw new Error('Cannot update the applicationStatus in this state');
+        }
+      } else {
+        throw new Error(`Unauthorized access`);
+      }
+      return updatedApplication;
+    } catch (error) {
+      throw error;
+    }
   }
   public async moveApplicationToDifferentRequisition(
     applicationID: number,
