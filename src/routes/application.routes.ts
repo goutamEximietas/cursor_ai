@@ -257,6 +257,7 @@ function application() {
               requisitionTitle: requisitionDetails?.title as string,
               hiringMangerName: getHiringMangerName,
               roleOfHiringManager: roleInDBOfHiringManager,
+              businessUnit: requisitionDetails?.businessUnit as string,
             });
           const emailSubject = 'New application screening details';
           if (envConfiguration.ENVIRONMENT !== 'development') {

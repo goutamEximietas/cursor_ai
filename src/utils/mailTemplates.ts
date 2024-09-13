@@ -52,6 +52,7 @@ interface IHiringManagerMailTemplateInterface {
   requisitionTitle: string;
   hiringMangerName: any;
   roleOfHiringManager: string;
+  businessUnit: string;
 }
 interface IBuOfferApprovalMailTemplate {
   applicantData: IApplicantDataForEmail;
@@ -99,48 +100,64 @@ export function getHiringMangerMailTemplateOnApplicationAddition({
   requisitionTitle,
   hiringMangerName,
   roleOfHiringManager,
+  businessUnit,
 }: IHiringManagerMailTemplateInterface) {
-  return `
-    <html>
-    <style>
-        table {
-            width: 100%;
-            table-layout: auto;
-            border-collapse: collapse;
-        }
-        td {
-            padding: 8px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-    </style>
-    <p>Hi ${hiringMangerName?.name ?? 'There'},</p>
-    <p>A new applicant has been added to the requisition RQ-${applicantData.requisitionID}. Below are the high level details for your reference.</p>
-    <table>
-    <tr>
-            <td><strong>Applied for</strong></td>
-            <td>${requisitionTitle ?? ''}</td>
+  return `<html lang="en">
+
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+    <table style="width: 100%; max-width: 600px; margin: auto; border: 1px solid #ddd; padding: 20px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);">
+        <tr>
+            <td>
+                <p>Hi ${hiringMangerName?.name ?? 'There'},</p>
+                <p>A new applicant has been added to the requisition <b>RQ-${applicantData.requisitionID}</b>. Below are the high-level details for your reference.</p>
+            </td>
         </tr>
         <tr>
-            <td><strong>Application ID</strong></td>
-            <td>${applicantData?.applicationID ?? ''}</td>
+            <td>
+                <h3 style="color: #555;">Details:</h3>
+                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Applied for</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${requisitionTitle ?? ''}</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Business Unit</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${businessUnit ?? ''}</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Application ID</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${applicantData?.applicationID ?? ''}</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Applicant name</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${applicantData?.name ?? ''}</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Created by</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${applicantData?.createdBy ?? ''}</strong></td>
+                    </tr>
+                </table>
+            </td>
         </tr>
         <tr>
-            <td><strong>Applicant name</strong></td>
-            <td>${applicantData?.name ?? ''}</td>
+            <td>
+                ${
+                  roleOfHiringManager === roles.HIRING_MANAGER
+                    ? `<div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${applicantData.requisitionID}?page=0' style="color: #007BFF; text-decoration: none;">here</a> to select/reject the application.</p></div>`
+                    : `<div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${applicantData.requisitionID}?page=0' style="color: #007BFF; text-decoration: none;">here</a> to view the application details.</p></div>`
+                }
+            </td>
         </tr>
         <tr>
-            <td><strong>Created by</strong></td>
-            <td>${applicantData?.createdBy ?? ''}</td>
+            <td>
+                <p><strong>-- XceedHire</strong></p>
+            </td>
         </tr>
     </table>
-    ${
-      roleOfHiringManager === roles.HIRING_MANAGER
-        ? `<div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${applicantData.requisitionID}?page=0'>here</a> to select/reject the application.</p><p>-- XceedHire</p></div>`
-        : `<div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${applicantData.requisitionID}?page=0'>here</a> to view the application details.</p><p>-- XceedHire</p></div>`
-    }
-    </html>
-    `;
+</body>
+
+</html>
+`;
 }
 
 export function getSupportEmailTemplate(data: ISupportAttributes) {
