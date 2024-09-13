@@ -201,6 +201,7 @@ function candidate() {
             const hiringManagerEmail =
               getInterviewRoundsDetails?.hiringManager ?? '';
             const requisitionTitle = getInterviewRoundsDetails?.title ?? '';
+            const businessUnit = getInterviewRoundsDetails?.businessUnit ?? '';
             const isScreeningRequired =
               getInterviewRoundsDetails?.isScreeningRequired ?? true;
             const interviewRounds =
@@ -283,6 +284,7 @@ function candidate() {
                   requisitionTitle,
                   hiringMangerName: getHiringMangerName,
                   roleOfHiringManager: roleInDBOfHiringManager,
+                  businessUnit,
                 });
               const emailSubject = 'New application screening details';
               if (envConfiguration.ENVIRONMENT !== 'development') {

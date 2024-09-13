@@ -1,4 +1,4 @@
-import { InteviewRepository } from '../database/repositories/InterviewRepository';
+import { InterviewRepository } from '../database/repositories/InterviewRepository';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import { InterviewAttributes } from '../database/models/Interview.models';
 import {
@@ -32,7 +32,7 @@ import ApplicationService from './Application.service';
 //   feedbackStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
 // }
 class InterviewService {
-  private repository: InteviewRepository = new InteviewRepository();
+  private repository: InterviewRepository = new InterviewRepository();
   private requisitionRepository: RequisitionRepository =
     new RequisitionRepository();
   private feedbackRepository: FeedbackRepository = new FeedbackRepository();
@@ -353,7 +353,11 @@ class InterviewService {
       //   requisitionId as any,
       // );
 
-      if (application.applicationStatus === applicationStatus.TECHNICAL_HOLD) {
+      if (
+        [applicationStatus.TECHNICAL_HOLD, applicationStatus.MOVED].includes(
+          application.applicationStatus,
+        )
+      ) {
         {
           throw {
             statusCode: 500,

@@ -60,10 +60,26 @@ class ApplicationRepository
         'updatedAt',
         'countryCode',
         'owner',
+        'movedFrom',
+        'movedTo',
       ],
     });
     if (application) {
       return application as any;
+    } else {
+      return undefined;
+    }
+  }
+  async readByIdWithTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | undefined> {
+    const application = await ApplicationModel.findOne({
+      where: { applicationID },
+      transaction,
+    });
+    if (application) {
+      return JSON.parse(JSON.stringify(application)) as ApplicationAttributes;
     } else {
       return undefined;
     }
@@ -184,7 +200,7 @@ class ApplicationRepository
     }
   }
   async createWithTransaction(
-    entity: ApplicationAttributes,
+    entity: Partial<ApplicationAttributes>,
     transaction: any,
   ): Promise<ApplicationAttributes | undefined> {
     try {
@@ -199,6 +215,16 @@ class ApplicationRepository
     } catch (err) {
       return undefined;
     }
+  }
+  async readByTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | null> {
+    const application = await ApplicationModel.findOne({
+      where: { applicationID },
+      transaction,
+    });
+    return JSON.parse(JSON.stringify(application)) as ApplicationAttributes;
   }
   update(
     entity: ApplicationAttributes,
@@ -235,6 +261,21 @@ class ApplicationRepository
       return undefined;
     }
   }
+  async updateReasonInScreenRejectToNullWithTransaction(
+    applicationID: number,
+    email: string,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = JSON.parse(
+      JSON.stringify(
+        await ApplicationModel.update(
+          { screenRejectReason: null, updatedBy: email },
+          { where: { applicationID }, transaction },
+        ),
+      ),
+    );
+    return updateApplication as ApplicationAttributes;
+  }
   async updateReasonInBUReject(
     applicationID: number,
     buRejectReason: string,
@@ -266,6 +307,57 @@ class ApplicationRepository
       return undefined;
     }
   }
+  async updateApplicationStatusWithTransaction(
+    applicationID: number,
+    status: string,
+    email: string,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | undefined> {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { applicationStatus: status, updatedBy: email },
+      {
+        where: { applicationID },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows[0] ? false : updatedRows[0];
+  }
+  async updateMovedTo(
+    applicationID: number,
+    email: string,
+    movedTo: number,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | undefined> {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { movedTo, updatedBy: email },
+      {
+        where: { applicationID },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows[0] ? false : updatedRows[0];
+  }
+  // async updateMovedFrom(
+  //   applicationID: number,
+  //   email: string,
+  //   movedFrom: number,
+  //   transaction: Transaction,
+  // ): Promise<ApplicationAttributes | undefined> {
+  //   const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+  //     { movedFrom, updatedBy: email },
+  //     {
+  //       where: { applicationID },
+  //       transaction,
+  //       returning: true, // This ensures that the updated rows are returned
+  //     },
+  //   );
+  //   // return { updatedRowCount, updatedRows };
+  //   return !updatedRows[0] ? false : updatedRows[0];
+  // }
   async readByRequisitionId(
     requisitionID: string,
     page: number,
@@ -609,6 +701,21 @@ class ApplicationRepository
     // console.log(data)
     return data;
   }
+  async readApplicationsByRequisitionIDAndCandidateIdWithTransaction(
+    requisitionID: number,
+    candidateID: number,
+    transaction: Transaction,
+  ) {
+    const data = await ApplicationModel.findAll({
+      where: {
+        requisitionID: Number(requisitionID),
+        candidateID: Number(candidateID),
+      },
+      transaction,
+    });
+    // console.log(data)
+    return data;
+  }
 
   async readApplicationByRequisitionId(requisitionID: any) {
     let applicationData = [];
@@ -703,7 +810,7 @@ class ApplicationRepository
       },
     );
     // return { updatedRowCount, updatedRows };
-    return !updatedRows[0] ? false : updatedRows[0];
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
 
   async updateOfferDetails(
@@ -721,7 +828,7 @@ class ApplicationRepository
       },
     );
     // return { updatedRowCount, updatedRows };
-    return !updatedRows[0] ? false : updatedRows[0];
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
 
   async getOfferDetails(applicationID: number) {
@@ -743,7 +850,7 @@ class ApplicationRepository
       },
     );
     // return { updatedRowCount, updatedRows };
-    return !updatedRows[0] ? false : updatedRows[0];
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
 
   async getActiveApplicationByCandidateIDWithTransaction(
@@ -789,7 +896,7 @@ class ApplicationRepository
       },
     );
     // return { updatedRowCount, updatedRows };
-    return !updatedRows[0] ? false : updatedRows[0];
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
   async getAllUnscreenedApplications(): Promise<ApplicationAttributes[]> {
     return await ApplicationModel.findAll({

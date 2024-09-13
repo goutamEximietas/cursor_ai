@@ -22,7 +22,11 @@ import {
   ROUND_SELECTED_REGEX,
   YTS_REGEX,
 } from '../utils/constants.utils';
-import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
+import {
+  getStatusNumberFromRoundNumber,
+  movedFrom,
+  movedTo,
+} from '../utils/functions.utils';
 import {
   getHiringMangerMailTemplateOnApplicationAddition,
   getTemplateForBUOfferApproval,
@@ -32,11 +36,13 @@ import {
   sendEmail,
 } from '../utils/sendMail.utils';
 import {
+  applicationMoveSchema,
   applicationOfferDiscussionSchema,
   applicationUpdateSchema,
   applicationUpdateSchemaForScreenReject,
   buRejectSchema,
 } from '../validations/application.validations';
+const { sequelize } = require('../../models/index');
 
 function application() {
   const router = Router();
@@ -251,6 +257,7 @@ function application() {
               requisitionTitle: requisitionDetails?.title as string,
               hiringMangerName: getHiringMangerName,
               roleOfHiringManager: roleInDBOfHiringManager,
+              businessUnit: requisitionDetails?.businessUnit as string,
             });
           const emailSubject = 'New application screening details';
           if (envConfiguration.ENVIRONMENT !== 'development') {
@@ -1087,6 +1094,7 @@ function application() {
               // applicationStatus.CANCELLED,
               applicationStatus.JOINED,
               applicationStatus.OFFER_DECLINED,
+              applicationStatus.MOVED,
             ].includes(application?.applicationStatus)
           ) {
             return res.error(
@@ -1334,6 +1342,8 @@ function application() {
               countryCode: application?.countryCode ?? '+91',
               relevantExperience: application?.relevantExperience ?? null,
               referredBy: application?.referredBy ?? null,
+              movedTo: application?.movedTo ?? null,
+              movedFrom: application?.movedFrom ?? null,
             };
             return res.success(
               'Application fetched successfully',
@@ -1801,6 +1811,89 @@ function application() {
           );
         }
       } catch (error) {
+        next(error);
+      }
+    },
+  );
+  router.patch(
+    '/:applicationID/revert',
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      try {
+        const { role, email } = (req as any)?.user ?? {
+          role: '',
+          email: '',
+        };
+
+        const applicationID = req.params.applicationID ?? null;
+        if (!applicationID) {
+          return res.error('applicationID is required', undefined, 'AP-RV-1');
+        }
+        const applicationUpdateResponse =
+          await applicationService.revertApplicationToScreening(
+            applicationID as unknown as number,
+            email,
+            role,
+            transaction,
+          );
+
+        await transaction.commit();
+        return res.success(
+          'Application status reverted successfully',
+          applicationUpdateResponse,
+          200,
+        );
+      } catch (error) {
+        await transaction.rollback();
+        next(error);
+      }
+    },
+  );
+  router.post(
+    '/move',
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      try {
+        const { email, role } = (req as any)?.user ?? {
+          email: '',
+          role: '',
+        };
+        if (![roles.HR_RECRUITER, roles.ADMIN].includes(role)) {
+          await transaction.rollback(); // Rollback the transaction if there is an error
+          return res.error(
+            'Forbidden to access this route',
+            undefined,
+            'AP-MV-1',
+            400,
+          );
+        }
+        const { error, value } = applicationMoveSchema.validate(
+          req?.body ?? {},
+        );
+        if (error) {
+          const errorData = error.details.map((detail) => detail.message);
+          await transaction.rollback(); // Rollback the transaction if there is an error
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'AP-MV-2',
+            400,
+          );
+        }
+        const { applicationID, requisitionID }: Record<string, number> = value;
+
+        const response =
+          await applicationService.moveApplicationToDifferentRequisition(
+            applicationID,
+            requisitionID,
+            transaction,
+            role,
+            email,
+          );
+        await transaction.commit();
+        return res.success('Successfully moved application', response);
+      } catch (error) {
+        await transaction.rollback(); // Rollback the transaction if there is an error
         next(error);
       }
     },

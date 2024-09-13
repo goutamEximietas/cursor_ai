@@ -115,6 +115,7 @@ function interview() {
             applicationStatus.SCREEN_HOLD,
             applicationStatus.SCREEN_REJECT,
             applicationStatus.TECHNICAL_HOLD,
+            applicationStatus.MOVED,
             // applicationStatus.REJECT,
           ].includes(getApplicationDetails?.applicationStatus) ||
           ROUND_REJECT_REGEX.test(getApplicationDetails?.applicationStatus)

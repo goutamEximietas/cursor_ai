@@ -1,3 +1,5 @@
+import { movedFrom } from './functions.utils';
+
 export const safeFetchAllowedAttributesForRequisition = {
   requisitionID: 'requisitionID',
   jobDescriptionFileKey: 'jobDescriptionFileKey',
@@ -88,6 +90,8 @@ export const safeFetchAllowedAttributesForApplication = {
   screenedBy: 'screenedBy',
   relevantExperience: 'relevantExperience',
   referredBy: 'referredBy',
+  movedTo: 'movedTo',
+  movedFrom: 'movedFrom',
   createdBy: 'createdBy',
   updatedBy: 'updatedBy',
   createdAt: 'createdAt',
@@ -123,6 +127,8 @@ const allowedAttributesForApplication = [
   'screenedBy',
   'relevantExperience',
   'referredBy',
+  'movedTo',
+  'movedFrom',
   'createdBy',
   'updatedBy',
   'createdAt',

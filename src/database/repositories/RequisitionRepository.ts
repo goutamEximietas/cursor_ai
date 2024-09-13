@@ -38,6 +38,27 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
     // return data[0]; //change it to get responses from database
   }
+  async readByIdWithTransaction(
+    requisitionID: number,
+    transaction: Transaction,
+  ): Promise<IRequisition | null> {
+    // const responseData = await Requisition.findByPk(requisitionID);
+    const responseData = JSON.parse(
+      JSON.stringify(
+        await Requisition.findOne({
+          where: {
+            requisitionID: Number(requisitionID),
+            isRequisitionDeleted: false,
+            requisitionStatus: requisitionStatus.ACTIVE,
+          },
+          transaction,
+        }),
+      ),
+    );
+    return responseData as IRequisition;
+
+    // return data[0]; //change it to get responses from database
+  }
   async countRequisitionWithWhereClause(
     where: Record<string, any>,
   ): Promise<number> {
@@ -703,7 +724,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       },
     );
     // return { updatedRowCount, updatedRows };
-    return !updatedRows[0] ? false : updatedRows[0];
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
   async getAllPendingRequisitions() {
     return await Requisition.findAll({

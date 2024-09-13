@@ -160,6 +160,14 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.STRING,
         allowNull: true,
       },
+      movedFrom: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      movedTo: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
     },
     {
       sequelize,
