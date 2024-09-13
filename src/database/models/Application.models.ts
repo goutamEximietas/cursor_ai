@@ -25,6 +25,7 @@ export interface offerDetailsAttributes {
   stocks: string;
   dateOfJoining: DateOnlyDataType;
   manager: string;
+  remarks: string;
   // status: string;
 }
 

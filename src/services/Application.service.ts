@@ -72,6 +72,7 @@ class ApplicationService {
       joiningBonusClauses,
       stocks,
       manager,
+      remarks,
     } = offerDetails;
     return this.repository.updateOfferDetails(
       applicationID,
@@ -86,6 +87,7 @@ class ApplicationService {
         joiningBonusClauses,
         stocks,
         manager,
+        remarks,
       },
       email,
     );
