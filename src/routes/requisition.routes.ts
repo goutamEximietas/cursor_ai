@@ -1,35 +1,36 @@
 import { NextFunction, Request, Response, Router } from 'express';
+import { envConfiguration } from '../configs/env.config';
+import { IClients } from '../database/models/client';
 import { IRequisition } from '../database/models/Requisition.models';
+import { UserAttributes } from '../database/models/User.models';
+import ApplicationService from '../services/Application.service';
+import ClientService from '../services/Client.service';
+import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
+import TagService from '../services/Tags.service';
+import UserService from '../services/User.service';
 import {
-  headHRApprovalSchema,
-  statusSchema,
-} from '../validations/requisition.validations';
-import {
-  requisitionSchema,
-  emailSchema,
-  requisitionSchemaUpdate,
-  closeSchema,
-  requisitionCloseReasonSchema,
-} from '../validations/requisitions.validations';
+  createPresignedURLForRequisition,
+  getS3DocumentURL,
+} from '../utils/aws.utils';
 import {
   approvalStatus,
   requisitionStatus,
   roles,
 } from '../utils/constants.utils';
-import { sendEmails } from '../utils/sendMail.utils';
-import { UserAttributes } from '../database/models/User.models';
+import { getEmailTemplateForHeadHrToAddRecruiters } from '../utils/mailTemplates';
+import { sendEmail, sendEmails } from '../utils/sendMail.utils';
 import {
-  createPresignedURLForRequisition,
-  getS3DocumentURL,
-} from '../utils/aws.utils';
-import ApplicationService from '../services/Application.service';
-import { envConfiguration } from '../configs/env.config';
-import ClientService from '../services/Client.service';
-import { IClients } from '../database/models/client';
-import UserService from '../services/User.service';
-import TagService from '../services/Tags.service';
-import InterviewService from '../services/Interview.service';
+  headHRApprovalSchema,
+  statusSchema,
+} from '../validations/requisition.validations';
+import {
+  closeSchema,
+  emailSchema,
+  requisitionCloseReasonSchema,
+  requisitionSchema,
+  requisitionSchemaUpdate,
+} from '../validations/requisitions.validations';
 
 const { sequelize } = require('../../models/index');
 
@@ -467,6 +468,16 @@ function requisition() {
         envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
       ) {
         sendEmails(emailDetails, response); //and this too
+        const mailTemplateForHeadHR = getEmailTemplateForHeadHrToAddRecruiters(
+          HEAD_HRDetails as UserAttributes,
+          response,
+        );
+        const headHREmailSubject = `Action Required: Add Recruiters to New Requisition (RQ-${response.requisitionID})`;
+        sendEmail(
+          (HEAD_HRDetails as UserAttributes).email,
+          headHREmailSubject,
+          mailTemplateForHeadHR,
+        );
       }
       await transaction.commit(); // Commit the transaction if everything is successful
       return res.success(

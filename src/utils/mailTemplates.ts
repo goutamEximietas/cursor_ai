@@ -1,5 +1,7 @@
-import { ISupportAttributes } from '../database/models/support';
+import { DateOnlyDataType } from 'sequelize';
 import { envConfiguration } from '../configs/env.config';
+import { ISupportAttributes } from '../database/models/support';
+import { UserAttributes } from '../database/models/User.models';
 import { frontendURL, roles } from './constants.utils';
 import {
   getFormattedDate,
@@ -7,7 +9,6 @@ import {
   getFormattedDateForSupportMail,
   getNameFromEmail,
 } from './functions.utils';
-import { DateOnlyDataType } from 'sequelize';
 
 interface IInterviewReschedule {
   panelistName: string;
@@ -639,4 +640,47 @@ export function getReminderMailForPendingTaskTemplate(
 </body>
 </html>
 `;
+}
+
+export function getEmailTemplateForHeadHrToAddRecruiters(
+  headHrDetails: UserAttributes,
+  requisitionDetails: Record<string, string>,
+) {
+  return `<div style="font-family: Arial, sans-serif; line-height: 1.6;">
+   <p>Hi ${headHrDetails.name ?? 'There'},</p>
+
+   <p>A new requisition has been created and requires your attention. Below are the details:</p>
+
+   <div style="margin: 20px 0;">
+      <table style="width: 100%; border-collapse: collapse;">
+         <tbody>
+            <tr>
+               <td style="padding: 8px; border: 1px solid #ddd;"><strong>Requisition ID</strong></td>
+               <td style="padding: 8px; border: 1px solid #ddd;">${requisitionDetails?.requisitionID ?? '--'}</td>
+            </tr>
+            <tr>
+               <td style="padding: 8px; border: 1px solid #ddd;"><strong>Title</strong></td>
+               <td style="padding: 8px; border: 1px solid #ddd;">${requisitionDetails?.title ?? '--'}</td>
+            </tr>
+            <tr>
+               <td style="padding: 8px; border: 1px solid #ddd;"><strong>Business Unit</strong></td>
+               <td style="padding: 8px; border: 1px solid #ddd;">${requisitionDetails?.businessUnit ?? '--'}</td>
+            </tr>
+            <tr>
+               <td style="padding: 8px; border: 1px solid #ddd;"><strong>Submitted By</strong></td>
+               <td style="padding: 8px; border: 1px solid #ddd;">${requisitionDetails?.createdBy ?? '--'}</td>
+            </tr>
+            <tr>
+               <td style="padding: 8px; border: 1px solid #ddd;"><strong>Submitted Date</strong></td>
+               <td style="padding: 8px; border: 1px solid #ddd;">${new Date(requisitionDetails.createdAt).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
+            </tr>
+         </tbody>
+      </table>
+   </div>
+
+   <p>Please <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${requisitionDetails.requisitionID}" style="color: #007BFF;">click here</a> to add recruiters to this requisition.</p>
+
+
+   <p>-- XceedHire</p>
+</div>`;
 }
