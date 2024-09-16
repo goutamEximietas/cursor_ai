@@ -291,7 +291,13 @@ export class InterviewRepository
         where: { feedbackStatus: feedbackStatus?.PENDING },
         attributes: ['feedbackStatus', 'feedbackID'],
       },
-      attributes: ['date', 'interviewers', 'interviewID', 'applicationID'],
+      attributes: [
+        'date',
+        'interviewers',
+        'interviewID',
+        'applicationID',
+        'requisitionID',
+      ],
     });
     return interviewDetails;
   }

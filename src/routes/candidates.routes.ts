@@ -33,6 +33,7 @@ function candidates() {
           searchQuery,
           currentApplicationStatus,
           name,
+          owner,
           order = 'DESC',
           orderKey = 'candidateID',
         }: {
@@ -48,6 +49,7 @@ function candidates() {
           searchQuery?: string;
           currentApplicationStatus?: string;
           name?: string;
+          owner?: string;
           order?: string;
           orderKey?: string;
         } = req?.query ?? {
@@ -62,6 +64,7 @@ function candidates() {
           skills: [],
           searchQuery: '',
           name: null,
+          owner: null,
           currentApplicationStatus: null,
           order: null,
           orderKey: null,
@@ -110,6 +113,9 @@ function candidates() {
         }
         if (name) {
           filter.name = { [Op.iLike]: `%${name}%` };
+        }
+        if (owner) {
+          filter.owner = { [Op.iLike]: `%${owner}%` };
         }
         if (currentApplicationStatus) {
           // filter.currentApplicationStatus =

@@ -590,7 +590,7 @@ export function getReminderMailForPendingTaskTemplate(
               emailObject.requisitions.length > 0
                 ? `
                 <tr>
-                    <td class="cell-1">Requisition Action:</td>
+                    <td class="cell-1">Requisition action:</td>
                     <td class="cell-2">
                         <div class="cell-2-wrapper">
                             ${emailObject.requisitions
@@ -609,7 +609,7 @@ export function getReminderMailForPendingTaskTemplate(
               emailObject.applications.length > 0
                 ? `
                 <tr>
-                  <td class="cell-1">Screening Action:</td>
+                  <td class="cell-1">Screening action:</td>
                   <td class="cell-2">
                     <div class="cell-2-wrapper">
                       ${emailObject.applications
@@ -636,13 +636,33 @@ export function getReminderMailForPendingTaskTemplate(
               emailObject.feedbacks.length > 0
                 ? `
                 <tr>
-                    <td class="cell-1">Feedback Action:</td>
+                    <td class="cell-1">Feedback action:</td>
                     <td class="cell-2">
                         <div class="cell-2-wrapper">
                             ${emailObject.feedbacks
                               .map(
                                 (feedback: { interviewID: any }) =>
                                   `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/add-feedback/${feedback.interviewID}'>${feedback.interviewID}</a>`,
+                              )
+                              .join(', ')}
+                        </div>
+                    </td>
+                </tr>
+            `
+                : ''
+            }
+
+            ${
+              emailObject.assignRecruiters.length > 0
+                ? `
+                <tr>
+                    <td class="cell-1">Assign recruiter action:</td>
+                    <td class="cell-2">
+                        <div class="cell-2-wrapper">
+                            ${emailObject.assignRecruiters
+                              .map(
+                                (requisition: { requisitionID: number }) =>
+                                  `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
                               )
                               .join(', ')}
                         </div>

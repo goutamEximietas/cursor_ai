@@ -1,4 +1,4 @@
-import { Op, Transaction } from 'sequelize';
+import { Op, Sequelize, Transaction } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
 import { requisitionStatus, roles } from '../../utils/constants.utils';
 import { IBusinessUnit } from '../models/BusinessUnit.models';
@@ -741,6 +741,28 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     });
   }
 
+  async getAllRequisitionWhereRecruiterIsNotAssigned() {
+    return await Requisition.findAll({
+      where: {
+        isRequisitionDeleted: false,
+        requisitionStatus: requisitionStatus.ACTIVE,
+        [Op.or]: [
+          { hrRecruiters: null }, // Check if hrRecruiters is NULL
+          Sequelize.where(
+            Sequelize.fn('array_length', Sequelize.col('hrRecruiters'), 1),
+            { [Op.eq]: null }, // Check if hrRecruiters is an empty array
+          ),
+        ],
+      },
+      attributes: [
+        'requisitionID',
+        'businessUnit',
+        'designation',
+        'requisitionStatus',
+      ],
+    });
+  }
+
   async getRequisitionDetailsOfRequisitions(requisitionIDs: number[]) {
     return await Requisition.findAll({
       where: {
@@ -756,6 +778,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         'designation',
         'hiringManager',
         'screeners',
+        'requisitionStatus',
       ],
     });
   }
