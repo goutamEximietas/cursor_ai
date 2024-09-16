@@ -276,7 +276,6 @@ async function getAllRequisitionsWhereHrRecruiterIsNotAssigned() {
   }
 }
 
-getAllRequisitionsWhereHrRecruiterIsNotAssigned();
 async function sendPeriodicNotification() {
   try {
     const buOwnerRequisitionMapper = await getAllPendingRequisitions();
