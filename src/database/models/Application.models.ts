@@ -39,6 +39,7 @@ export interface FilterInterface {
     [Op.lte]?: number | string; // Adjust the type according to your maxExperience type
   };
   applicationStatus?: string | any;
+  owner?: any;
 }
 export interface ApplicationAttributes {
   applicationID: number;
