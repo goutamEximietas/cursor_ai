@@ -46,6 +46,19 @@ class UserRepository implements Repository<UserAttributes, string> {
     };
     return userDetails as UserAttributes;
   }
+  async getUserDetails(role: string): Promise<UserAttributes[] | null> {
+    return JSON.parse(
+      JSON.stringify(
+        await User.findAll({
+          where: {
+            role: role,
+            isUserValid: true,
+          },
+          attributes: ['name', 'email', 'role'],
+        }),
+      ),
+    );
+  }
 
   async readById(email: string): Promise<UserAttributes | undefined> {
     const user = await User.findOne({ where: { email } });

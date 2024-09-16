@@ -143,6 +143,20 @@ class ApplicationService {
       requisitionID,
     );
   }
+
+  public readNumberOfApplicationsByRequisitionIDandFilters(
+    requisitionID: string,
+    filters: any,
+    // page: number,
+    // pageSize: number,
+  ) {
+    return this.repository.readNumberOfApplicationsByRequisitionIDandFilters(
+      requisitionID,
+      filters,
+      // page,
+      // pageSize,
+    );
+  }
   public async updateStatusToCloseForRemainingApplicant(
     requisitionID: string,
     applicationIDs: number[],

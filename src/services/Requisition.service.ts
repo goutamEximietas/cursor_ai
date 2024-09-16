@@ -420,6 +420,9 @@ class RequisitionService {
   public getDetails(role: string) {
     return this.userRepository.getEmailAndName(role);
   }
+  public getUserDetails(role: string) {
+    return this.userRepository.getUserDetails(role);
+  }
 
   public getEmailAndNameOfBU(bu: string) {
     return this.repository.getEmailAndNameOfBU(bu);
@@ -628,6 +631,13 @@ class RequisitionService {
   public async getAllPendingRequisitions() {
     return JSON.parse(
       JSON.stringify(await this.repository.getAllPendingRequisitions()),
+    );
+  }
+  public async getAllRequisitionWhereRecruiterIsNotAssigned() {
+    return JSON.parse(
+      JSON.stringify(
+        await this.repository.getAllRequisitionWhereRecruiterIsNotAssigned(),
+      ),
     );
   }
   public async getRequisitionDetailsOfRequisitions(requisitionIDs: number[]) {

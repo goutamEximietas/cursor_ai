@@ -30,6 +30,7 @@ function applications() {
         page = 0,
         pageSize = 10,
         noticePeriod,
+        owner,
         minExperience,
         maxExperience,
       }: {
@@ -38,6 +39,7 @@ function applications() {
         page?: number;
         pageSize?: number;
         noticePeriod?: string | number;
+        owner?: number;
         minExperience?: string | number;
         maxExperience?: string | number;
       } = req?.query ?? {
@@ -46,6 +48,7 @@ function applications() {
         page: 1,
         pageSize: 10,
         noticePeriod: null,
+        owner: null,
         minExperience: null,
         maxExperience: null,
       };
@@ -53,6 +56,13 @@ function applications() {
       if (noticePeriod) {
         whereClause.noticePeriod = { [Op.gte]: noticePeriod };
       }
+      if (owner) {
+        whereClause.owner = { [Op.iLike]: `%${owner}%` };
+      }
+      if (status) {
+        whereClause.applicationStatus = { [Op.iLike]: `${status}%` };
+      }
+
       if (minExperience || maxExperience) {
         whereClause.experience = {};
 
@@ -67,8 +77,11 @@ function applications() {
       let totalNumberOfApplications = 0;
       if (requisitionID) {
         totalNumberOfApplications =
-          await applicationService.readNumberOfApplicationsByRequisitionID(
+          await applicationService.readNumberOfApplicationsByRequisitionIDandFilters(
             requisitionID,
+            whereClause,
+            // page,
+            // pageSize,
           );
       }
       // console.log(totalNumberOfApplications)
@@ -100,6 +113,7 @@ function applications() {
             return res.success('Data fetched successfully', [], 200);
           }
           whereClause.requisitionID = requisitionID;
+
           if (
             [...(requisitionDetails?.hrRecruiters ?? [])].includes(email) ||
             [...(requisitionDetails?.screeners ?? [])].includes(email)

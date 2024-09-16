@@ -496,6 +496,22 @@ class ApplicationRepository
     return numberOfApplications;
   }
 
+  async readNumberOfApplicationsByRequisitionIDandFilters(
+    requisitionID: string,
+    filters: any,
+    // page: number,
+    // pageSize: number,
+  ): Promise<any> {
+    // const offset = page * pageSize;
+    // const limit = pageSize;
+    const numberOfApplications = await ApplicationModel.count({
+      where: {
+        [Op.and]: [{ requisitionID }, { ...filters }],
+      },
+    });
+    return numberOfApplications;
+  }
+
   //for reports
   async readAllApplicationsAndFeedbacksByRequisitionID(
     requisitionID: string,

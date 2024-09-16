@@ -1,8 +1,10 @@
 import * as cron from 'node-cron';
 import { envConfiguration } from '../configs/env.config';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
+import { FeedbackAttributes } from '../database/models/Feedback.models';
 import { IRequisition } from '../database/models/Requisition.models';
 import logger from '../logger';
+import { requisitionStatus, roles } from '../utils/constants.utils';
 import { isCurrentDateLesserThanGivenDate } from '../utils/functions.utils';
 import { getReminderMailForPendingTaskTemplate } from '../utils/mailTemplates';
 import {
@@ -146,8 +148,8 @@ async function getAllUnscreenedApplications() {
     const hiringManagerApplicationMapper: Record<string, Item[]> = {};
 
     requisitionDetails.forEach((requisitionDetail) => {
-      const applications = groupedData[requisitionDetail.requisitionID];
-      if (applications) {
+      const applications = groupedData[requisitionDetail.requisitionID] ?? [];
+      if (applications.length > 0) {
         // Add hiring manager applications
         if (!hiringManagerApplicationMapper[requisitionDetail.hiringManager]) {
           hiringManagerApplicationMapper[requisitionDetail.hiringManager] = [];
@@ -175,27 +177,73 @@ async function getAllUnscreenedApplications() {
 
 async function getAllPendingFeedbacks() {
   try {
+    type Item = {
+      requisitionID: number;
+      applicationID: number;
+      interviewID: number;
+      interviewers: string[];
+      date: Date;
+      Feedback: FeedbackAttributes;
+    };
+    type RequisitionDetail = {
+      requisitionID: number;
+      hiringManager: string;
+      screeners: string[];
+      requisitionStatus: string;
+    };
+
     const pendingFeedbacks = await interviewService.getAllPendingFeedbacks();
+    const groupedData: Record<number, Item[]> = pendingFeedbacks.reduce(
+      (acc: Record<number, Item[]>, item: Item) => {
+        if (!acc[item.requisitionID]) {
+          acc[item.requisitionID] = [];
+        }
+        acc[item.requisitionID].push(item);
+        return acc;
+      },
+      {},
+    );
+
+    const requisitionIDs = Object.keys(groupedData).map((id) =>
+      parseInt(id, 10),
+    );
+
     const interviewerFeedbackMap: Record<string, any> = {};
     const currentDate = new Date();
-    pendingFeedbacks.forEach((pendingFeedback: any) => {
-      const { interviewers, Feedback } = pendingFeedback;
-      interviewers.forEach((interviewer: string) => {
-        if (!interviewerFeedbackMap[interviewer]) {
-          interviewerFeedbackMap[interviewer] = [];
-        }
-        const givenDate = new Date(pendingFeedback.date);
-        if (!isCurrentDateLesserThanGivenDate(currentDate, givenDate)) {
-          interviewerFeedbackMap[interviewer].push({
-            date: pendingFeedback.date,
-            interviewID: pendingFeedback.interviewID,
-            feedbackStatus: Feedback.feedbackStatus,
-            feedbackID: Feedback.feedbackID,
-            applicationID: pendingFeedback.applicationID,
+    const requisitionDetails: RequisitionDetail[] =
+      await requisitionService.getRequisitionDetailsOfRequisitions(
+        requisitionIDs,
+      );
+
+    // Process only once per requisition
+    requisitionDetails.forEach((requisitionDetail) => {
+      if (requisitionDetail.requisitionStatus === requisitionStatus.ACTIVE) {
+        const feedbacks = groupedData[requisitionDetail.requisitionID] ?? [];
+        if (feedbacks.length > 0) {
+          feedbacks.forEach((pendingFeedback) => {
+            const { interviewers, Feedback } = pendingFeedback;
+            const givenDate = new Date(pendingFeedback.date);
+
+            if (!isCurrentDateLesserThanGivenDate(currentDate, givenDate)) {
+              interviewers.forEach((interviewer: string) => {
+                if (!interviewerFeedbackMap[interviewer]) {
+                  interviewerFeedbackMap[interviewer] = [];
+                }
+
+                interviewerFeedbackMap[interviewer].push({
+                  date: pendingFeedback.date,
+                  interviewID: pendingFeedback.interviewID,
+                  feedbackStatus: Feedback.feedbackStatus,
+                  feedbackID: Feedback.feedbackID,
+                  applicationID: pendingFeedback.applicationID,
+                });
+              });
+            }
           });
         }
-      });
+      }
     });
+
     return interviewerFeedbackMap;
   } catch (err) {
     logger.error('Something went wrong in getting all pending feedbacks', err);
@@ -203,15 +251,44 @@ async function getAllPendingFeedbacks() {
   }
 }
 
+async function getAllRequisitionsWhereHrRecruiterIsNotAssigned() {
+  try {
+    const headHrRequisitionMap: Record<string, any> = {};
+
+    const requisitions =
+      await requisitionService.getAllRequisitionWhereRecruiterIsNotAssigned();
+
+    const headHrDetails = await requisitionService.getUserDetails(
+      roles.HEAD_HR,
+    );
+    headHrDetails?.forEach(
+      (user: { email: string; name: string; role: string }) => {
+        headHrRequisitionMap[user.email] = requisitions;
+      },
+    );
+    return headHrRequisitionMap;
+  } catch (err) {
+    logger.error(
+      'Something went wrong in getting all requisitions where recruiter is not assigned',
+      err,
+    );
+    return {};
+  }
+}
+
+getAllRequisitionsWhereHrRecruiterIsNotAssigned();
 async function sendPeriodicNotification() {
   try {
     const buOwnerRequisitionMapper = await getAllPendingRequisitions();
     const hiringManagerApplicationMapper = await getAllUnscreenedApplications();
     const interviewerFeedbackMapper = await getAllPendingFeedbacks();
+    const headHrRequisitionMapper =
+      await getAllRequisitionsWhereHrRecruiterIsNotAssigned();
     const emailMapper = [
       ...Object.keys(buOwnerRequisitionMapper),
       ...Object.keys(hiringManagerApplicationMapper),
       ...Object.keys(interviewerFeedbackMapper),
+      ...Object.keys(headHrRequisitionMapper),
     ];
     const uniqueEmails = [...new Set(emailMapper)];
     let sendEmailObj: Record<string, any> = {};
@@ -220,6 +297,7 @@ async function sendPeriodicNotification() {
         requisitions: buOwnerRequisitionMapper[email] || [],
         applications: hiringManagerApplicationMapper[email] || [],
         feedbacks: interviewerFeedbackMapper[email] || [],
+        assignRecruiters: headHrRequisitionMapper[email] || [],
       };
       const data = JSON.parse(JSON.stringify(sendEmailObj[email]));
       const { role, name } = await userService.getRoleByEmail(email);
@@ -241,7 +319,7 @@ export function sendEmailNotification() {
     // development: '*/10 * * * * *', //every 10th second
     development: '0 9 * * *', //everyday at 9AM
     production: '0 9 * * *', //everyday at 9AM
-    staging: '0/15 * * * *', //at every 15 minutes
+    staging: '0 */1 * * *', //at every hour
   };
   const environment = envConfiguration?.ENVIRONMENT ?? 'development';
   if (envConfiguration?.ENVIRONMENT !== 'development') {
