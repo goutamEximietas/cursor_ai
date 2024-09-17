@@ -35,4 +35,4 @@ app.listen(port, () => {
 
 //cronjobs
 clearExpiredToken();
-sendEmailNotification();
+// sendEmailNotification();
