@@ -396,6 +396,7 @@ function candidate() {
         }
 
         const dataToAdd = {
+          name,
           email,
           phone,
           countryCode: countryCode ?? '+91',
