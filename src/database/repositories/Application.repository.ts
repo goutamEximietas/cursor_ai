@@ -13,10 +13,12 @@ import {
   offerDetailsAttributes,
 } from '../models/Application.models';
 import Repository from '../repository';
+import { InterviewAttributes } from '../../database/models/Interview.models';
 // const ApplicationModel =  require("../models/application")
 const {
   Application: ApplicationModel,
   Feedback,
+  Interview,
   Requisition,
 } = require('../modelDefinitions');
 
@@ -536,6 +538,7 @@ class ApplicationRepository
           'createdBy',
           'createdAt',
           'countryCode',
+          'dateOfJoining',
         ],
         // include: [
         //   {
@@ -562,15 +565,29 @@ class ApplicationRepository
           'roundNumber',
         ],
       });
+      const interviews = JSON.parse(
+        JSON.stringify(
+          await Interview.findAll({
+            where: { applicationID: applicationIds },
+            attributes: ['applicationID', 'date', 'interviewers'],
+          }),
+        ),
+      );
       const applicationsWithFeedbacks = data.map((application: any) => {
         const applicationID = application.dataValues.applicationID;
         const applicationFeedbacks = feedbacks.filter(
           (feedback: any) =>
             feedback.dataValues.applicationID === applicationID,
         );
+        const applicationInterviews = interviews.filter(
+          (interview: Partial<InterviewAttributes>) =>
+            interview.applicationID === applicationID,
+        );
+
         return {
           ...application.dataValues,
           Feedbacks: applicationFeedbacks,
+          Interviews: applicationInterviews,
         };
       });
       return applicationsWithFeedbacks;
@@ -626,15 +643,28 @@ class ApplicationRepository
           'roundNumber',
         ],
       });
+      const interviews = JSON.parse(
+        JSON.stringify(
+          await Interview.findAll({
+            where: { applicationID: applicationIds },
+            attributes: ['applicationID', 'date', 'interviewers'],
+          }),
+        ),
+      );
       const applicationsWithFeedbacks = data.map((application: any) => {
         const applicationID = application.dataValues.applicationID;
         const applicationFeedbacks = feedbacks.filter(
           (feedback: any) =>
             feedback.dataValues.applicationID === applicationID,
         );
+        const applicationInterviews = interviews.filter(
+          (interview: Partial<InterviewAttributes>) =>
+            interview.applicationID === applicationID,
+        );
         return {
           ...application.dataValues,
           Feedbacks: applicationFeedbacks,
+          Interviews: applicationInterviews,
         };
       });
       return applicationsWithFeedbacks;
@@ -661,6 +691,9 @@ class ApplicationRepository
           'requisitionID',
           'interviewRounds',
           'countryCode',
+          'createdAt',
+          'dateOfJoining',
+          'createdBy',
         ],
         // include: [
         //   {
@@ -687,15 +720,28 @@ class ApplicationRepository
           'roundNumber',
         ],
       });
+      const interviews = JSON.parse(
+        JSON.stringify(
+          await Interview.findAll({
+            where: { applicationID: applicationIds },
+            attributes: ['applicationID', 'date', 'interviewers'],
+          }),
+        ),
+      );
       const applicationsWithFeedbacks = data.map((application: any) => {
         const applicationID = application.dataValues.applicationID;
         const applicationFeedbacks = feedbacks.filter(
           (feedback: any) =>
             feedback.dataValues.applicationID === applicationID,
         );
+        const applicationInterviews = interviews.filter(
+          (interview: Partial<InterviewAttributes>) =>
+            interview.applicationID === applicationID,
+        );
         return {
           ...application.dataValues,
           Feedbacks: applicationFeedbacks,
+          Interviews: applicationInterviews,
         };
       });
       return applicationsWithFeedbacks;
