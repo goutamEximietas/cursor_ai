@@ -335,9 +335,9 @@ export async function createExcelSheetForRequisitionIDs(
       'L8',
     ];
     const updatedFeedbackHeaders = feedbackHeadersToShow.flatMap((str) => [
-      str + ' Panelists',
-      str + ' Scheduled date',
       str + ' Status',
+      str + ' Scheduled date',
+      str + ' Panelists',
     ]);
 
     const row1Values = [
@@ -523,35 +523,27 @@ function getFeedbackValuesByRoundNumber(
   const feedbackMap = new Map<string, any>();
   const interviewMap = new Map<string, any>();
 
-  // Map feedbacks by roundNumber
   feedbacks.forEach((feedback: any) => {
     feedbackMap.set(feedback.dataValues.roundNumber, feedback.dataValues);
   });
 
-  // Map interviews by roundNumber (assuming interview round corresponds to feedback round)
   interviews.forEach((interview: any, index: number) => {
-    // Assuming interview rounds match feedback rounds based on index
-    const roundNumber = feedbackHeaders[index]; // Can be adjusted if interview rounds are named differently
+    const roundNumber = feedbackHeaders[index];
     interviewMap.set(roundNumber, interview);
   });
 
-  // Populate feedback and interview values array
   feedbackHeaders.forEach((header) => {
     const feedback = feedbackMap.get(header);
     const interview = interviewMap.get(header);
 
     if (feedback || interview) {
       feedbackValues.push(
-        interview ? interview.interviewers.join(', ') : undefined, // Push panelists (interviewers) if available
-        interview ? new Date(interview.date) : undefined, // Push interview date if available
-        feedback ? STATUS_VIEW[feedback.feedbackStatus] : undefined, // Push feedback status if available
+        feedback ? STATUS_VIEW[feedback.feedbackStatus] : undefined,
+        interview ? new Date(interview.date) : undefined,
+        interview ? interview.interviewers.join(', ') : undefined,
       );
     } else {
-      feedbackValues.push(
-        undefined, // Panelists
-        undefined, // Interview date
-        undefined, // Status
-      );
+      feedbackValues.push(undefined, undefined, undefined);
     }
   });
 
