@@ -2,7 +2,7 @@ import UserRepository from '../database/repositories/UserRepository';
 import { UserAttributes } from '../database/models/User.models';
 import { roles } from '../utils/constants.utils';
 import { getPanelistName } from '../utils/functions.utils';
-import { Transaction } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import CandidateService from '../services/Candidate.service';
 class UserService {
   private repository: UserRepository = new UserRepository();
@@ -122,6 +122,25 @@ class UserService {
     } catch (error) {
       throw error;
     }
+  }
+  public async globalSearch(searchQuery: string, email: string, role: string) {
+    if (
+      ![roles.ADMIN, roles.BU_OWNER, roles.HEAD_HR, roles.FINANCE].includes(
+        role,
+      )
+    ) {
+      return [];
+    }
+    const whereClause = {
+      [Op.or]: [
+        { email: { [Op.iLike]: `%${searchQuery}%` } },
+        { name: { [Op.iLike]: `%${searchQuery}%` } },
+      ],
+    };
+
+    return JSON.parse(
+      JSON.stringify(await this.repository.getUserGlobalSearch(whereClause)),
+    );
   }
 }
 

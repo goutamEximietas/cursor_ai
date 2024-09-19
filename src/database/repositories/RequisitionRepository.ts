@@ -789,6 +789,23 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       },
     });
   }
+
+  async getRequisitionGlobalSearch(whereClause: Record<string, any>) {
+    return await Requisition.findAll({
+      where: {
+        [Op.and]: [{ ...whereClause }, { isRequisitionDeleted: false }],
+      },
+      attributes: [
+        'requisitionID',
+        'band',
+        'grade',
+        'title',
+        'designation',
+        'businessUnit',
+        'requisitionStatus',
+      ],
+    });
+  }
 }
 
 export default RequisitionRepository;

@@ -621,6 +621,11 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     );
     return !updatedRows[0] ? false : updatedRows[0];
   }
+  async getCandidateGlobalSearch(whereClause: Record<string, any>) {
+    return await Candidates.findAll({
+      ...whereClause,
+    });
+  }
 }
 
 // export default  CandidateRepository();

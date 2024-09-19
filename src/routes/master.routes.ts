@@ -1,17 +1,23 @@
+import { ITitles } from 'database/models/title';
 import { NextFunction, Request, Response, Router } from 'express';
 import { Op } from 'sequelize';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { ILocation } from '../database/models/Location.models';
+import CandidateService from '../services/Candidate.service';
 import ClientService from '../services/Client.service';
+import RequisitionService from '../services/Requisition.service';
 import SkillService from '../services/Skill.service';
 import SourceService from '../services/Source.service';
 import TagService from '../services/Tags.service';
 import UserService from '../services/User.service';
 import { userAllowedAttributes } from '../utils/allowedAttributes.utils';
-import { getResourceProjectionAttributesAccordingToRole } from '../utils/functions.utils';
+import {
+  getResourceProjectionAttributesAccordingToRole,
+  restructureSearchQuery,
+} from '../utils/functions.utils';
+import { IUser } from '../utils/interfaces';
 import { skillSchema } from '../validations/skills.validations';
 import { sourceSchema } from '../validations/source.validations';
-import { ITitles } from 'database/models/title';
 const {
   Skills,
   JobDetails,
@@ -28,6 +34,8 @@ function masterRoutes() {
   const skillService = new SkillService();
   const tagService = new TagService();
   const sourceService = new SourceService();
+  const requisitionService: RequisitionService = new RequisitionService();
+  const candidateService: CandidateService = new CandidateService();
 
   router.get(
     '/skills',
@@ -480,6 +488,46 @@ function masterRoutes() {
         const { source } = value ?? { source: '' };
         const response = await sourceService.create(source);
         return res.success('Source added successfully', response);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.get(
+    '/search',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const { role, email } = req.user as IUser;
+
+        const searchQuery: string = (req?.query?.searchQuery as string) ?? '';
+
+        if (searchQuery) {
+          const requisitionResponse = await requisitionService.globalSearch(
+            searchQuery,
+            email,
+            role,
+          );
+          const candidateResponse = await candidateService.globalSearch(
+            searchQuery,
+            email,
+            role,
+          );
+          const userResponse = await userService.globalSearch(
+            searchQuery,
+            email,
+            role,
+          );
+
+          const response = restructureSearchQuery(
+            requisitionResponse,
+            candidateResponse,
+            userResponse,
+            role,
+          );
+          return res.success('Fetched successfully', response);
+        }
+        return res.success('Fetched successfully', []);
       } catch (error) {
         next(error);
       }
