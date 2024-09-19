@@ -359,6 +359,7 @@ export async function createExcelSheetForRequisitionIDs(
       'Expected CTC',
       'Notice Period',
       'Experience',
+      'Relevant Experience',
       'Date of joining',
       ...updatedFeedbackHeaders,
       // ...feedbackRemarkHeaders,
@@ -400,6 +401,7 @@ export async function createExcelSheetForRequisitionIDs(
             createdAt,
             countryCode = '+91',
             dateOfJoining,
+            relevantExperience,
           } = application;
           const feedbackValues = getFeedbackValuesByRoundNumber(
             application,
@@ -419,8 +421,6 @@ export async function createExcelSheetForRequisitionIDs(
             name,
             email ?? '--',
             phone ? (countryCode || '+91') + phone : '--',
-            // STATUS_VIEW?.[applicationStatus] ??
-            //   `Round ${applicationStatus.split('-')[0].replace('L', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
             applicationStatus,
             skills.join(', '),
             currentCTC ?? '--',
@@ -429,6 +429,7 @@ export async function createExcelSheetForRequisitionIDs(
               ? '--'
               : Number(noticePeriod),
             experience ?? '--',
+            relevantExperience ?? '--',
             dateOfJoining === null || dateOfJoining === ''
               ? '--'
               : new Date(dateOfJoining),
@@ -442,7 +443,6 @@ export async function createExcelSheetForRequisitionIDs(
     const buffer = await wb.xlsx.writeBuffer();
     return buffer;
   } catch (err) {
-    // console.log({err})
     return {
       success: false,
       data: null,
@@ -465,7 +465,6 @@ function getFeedbackHeadersByRoundNumber(applications: any[]): string[] {
   const feedbackHeaders = new Set<string>();
   applications.forEach((application) => {
     application.Feedbacks.forEach((feedback: any) => {
-      // console.log({feedback})
       feedbackHeaders.add(feedback.dataValues.roundNumber);
     });
   });
@@ -484,7 +483,6 @@ function getFeedbackRemarkHeaders(applications: any[]): string[] {
 
 // Helper function to get feedback values for an application
 function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
-  // console.log({application,feedbackHeaders})
   const feedbackValues: any[] = [];
   const feedbacks = application.Feedbacks;
   const feedbackMap = new Map<string, any>();
@@ -505,9 +503,6 @@ function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
   });
 
   // Add overallRemarks after all feedbackStatus values
-  // feedbackValues.push(
-  //   ...feedbacks.map((feedback: any) => feedback.overallRemarks),
-  // );
 
   return feedbackValues;
 }
@@ -665,124 +660,6 @@ export async function createRequisitionExcelSheet(requisitions: any[]) {
   }
 }
 
-// export async function createExcelSheetForSummaryReport(requisitions: any[]) {
-//   try {
-//     requisitions.sort(
-//       (a, b) => a.dataValues.requisitionID - b.dataValues.requisitionID,
-//     );
-//     console.log({requisitions:JSON.parse(JSON.stringify(requisitions))})
-//     const wb = new ExcelJS.Workbook();
-//     const ws = wb.addWorksheet('Requisitions');
-//     let maxRounds = 0;
-//     requisitions.forEach((requisition) => {
-//       if (requisition.dataValues.interviewRounds.length > maxRounds) {
-//         maxRounds = requisition.dataValues.interviewRounds.length;
-//       }
-//     });
-
-//     // Define headers for requisition data
-//     const row1Values = [
-//       'RequisitionID',
-//       'Designation',
-//       'Requisition Status',
-//       'Creation date',
-//       'Active days',
-//       'No of applications',
-//       'No of interview rounds',
-//       'Number of screening in progress',
-//       'Number of screen-selected',
-//     ];
-//     for (let i = 1; i <= maxRounds; i++) {
-//       row1Values.push(`Round ${i} Scheduled`,`Round ${i} Selected`,`Round ${i} Rejected`);
-//     }
-//     row1Values.push('Offered', 'Joined');
-//     ws.getRow(1).values = row1Values;
-
-//     ws.getRow(1).fill = {
-//       type: 'pattern',
-//       pattern: 'solid',
-//       fgColor: { argb: 'D3D3D3' },
-//     };
-
-//     // Adjust column widths
-//     const allColumns = row1Values;
-//     allColumns.forEach((col, index) => {
-//       if (col === 'Designation') {
-//         ws.getColumn(index + 1).width = 40;
-//       } else {
-//         ws.getColumn(index + 1).width = col.length + 5;
-//       }
-//     });
-//     ws.views = [
-//       {
-//         state: 'frozen',
-//         xSplit: 0,
-//         ySplit: 1,
-//         topLeftCell: 'A2',
-//       },
-//     ];
-//     // Iterate through each requisition
-//     requisitions.forEach(async (requisition, rowIndex) => {
-//       const {
-//         requisitionID,
-//         designation,
-//         requisitionStatus,
-//         createdAt,
-//         numberOfApplications,
-//         noOfSelected,
-//         interviewRounds,
-//         applicationData,
-//         offered,
-//       } = requisition.dataValues;
-//       const allStatus=requisition.dataValues.status;
-//       console.log({allStatus})
-//       const days = getDaysDifference(createdAt);
-//       const roundNumber = interviewRounds.length;
-//       const lowerRequisitionStatus = requisitionStatus.toLowerCase();
-//       const rowData = [
-//         requisitionID,
-//         designation,
-//         lowerRequisitionStatus,
-//         createdAt,
-//         days,
-//         numberOfApplications,
-//         roundNumber,
-//         noOfSelected,
-//       ];
-
-//       // Fill in interview round data dynamically
-//       for (let i = 1; i <= maxRounds; i++) {
-//         if (i <= roundNumber) {
-//           let selectedApplicationsCount = 0;
-//           applicationData.forEach((application: any) => {
-//             if (application.applicationStatus === `L${i}-SELECTED`) {
-//               selectedApplicationsCount++;
-//             }
-//           });
-//           rowData.push(selectedApplicationsCount);
-//         } else rowData.push('N/A');
-//       }
-//       let joinStatus = 'No';
-//       applicationData.forEach((application: any) => {
-//         if (application.applicationStatus === applicationStatus.JOINED)
-//           joinStatus = 'yes';
-//       });
-//       rowData.push(offered, joinStatus);
-
-//       ws.addRow(rowData);
-//     });
-
-//     // Save the workbook to a buffer
-//     const buffer = await wb.xlsx.writeBuffer();
-//     return buffer;
-//   } catch (err) {
-//     return {
-//       success: false,
-//       data: null,
-//       message: 'Error while generating requisition report',
-//     };
-//   }
-// }
 export async function createExcelSheetForSummaryReport(
   requisitions: IRequisition[],
 ) {
@@ -791,7 +668,6 @@ export async function createExcelSheetForSummaryReport(
       (a: IRequisition, b: IRequisition) =>
         b.dataValues.requisitionID - a.dataValues.requisitionID,
     );
-    // console.log({ requisitions: JSON.parse(JSON.stringify(requisitions)) });
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Requisitions');
     let maxRounds = 0;
@@ -886,11 +762,9 @@ export async function createExcelSheetForSummaryReport(
         hrRecruiters,
         status: allStatus,
       } = requisition.dataValues;
-      // console.log({ allStatus });
       const stringifiedHrRecruiters = Array.isArray(hrRecruiters)
         ? hrRecruiters.join(',')
         : 'N/A';
-      // console.log({ stringifiedHrRecruiters });
       const days = getDaysDifference(createdAt);
       const roundNumber = interviewRounds.length;
       const lowerRequisitionStatus = requisitionStatus.toLowerCase();
@@ -934,7 +808,6 @@ export async function createExcelSheetForSummaryReport(
       const candidateDrop = allStatus[applicationStatus.CANDIDATE_DROP] ?? 0;
       const absconded = allStatus[applicationStatus.ABSCONDED] ?? 0;
       const moved = allStatus[applicationStatus.MOVED] ?? 0;
-      // const cancelled = allStatus[applicationStatus.CANCELLED] ?? 0;
 
       rowData.push(
         technicalHold,
@@ -946,9 +819,7 @@ export async function createExcelSheetForSummaryReport(
         candidateDrop,
         absconded,
         moved,
-        // cancelled,
       );
-      // console.log({row1Values,rowData})
       ws.addRow(rowData);
     }
 
