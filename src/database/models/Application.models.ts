@@ -64,6 +64,8 @@ export interface ApplicationAttributes {
   dateOfJoining?: DateOnlyDataType;
   createdBy: string;
   updatedBy: string;
+  createdAt: string;
+  updatedAt: string;
   recruiterRemark?: string;
   screenRejectReason?: string | null;
   offerDetails?: offerDetailsAttributes;
@@ -75,4 +77,5 @@ export interface ApplicationAttributes {
   owner?: string;
   movedFrom?: number | null;
   movedTo?: number | null;
+  currentCompany?: number | null;
 }

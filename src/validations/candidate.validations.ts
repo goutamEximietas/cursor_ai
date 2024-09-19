@@ -34,6 +34,7 @@ export const candidateSchema = Joi.object({
   source: Joi.string().required(),
   recruiterRemark: Joi.string().optional().allow('', null),
   relevantExperience: Joi.number().allow(null).optional(),
+  currentCompany: Joi.string().required().allow(null),
   referredBy: Joi.string()
     .optional()
     .allow(null)
@@ -72,6 +73,7 @@ export const orchestrateUpdateSchema = Joi.object({
   source: Joi.string().required(),
   recruiterRemark: Joi.string().optional().allow('', null),
   relevantExperience: Joi.number().allow(null).optional(),
+  currentCompany: Joi.string().optional().allow(null),
   referredBy: Joi.string()
     .optional()
     .allow(null)

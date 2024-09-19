@@ -7,6 +7,7 @@ import {
   applicationStatus,
   frontendURL,
   roles,
+  SECTIONS,
   STATUS_VIEW,
 } from './constants.utils';
 import { DateOnlyDataType } from 'sequelize';
@@ -355,6 +356,7 @@ export async function createExcelSheetForRequisitionIDs(
       'Phone',
       'Application Status',
       'Skills',
+      'Current Company',
       'Current CTC',
       'Expected CTC',
       'Notice Period',
@@ -402,6 +404,7 @@ export async function createExcelSheetForRequisitionIDs(
             countryCode = '+91',
             dateOfJoining,
             relevantExperience,
+            currentCompany,
           } = application;
           const feedbackValues = getFeedbackValuesByRoundNumber(
             application,
@@ -423,6 +426,7 @@ export async function createExcelSheetForRequisitionIDs(
             phone ? (countryCode || '+91') + phone : '--',
             applicationStatus,
             skills.join(', '),
+            currentCompany ?? '--',
             currentCTC ?? '--',
             expectedCTC ?? '--',
             noticePeriod === null || noticePeriod === ''
@@ -1130,4 +1134,52 @@ export function movedTo(requisitionID: number) {
 
 export function movedFrom(requisitionID: number) {
   return `Moved from RQ-${requisitionID}`;
+}
+
+export function restructureSearchQuery(
+  requisitions: Record<string, any>[],
+  candidates: Record<string, any>[],
+  users: Record<string, any>[],
+  role: string,
+) {
+  const responseArray: Record<string, any>[] = [];
+  requisitions.forEach((requisition) => {
+    responseArray.push({
+      url: [roles.HIRING_MANAGER, roles.PANELIST].includes(role)
+        ? `/requisitionDetails/${requisition.requisitionID}`
+        : `/ApprovalFlow/${requisition.requisitionID}`,
+      requisitionID: requisition?.requisitionID ?? '',
+      title: requisition?.title ?? '',
+      band: requisition?.band ?? '',
+      grade: requisition?.grade ?? '',
+      designation: requisition?.designation ?? '',
+      businessUnit: requisition?.businessUnit ?? '',
+      requisitionStatus: requisition?.requisitionStatus ?? '',
+      section: SECTIONS.REQUISITION,
+    });
+  });
+  candidates.forEach((candidate) => {
+    responseArray.push({
+      url: `/candidate/${candidate.candidateID}`,
+      candidateID: candidate?.candidateID ?? '',
+      name: candidate?.name ?? '',
+      email: candidate?.email ?? '',
+      phone: candidate?.phone ?? '',
+      currentApplicationStatus: candidate?.currentApplicationStatus ?? '',
+      candidateStatus: candidate?.candidateStatus ?? '',
+      owner: candidate?.owner ?? '',
+      createdBy: candidate?.createdBy ?? '',
+      section: SECTIONS.CANDIDATE,
+    });
+  });
+  users.forEach((user) => {
+    responseArray.push({
+      url: `/home?active=3`,
+      name: user?.name ?? '',
+      email: user?.email ?? '',
+      section: SECTIONS.USER,
+    });
+  });
+
+  return responseArray;
 }
