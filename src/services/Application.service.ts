@@ -559,6 +559,7 @@ class ApplicationService {
         relevantExperience: applicationDetails.relevantExperience,
         referredBy: applicationDetails.referredBy,
         movedFrom: applicationDetails.requisitionID,
+        currentCompany: applicationDetails.currentCompany,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,

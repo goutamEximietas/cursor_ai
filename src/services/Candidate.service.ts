@@ -41,6 +41,7 @@ class CandidateService {
     countryCode,
     relevantExperience,
     referredBy,
+    currentCompany,
   }: ICandidates) {
     try {
       const newCandidate: ICandidates = {
@@ -66,6 +67,7 @@ class CandidateService {
         countryCode,
         relevantExperience,
         referredBy,
+        currentCompany,
       };
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,
@@ -123,6 +125,7 @@ class CandidateService {
       countryCode,
       relevantExperience,
       referredBy,
+      currentCompany,
     }: ICandidates,
     transaction: any,
   ) {
@@ -150,6 +153,7 @@ class CandidateService {
         countryCode,
         relevantExperience,
         referredBy,
+        currentCompany,
       };
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,

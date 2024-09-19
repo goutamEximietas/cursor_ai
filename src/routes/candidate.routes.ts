@@ -53,6 +53,7 @@ function candidate() {
           countryCode = '+91',
           relevantExperience,
           referredBy,
+          currentCompany = null,
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
@@ -87,6 +88,7 @@ function candidate() {
           countryCode: countryCode || '+91',
           relevantExperience,
           referredBy: referredBy ?? null,
+          currentCompany,
         };
         const response = await candidateService.createCandidate(data);
         if (!response) {
@@ -149,6 +151,7 @@ function candidate() {
             countryCode,
             relevantExperience,
             referredBy,
+            currentCompany = null,
           } = errorValidation.value;
 
           const candidateData: ICandidates = {
@@ -176,6 +179,7 @@ function candidate() {
             countryCode: countryCode || '+91',
             relevantExperience: relevantExperience ?? null,
             referredBy: referredBy ?? null,
+            currentCompany,
           };
           const candidateResponse =
             await candidateService.createCandidateWithTransaction(
@@ -244,6 +248,7 @@ function candidate() {
               countryCode: countryCode || '+91',
               relevantExperience: relevantExperience ?? null,
               referredBy: referredBy ?? null,
+              currentCompany,
             };
 
             const applicationResponse =
@@ -360,6 +365,7 @@ function candidate() {
           recruiterRemark,
           relevantExperience,
           referredBy,
+          currentCompany,
         } = value ?? {};
         if (email) {
           const duplicateCandidateWithEmail =
@@ -413,6 +419,7 @@ function candidate() {
           relevantExperience,
           updatedBy: emailOfUser,
           referredBy: referredBy ?? null,
+          currentCompany: currentCompany ?? null,
         };
         if (!candidateID) {
           await t.rollback(); // Rollback the transaction if there is an error
@@ -531,6 +538,7 @@ function candidate() {
           source,
           recruiterRemark,
           referredBy,
+          currentCompany = null,
         } = req.body;
         const errorValidation = candidateSchema?.validate(req.body);
         if (errorValidation?.error) {
@@ -560,6 +568,7 @@ function candidate() {
           source,
           recruiterRemark: !recruiterRemark ? null : recruiterRemark,
           referredBy: referredBy ?? null,
+          currentCompany,
         };
         const updatedCandidateDetails = await candidateService.updateCandidate(
           candidateID,

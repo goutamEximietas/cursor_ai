@@ -540,6 +540,7 @@ class ApplicationRepository
           'countryCode',
           'dateOfJoining',
           'relevantExperience',
+          'currentCompany',
         ],
       });
       const applicationIds: any = data.map(
@@ -685,6 +686,7 @@ class ApplicationRepository
           'dateOfJoining',
           'createdBy',
           'relevantExperience',
+          'currentCompany',
         ],
         // include: [
         //   {

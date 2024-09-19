@@ -355,6 +355,7 @@ export async function createExcelSheetForRequisitionIDs(
       'Phone',
       'Application Status',
       'Skills',
+      'Current Company',
       'Current CTC',
       'Expected CTC',
       'Notice Period',
@@ -402,6 +403,7 @@ export async function createExcelSheetForRequisitionIDs(
             countryCode = '+91',
             dateOfJoining,
             relevantExperience,
+            currentCompany,
           } = application;
           const feedbackValues = getFeedbackValuesByRoundNumber(
             application,
@@ -423,6 +425,7 @@ export async function createExcelSheetForRequisitionIDs(
             phone ? (countryCode || '+91') + phone : '--',
             applicationStatus,
             skills.join(', '),
+            currentCompany ?? '--',
             currentCTC ?? '--',
             expectedCTC ?? '--',
             noticePeriod === null || noticePeriod === ''
