@@ -1,3 +1,9 @@
+import { ApplicationAttributes } from '../database/models/Application.models';
+import { IRequisition } from '../database/models/Requisition.models';
+import ApplicationRepository from '../database/repositories/Application.repository';
+import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
+import RequisitionRepository from '../database/repositories/RequisitionRepository';
+import { applicationStatus, roles } from '../utils/constants.utils';
 import {
   createExcelSheet,
   createExcelSheetForRequisitionIDs,
@@ -5,18 +11,6 @@ import {
   createRequisitionExcelSheet,
   getDaysDifference,
 } from '../utils/functions.utils';
-import ApplicationRepository from '../database/repositories/Application.repository';
-import RequisitionRepository from '../database/repositories/RequisitionRepository';
-import { IRequisition } from '../database/models/Requisition.models';
-import { ApplicationAttributes } from '../database/models/Application.models';
-import {
-  applicationStatus,
-  feedbackStatus,
-  roles,
-  ROUND_REJECT_REGEX,
-} from '../utils/constants.utils';
-import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
-import { FeedbackAttributes } from '../database/models/Feedback.models';
 class ReportService {
   private applicationRepository: ApplicationRepository =
     new ApplicationRepository();
@@ -38,7 +32,6 @@ class ReportService {
       await this.requisitionRepository.getInterviewRoundsByRequisitionID(
         requisitionID as unknown as number,
       );
-    // console.log(applications)
 
     // Applications is an array of objects representing application data
     return createExcelSheet(applications, requisitionDetails);
@@ -119,7 +112,6 @@ class ReportService {
         requisitionIDs,
         filter,
       );
-    // console.log({requisitions})
     if (requisitions.length === 0 || !requisitions) {
       return {
         requisitions: [],
@@ -146,48 +138,16 @@ class ReportService {
             ),
           ),
         );
-        // console.log({ length: interviewRounds.length,interviewRounds});
         if (interviewRounds.length >= maxInterviewRounds)
           maxInterviewRounds = interviewRounds.length;
-
-        // requisitions[index].dataValues.applicationData = applicationData;
-        //reading other features
-        // let noOfScreenSelected = 0;
-        // let offered = 0;
         const applicationDatas: ApplicationAttributes[] =
           await this.applicationRepository.readApplicationByRequisitionId(
             requisitionId,
           );
-        // applicationDatas.map((application) => {
-        //   console.log({application:JSON.parse(JSON.stringify(application))})
-        //   if (
-        //     application.applicationStatus === applicationStatus.SCREEN_SELECT
-        //   ) {
-        //     noOfScreenSelected++;
-        //   }
-        //   if (application.applicationStatus === applicationStatus.OFFERED) {
-        //     offered++;
-        //   }
-        // });
         const statusCount: Record<string, number> = {};
 
         // Loop through the applications and count the statuses
         applicationDatas.forEach(async (application) => {
-          // if (ROUND_REJECT_REGEX.test(application.applicationStatus)) {
-          //   const feedbacksOfApplication =
-          //     await this.feedbackRepository.getFeedbacksByApplicationID(
-          //       application.applicationID,
-          //     );
-          //   feedbacksOfApplication.forEach((feedback: FeedbackAttributes) => {
-          //     if (feedback.feedbackStatus === feedbackStatus.REJECTED) {
-          //       if (statusCount[`L${feedback.roundNumber}-REJECTED`]) {
-          //         statusCount[`L${feedback.roundNumber}-REJECTED`] += 1;
-          //       } else {
-          //         statusCount[`L${feedback.roundNumber}-REJECTED`] = 1;
-          //       }
-          //     }
-          //   });
-          // }
           const status = application.applicationStatus;
           if (statusCount[status]) {
             statusCount[status] += 1;
@@ -204,8 +164,6 @@ class ReportService {
           createdAt.createdAt,
         );
 
-        // requisitions[index].dataValues.noOfScreenSelected = noOfScreenSelected;
-        // requisitions[index].dataValues.offered = offered;
         requisitions[index].dataValues.numberOfInterviewRounds =
           interviewRounds.length;
       }),
@@ -220,7 +178,6 @@ class ReportService {
       await this.requisitionRepository.getRequisitionsByRequisitionIDs(
         requisitionIDs,
       );
-    // console.log({requisitions})
     if (requisitions.length === 0 || !requisitions) {
       return {
         message: 'No requisitions found',
@@ -264,16 +221,10 @@ class ReportService {
         requisitions[index].dataValues.businessUnit = businessUnit;
         requisitions[index].dataValues.hrRecruiters = hrRecruiters;
         requisitions[index].dataValues.title = title;
-        // requisitions[index].dataValues.joinedApplications =joinedApplications.length;
 
-        // console.log({ length: interviewRounds.length,interviewRounds});
         if (interviewRounds.length >= maxInterviewRounds)
           maxInterviewRounds = interviewRounds.length;
 
-        // requisitions[index].dataValues.applicationData = applicationData;
-        //reading other features
-        // let noOfScreenSelected = 0;
-        // let offered = 0;
         const applicationDatas: ApplicationAttributes[] =
           await this.applicationRepository.readApplicationByRequisitionId(
             requisitionId,
@@ -282,21 +233,6 @@ class ReportService {
 
         // Loop through the applications and count the statuses
         applicationDatas.forEach(async (application) => {
-          // if (ROUND_REJECT_REGEX.test(application.applicationStatus)) {
-          //   const feedbacksOfApplication =
-          //     await this.feedbackRepository.getFeedbacksByApplicationID(
-          //       application.applicationID,
-          //     );
-          //   feedbacksOfApplication.forEach((feedback: FeedbackAttributes) => {
-          //     if (feedback.feedbackStatus === feedbackStatus.REJECTED) {
-          //       if (statusCount[`L${feedback.roundNumber}-REJECTED`]) {
-          //         statusCount[`L${feedback.roundNumber}-REJECTED`] += 1;
-          //       } else {
-          //         statusCount[`L${feedback.roundNumber}-REJECTED`] = 1;
-          //       }
-          //     }
-          //   });
-          // }
           const status = application.applicationStatus;
           if (statusCount[status]) {
             statusCount[status] += 1;
@@ -313,13 +249,10 @@ class ReportService {
           createdAt.createdAt,
         );
 
-        // requisitions[index].dataValues.noOfScreenSelected = noOfScreenSelected;
-        // requisitions[index].dataValues.offered = offered;
         requisitions[index].dataValues.numberOfInterviewRounds =
           interviewRounds.length;
       }),
     );
-    // console.log({requisitions})
     return createExcelSheetForSummaryReport(requisitions);
   }
 
@@ -331,13 +264,10 @@ class ReportService {
     try {
       let applicationsOfRequisitions: any = [];
 
-      // console.log({requisitionIDs})
       const requisitionDetails =
         await this.requisitionRepository.getNameAndRequisitionID(
           requisitionIDs,
         );
-      // console.log({requisitionDetails})
-      // console.log({requisitionDetails})
       if (requisitionDetails.length === 0) {
         throw { statusCode: 500, message: 'Unable to generate report' };
       }
@@ -358,19 +288,15 @@ class ReportService {
         case roles.BU_OWNER:
           const businessUnitsByEmail =
             await this.requisitionRepository.getBusinessUnits(email);
-          // console.log({businessUnitsByEmail})
-          // console.log({requisitionIDs})
           const businessUnits = businessUnitsByEmail.map(
             (item) => item.businessUnit,
           );
-          // console.log({businessUnits})
           let requisitionIDsOfBU_OWNER;
           if (businessUnits.length >= 1)
             requisitionIDsOfBU_OWNER =
               await this.requisitionRepository.getAllRequisitionsOfBU_OWNER(
                 businessUnits as any,
               );
-          // console.log({requisitionIDsOfBU_OWNER})
           for (const requisitionID of requisitionIDs) {
             if (requisitionIDsOfBU_OWNER.includes(Number(requisitionID))) {
               const application =
@@ -394,7 +320,6 @@ class ReportService {
                 await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionIdForHiringManager(
                   requisitionID,
                 );
-              // console.log({ application });
               if (application) applicationsOfRequisitions.push(application);
             }
           }
@@ -406,8 +331,6 @@ class ReportService {
             await this.requisitionRepository.getAllRequisitionsOfHrRecruiter(
               email,
             );
-          // console.log({requisitionsOfHrRecruiter})
-          // console.log({requisitionIDs})
           for (const requisitionID of requisitionIDs) {
             if (requisitionsOfHrRecruiter.includes(Number(requisitionID))) {
               const application =
@@ -424,7 +347,6 @@ class ReportService {
         default:
           throw { statusCode: 401, message: 'Invalid role' };
       }
-      // console.log({applicationsOfRequisitions});
       if (applicationsOfRequisitions.length == 0) {
         throw { statusCode: 500, message: 'Unable to generate report' };
       }

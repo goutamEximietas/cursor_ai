@@ -920,6 +920,7 @@ function application() {
               const cancelOtherRemainingInterview =
                 await interviewService.cancelInterviewWithoutTransaction(
                   requisitionId,
+                  email,
                 );
               if (!cancelOtherRemainingInterview) {
                 return res.error(
@@ -1000,6 +1001,11 @@ function application() {
             application.candidateID,
             email,
           );
+          await interviewService.cancelPendingInterviewOfApplication(
+            applicationID,
+            email,
+          );
+
           applicationService.sendEmailOnStatusChange(
             applicationOwner,
             candidateID,
@@ -1890,6 +1896,21 @@ function application() {
             role,
             email,
           );
+
+        //update interviews and feedback whose feedback is pending to invalid
+        const cancelResponse =
+          await interviewService.cancelPendingInterviewOfApplicationWithTransaction(
+            applicationID,
+            email,
+            transaction,
+          );
+
+        if (!cancelResponse) {
+          throw {
+            statusCode: 500,
+            message: 'Unable to cancel pending interviews of applicant',
+          };
+        }
         await transaction.commit();
         return res.success('Successfully moved application', response);
       } catch (error) {

@@ -585,6 +585,7 @@ class RequisitionService {
       // console.log({res})
       const cancelInterviews = await this.interviewService.cancelInterview(
         requisitionID,
+        email,
         transaction,
       );
       // console.log(cancelInterviews);

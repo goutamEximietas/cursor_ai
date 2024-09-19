@@ -539,18 +539,8 @@ class ApplicationRepository
           'createdAt',
           'countryCode',
           'dateOfJoining',
+          'relevantExperience',
         ],
-        // include: [
-        //   {
-        //     model: Feedback,
-        //     attributes: ['roundName', 'overallRemarks', 'feedbackStatus'],
-        //     required: true,
-        //     // all:true,
-        //     where: {
-        //       // can add additional condition if needed
-        //     },
-        //   },
-        // ],
       });
       const applicationIds: any = data.map(
         (app: any) => app?.dataValues?.applicationID,
@@ -694,6 +684,7 @@ class ApplicationRepository
           'createdAt',
           'dateOfJoining',
           'createdBy',
+          'relevantExperience',
         ],
         // include: [
         //   {

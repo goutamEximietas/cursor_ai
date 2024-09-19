@@ -30,7 +30,6 @@ class ApplicationService {
     new RequisitionRepository();
   private candidateService: CandidateService = new CandidateService();
   private interviewRepository: InterviewRepository = new InterviewRepository();
-
   // methods
   public createApplication(
     entity: ApplicationAttributes,
@@ -584,6 +583,7 @@ class ApplicationService {
           interviewers: interview.interviewers,
           isVirtualInterview: interview.isVirtualInterview,
           interviewLink: interview.interviewLink,
+          isInterviewValid: interview.isInterviewValid,
           createdBy: email,
           updatedBy: email,
         };
@@ -614,6 +614,7 @@ class ApplicationService {
                 feedback: feedbackOfInterview.feedback,
                 overallRemarks: feedbackOfInterview.overallRemarks,
                 feedbackStatus: feedbackOfInterview.feedbackStatus,
+                isFeedbackValid: feedbackOfInterview.isFeedbackValid,
                 createdBy: email,
                 updatedBy: email,
               },

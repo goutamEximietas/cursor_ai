@@ -17,4 +17,5 @@ export interface InterviewAttributes {
   feedbackStatus?: string;
   googleMeetEventId?: string;
   isVirtualInterview?: boolean;
+  isInterviewValid?: boolean;
 }

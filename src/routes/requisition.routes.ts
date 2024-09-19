@@ -1079,6 +1079,7 @@ function requisition() {
           const cancelOtherRemainingInterview =
             await interviewService.cancelInterviewWithoutTransaction(
               requisitionID,
+              email,
             );
           if (!cancelOtherRemainingInterview) {
             return res.error(
