@@ -183,6 +183,7 @@ class ApplicationRepository
         applicationID: {
           [Op.notIn]: applicationIDs,
         },
+        applicationStatus: { [Op.notIn]: [applicationStatus.MOVED] },
       },
     });
     return JSON.parse(JSON.stringify(data));
@@ -787,7 +788,10 @@ class ApplicationRepository
     const applications = JSON.parse(
       JSON.stringify(
         await ApplicationModel.findAll({
-          where: { requisitionID },
+          where: {
+            requisitionID,
+            applicationStatus: { [Op.notIn]: [applicationStatus.MOVED] },
+          },
           transaction,
         }),
       ),
