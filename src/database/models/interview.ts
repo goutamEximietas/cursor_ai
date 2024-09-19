@@ -75,6 +75,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         allowNull: false,
         defaultValue: true,
       },
+      isInterviewValid: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
+      },
     },
     {
       sequelize,

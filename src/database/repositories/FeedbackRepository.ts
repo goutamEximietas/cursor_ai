@@ -111,11 +111,6 @@ export class FeedbackRepository
     });
     return JSON.parse(JSON.stringify(feedbackDetails)) as FeedbackAttributes;
   }
-  async deleteById(FeedbackID: any) {
-    return Feedback.destroy({
-      where: { FeedbackID },
-    });
-  }
   async updateFeedbackWhenApplicantAbsconds(
     feedbackID: number,
     overallRemarks: string,

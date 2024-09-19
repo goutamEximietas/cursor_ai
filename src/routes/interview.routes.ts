@@ -582,6 +582,10 @@ function interview() {
             500,
           );
         }
+        if (!interviewDetailsPriorToUpdate.isInterviewValid) {
+          await transaction.rollback();
+          return res.error('Interview is not active', null, 'IN-PATCH-4', 500);
+        }
         const {
           interviewEndTime: oldInterviewEndTime,
           interviewStartTime: oldInterviewStartTime,
