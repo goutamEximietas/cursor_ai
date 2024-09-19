@@ -167,3 +167,9 @@ export const ROUND_SCHEDULED_REGEX = /^B\d+\.L\d+-SCHEDULED$/;
 export const YTS_REGEX = /^B\d+\.L\d+-YTS$/;
 
 export const REFERRAL_SOURCE = 'Referral';
+
+export const SECTIONS = {
+  REQUISITION: 'Requisition',
+  CANDIDATE: 'Candidate',
+  USER: 'User',
+};

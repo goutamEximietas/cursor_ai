@@ -1,15 +1,16 @@
 // import { v4 as uuidv4 } from 'uuid';
-import { ApplicationAttributes } from 'database/models/Application.models';
 import { Op, Transaction } from 'sequelize';
 import { ICandidates } from '../database/models/Candidates.models';
+import ApplicationRepository from '../database/repositories/Application.repository';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
 import UserRepository from '../database/repositories/UserRepository';
-import { candidateStatus, roles } from '../utils/constants.utils';
-import ApplicationRepository from '../database/repositories/Application.repository';
+import { candidateAttributes } from '../utils/allowedAttributes.utils';
 import {
-  generateErrorMessageObject,
-  generateSuccessMessageObject,
-} from '../utils/functions.utils';
+  candidateStatus,
+  HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+  roles,
+} from '../utils/constants.utils';
+import { getResourceProjectionAttributesAccordingToRole } from '../utils/functions.utils';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
@@ -41,6 +42,7 @@ class CandidateService {
     countryCode,
     relevantExperience,
     referredBy,
+    currentCompany,
   }: ICandidates) {
     try {
       const newCandidate: ICandidates = {
@@ -66,6 +68,7 @@ class CandidateService {
         countryCode,
         relevantExperience,
         referredBy,
+        currentCompany,
       };
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,
@@ -123,6 +126,7 @@ class CandidateService {
       countryCode,
       relevantExperience,
       referredBy,
+      currentCompany,
     }: ICandidates,
     transaction: any,
   ) {
@@ -150,6 +154,7 @@ class CandidateService {
         countryCode,
         relevantExperience,
         referredBy,
+        currentCompany,
       };
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,
@@ -674,6 +679,76 @@ class CandidateService {
     } catch (error: any) {
       throw error;
     }
+  }
+  public async globalSearch(searchQuery: string, email: string, role: string) {
+    if (role === roles.PANELIST) {
+      return [];
+    }
+    const whereClause = {
+      [Op.or]: [
+        !isNaN(parseInt(searchQuery)) && {
+          candidateID: { [Op.eq]: parseInt(searchQuery) },
+        },
+        { name: { [Op.iLike]: `%${searchQuery}%` } },
+        { email: { [Op.iLike]: `%${searchQuery}%` } },
+        { phone: { [Op.iLike]: `%${searchQuery}%` } },
+      ].filter(Boolean),
+    };
+
+    let updatedWhereCondition = {};
+    if (role !== roles.HR_RECRUITER) {
+      updatedWhereCondition = {
+        where: {
+          ...whereClause,
+        },
+        attributes: getResourceProjectionAttributesAccordingToRole(
+          candidateAttributes,
+          [
+            'candidateID',
+            'name',
+            'email',
+            'phone',
+            'currentApplicationStatus',
+            'candidateStatus',
+            'owner',
+            'createdBy',
+          ],
+          role,
+        ),
+      };
+    } else {
+      updatedWhereCondition = {
+        where: {
+          ...whereClause,
+        },
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            candidateAttributes,
+            [
+              'candidateID',
+              'name',
+              'email',
+              'phone',
+              'currentApplicationStatus',
+              'candidateStatus',
+              'owner',
+              'createdBy',
+            ],
+            roles.HR_RECRUITER,
+          ),
+          ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+        ],
+        replacements: {
+          userEmail: email,
+        },
+      };
+    }
+
+    return JSON.parse(
+      JSON.stringify(
+        await this.repository.getCandidateGlobalSearch(updatedWhereCondition),
+      ),
+    );
   }
 }
 

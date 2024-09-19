@@ -3,7 +3,7 @@ import swaggerUi from 'swagger-ui-express';
 import { envConfiguration } from '../configs/env.config';
 import * as swaggerDocument from '../swagger.json';
 import applicationRoute from './application.routes';
-import applicationsroute from './applications.routes';
+import applicationsRoute from './applications.routes';
 import candidateRoute from './candidate.routes';
 import candidatesRoute from './candidates.routes';
 import feedbackRoute from './feedback.routes';
@@ -22,7 +22,7 @@ require('dotenv').config();
 export function useRoutes(app: Application, initialPath: string = '/') {
   app.use(`${initialPath}`, userRoute());
   app.use(`${initialPath}/application`, auth, applicationRoute());
-  app.use(`${initialPath}/applications`, auth, applicationsroute());
+  app.use(`${initialPath}/applications`, auth, applicationsRoute());
   app.use(`${initialPath}/requisition`, auth, requisitionRoute());
   app.use(`${initialPath}/requisitions`, auth, requisitionsRoute());
   app.use(`${initialPath}/candidate`, candidateRoute());

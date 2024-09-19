@@ -235,6 +235,12 @@ class UserRepository implements Repository<UserAttributes, string> {
       throw error;
     }
   }
+  async getUserGlobalSearch(where: Record<string, any>) {
+    return await User.findAll({
+      where: { ...where },
+      attributes: ['email', 'name'],
+    });
+  }
 }
 
 export default UserRepository;

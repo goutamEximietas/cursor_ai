@@ -654,6 +654,114 @@ class RequisitionService {
       ),
     );
   }
+
+  public async globalSearch(searchQuery: string, email: string, role: string) {
+    const buildSearchQueryWhereClause = () => {
+      return {
+        [Op.or]: [
+          !isNaN(parseInt(searchQuery)) && {
+            requisitionID: { [Op.eq]: parseInt(searchQuery) },
+          },
+          { band: { [Op.iLike]: `%${searchQuery}%` } },
+          { grade: { [Op.iLike]: `%${searchQuery}%` } },
+          { title: { [Op.iLike]: `%${searchQuery}%` } },
+          { designation: { [Op.iLike]: `%${searchQuery}%` } },
+          { businessUnit: { [Op.iLike]: `%${searchQuery}%` } },
+        ].filter(Boolean),
+      };
+    };
+    let where = {};
+
+    switch (role) {
+      case roles.ADMIN:
+      case roles.HEAD_HR:
+      case roles.FINANCE:
+        if (searchQuery) {
+          where = { ...buildSearchQueryWhereClause() };
+        }
+        break;
+
+      case roles.BU_OWNER:
+        const data: IBusinessUnit[] =
+          await this.repository.getBusinessUnits(email);
+        const businessUnits = data.map((item) => item.businessUnit);
+        where = {
+          [Op.and]: [
+            where,
+            {
+              [Op.or]: [
+                { '$Requisition.hiringManager$': email },
+                {
+                  '$Requisition.businessUnit$': { [Op.in]: businessUnits },
+                },
+                { screeners: { [Op.contains]: [email] } },
+              ],
+            },
+          ],
+        };
+        if (searchQuery) {
+          where = {
+            [Op.and]: [where, buildSearchQueryWhereClause()],
+          };
+        }
+        break;
+
+      case roles.HIRING_MANAGER:
+        where = {
+          [Op.and]: [
+            where,
+            {
+              [Op.or]: [
+                { hiringManager: email },
+                { screeners: { [Op.contains]: [email] } },
+              ],
+            },
+          ],
+        };
+        if (searchQuery) {
+          where = {
+            [Op.and]: [where, buildSearchQueryWhereClause()],
+          };
+        }
+        break;
+
+      case roles.HR_RECRUITER:
+        where = {
+          [Op.and]: [
+            where,
+            {
+              [Op.or]: [
+                { createdBy: email },
+                { hrRecruiters: { [Op.contains]: [email] } },
+                { screeners: { [Op.contains]: [email] } },
+              ],
+            },
+          ],
+        };
+        if (searchQuery) {
+          where = {
+            [Op.and]: [where, buildSearchQueryWhereClause()],
+          };
+        }
+        break;
+
+      default: //for PANELIST
+        where = {
+          [Op.and]: [where, { screeners: { [Op.contains]: [email] } }],
+        };
+        if (searchQuery) {
+          where = {
+            [Op.and]: [where, buildSearchQueryWhereClause()],
+          };
+        }
+        break;
+    }
+
+    // console.log({ whereClause });
+    return JSON.parse(
+      JSON.stringify(await this.repository.getRequisitionGlobalSearch(where)),
+    );
+  }
 }
 
 export default RequisitionService;
