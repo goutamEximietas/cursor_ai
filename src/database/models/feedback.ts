@@ -16,6 +16,7 @@ interface FeedbackAttributes {
   feedbackStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
   createdBy: string | null;
   updatedBy: string | null;
+  isFeedbackValid: boolean;
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -74,6 +75,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.ENUM('PENDING', 'APPROVED', 'REJECTED'),
         allowNull: false,
         defaultValue: 'PENDING',
+      },
+      isFeedbackValid: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
       },
       createdBy: {
         type: DataTypes.STRING,

@@ -66,6 +66,7 @@ export class InterviewRepository
     const interviews = Interview.findAll({
       where: {
         interviewers: { [Op.contains]: [panelistEmail] },
+        isInterviewValid: true,
       },
       order: [['createdAt', 'DESC']],
     });
@@ -104,21 +105,59 @@ export class InterviewRepository
     }
   }
 
-  async deleteById(InterviewID: any, transaction: any): Promise<any> {
-    const affectedRows = await Interview.destroy({
-      where: { interviewID: InterviewID },
-      transaction,
-    });
+  async deleteById(
+    interviewID: any,
+    email: string,
+    transaction: any,
+  ): Promise<any> {
+    const [updatedRowCount, updatedRows] = await Interview.update(
+      { isInterviewValid: false, updatedBy: email },
+      {
+        where: {
+          interviewID,
+        },
+        transaction,
 
-    return affectedRows;
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    await Feedback.update(
+      { isFeedbackValid: false, updatedBy: email },
+      {
+        where: {
+          interviewID,
+        },
+        transaction,
+
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return updatedRows;
   }
 
-  async deleteByIdWithoutTransaction(InterviewID: any): Promise<any> {
-    const affectedRows = await Interview.destroy({
-      where: { interviewID: InterviewID },
-    });
-
-    return affectedRows;
+  async deleteByIdWithoutTransaction(
+    interviewID: any,
+    email: string,
+  ): Promise<any> {
+    const [updatedRowCount, updatedRows] = await Interview.update(
+      { isInterviewValid: false, updatedBy: email },
+      {
+        where: {
+          interviewID,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    await Feedback.update(
+      { isFeedbackValid: false, updatedBy: email },
+      {
+        where: {
+          interviewID,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return updatedRows;
   }
 
   async findByApplicationID(
@@ -248,6 +287,34 @@ export class InterviewRepository
     } else {
       return undefined;
     }
+  }
+  async getAllInterviewForApplicationID(
+    applicationID: number,
+  ): Promise<InterviewAttributes[] | undefined> {
+    return JSON.parse(
+      JSON.stringify(
+        await Interview.findAll({
+          where: {
+            applicationID,
+          },
+        }),
+      ),
+    );
+  }
+  async getAllInterviewForApplicationIDWithTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ): Promise<InterviewAttributes[] | undefined> {
+    return JSON.parse(
+      JSON.stringify(
+        await Interview.findAll({
+          where: {
+            applicationID,
+          },
+          transaction,
+        }),
+      ),
+    );
   }
   // async getAllInterviewForRequisitionIDWithoutTransaction(requisitionID: number):Promise<InterviewAttributes[] | undefined> {
   //   const allInterviews = Interview.findAll({

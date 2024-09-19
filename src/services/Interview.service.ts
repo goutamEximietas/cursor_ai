@@ -16,7 +16,7 @@ import RequisitionRepository from '../database/repositories/RequisitionRepositor
 import CandidateService from './Candidate.service';
 // import { cancelGoogleMeetEvent } from '../utils/googleMeetFunctions.utils';
 // import { oauth2Client } from '../routes/users.routes';
-import { Op } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
 import ApplicationService from './Application.service';
 // import { feedbackStatus } from '../utils/constants.utils';
@@ -211,6 +211,9 @@ class InterviewService {
       const endIndex = startIndex + pageSize;
 
       let whereForInterview: Record<string, any> = {};
+
+      whereForInterview.isInterviewValid = true; //panelist should see all the active interviews only
+
       if (filter.isVirtualInterview !== undefined) {
         whereForInterview.isVirtualInterview = filter.isVirtualInterview;
       }
@@ -379,6 +382,12 @@ class InterviewService {
           message: 'Feedback is already submitted',
         };
       }
+      if (!feedbackDetails.isFeedbackValid) {
+        throw {
+          statusCode: 500,
+          message: 'Unable to update feedback as feedback is inactive',
+        };
+      }
       const panelists = interviewDetails?.interviewers ?? [];
       if (role !== roles.ADMIN) {
         if (!panelists.includes(updatedBy as any)) {
@@ -454,9 +463,16 @@ class InterviewService {
       const interviewDetails = await this.repository.readById(interviewID);
       if (!interviewDetails) {
         throw {
-          statusCode: 400,
+          statusCode: 500,
           message: 'interviewID not found',
           code: 'IS-RFBID-1',
+        };
+      }
+      if (!interviewDetails.isInterviewValid) {
+        throw {
+          statusCode: 500,
+          message: 'Interview is inactive',
+          code: 'IS-RFBID-2',
         };
       }
       const feedbackDetails = await this.readFeedbackByInterviewId(
@@ -547,7 +563,8 @@ class InterviewService {
   }
   public async cancelInterview(
     requisitionID: any,
-    transaction: any,
+    email: string,
+    transaction: Transaction,
   ): Promise<any> {
     try {
       const allInterviews: any =
@@ -571,6 +588,7 @@ class InterviewService {
             // }
             const cancelInterview = await this.repository.deleteById(
               interviewID,
+              email,
               transaction,
             );
             // if(cancelInterview === 0) {
@@ -585,8 +603,78 @@ class InterviewService {
     }
   }
 
+  public async cancelPendingInterviewOfApplication(
+    applicationID: number,
+    email: string,
+  ): Promise<boolean> {
+    try {
+      const allInterviews: any =
+        await this.repository.getAllInterviewForApplicationID(applicationID);
+      if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
+        for (const interview of allInterviews) {
+          const interviewID = interview.interviewID;
+          const feedback = JSON.parse(
+            JSON.stringify(
+              await this.feedbackRepository.findByInterviewId(interviewID),
+            ),
+          );
+          const feedbackStatus = feedback.feedbackStatus;
+          if (feedbackStatus === feedbackStatusAttributes.PENDING) {
+            const cancelInterview =
+              await this.repository.deleteByIdWithoutTransaction(
+                interviewID,
+                email,
+              );
+          }
+        }
+      }
+      return true;
+    } catch (error) {
+      throw { statusCode: 400, message: 'Unable to delete Interview' };
+    }
+  }
+
+  public async cancelPendingInterviewOfApplicationWithTransaction(
+    applicationID: number,
+    email: string,
+    transaction: Transaction,
+  ): Promise<boolean> {
+    try {
+      const allInterviews: any =
+        await this.repository.getAllInterviewForApplicationIDWithTransaction(
+          applicationID,
+          transaction,
+        );
+      if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
+        for (const interview of allInterviews) {
+          const interviewID = interview.interviewID;
+          const feedback = JSON.parse(
+            JSON.stringify(
+              await this.feedbackRepository.findByInterviewIdWithTransaction(
+                interviewID,
+                transaction,
+              ),
+            ),
+          );
+          const feedbackStatus = feedback.feedbackStatus;
+          if (feedbackStatus === feedbackStatusAttributes.PENDING) {
+            const cancelInterview = await this.repository.deleteById(
+              interviewID,
+              email,
+              transaction,
+            );
+          }
+        }
+      }
+      return true;
+    } catch (error) {
+      throw { statusCode: 400, message: 'Unable to delete Interview' };
+    }
+  }
+
   public async cancelInterviewWithoutTransaction(
     requisitionID: any,
+    email: string,
   ): Promise<any> {
     try {
       const allInterviews: any =
@@ -609,7 +697,10 @@ class InterviewService {
             //   // }
             // }
             const cancelInterview =
-              await this.repository.deleteByIdWithoutTransaction(interviewID);
+              await this.repository.deleteByIdWithoutTransaction(
+                interviewID,
+                email,
+              );
             // if(cancelInterview === 0) {
             //   throw { statusCode: 400, message: 'Error while deleting Interview'}
             // }
