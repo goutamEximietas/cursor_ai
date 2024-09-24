@@ -585,7 +585,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
 
   async addDateOfJoiningInCandidate(
     candidateID: number,
-    dateOfJoining: DateOnlyDataType,
+    dateOfJoining: DateOnlyDataType | null,
     email: string,
   ) {
     const [updatedRowCount, updatedRows] = await Candidates.update(
@@ -601,7 +601,43 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     // return { updatedRowCount, updatedRows };
     return !updatedRows?.[0] ? false : updatedRows[0];
   }
+  async bulkAddDateOfJoiningInCandidate(
+    candidateIDs: number[],
+    dateOfJoining: DateOnlyDataType | null,
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { dateOfJoining, updatedBy: email },
+      {
+        where: {
+          candidateID: candidateIDs,
+          isCandidateValid: true,
+        },
 
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return updatedRows;
+  }
+  async bulkAddDateOfJoiningInCandidateWithTransaction(
+    candidateIDs: number[],
+    dateOfJoining: DateOnlyDataType | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { dateOfJoining, updatedBy: email },
+      {
+        where: {
+          candidateID: candidateIDs,
+          isCandidateValid: true,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return updatedRows;
+  }
   async updateRequisitionsInCandidate(
     candidateID: number,
     requisitions: number[],

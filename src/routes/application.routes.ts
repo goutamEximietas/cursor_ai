@@ -306,7 +306,6 @@ function application() {
           : (missingFields['status'] = 'required');
         return res.error('Missing Fields', missingFields, 'Bad Request', 400);
       }
-      // console.log({dateOfJoining,status,applicationID})
       if ([applicationStatus?.JOINED].includes(status)) {
         const errorValidation = applicationUpdateSchema.validate(req?.body);
         if (errorValidation?.error) {
@@ -529,6 +528,16 @@ function application() {
               'Unable to update current application status of candidate',
             );
           }
+          const updateDateOfJoiningToNull =
+            await applicationService.updateDateOfJoiningInApplicationAndCandidate(
+              application.applicationID,
+              application.candidateID,
+              null,
+              email,
+            );
+          if (!updateDateOfJoiningToNull) {
+            throw Error('Unable to update date of joining of candidate');
+          }
           // await candidateService.updateRequisitionStatusOfCandidateAsPending(
           //   application.candidateID,
           //   email,
@@ -715,7 +724,6 @@ function application() {
               applicationStatus?.SCREENING,
               applicationStatus?.SCREEN_REJECT,
               applicationStatus?.ABSCONDED,
-              // applicationStatus?.CANCELLED,
               applicationStatus?.CANDIDATE_DROP,
               applicationStatus?.JOINED,
               applicationStatus?.OFFER_DECLINED,
@@ -843,7 +851,10 @@ function application() {
           );
           if (
             updatedApplication &&
-            status === applicationStatus.CANDIDATE_DROP
+            [
+              applicationStatus?.CANDIDATE_DROP,
+              applicationStatus?.OFFER_DECLINED,
+            ].includes(status)
           ) {
             await candidateService.updateRequisitionStatusOfCandidateAsPending(
               application.candidateID,
@@ -877,7 +888,6 @@ function application() {
                 ),
               ),
             );
-            // console.log({ addApplicantAsJoinedToRequisition });
             if (!addApplicantAsJoinedToRequisition) {
               return res.error(
                 'Unable to add applicant as joined in requisition',
@@ -889,7 +899,6 @@ function application() {
 
             const { joinedApplications, totalToJoin } =
               addApplicantAsJoinedToRequisition;
-            // console.log({ joinedApplications, totalToJoin });
             if ((joinedApplications as number[]).length === totalToJoin) {
               const updateRequisition = await requisitionService.closedStatus(
                 requisitionId as any,
@@ -942,6 +951,17 @@ function application() {
                 email,
               );
             if (!updateDateOfJoining) {
+              throw Error('Unable to update date of joining of candidate');
+            }
+          } else {
+            const updateDateOfJoiningToNull =
+              await applicationService.updateDateOfJoiningInApplicationAndCandidate(
+                application.applicationID,
+                application.candidateID,
+                null,
+                email,
+              );
+            if (!updateDateOfJoiningToNull) {
               throw Error('Unable to update date of joining of candidate');
             }
           }
@@ -1102,6 +1122,7 @@ function application() {
               // applicationStatus.CANCELLED,
               applicationStatus.JOINED,
               applicationStatus.OFFER_DECLINED,
+              applicationStatus.CANDIDATE_DROP,
               applicationStatus.MOVED,
             ].includes(application?.applicationStatus)
           ) {
@@ -1150,6 +1171,16 @@ function application() {
               'AP-PATCH-25',
               500,
             );
+          const updateDateOfJoiningToNull =
+            await applicationService.updateDateOfJoiningInApplicationAndCandidate(
+              application.applicationID,
+              application.candidateID,
+              null,
+              email,
+            );
+          if (!updateDateOfJoiningToNull) {
+            throw Error('Unable to update date of joining of candidate');
+          }
           applicationService.sendEmailOnStatusChange(
             applicationOwner,
             candidateID,

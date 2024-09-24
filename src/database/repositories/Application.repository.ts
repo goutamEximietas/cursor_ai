@@ -801,7 +801,12 @@ class ApplicationRepository
         return application.candidateID;
       },
     );
-    return candidateIDs;
+    const applicationIDs = applications.map(
+      (application: ApplicationAttributes) => {
+        return application.applicationID;
+      },
+    );
+    return { candidateIDs, applicationIDs };
   }
   // async closeAllApplications(
   //   requisitionID: string,
@@ -856,7 +861,7 @@ class ApplicationRepository
   }
   async addDateOfJoiningInApplication(
     applicationID: number,
-    dateOfJoining: DateOnlyDataType,
+    dateOfJoining: DateOnlyDataType | null,
     email: string,
   ) {
     const [updatedRowCount, updatedRows] = await ApplicationModel.update(
@@ -871,7 +876,36 @@ class ApplicationRepository
     // return { updatedRowCount, updatedRows };
     return !updatedRows?.[0] ? false : updatedRows[0];
   }
-
+  async bulkAddDateOfJoiningInApplication(
+    applicationIDs: number[],
+    dateOfJoining: DateOnlyDataType | null,
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { dateOfJoining, updatedBy: email },
+      {
+        where: { applicationID: applicationIDs },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return updatedRows;
+  }
+  async bulkAddDateOfJoiningInApplicationWithTransaction(
+    applicationIDs: number[],
+    dateOfJoining: DateOnlyDataType | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { dateOfJoining, updatedBy: email },
+      {
+        where: { applicationID: applicationIDs },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return updatedRows;
+  }
   async updateOfferDetails(
     applicationID: number,
     offerDetails: Partial<offerDetailsAttributes>,
