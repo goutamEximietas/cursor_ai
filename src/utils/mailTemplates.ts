@@ -141,11 +141,7 @@ export function getHiringMangerMailTemplateOnApplicationAddition({
         </tr>
         <tr>
             <td>
-                ${
-                  roleOfHiringManager === roles.HIRING_MANAGER
-                    ? `<div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${applicantData.requisitionID}?page=0' style="color: #007BFF; text-decoration: none;">here</a> to select/reject the application.</p></div>`
-                    : `<div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${applicantData.requisitionID}?page=0' style="color: #007BFF; text-decoration: none;">here</a> to view the application details.</p></div>`
-                }
+             <div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${applicantData.requisitionID}?page=0' style="color: #007BFF; text-decoration: none;">here</a> to select/reject the application.</p></div>
             </td>
         </tr>
         <tr>
@@ -596,7 +592,7 @@ export function getReminderMailForPendingTaskTemplate(
                             ${emailObject.requisitions
                               .map(
                                 (requisition: { requisitionID: any }) =>
-                                  `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
+                                  `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
                               )
                               .join(', ')}
                         </div>
@@ -618,11 +614,7 @@ export function getReminderMailForPendingTaskTemplate(
                             applicationID: number;
                             requisitionID: number;
                           }) =>
-                            [roles.HIRING_MANAGER, roles.PANELIST].includes(
-                              role,
-                            )
-                              ? `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${application.requisitionID}'>${application.applicationID}</a>`
-                              : `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${application.requisitionID}'>${application.applicationID}</a>`,
+                            `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${application.requisitionID}'>${application.applicationID}</a>`,
                         )
                         .join(', ')}
                     </div>
@@ -662,7 +654,7 @@ export function getReminderMailForPendingTaskTemplate(
                             ${emailObject.assignRecruiters
                               .map(
                                 (requisition: { requisitionID: number }) =>
-                                  `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
+                                  `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
                               )
                               .join(', ')}
                         </div>
@@ -715,7 +707,7 @@ export function getEmailTemplateForHeadHrToAddRecruiters(
       </table>
    </div>
 
-   <p>Please <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${requisitionDetails.requisitionID}" style="color: #007BFF;">click here</a> to add recruiters to this requisition.</p>
+   <p>Please <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${requisitionDetails.requisitionID}" style="color: #007BFF;">click here</a> to add recruiters to this requisition.</p>
 
 
    <p>-- XceedHire</p>

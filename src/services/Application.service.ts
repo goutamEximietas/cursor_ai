@@ -169,10 +169,21 @@ class ApplicationService {
       const candidateIDs: Array<number> = data?.map(
         (row: any) => row?.candidateID,
       );
+      const applicationIDsWhichAreNotJoined = data.map(
+        (row: any) => row.applicationID,
+      );
+
       await this.candidateRepository.updateCandidateStatus({
         candidateIDs,
         email,
       });
+      await this.bulkUpdateDateOfJoiningInApplicationAndCandidate(
+        applicationIDsWhichAreNotJoined,
+        candidateIDs,
+        null,
+        email,
+      );
+
       return data;
     } catch (error) {
       throw error;
@@ -225,7 +236,7 @@ class ApplicationService {
   public async updateDateOfJoiningInApplicationAndCandidate(
     applicationID: number,
     candidateID: number,
-    dateOfJoining: DateOnlyDataType,
+    dateOfJoining: DateOnlyDataType | null,
     email: string,
   ) {
     const applicationResponse =
@@ -245,7 +256,56 @@ class ApplicationService {
     }
     return false;
   }
+  public async bulkUpdateDateOfJoiningInApplicationAndCandidate(
+    applicationIDs: number[],
+    candidateIDs: number[],
+    dateOfJoining: DateOnlyDataType | null,
+    email: string,
+  ) {
+    const applicationResponse =
+      await this.repository.bulkAddDateOfJoiningInApplication(
+        applicationIDs,
+        dateOfJoining,
+        email,
+      );
+    const candidateResponse =
+      await this.candidateRepository.bulkAddDateOfJoiningInCandidate(
+        candidateIDs,
+        dateOfJoining,
+        email,
+      );
+    if (applicationResponse && candidateResponse) {
+      return true;
+    }
+    return false;
+  }
 
+  public async bulkUpdateDateOfJoiningInApplicationAndCandidateWithTransaction(
+    applicationIDs: number[],
+    candidateIDs: number[],
+    dateOfJoining: DateOnlyDataType | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const applicationResponse =
+      await this.repository.bulkAddDateOfJoiningInApplicationWithTransaction(
+        applicationIDs,
+        dateOfJoining,
+        email,
+        transaction,
+      );
+    const candidateResponse =
+      await this.candidateRepository.bulkAddDateOfJoiningInCandidateWithTransaction(
+        candidateIDs,
+        dateOfJoining,
+        email,
+        transaction,
+      );
+    if (applicationResponse && candidateResponse) {
+      return true;
+    }
+    return false;
+  }
   public async updateScreenedByInApplications(
     applicationID: number,
     email: string,

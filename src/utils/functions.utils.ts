@@ -117,7 +117,7 @@ export function getEmailBodyAndSubject(
         <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
-         <p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>
+         <p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>
 </html>
 `;
   } else {
@@ -160,7 +160,7 @@ export function getEmailBodyAndSubject(
         <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
-<p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>        
+<p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>        
 </html>
 `;
   }
@@ -1145,9 +1145,7 @@ export function restructureSearchQuery(
   const responseArray: Record<string, any>[] = [];
   requisitions.forEach((requisition) => {
     responseArray.push({
-      url: [roles.HIRING_MANAGER, roles.PANELIST].includes(role)
-        ? `/requisitionDetails/${requisition.requisitionID}`
-        : `/ApprovalFlow/${requisition.requisitionID}`,
+      url: `/requisition/${requisition.requisitionID}`,
       requisitionID: requisition?.requisitionID ?? '',
       title: requisition?.title ?? '',
       band: requisition?.band ?? '',
