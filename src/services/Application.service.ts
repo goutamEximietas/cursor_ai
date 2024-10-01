@@ -507,14 +507,14 @@ class ApplicationService {
 
       const interviewRoundsOfApplicant =
         applicationDetails?.interviewRounds ?? [];
-      const additionalInterviewRoundsOfApplicant =
-        applicationDetails?.additionalInterviewRounds ?? [];
+      // const additionalInterviewRoundsOfApplicant =
+      //   applicationDetails?.additionalInterviewRounds ?? [];
       const interviewRoundsOfRequisition =
         requisitionDetails?.interviewRounds ?? [];
 
       const allRoundsOfApplication = [
         ...interviewRoundsOfApplicant,
-        ...additionalInterviewRoundsOfApplicant,
+        // ...additionalInterviewRoundsOfApplicant,
       ];
       let interviewRoundsOfNewApplication: string[] = []; //to add it in new application
       let additionalInterviewRoundsOfNewApplication: string[] = []; //to add it in new application
