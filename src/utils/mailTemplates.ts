@@ -8,6 +8,7 @@ import {
   getFormattedDateForMail,
   getFormattedDateForSupportMail,
   getNameFromEmail,
+  getOfferNumber,
 } from './functions.utils';
 
 interface IInterviewReschedule {
@@ -237,7 +238,11 @@ export function getTemplateForBUOfferApproval({
     <p>Hi There,</p>
     <p>A new offer has been generated for requisition RQ-${requisitionID ?? '--'}. Below are the high level details for your reference.</p>
     <table>
-    <tr>
+        <tr>
+            <td><strong>Offer Number</strong></td>
+            <td>${getOfferNumber(requisitionID, applicantData.applicationID)}</td>
+        </tr> 
+        <tr>
             <td><strong>Name</strong></td>
             <td>${applicantData?.name ?? 'Applicant Name'}</td>
         </tr>
@@ -323,6 +328,11 @@ export function getTemplateForHRHeadAndFinance({
     <p>Hi there,</p>
     <p>A new offer has been approved by ${getNameFromEmail(approvedBy)} for requisition RQ-${requisitionID}. Below are the high level details for your reference.</p>
     <table>
+      <tr>
+            <td><strong>Offer Number</strong></td>
+            <td>${getOfferNumber(requisitionID, applicantData.applicationID)}</td>
+
+        </tr>
        <tr>
             <td><strong>Business Unit</strong></td>
             <td>${applicantData?.businessUnit ?? 'Business Unit'}</td>
@@ -408,11 +418,15 @@ export function getTemplateForHiringManager({
     <p>Hi there,</p>
     <p>A new offer has been approved by ${getNameFromEmail(approvedBy)} for requisition RQ-${requisitionID}. Below are the high level details for your reference.</p>
     <table>
-       <tr>
+        <tr>
+            <td><strong>Offer Number</strong></td>
+            <td>${getOfferNumber(requisitionID, applicantData.applicationID)}</td>
+        </tr>
+        <tr>
             <td><strong>Business Unit</strong></td>
             <td>${applicantData?.businessUnit ?? 'Business Unit'}</td>
         </tr>
-    <tr>
+        <tr>
             <td><strong>Name</strong></td>
             <td>${applicantData?.name ?? 'Applicant Name'}</td>
         </tr>

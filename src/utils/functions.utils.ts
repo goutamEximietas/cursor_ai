@@ -1181,3 +1181,13 @@ export function restructureSearchQuery(
 
   return responseArray;
 }
+
+export function getOfferNumber(
+  requisitionID: number | string,
+  applicationID: number | string,
+) {
+  const formattedRequisitionID = requisitionID ? `RQ-${requisitionID}` : '';
+  const formattedApplicationID = applicationID ? `-AP-${applicationID}` : '';
+
+  return formattedRequisitionID + formattedApplicationID;
+}

@@ -437,7 +437,8 @@ function application() {
           );
           //send mail to HR head finance
           if (
-            envConfiguration.ENVIRONMENT !== 'development' &&
+            envConfiguration.ENVIRONMENT !==
+              envConfiguration.DEV_ENVIRONMENT_NAME &&
             status === applicationStatus.OFFERED
           ) {
             try {
@@ -805,10 +806,12 @@ function application() {
             );
           }
           //send Email to BU for offer letter approval
-          // if (envConfiguration.ENVIRONMENT !== 'development') {
           const applicantData = { ...offerDetails, applicationID };
           const createdBy = email;
-          if (envConfiguration.ENVIRONMENT !== 'development') {
+          if (
+            envConfiguration.ENVIRONMENT !==
+            envConfiguration.DEV_ENVIRONMENT_NAME
+          ) {
             buOwnerDetails.email.forEach((email: string) => {
               const generateBuApprovalEmailTemplate =
                 getTemplateForBUOfferApproval({
