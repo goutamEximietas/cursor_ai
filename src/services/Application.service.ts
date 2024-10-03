@@ -16,10 +16,15 @@ import logger from '../logger';
 import {
   applicationStatus,
   candidateStatus as CANDIDATE_STATUS,
+  candidateStatus,
   requisitionStatus,
   roles,
+  UPDATED_OFFER_VERIFICATION_SUBJECT,
 } from '../utils/constants.utils';
-import { emailTemplateForRecruiter } from '../utils/mailTemplates';
+import {
+  emailTemplateForRecruiter,
+  getTemplateForBUOfferApproval,
+} from '../utils/mailTemplates';
 import { sendEmail } from '../utils/sendMail.utils';
 import CandidateService from './Candidate.service';
 class ApplicationService {
@@ -747,6 +752,197 @@ class ApplicationService {
         interviewIDs,
         feedbackIDs,
       };
+    } catch (error) {
+      throw error;
+    }
+  }
+  async updateDateOfJoiningForApplicant(
+    applicationID: number,
+    dateOfJoining: DateOnlyDataType,
+    email: string,
+    role: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByIdWithTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails)
+        throw new Error('Unable to get the application details');
+
+      if (
+        ![
+          applicationStatus.OFFERED,
+          applicationStatus.OFFER_DISCUSSION,
+        ].includes(applicationDetails.applicationStatus)
+      )
+        throw new Error('Application is not in offered/offer discussion state');
+
+      const requisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          applicationDetails.requisitionID,
+          transaction,
+        );
+      if (!requisitionDetails)
+        throw new Error('Unable to fetch requisition details');
+
+      if (
+        (role === roles.HR_RECRUITER &&
+          requisitionDetails.hrRecruiters?.includes(email)) ||
+        role === roles.ADMIN ||
+        role === roles.HEAD_HR
+      ) {
+        const candidateDetails: ICandidates = JSON.parse(
+          JSON.stringify(
+            await this.candidateRepository.readByIdWithTransaction(
+              applicationDetails.candidateID,
+              transaction,
+            ),
+          ),
+        );
+        if (candidateDetails.candidateStatus !== candidateStatus.ACTIVE) {
+          throw new Error('Candidate is not assigned in a requisition');
+        }
+
+        const applicationResponse =
+          await this.repository.updateDateOfJoiningInApplicationWithTransaction(
+            applicationID,
+            dateOfJoining,
+            email,
+            transaction,
+          );
+        const candidateResponse =
+          await this.candidateRepository.updateDateOfJoiningInCandidateWithTransaction(
+            applicationDetails.candidateID,
+            dateOfJoining,
+            email,
+            transaction,
+          );
+        if (applicationResponse && candidateResponse) {
+          return applicationResponse;
+        } else {
+          throw new Error('Unable to update joining date in application');
+        }
+      } else throw new Error('Unauthorized');
+    } catch (error) {
+      throw error;
+    }
+  }
+  async updateOfferDetailsOfApplication(
+    applicationID: number,
+    offerDetails: offerDetailsAttributes,
+    email: string,
+    role: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByIdWithTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails)
+        throw new Error('Unable to get the application details');
+
+      if (
+        ![applicationStatus.OFFER_DISCUSSION].includes(
+          applicationDetails.applicationStatus,
+        )
+      )
+        throw new Error('Application is not in offer discussion state');
+
+      const requisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          applicationDetails.requisitionID,
+          transaction,
+        );
+      if (!requisitionDetails)
+        throw new Error('Unable to fetch requisition details');
+
+      if (
+        (role === roles.HR_RECRUITER &&
+          requisitionDetails.hrRecruiters?.includes(email)) ||
+        role === roles.ADMIN ||
+        role === roles.HEAD_HR
+      ) {
+        const offerToUpdate = {
+          name: offerDetails.name,
+          designation: offerDetails.designation,
+          grade: offerDetails.grade,
+          ctc: offerDetails.ctc,
+          fixedCTC: offerDetails.fixedCTC,
+          variableCTC: offerDetails.variableCTC,
+          joiningBonus: offerDetails.joiningBonus,
+          joiningBonusClauses: offerDetails.joiningBonusClauses,
+          stocks: offerDetails.stocks,
+          manager: offerDetails.manager,
+          remarks: offerDetails.remarks,
+        };
+
+        // const updatedOfferDetails = await this.repository.updateOfferDetailsWithTransaction(applicationID, offerToUpdate, email, transaction);
+
+        const candidateDetails: ICandidates = JSON.parse(
+          JSON.stringify(
+            await this.candidateRepository.readByIdWithTransaction(
+              applicationDetails.candidateID,
+              transaction,
+            ),
+          ),
+        );
+        if (candidateDetails.candidateStatus !== candidateStatus.ACTIVE) {
+          throw new Error('Candidate is not assigned in a requisition');
+        }
+
+        const applicationResponse =
+          await this.repository.updateDateOfJoiningInApplicationWithTransaction(
+            applicationID,
+            offerDetails.dateOfJoining,
+            email,
+            transaction,
+          );
+        const candidateResponse =
+          await this.candidateRepository.updateDateOfJoiningInCandidateWithTransaction(
+            applicationDetails.candidateID,
+            offerDetails.dateOfJoining,
+            email,
+            transaction,
+          );
+        const updatedOfferDetails =
+          await this.repository.updateOfferDetailsWithTransaction(
+            applicationID,
+            offerToUpdate,
+            email,
+            transaction,
+          );
+
+        if (applicationResponse && candidateResponse) {
+          const buOwnerDetails =
+            await this.requisitionRepository.getEmailAndNameOfBU(
+              requisitionDetails.businessUnit as string,
+            );
+          //send Email to BU for offer letter approval
+          const applicantData = { ...offerDetails, applicationID };
+          const createdBy = email;
+          if (envConfiguration.ENVIRONMENT !== 'development') {
+            buOwnerDetails.email.forEach((email: string) => {
+              const generateBuApprovalEmailTemplate =
+                getTemplateForBUOfferApproval({
+                  applicantData,
+                  createdBy,
+                  requisitionID: applicationDetails.requisitionID,
+                });
+              sendEmail(
+                email,
+                UPDATED_OFFER_VERIFICATION_SUBJECT,
+                generateBuApprovalEmailTemplate,
+              );
+            });
+          }
+          return updatedOfferDetails;
+        } else {
+          throw new Error('Unable to update offer details in application');
+        }
+      } else throw new Error('Unauthorized');
     } catch (error) {
       throw error;
     }

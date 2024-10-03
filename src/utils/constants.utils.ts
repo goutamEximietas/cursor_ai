@@ -122,7 +122,8 @@ export const candidateStatus = {
 
 export const BU_OFFER_VERIFICATION_SUBJECT =
   'Offer verification for application';
-
+export const UPDATED_OFFER_VERIFICATION_SUBJECT =
+  'Updated offer for application';
 export const OFFER_APPROVED_SUBJECT = 'New Offer has been approved';
 export const ADMIN_USER_EMAIL = 'admin@eximietas.design';
 

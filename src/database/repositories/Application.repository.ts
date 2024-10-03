@@ -999,6 +999,43 @@ class ApplicationRepository
       attributes: ['applicationID', 'applicationStatus', 'requisitionID'],
     });
   }
+  async updateDateOfJoiningInApplicationWithTransaction(
+    applicationID: number,
+    dateOfJoining: DateOnlyDataType,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { dateOfJoining, updatedBy: email },
+      {
+        where: {
+          applicationID,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
+  async updateOfferDetailsWithTransaction(
+    applicationID: number,
+    offerDetails: Partial<offerDetailsAttributes>,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { offerDetails, updatedBy: email },
+      {
+        where: {
+          applicationID,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
 }
 
 export default ApplicationRepository;

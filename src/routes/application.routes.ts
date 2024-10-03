@@ -2,6 +2,7 @@ import { NextFunction, Request, Response, Router } from 'express';
 import ApplicationService from '../services/Application.service';
 
 import { offerDetailsAttributes } from 'database/models/Application.models';
+import { DateOnlyDataType } from 'sequelize';
 import { envConfiguration } from '../configs/env.config';
 import { FeedbackAttributes } from '../database/models/Feedback.models';
 import { InterviewAttributes } from '../database/models/Interview.models';
@@ -22,11 +23,7 @@ import {
   ROUND_SELECTED_REGEX,
   YTS_REGEX,
 } from '../utils/constants.utils';
-import {
-  getStatusNumberFromRoundNumber,
-  movedFrom,
-  movedTo,
-} from '../utils/functions.utils';
+import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
 import {
   getHiringMangerMailTemplateOnApplicationAddition,
   getTemplateForBUOfferApproval,
@@ -38,9 +35,11 @@ import {
 import {
   applicationMoveSchema,
   applicationOfferDiscussionSchema,
+  applicationOfferUpdateSchema,
   applicationUpdateSchema,
   applicationUpdateSchemaForScreenReject,
   buRejectSchema,
+  updateDateOfJoiningSchema,
 } from '../validations/application.validations';
 const { sequelize } = require('../../models/index');
 
@@ -1821,6 +1820,121 @@ function application() {
         return res.success('Successfully moved application', response);
       } catch (error) {
         await transaction.rollback(); // Rollback the transaction if there is an error
+        next(error);
+      }
+    },
+  );
+  router.patch(
+    '/dateOfJoining',
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      try {
+        const { role, email } = (req as any)?.user ?? {
+          role: '',
+          email: '',
+        };
+
+        const { error, value } = updateDateOfJoiningSchema.validate(
+          req?.body ?? {},
+        );
+        if (error) {
+          const errorData = error.details.map((detail) => detail.message);
+          await transaction.rollback(); // Rollback the transaction if there is an error
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'AP-DJ-1',
+            400,
+          );
+        }
+        const {
+          applicationID,
+          dateOfJoining,
+        }: { applicationID: number; dateOfJoining: DateOnlyDataType } = value;
+
+        const updatedDateOfJoining =
+          await applicationService.updateDateOfJoiningForApplicant(
+            applicationID,
+            dateOfJoining,
+            email,
+            role,
+            transaction,
+          );
+
+        await transaction.commit();
+        return res.success(
+          'Date of Joining updated successfully',
+          {
+            applicationID: updatedDateOfJoining.applicationID,
+            dateOfJoining: updatedDateOfJoining.dateOfJoining,
+          },
+          200,
+        );
+      } catch (error) {
+        await transaction.rollback();
+        next(error);
+      }
+    },
+  );
+
+  router.put(
+    '/offerDetails',
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      try {
+        const { role, email } = (req as any)?.user ?? {
+          role: '',
+          email: '',
+        };
+
+        const { error, value } = applicationOfferUpdateSchema.validate(
+          req?.body ?? {},
+        );
+        if (error) {
+          const errorData = error.details.map((detail) => detail.message);
+          await transaction.rollback(); // Rollback the transaction if there is an error
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'AP-OD-1',
+            400,
+          );
+        }
+        const offerDetails: offerDetailsAttributes = {
+          name: value.name,
+          designation: value.designation,
+          grade: value.grade,
+          ctc: value.ctc,
+          fixedCTC: value.fixedCTC,
+          variableCTC: value.variableCTC,
+          joiningBonus: value.joiningBonus,
+          joiningBonusClauses: value.joiningBonusClauses,
+          stocks: value.stocks,
+          manager: value.manager,
+          remarks: value.remarks,
+          dateOfJoining: value.dateOfJoining,
+        };
+        const applicationID: number = value.applicationID;
+        const updateOfferDetails =
+          await applicationService.updateOfferDetailsOfApplication(
+            applicationID,
+            offerDetails,
+            email,
+            role,
+            transaction,
+          );
+
+        await transaction.commit();
+        return res.success(
+          'Offer details updated successfully',
+          {
+            ...updateOfferDetails.offerDetails,
+            dateOfJoining: updateOfferDetails.dateOfJoining,
+          },
+          200,
+        );
+      } catch (error) {
+        await transaction.rollback();
         next(error);
       }
     },
