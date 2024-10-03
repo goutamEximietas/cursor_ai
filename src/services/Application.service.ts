@@ -560,6 +560,12 @@ class ApplicationService {
         referredBy: applicationDetails.referredBy,
         movedFrom: applicationDetails.requisitionID,
         currentCompany: applicationDetails.currentCompany,
+        dateOfJoining: applicationDetails.dateOfJoining,
+        screenRejectReason: applicationDetails.screenRejectReason,
+        offerDetails: applicationDetails.offerDetails,
+        buRejectReason: applicationDetails.buRejectReason,
+        screenedBy: applicationDetails.screenedBy,
+        owner: applicationDetails.owner,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,
