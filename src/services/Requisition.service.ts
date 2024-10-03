@@ -353,24 +353,63 @@ class RequisitionService {
   }
 
   public async updateAllByID(
-    requisitionID: string,
+    requisitionID: number,
     requisitionObject: IRequisition,
+    role: string,
+    email: string,
     transaction: any,
-    //email: string,
   ): Promise<IRequisition | string> {
-    const data = await this.getRequisitionById(requisitionID);
-    let updatedData = {};
+    const response = await this.repository.readOneWithTransaction(
+      requisitionID,
+      transaction,
+    );
+
     if (
-      data?.hrApprovalStatus === approvalStatus.PENDING &&
-      data?.buApprovalStatus === approvalStatus.PENDING &&
-      data?.financeApprovalStatus === approvalStatus.PENDING
+      [
+        requisitionStatus.CLOSED,
+        requisitionStatus.CANCELLED,
+        requisitionStatus.REJECTED,
+      ].includes(response?.requisitionStatus ?? '')
     ) {
-      updatedData = await this.repository.updateAllByID(
-        requisitionID,
-        requisitionObject /*, email*/,
-        transaction,
-      );
+      throw {
+        statusCode: 500,
+        message: 'Unable to update requisition',
+        code: 'RQ-UA-1',
+      };
     }
+    if (response) {
+      const { joinedApplications } = response;
+      if (
+        (requisitionObject.totalToJoin as number) <
+        (joinedApplications as number[]).length
+      ) {
+        throw {
+          statusCode: 500,
+          message:
+            'Total candidates required cannot be less than candidates joined',
+        };
+      }
+      if (role === roles?.BU_OWNER) {
+        const businessUnit = response?.businessUnit ?? '';
+        const emailOfBuOwner: string[] =
+          await this.repository.getBusinessUnitEmail(businessUnit as string);
+        if (!emailOfBuOwner.includes(email)) {
+          throw { statusCode: 403, message: 'Unauthorized' };
+        }
+      }
+    } else {
+      throw {
+        statusCode: 500,
+        message: 'Requisition with this id not found',
+      };
+    }
+    const updatedData = await this.repository.updateAllByID(
+      requisitionID,
+      requisitionObject,
+      email,
+      transaction,
+    );
+
     return updatedData;
   }
 
@@ -602,7 +641,7 @@ class RequisitionService {
   public async addTitleFromRequisition(title: string) {
     try {
       this.repository.addTitleFromRequisition(title);
-    } catch (err) {}
+    } catch (err) { }
   }
   public async addApplicantAsJoinedToRequisition(
     requisitionID: number,
