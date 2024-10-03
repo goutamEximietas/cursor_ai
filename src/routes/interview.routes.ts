@@ -9,6 +9,7 @@ import {
   applicationStatus,
   roles,
   ROUND_REJECT_REGEX,
+  ROUND_SCHEDULED_REGEX,
 } from '../utils/constants.utils';
 import {
   compareTimes,
@@ -118,7 +119,8 @@ function interview() {
             applicationStatus.MOVED,
             // applicationStatus.REJECT,
           ].includes(getApplicationDetails?.applicationStatus) ||
-          ROUND_REJECT_REGEX.test(getApplicationDetails?.applicationStatus)
+          ROUND_REJECT_REGEX.test(getApplicationDetails?.applicationStatus) ||
+          ROUND_SCHEDULED_REGEX.test(getApplicationDetails?.applicationStatus)
         ) {
           await transaction.rollback();
           return res.error(

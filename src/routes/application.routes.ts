@@ -1021,10 +1021,10 @@ function application() {
               'AP-PATCH-33',
               500,
             );
-          await candidateService.updateRequisitionStatusOfCandidateAsPending(
-            application.candidateID,
-            email,
-          );
+          // await candidateService.updateRequisitionStatusOfCandidateAsPending(
+          //   application.candidateID,
+          //   email,
+          // );
           await interviewService.cancelPendingInterviewOfApplication(
             applicationID,
             email,
@@ -1729,8 +1729,9 @@ function application() {
       }
     },
   );
+  //to revert the screening process of application
   router.patch(
-    '/:applicationID/revert',
+    '/:applicationID/revertScreening',
     async (req: Request, res: Response, next: NextFunction) => {
       const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
       try {
@@ -1739,13 +1740,15 @@ function application() {
           email: '',
         };
 
-        const applicationID = req.params.applicationID ?? null;
+        const applicationID: number | null = req.params.applicationID
+          ? Number(req.params.applicationID)
+          : null;
         if (!applicationID) {
           return res.error('applicationID is required', undefined, 'AP-RV-1');
         }
         const applicationUpdateResponse =
           await applicationService.revertApplicationToScreening(
-            applicationID as unknown as number,
+            applicationID,
             email,
             role,
             transaction,
@@ -1754,6 +1757,43 @@ function application() {
         await transaction.commit();
         return res.success(
           'Application status reverted successfully',
+          applicationUpdateResponse,
+          200,
+        );
+      } catch (error) {
+        await transaction.rollback();
+        next(error);
+      }
+    },
+  );
+  //to revert the technical hold state of application
+  router.patch(
+    '/:applicationID/revertTechnicalHold',
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      try {
+        const { role, email } = (req as any)?.user ?? {
+          role: '',
+          email: '',
+        };
+
+        const applicationID: number | null = req.params.applicationID
+          ? Number(req.params.applicationID)
+          : null;
+        if (!applicationID) {
+          return res.error('applicationID is required', undefined, 'AP-RVTH-1');
+        }
+        const applicationUpdateResponse =
+          await applicationService.revertApplicationFromTechnicalHold(
+            applicationID,
+            email,
+            role,
+            transaction,
+          );
+
+        await transaction.commit();
+        return res.success(
+          'Application status changed successfully',
           applicationUpdateResponse,
           200,
         );

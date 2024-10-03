@@ -21,6 +21,7 @@ import {
   roles,
   UPDATED_OFFER_VERIFICATION_SUBJECT,
 } from '../utils/constants.utils';
+import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
 import {
   emailTemplateForRecruiter,
   getTemplateForBUOfferApproval,
@@ -447,6 +448,7 @@ class ApplicationService {
       throw error;
     }
   }
+
   public async moveApplicationToDifferentRequisition(
     applicationID: number,
     requisitionID: number,
@@ -572,14 +574,14 @@ class ApplicationService {
 
       const interviewRoundsOfApplicant =
         applicationDetails?.interviewRounds ?? [];
-      const additionalInterviewRoundsOfApplicant =
-        applicationDetails?.additionalInterviewRounds ?? [];
+      // const additionalInterviewRoundsOfApplicant =
+      //   applicationDetails?.additionalInterviewRounds ?? [];
       const interviewRoundsOfRequisition =
         requisitionDetails?.interviewRounds ?? [];
 
       const allRoundsOfApplication = [
         ...interviewRoundsOfApplicant,
-        ...additionalInterviewRoundsOfApplicant,
+        // ...additionalInterviewRoundsOfApplicant,
       ];
       let interviewRoundsOfNewApplication: string[] = []; //to add it in new application
       let additionalInterviewRoundsOfNewApplication: string[] = []; //to add it in new application
@@ -752,6 +754,105 @@ class ApplicationService {
         interviewIDs,
         feedbackIDs,
       };
+    } catch (error) {
+      throw error;
+    }
+  }
+  public async revertApplicationFromTechnicalHold(
+    applicationID: number,
+    emailOfRequestedUser: string,
+    roleOfRequestedUser: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails) {
+        throw new Error(`Application with this id doesn't exist`);
+      }
+      const candidateDetails =
+        await this.candidateRepository.readByIdWithTransaction(
+          applicationDetails.candidateID,
+          transaction,
+        );
+      if (candidateDetails?.candidateStatus !== candidateStatus.ACTIVE) {
+        throw new Error(`Candidate is not assigned in a requisition`);
+      }
+      if (candidateDetails?.isCandidateValid === false) {
+        throw new Error(`Candidate has already been deleted`);
+      }
+      const requisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          applicationDetails.requisitionID,
+          transaction,
+        );
+      if (!requisitionDetails) {
+        throw new Error(`Requisition with this id doesn't exist`);
+      }
+      if (requisitionDetails.requisitionStatus !== requisitionStatus.ACTIVE) {
+        throw new Error(`Requisition is not active`);
+      }
+      let updatedApplication = null;
+      if (
+        (requisitionDetails.hrRecruiters?.includes(emailOfRequestedUser) ||
+          [roles.ADMIN, roles.HEAD_HR].includes(roleOfRequestedUser)) &&
+        applicationDetails.applicationStatus ===
+          applicationStatus.TECHNICAL_HOLD
+      ) {
+        //update applications status and candidate status to the previous interview scheduled state
+
+        const pendingFeedback =
+          await this.feedbackRepository.findPendingFeedbackByApplicationIdWithTransaction(
+            applicationID,
+            transaction,
+          );
+        if (!pendingFeedback) {
+          throw new Error(
+            `Pending feedback does not exist with this applicationID`,
+          );
+        } else {
+          //update isFeedbackValid so that panelist can add feedbacks
+          const { updatedInterview, updatedFeedback } =
+            await this.feedbackRepository.updateIsFeedbackValidAndIsInterviewValid(
+              pendingFeedback.interviewID as number,
+              pendingFeedback.feedbackID as number,
+              transaction,
+            );
+          //update candidateStatus and currentApplicationStatus and applicationStatus in candidate and application
+          const currentInterviewRoundNumber =
+            pendingFeedback.roundNumber as number;
+
+          const statusToUpdate = `B${getStatusNumberFromRoundNumber(currentInterviewRoundNumber, 'SCHEDULED')}.L${currentInterviewRoundNumber}-SCHEDULED`;
+
+          //update applicationStatus of application to scheduled
+          updatedApplication =
+            await this.repository.updateStatusWithTransaction(
+              applicationID as unknown as string,
+              statusToUpdate,
+              emailOfRequestedUser,
+              transaction,
+            );
+          //update currentApplicationStatus of candidate to scheduled
+          await this.candidateService.updateCurrentApplicationStatusOfCandidate(
+            applicationDetails.candidateID,
+            statusToUpdate,
+            emailOfRequestedUser,
+            transaction,
+          );
+
+          //update candidateStatus to active
+          await this.candidateRepository.updateSingleCandidateStatusWithTransaction(
+            applicationDetails.candidateID,
+            emailOfRequestedUser,
+            transaction,
+          );
+        }
+      } else {
+        throw new Error(`Unauthorized access/Application is not in hold state`);
+      }
+      return updatedApplication;
     } catch (error) {
       throw error;
     }
