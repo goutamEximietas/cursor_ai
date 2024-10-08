@@ -1311,6 +1311,14 @@ function application() {
               applicationData,
               200,
             );
+          } else if (requisition?.hiringManager ?? '' === email) {
+            return res.success(
+              'Application fetched Successfully',
+              applicationData,
+              200,
+            );
+          } else {
+            return res.error('No applications found', {});
           }
         } else if ([roles.HEAD_HR, roles.ADMIN, roles.FINANCE].includes(role)) {
           const userDetails = await userService.readUser(email);
