@@ -117,7 +117,9 @@ export function getEmailBodyAndSubject(
         <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
-         <p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>
+        ${envConfiguration.FRONTEND_VERSION === envConfiguration.NEW_FRONTEND_VERSION ? `<p>Please click < a href = "https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${response.requisitionID}" > here < /a> to approve/reject.</p>` : `<p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p>`}
+         
+         <p>-- XceedHire</p>
 </html>
 `;
   } else {
@@ -160,7 +162,8 @@ export function getEmailBodyAndSubject(
         <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
-<p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>        
+${envConfiguration.FRONTEND_VERSION === envConfiguration.NEW_FRONTEND_VERSION ? `<p>Please click < a href = "https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${response.requisitionID}" > here < /a> to see full details.</p >` : `<p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p>`}
+<p>-- XceedHire</p>        
 </html>
 `;
   }
@@ -345,7 +348,8 @@ export async function createExcelSheetForRequisitionIDs(
       'Requisition ID',
       'Business Unit',
       'Title',
-      'Added By',
+      'Created By',
+      'Owned By',
       'Added On',
       'Client',
       'Project',
@@ -400,6 +404,7 @@ export async function createExcelSheetForRequisitionIDs(
             experience,
             requisitionID,
             createdBy,
+            owner,
             createdAt,
             countryCode = '+91',
             dateOfJoining,
@@ -416,6 +421,7 @@ export async function createExcelSheetForRequisitionIDs(
             findBusinessUnitByID(requisitionDetails, requisitionID),
             findTitleByRequisitionID(requisitionDetails, requisitionID),
             createdBy,
+            owner ?? '--',
             new Date(createdAt),
             findClientByRequisitionID(requisitionDetails, requisitionID),
             findProjectByRequisitionID(requisitionDetails, requisitionID),
@@ -1180,4 +1186,14 @@ export function restructureSearchQuery(
   });
 
   return responseArray;
+}
+
+export function getOfferNumber(
+  requisitionID: number | string,
+  applicationID: number | string,
+) {
+  const formattedRequisitionID = requisitionID ? `RQ-${requisitionID}` : '';
+  const formattedApplicationID = applicationID ? `-AP-${applicationID}` : '';
+
+  return formattedRequisitionID + formattedApplicationID;
 }

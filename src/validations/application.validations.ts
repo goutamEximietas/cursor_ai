@@ -42,3 +42,23 @@ export const applicationMoveSchema = Joi.object({
   applicationID: Joi.number().required(),
   requisitionID: Joi.number().required(),
 });
+export const updateDateOfJoiningSchema = Joi.object({
+  applicationID: Joi.number().required(),
+  dateOfJoining: Joi.date().iso().required(),
+});
+
+export const applicationOfferUpdateSchema = Joi.object({
+  applicationID: Joi.number().required(),
+  name: Joi.string().required(),
+  designation: Joi.string().required(),
+  grade: Joi.string().required(),
+  ctc: Joi.number().required(),
+  fixedCTC: Joi.number().required(),
+  variableCTC: Joi.number().required(),
+  joiningBonus: Joi.number().required(),
+  joiningBonusClauses: Joi.string().required(),
+  stocks: Joi.string().required(),
+  dateOfJoining: Joi.date().iso().required(),
+  manager: Joi.string().email().required(),
+  remarks: Joi.string().required().allow(null),
+});

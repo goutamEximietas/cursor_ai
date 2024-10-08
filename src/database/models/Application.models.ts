@@ -77,5 +77,5 @@ export interface ApplicationAttributes {
   owner?: string;
   movedFrom?: number | null;
   movedTo?: number | null;
-  currentCompany?: number | null;
+  currentCompany?: string | null;
 }

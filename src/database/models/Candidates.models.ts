@@ -35,5 +35,5 @@ export interface ICandidates {
   relevantExperience?: number;
   referredBy?: string;
   owner?: string;
-  currentCompany?: number | null;
+  currentCompany?: string | null;
 }

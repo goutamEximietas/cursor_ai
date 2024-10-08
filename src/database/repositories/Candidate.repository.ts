@@ -662,6 +662,25 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       ...whereClause,
     });
   }
+  async updateDateOfJoiningInCandidateWithTransaction(
+    candidateID: number,
+    dateOfJoining: DateOnlyDataType,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { dateOfJoining, updatedBy: email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
 }
 
 // export default  CandidateRepository();

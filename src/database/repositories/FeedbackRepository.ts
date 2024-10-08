@@ -3,7 +3,7 @@ import { FeedbackAttributes } from '../models/Feedback.models';
 import { feedbackStatus } from '../../utils/constants.utils';
 import { Transaction } from 'sequelize';
 // const Feedback = require("../models/feedback")
-const { Feedback } = require('../modelDefinitions');
+const { Feedback, Interview } = require('../modelDefinitions');
 
 export class FeedbackRepository
   implements Repository<FeedbackAttributes, string>
@@ -110,6 +110,55 @@ export class FeedbackRepository
       transaction,
     });
     return JSON.parse(JSON.stringify(feedbackDetails)) as FeedbackAttributes;
+  }
+  async findPendingFeedbackByApplicationIdWithTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ): Promise<FeedbackAttributes | undefined> {
+    const feedbackDetails = await Feedback.findOne({
+      where: {
+        applicationID,
+        feedbackStatus: feedbackStatus.PENDING,
+      },
+      transaction,
+    });
+    return JSON.parse(JSON.stringify(feedbackDetails)) as FeedbackAttributes;
+  }
+  async updateIsFeedbackValidAndIsInterviewValid(
+    interviewID: number,
+    feedbackID: number,
+    transaction: Transaction,
+  ) {
+    const updatedFeedback = JSON.parse(
+      JSON.stringify(
+        await Feedback.update(
+          { isFeedbackValid: true },
+          {
+            where: {
+              feedbackID,
+            },
+            returning: true, // This ensures that the updated rows are returned
+          },
+        ),
+      ),
+    );
+    const updatedInterview = JSON.parse(
+      JSON.stringify(
+        await Interview.update(
+          { isInterviewValid: true },
+          {
+            where: {
+              interviewID,
+            },
+            returning: true, // This ensures that the updated rows are returned
+          },
+        ),
+      ),
+    );
+    return {
+      updatedInterview: updatedInterview[1][0],
+      updatedFeedback: updatedFeedback[1][0],
+    };
   }
   async updateFeedbackWhenApplicantAbsconds(
     feedbackID: number,

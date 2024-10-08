@@ -38,6 +38,26 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
     // return data[0]; //change it to get responses from database
   }
+  async readOneWithTransaction(
+    requisitionID: number,
+    transaction: Transaction,
+  ): Promise<IRequisition | null> {
+    // const responseData = await Requisition.findByPk(requisitionID);
+    const responseData = JSON.parse(
+      JSON.stringify(
+        await Requisition.findOne({
+          where: {
+            requisitionID: Number(requisitionID),
+            isRequisitionDeleted: false,
+          },
+          transaction,
+        }),
+      ),
+    );
+    return responseData as IRequisition;
+
+    // return data[0]; //change it to get responses from database
+  }
   async readByIdWithTransaction(
     requisitionID: number,
     transaction: Transaction,
@@ -152,44 +172,23 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   delete(entity: IRequisition): IRequisition {
     throw new Error('Method not implemented.');
   }
-  async deleteByID(
+  async deleteById(
     requisitionID: string,
     email: string,
-  ): Promise<IRequisition | string> {
+  ): Promise<IRequisition> {
     const [affectedRowCount, affectedRows] = await Requisition.update(
-      { isRequisitionDeleted: true },
+      { isRequisitionDeleted: true, updatedBy: email },
       {
         where: {
           requisitionID: Number(requisitionID),
           isRequisitionDeleted: false,
-          createdBy: email,
           requisitionStatus: requisitionStatus.PENDING,
-          hrApprovalStatus: requisitionStatus.PENDING,
-          buApprovalStatus: requisitionStatus.PENDING,
-          financeApprovalStatus: requisitionStatus.PENDING,
         },
-        returning: true, // include this option to return the updated rows
+        returning: true,
       },
     );
-    if (affectedRowCount == 0) {
-      return Promise.resolve(
-        'Requisition with this ID not found/ Unable to delete requisition',
-      );
-    }
-    // await ApplicationModel.update(
-    //   { applicationStatus: applicationStatus.CANCELLED },
-    //   {
-    //     where: {
-    //       requisitionID: requisitionID,
-    //     },
-    //   },
-    // );
-    if (affectedRowCount == 0) {
-      return Promise.resolve('Requisition with this ID not found');
-    }
-    return affectedRows as IRequisition;
+    return !affectedRows?.[0] ? false : affectedRows[0];
   }
-
   async findRequisitionWithWhereClause(
     pageSize: number = 1,
     offset: number = 1,
@@ -321,38 +320,25 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   }
 
   async updateAllByID(
-    requisitionID: string,
+    requisitionID: number,
     requisitionObject: IRequisition,
-    transaction: any,
-    //email: string,
+    email: string,
+    transaction: Transaction,
   ): Promise<IRequisition | string> {
-    try {
-      let existingRequisition: IRequisition | null = (await Requisition.findOne(
-        {
-          where: {
-            requisitionID: Number(requisitionID),
-            isRequisitionDeleted: false,
-            //createdBy: email,
-          },
+    const [updatedRowCount, updatedRows] = await Requisition.update(
+      { ...requisitionObject, updatedBy: email },
+      {
+        where: {
+          requisitionID,
         },
-      )) as IRequisition | null;
-      if (!existingRequisition) {
-        return Promise.resolve('Requisition with this ID not found');
-      }
-      // Update the fields based on requisitionObject
-      if (requisitionObject) {
-        existingRequisition = {
-          ...existingRequisition.dataValues,
-          ...requisitionObject,
-        };
-      }
-      //await existingRequisition.save();
-      return existingRequisition as IRequisition;
-    } catch (error) {
-      // console.log({ error })
-      return Promise.resolve('Error updating requisition details');
-    }
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
+
   //to assign an HR recruiter to a requisition
   async assignHrRecruiter(
     requisitionToUpdate: IRequisition,
@@ -489,6 +475,9 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: { email: { [Op.contains]: [email] } },
     })) as IBusinessUnit[];
     return data as IBusinessUnit[];
+  }
+  async getAllBusinessUnits() {
+    return JSON.parse(JSON.stringify(await BusinessUnit.findAll()));
   }
 
   async getAllTitles() {
