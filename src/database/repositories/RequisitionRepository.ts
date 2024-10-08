@@ -172,44 +172,23 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   delete(entity: IRequisition): IRequisition {
     throw new Error('Method not implemented.');
   }
-  async deleteByID(
+  async deleteById(
     requisitionID: string,
     email: string,
-  ): Promise<IRequisition | string> {
+  ): Promise<IRequisition> {
     const [affectedRowCount, affectedRows] = await Requisition.update(
-      { isRequisitionDeleted: true },
+      { isRequisitionDeleted: true, updatedBy: email },
       {
         where: {
           requisitionID: Number(requisitionID),
           isRequisitionDeleted: false,
-          createdBy: email,
           requisitionStatus: requisitionStatus.PENDING,
-          hrApprovalStatus: requisitionStatus.PENDING,
-          buApprovalStatus: requisitionStatus.PENDING,
-          financeApprovalStatus: requisitionStatus.PENDING,
         },
-        returning: true, // include this option to return the updated rows
+        returning: true,
       },
     );
-    if (affectedRowCount == 0) {
-      return Promise.resolve(
-        'Requisition with this ID not found/ Unable to delete requisition',
-      );
-    }
-    // await ApplicationModel.update(
-    //   { applicationStatus: applicationStatus.CANCELLED },
-    //   {
-    //     where: {
-    //       requisitionID: requisitionID,
-    //     },
-    //   },
-    // );
-    if (affectedRowCount == 0) {
-      return Promise.resolve('Requisition with this ID not found');
-    }
-    return affectedRows as IRequisition;
+    return !affectedRows?.[0] ? false : affectedRows[0];
   }
-
   async findRequisitionWithWhereClause(
     pageSize: number = 1,
     offset: number = 1,
@@ -497,6 +476,9 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     })) as IBusinessUnit[];
     return data as IBusinessUnit[];
   }
+  async getAllBusinessUnits() {
+    return JSON.parse(JSON.stringify(await BusinessUnit.findAll()));
+  }
 
   async getAllTitles() {
     return (await Title.findAll()) as ITitles[];
@@ -505,7 +487,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async addTitleFromRequisition(title: string) {
     try {
       return await Title.create({ title });
-    } catch (err) { }
+    } catch (err) {}
   }
 
   //for reports

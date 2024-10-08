@@ -4,7 +4,8 @@ import { FilterInterface } from '../database/models/Application.models';
 import ApplicationService from '../services/Application.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
-import { applicationStatus, roles } from '../utils/constants.utils';
+import { roles } from '../utils/constants.utils';
+const { sequelize } = require('../../models/index');
 
 function applications() {
   const router = Router();
@@ -339,6 +340,38 @@ function applications() {
       next(error);
     }
   });
+
+  router.get(
+    '/offers',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const { role, email } = (req as any)?.user ?? {
+          role: '',
+          email: '',
+        };
+        const {
+          page = 0,
+          pageSize = 10,
+          f = null,
+        }: {
+          page?: number;
+          pageSize?: number;
+          f?: string[] | null;
+        } = req?.query ?? {};
+
+        const offers = await applicationService.getAllOffersForBU_Owner(
+          role,
+          email,
+          page,
+          pageSize,
+          f,
+        );
+        return res.success('Offers fetched successfully', offers, 200);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   return router;
 }
 

@@ -509,15 +509,11 @@ function requisition() {
             403,
           );
         }
-        const response: IRequisition | string = await service.deleteByID(
+        const response: IRequisition = await service.deleteByID(
           requisitionID,
           email,
+          role,
         );
-
-        if (typeof response === 'string') {
-          return res.success(response, {});
-        }
-
         return res.success('Job requisition deleted successfully', response);
       } catch (err: any) {
         next(err);

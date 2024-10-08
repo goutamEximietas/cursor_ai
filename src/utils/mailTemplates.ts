@@ -142,7 +142,14 @@ export function getHiringMangerMailTemplateOnApplicationAddition({
         </tr>
         <tr>
             <td>
-             <div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${applicantData.requisitionID}?page=0' style="color: #007BFF; text-decoration: none;">here</a> to select/reject the application.</p></div>
+             ${
+               envConfiguration.FRONTEND_VERSION ===
+               envConfiguration.NEW_FRONTEND_VERSION
+                 ? `<div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${applicantData.requisitionID}?page=0' style="color: #007BFF; text-decoration: none;">here</a> to select/reject the application.</p></div>`
+                 : roleOfHiringManager === roles.HIRING_MANAGER
+                   ? `<div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${applicantData.requisitionID}?page=0' style="color: #007BFF; text-decoration: none;">here</a> to select/reject the application.</p></div>`
+                   : `<div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${applicantData.requisitionID}?page=0' style="color: #007BFF; text-decoration: none;">here</a> to view the application details.</p></div>`
+             }
             </td>
         </tr>
         <tr>
@@ -603,12 +610,22 @@ export function getReminderMailForPendingTaskTemplate(
                     <td class="cell-1">Requisition action:</td>
                     <td class="cell-2">
                         <div class="cell-2-wrapper">
-                            ${emailObject.requisitions
-                              .map(
-                                (requisition: { requisitionID: any }) =>
-                                  `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
-                              )
-                              .join(', ')}
+                          ${
+                            envConfiguration.FRONTEND_VERSION ===
+                            envConfiguration.NEW_FRONTEND_VERSION
+                              ? emailObject.requisitions
+                                  .map(
+                                    (requisition: { requisitionID: any }) =>
+                                      `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
+                                  )
+                                  .join(', ')
+                              : emailObject.requisitions
+                                  .map(
+                                    (requisition: { requisitionID: any }) =>
+                                      `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
+                                  )
+                                  .join(', ')
+                          }
                         </div>
                     </td>
                 </tr>
@@ -622,15 +639,33 @@ export function getReminderMailForPendingTaskTemplate(
                   <td class="cell-1">Screening action:</td>
                   <td class="cell-2">
                     <div class="cell-2-wrapper">
-                      ${emailObject.applications
-                        .map(
-                          (application: {
-                            applicationID: number;
-                            requisitionID: number;
-                          }) =>
-                            `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${application.requisitionID}'>${application.applicationID}</a>`,
-                        )
-                        .join(', ')}
+                     ${
+                       envConfiguration.FRONTEND_VERSION ===
+                       envConfiguration.NEW_FRONTEND_VERSION
+                         ? emailObject.applications
+                             .map(
+                               (application: {
+                                 applicationID: number;
+                                 requisitionID: number;
+                               }) =>
+                                 `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${application.requisitionID}'>${application.applicationID}</a>`,
+                             )
+                             .join(', ')
+                         : emailObject.applications
+                             .map(
+                               (application: {
+                                 applicationID: number;
+                                 requisitionID: number;
+                               }) =>
+                                 [
+                                   roles.HIRING_MANAGER,
+                                   roles.PANELIST,
+                                 ].includes(role)
+                                   ? `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${application.requisitionID}'>${application.applicationID}</a>`
+                                   : `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${application.requisitionID}'>${application.applicationID}</a>`,
+                             )
+                             .join(', ')
+                     }
                     </div>
                   </td>
                 </tr>
@@ -665,12 +700,22 @@ export function getReminderMailForPendingTaskTemplate(
                     <td class="cell-1">Assign recruiter action:</td>
                     <td class="cell-2">
                         <div class="cell-2-wrapper">
-                            ${emailObject.assignRecruiters
-                              .map(
-                                (requisition: { requisitionID: number }) =>
-                                  `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
-                              )
-                              .join(', ')}
+                          ${
+                            envConfiguration.FRONTEND_VERSION ===
+                            envConfiguration.NEW_FRONTEND_VERSION
+                              ? emailObject.assignRecruiters
+                                  .map(
+                                    (requisition: { requisitionID: number }) =>
+                                      `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
+                                  )
+                                  .join(', ')
+                              : emailObject.assignRecruiters
+                                  .map(
+                                    (requisition: { requisitionID: number }) =>
+                                      `<a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${requisition.requisitionID}'>RQ-${requisition.requisitionID}</a>`,
+                                  )
+                                  .join(', ')
+                          }
                         </div>
                     </td>
                 </tr>
@@ -721,8 +766,7 @@ export function getEmailTemplateForHeadHrToAddRecruiters(
       </table>
    </div>
 
-   <p>Please <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${requisitionDetails.requisitionID}" style="color: #007BFF;">click here</a> to add recruiters to this requisition.</p>
-
+   ${envConfiguration.FRONTEND_VERSION === envConfiguration.NEW_FRONTEND_VERSION ? `<p>Please <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${requisitionDetails.requisitionID}" style="color: #007BFF;">click here</a> to add recruiters to this requisition.</p>` : `<p>Please <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/ApprovalFlow/${requisitionDetails.requisitionID}" style="color: #007BFF;">click here</a> to add recruiters to this requisition.</p>`}
 
    <p>-- XceedHire</p>
 </div>`;

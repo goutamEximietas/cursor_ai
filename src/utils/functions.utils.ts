@@ -117,7 +117,9 @@ export function getEmailBodyAndSubject(
         <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
-         <p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${response.requisitionID}">here</a> to approve/reject.</p><p>-- XceedHire</p>
+        ${envConfiguration.FRONTEND_VERSION === envConfiguration.NEW_FRONTEND_VERSION ? `<p>Please click < a href = "https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${response.requisitionID}" > here < /a> to approve/reject.</p>` : `<p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p>`}
+         
+         <p>-- XceedHire</p>
 </html>
 `;
   } else {
@@ -160,7 +162,8 @@ export function getEmailBodyAndSubject(
         <td>${new Date(response.createdAt as any).toLocaleString(undefined, { timeZone: 'Asia/Kolkata' })}</td>
     </tr>
 </table>
-<p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${response.requisitionID}">here</a> to see full details.</p><p>-- XceedHire</p>        
+${envConfiguration.FRONTEND_VERSION === envConfiguration.NEW_FRONTEND_VERSION ? `<p>Please click < a href = "https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisition/${response.requisitionID}" > here < /a> to see full details.</p >` : `<p>Please click <a href="https://${frontendURL[envConfiguration.ENVIRONMENT]}/requisitionDetails/${response.requisitionID}">here</a> to see full details.</p>`}
+<p>-- XceedHire</p>        
 </html>
 `;
   }

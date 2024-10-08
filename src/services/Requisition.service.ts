@@ -334,8 +334,22 @@ class RequisitionService {
   public async deleteByID(
     requisitionID: string,
     email: string,
-  ): Promise<IRequisition | string> {
-    return this.repository.deleteByID(requisitionID, email);
+    role: string,
+  ): Promise<IRequisition> {
+    const requisitionDetails = await this.repository.readById(requisitionID);
+    if (!requisitionDetails) {
+      throw new Error('Unable to find this requisition');
+    }
+    if (requisitionDetails.createdBy === email || role === roles.ADMIN) {
+      const deletedRequisition = await this.repository.deleteById(
+        requisitionID,
+        email,
+      );
+      if (!deletedRequisition) throw new Error('Unable to delete requisition');
+      return deletedRequisition;
+    } else {
+      throw new Error('Unauthorized');
+    }
   }
 
   public async updateByID(
@@ -641,7 +655,7 @@ class RequisitionService {
   public async addTitleFromRequisition(title: string) {
     try {
       this.repository.addTitleFromRequisition(title);
-    } catch (err) { }
+    } catch (err) {}
   }
   public async addApplicantAsJoinedToRequisition(
     requisitionID: number,

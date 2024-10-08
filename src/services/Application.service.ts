@@ -28,6 +28,7 @@ import {
 } from '../utils/mailTemplates';
 import { sendEmail } from '../utils/sendMail.utils';
 import CandidateService from './Candidate.service';
+import { IBusinessUnit } from 'database/models/BusinessUnit.models';
 class ApplicationService {
   private repository: ApplicationRepository = new ApplicationRepository();
   private candidateRepository: CandidateRepository = new CandidateRepository();
@@ -1047,6 +1048,40 @@ class ApplicationService {
     } catch (error) {
       throw error;
     }
+  }
+  async getAllOffersForBU_Owner(
+    role: string,
+    email: string,
+    page: number,
+    pageSize: number,
+    attributes: string[] | null,
+  ) {
+    const limit = pageSize;
+    const offset = page * pageSize;
+    const businessUnitDetailsOfUser =
+      await this.requisitionRepository.getBusinessUnits(email);
+    // console.log({ businessUnitDetailsOfUser })
+    let businessUnits = businessUnitDetailsOfUser.map(
+      (bu) => bu.businessUnit as string,
+    );
+    if (role === roles.ADMIN) {
+      const allBusinessUnits: IBusinessUnit[] =
+        await this.requisitionRepository.getAllBusinessUnits();
+      businessUnits = allBusinessUnits.map((bu) => bu.businessUnit as string);
+    }
+    // console.log({ businessUnits })
+    //applications which are offer_discussion,offered,bu reject in requisitions
+    if (businessUnits.length === 0)
+      throw new Error('User does not have any valid businessUnits');
+    const applicationDetailsWithOffer =
+      await this.repository.getOffersAndRequisitionDetails(
+        businessUnits,
+        attributes,
+        limit,
+        offset,
+        role,
+      );
+    return applicationDetailsWithOffer;
   }
 }
 

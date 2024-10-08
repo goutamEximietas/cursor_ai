@@ -306,14 +306,14 @@ function interview() {
         const currentDate = new Date();
         const givenDate = new Date(date);
         const emailSubject = 'Interview Schedule';
-        const emailBodyForApplicant = getApplicantMailTemplate({
-          applicantName,
-          startTime,
-          endTime,
-          interviewLink,
-          date,
-          interviewType: isVirtualInterview ? 'Virtual' : 'In-Person',
-        });
+        // const emailBodyForApplicant = getApplicantMailTemplate({
+        //   applicantName,
+        //   startTime,
+        //   endTime,
+        //   interviewLink,
+        //   date,
+        //   interviewType: isVirtualInterview ? 'Virtual' : 'In-Person',
+        // });
         panelists.forEach(async (panelist: string) => {
           const panelistDetails = await userService.readUser(panelist);
           const panelistEmail = panelist;
@@ -359,14 +359,14 @@ function interview() {
             }
           }
         });
-        if (
-          envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
-        ) {
-          if (isCurrentDateLesserThanGivenDate(currentDate, givenDate)) {
-            if (applicantEmail)
-              sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
-          }
-        }
+        // if (
+        //   envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
+        // ) {
+        //   if (isCurrentDateLesserThanGivenDate(currentDate, givenDate)) {
+        //     if (applicantEmail)
+        //       sendEmail(applicantEmail, emailSubject, emailBodyForApplicant);
+        //   }
+        // }
         // const resumeFileLink = presignedUrlLink.data;
         // const applicantEmail = getApplicationDetails?.email ?? '';
         // const applicantName = getApplicationDetails?.name ?? '';

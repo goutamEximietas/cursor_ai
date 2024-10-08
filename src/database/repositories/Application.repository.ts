@@ -1,6 +1,9 @@
 // import { Feedback } from '../models/Feedback.models';
 import { DateOnlyDataType, Op, Sequelize, Transaction } from 'sequelize';
-import { applicationAttributes } from '../../utils/allowedAttributes.utils';
+import {
+  applicationAttributes,
+  requisitionAttributes,
+} from '../../utils/allowedAttributes.utils';
 import {
   applicationStatus,
   HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
@@ -1035,6 +1038,60 @@ class ApplicationRepository
     );
     // return { updatedRowCount, updatedRows };
     return !updatedRows?.[0] ? false : updatedRows[0];
+  }
+  async getOffersAndRequisitionDetails(
+    businessUnits: string[],
+    attributes: string[] | null,
+    limit: number,
+    offset: number,
+    role: string,
+  ) {
+    Requisition.hasMany(ApplicationModel, { foreignKey: 'requisitionID' });
+    ApplicationModel.belongsTo(Requisition, { foreignKey: 'requisitionID' });
+
+    return JSON.parse(
+      JSON.stringify(
+        await ApplicationModel.findAll({
+          where: {
+            applicationStatus: {
+              [Op.in]: [
+                applicationStatus.OFFER_DISCUSSION,
+                applicationStatus.OFFERED,
+                applicationStatus.BU_REJECT,
+              ],
+            },
+          },
+          attributes: [
+            ...getResourceProjectionAttributesAccordingToRole(
+              applicationAttributes,
+              attributes,
+              role,
+            ),
+            'offerDetails',
+          ],
+          include: [
+            {
+              model: Requisition, // Include the Requisition model to get requisition details
+              attributes: getResourceProjectionAttributesAccordingToRole(
+                requisitionAttributes,
+                attributes,
+                role,
+              ),
+              where: {
+                businessUnit: {
+                  [Op.in]: [...businessUnits],
+                },
+              },
+              required: true,
+            },
+          ],
+          raw: false,
+          limit: limit,
+          offset: offset,
+          order: [['applicationID', 'DESC']],
+        }),
+      ),
+    );
   }
 }
 
