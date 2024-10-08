@@ -25,4 +25,6 @@ export const envConfiguration = {
   DOMAIN_PREFIX: process.env.DOMAIN_PREFIX ?? '',
   SUPPORT_EMAIL: process.env.SUPPORT_EMAIL ?? '',
   SOURCEEMAIL: process.env.SOURCEEMAIL ?? '',
+  FRONTEND_VERSION: parseInt(process.env.FRONTEND_VERSION ?? '1'),
+  NEW_FRONTEND_VERSION: 2,
 };

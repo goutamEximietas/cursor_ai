@@ -16,12 +16,19 @@ import logger from '../logger';
 import {
   applicationStatus,
   candidateStatus as CANDIDATE_STATUS,
+  candidateStatus,
   requisitionStatus,
   roles,
+  UPDATED_OFFER_VERIFICATION_SUBJECT,
 } from '../utils/constants.utils';
-import { emailTemplateForRecruiter } from '../utils/mailTemplates';
+import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
+import {
+  emailTemplateForRecruiter,
+  getTemplateForBUOfferApproval,
+} from '../utils/mailTemplates';
 import { sendEmail } from '../utils/sendMail.utils';
 import CandidateService from './Candidate.service';
+import { IBusinessUnit } from 'database/models/BusinessUnit.models';
 class ApplicationService {
   private repository: ApplicationRepository = new ApplicationRepository();
   private candidateRepository: CandidateRepository = new CandidateRepository();
@@ -169,10 +176,21 @@ class ApplicationService {
       const candidateIDs: Array<number> = data?.map(
         (row: any) => row?.candidateID,
       );
+      const applicationIDsWhichAreNotJoined = data.map(
+        (row: any) => row.applicationID,
+      );
+
       await this.candidateRepository.updateCandidateStatus({
         candidateIDs,
         email,
       });
+      await this.bulkUpdateDateOfJoiningInApplicationAndCandidate(
+        applicationIDsWhichAreNotJoined,
+        candidateIDs,
+        null,
+        email,
+      );
+
       return data;
     } catch (error) {
       throw error;
@@ -225,7 +243,7 @@ class ApplicationService {
   public async updateDateOfJoiningInApplicationAndCandidate(
     applicationID: number,
     candidateID: number,
-    dateOfJoining: DateOnlyDataType,
+    dateOfJoining: DateOnlyDataType | null,
     email: string,
   ) {
     const applicationResponse =
@@ -245,7 +263,56 @@ class ApplicationService {
     }
     return false;
   }
+  public async bulkUpdateDateOfJoiningInApplicationAndCandidate(
+    applicationIDs: number[],
+    candidateIDs: number[],
+    dateOfJoining: DateOnlyDataType | null,
+    email: string,
+  ) {
+    const applicationResponse =
+      await this.repository.bulkAddDateOfJoiningInApplication(
+        applicationIDs,
+        dateOfJoining,
+        email,
+      );
+    const candidateResponse =
+      await this.candidateRepository.bulkAddDateOfJoiningInCandidate(
+        candidateIDs,
+        dateOfJoining,
+        email,
+      );
+    if (applicationResponse && candidateResponse) {
+      return true;
+    }
+    return false;
+  }
 
+  public async bulkUpdateDateOfJoiningInApplicationAndCandidateWithTransaction(
+    applicationIDs: number[],
+    candidateIDs: number[],
+    dateOfJoining: DateOnlyDataType | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const applicationResponse =
+      await this.repository.bulkAddDateOfJoiningInApplicationWithTransaction(
+        applicationIDs,
+        dateOfJoining,
+        email,
+        transaction,
+      );
+    const candidateResponse =
+      await this.candidateRepository.bulkAddDateOfJoiningInCandidateWithTransaction(
+        candidateIDs,
+        dateOfJoining,
+        email,
+        transaction,
+      );
+    if (applicationResponse && candidateResponse) {
+      return true;
+    }
+    return false;
+  }
   public async updateScreenedByInApplications(
     applicationID: number,
     email: string,
@@ -382,6 +449,7 @@ class ApplicationService {
       throw error;
     }
   }
+
   public async moveApplicationToDifferentRequisition(
     applicationID: number,
     requisitionID: number,
@@ -690,6 +758,330 @@ class ApplicationService {
     } catch (error) {
       throw error;
     }
+  }
+  public async revertApplicationFromTechnicalHold(
+    applicationID: number,
+    emailOfRequestedUser: string,
+    roleOfRequestedUser: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails) {
+        throw new Error(`Application with this id doesn't exist`);
+      }
+      const candidateDetails =
+        await this.candidateRepository.readByIdWithTransaction(
+          applicationDetails.candidateID,
+          transaction,
+        );
+      if (candidateDetails?.candidateStatus !== candidateStatus.ACTIVE) {
+        throw new Error(`Candidate is not assigned in a requisition`);
+      }
+      if (candidateDetails?.isCandidateValid === false) {
+        throw new Error(`Candidate has already been deleted`);
+      }
+      const requisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          applicationDetails.requisitionID,
+          transaction,
+        );
+      if (!requisitionDetails) {
+        throw new Error(`Requisition with this id doesn't exist`);
+      }
+      if (requisitionDetails.requisitionStatus !== requisitionStatus.ACTIVE) {
+        throw new Error(`Requisition is not active`);
+      }
+      let updatedApplication = null;
+      if (
+        (requisitionDetails.hrRecruiters?.includes(emailOfRequestedUser) ||
+          [roles.ADMIN, roles.HEAD_HR].includes(roleOfRequestedUser)) &&
+        applicationDetails.applicationStatus ===
+          applicationStatus.TECHNICAL_HOLD
+      ) {
+        //update applications status and candidate status to the previous interview scheduled state
+
+        const pendingFeedback =
+          await this.feedbackRepository.findPendingFeedbackByApplicationIdWithTransaction(
+            applicationID,
+            transaction,
+          );
+        if (!pendingFeedback) {
+          throw new Error(
+            `Pending feedback does not exist with this applicationID`,
+          );
+        } else {
+          //update isFeedbackValid so that panelist can add feedbacks
+          const { updatedInterview, updatedFeedback } =
+            await this.feedbackRepository.updateIsFeedbackValidAndIsInterviewValid(
+              pendingFeedback.interviewID as number,
+              pendingFeedback.feedbackID as number,
+              transaction,
+            );
+          //update candidateStatus and currentApplicationStatus and applicationStatus in candidate and application
+          const currentInterviewRoundNumber =
+            pendingFeedback.roundNumber as number;
+
+          const statusToUpdate = `B${getStatusNumberFromRoundNumber(currentInterviewRoundNumber, 'SCHEDULED')}.L${currentInterviewRoundNumber}-SCHEDULED`;
+
+          //update applicationStatus of application to scheduled
+          updatedApplication =
+            await this.repository.updateStatusWithTransaction(
+              applicationID as unknown as string,
+              statusToUpdate,
+              emailOfRequestedUser,
+              transaction,
+            );
+          //update currentApplicationStatus of candidate to scheduled
+          await this.candidateService.updateCurrentApplicationStatusOfCandidate(
+            applicationDetails.candidateID,
+            statusToUpdate,
+            emailOfRequestedUser,
+            transaction,
+          );
+
+          //update candidateStatus to active
+          await this.candidateRepository.updateSingleCandidateStatusWithTransaction(
+            applicationDetails.candidateID,
+            emailOfRequestedUser,
+            transaction,
+          );
+        }
+      } else {
+        throw new Error(`Unauthorized access/Application is not in hold state`);
+      }
+      return updatedApplication;
+    } catch (error) {
+      throw error;
+    }
+  }
+  async updateDateOfJoiningForApplicant(
+    applicationID: number,
+    dateOfJoining: DateOnlyDataType,
+    email: string,
+    role: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByIdWithTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails)
+        throw new Error('Unable to get the application details');
+
+      if (
+        ![
+          applicationStatus.OFFERED,
+          applicationStatus.OFFER_DISCUSSION,
+        ].includes(applicationDetails.applicationStatus)
+      )
+        throw new Error('Application is not in offered/offer discussion state');
+
+      const requisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          applicationDetails.requisitionID,
+          transaction,
+        );
+      if (!requisitionDetails)
+        throw new Error('Unable to fetch requisition details');
+
+      if (
+        (role === roles.HR_RECRUITER &&
+          requisitionDetails.hrRecruiters?.includes(email)) ||
+        role === roles.ADMIN ||
+        role === roles.HEAD_HR
+      ) {
+        const candidateDetails: ICandidates = JSON.parse(
+          JSON.stringify(
+            await this.candidateRepository.readByIdWithTransaction(
+              applicationDetails.candidateID,
+              transaction,
+            ),
+          ),
+        );
+        if (candidateDetails.candidateStatus !== candidateStatus.ACTIVE) {
+          throw new Error('Candidate is not assigned in a requisition');
+        }
+
+        const applicationResponse =
+          await this.repository.updateDateOfJoiningInApplicationWithTransaction(
+            applicationID,
+            dateOfJoining,
+            email,
+            transaction,
+          );
+        const candidateResponse =
+          await this.candidateRepository.updateDateOfJoiningInCandidateWithTransaction(
+            applicationDetails.candidateID,
+            dateOfJoining,
+            email,
+            transaction,
+          );
+        if (applicationResponse && candidateResponse) {
+          return applicationResponse;
+        } else {
+          throw new Error('Unable to update joining date in application');
+        }
+      } else throw new Error('Unauthorized');
+    } catch (error) {
+      throw error;
+    }
+  }
+  async updateOfferDetailsOfApplication(
+    applicationID: number,
+    offerDetails: offerDetailsAttributes,
+    email: string,
+    role: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByIdWithTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails)
+        throw new Error('Unable to get the application details');
+
+      if (
+        ![applicationStatus.OFFER_DISCUSSION].includes(
+          applicationDetails.applicationStatus,
+        )
+      )
+        throw new Error('Application is not in offer discussion state');
+
+      const requisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          applicationDetails.requisitionID,
+          transaction,
+        );
+      if (!requisitionDetails)
+        throw new Error('Unable to fetch requisition details');
+
+      if (
+        (role === roles.HR_RECRUITER &&
+          requisitionDetails.hrRecruiters?.includes(email)) ||
+        role === roles.ADMIN ||
+        role === roles.HEAD_HR
+      ) {
+        const offerToUpdate = {
+          name: offerDetails.name,
+          designation: offerDetails.designation,
+          grade: offerDetails.grade,
+          ctc: offerDetails.ctc,
+          fixedCTC: offerDetails.fixedCTC,
+          variableCTC: offerDetails.variableCTC,
+          joiningBonus: offerDetails.joiningBonus,
+          joiningBonusClauses: offerDetails.joiningBonusClauses,
+          stocks: offerDetails.stocks,
+          manager: offerDetails.manager,
+          remarks: offerDetails.remarks,
+        };
+
+        // const updatedOfferDetails = await this.repository.updateOfferDetailsWithTransaction(applicationID, offerToUpdate, email, transaction);
+
+        const candidateDetails: ICandidates = JSON.parse(
+          JSON.stringify(
+            await this.candidateRepository.readByIdWithTransaction(
+              applicationDetails.candidateID,
+              transaction,
+            ),
+          ),
+        );
+        if (candidateDetails.candidateStatus !== candidateStatus.ACTIVE) {
+          throw new Error('Candidate is not assigned in a requisition');
+        }
+
+        const applicationResponse =
+          await this.repository.updateDateOfJoiningInApplicationWithTransaction(
+            applicationID,
+            offerDetails.dateOfJoining,
+            email,
+            transaction,
+          );
+        const candidateResponse =
+          await this.candidateRepository.updateDateOfJoiningInCandidateWithTransaction(
+            applicationDetails.candidateID,
+            offerDetails.dateOfJoining,
+            email,
+            transaction,
+          );
+        const updatedOfferDetails =
+          await this.repository.updateOfferDetailsWithTransaction(
+            applicationID,
+            offerToUpdate,
+            email,
+            transaction,
+          );
+
+        if (applicationResponse && candidateResponse) {
+          const buOwnerDetails =
+            await this.requisitionRepository.getEmailAndNameOfBU(
+              requisitionDetails.businessUnit as string,
+            );
+          //send Email to BU for offer letter approval
+          const applicantData = { ...offerDetails, applicationID };
+          const createdBy = email;
+          if (envConfiguration.ENVIRONMENT !== 'development') {
+            buOwnerDetails.email.forEach((email: string) => {
+              const generateBuApprovalEmailTemplate =
+                getTemplateForBUOfferApproval({
+                  applicantData,
+                  createdBy,
+                  requisitionID: applicationDetails.requisitionID,
+                });
+              sendEmail(
+                email,
+                UPDATED_OFFER_VERIFICATION_SUBJECT,
+                generateBuApprovalEmailTemplate,
+              );
+            });
+          }
+          return updatedOfferDetails;
+        } else {
+          throw new Error('Unable to update offer details in application');
+        }
+      } else throw new Error('Unauthorized');
+    } catch (error) {
+      throw error;
+    }
+  }
+  async getAllOffersForBU_Owner(
+    role: string,
+    email: string,
+    page: number,
+    pageSize: number,
+    attributes: string[] | null,
+  ) {
+    const limit = pageSize;
+    const offset = page * pageSize;
+    const businessUnitDetailsOfUser =
+      await this.requisitionRepository.getBusinessUnits(email);
+    // console.log({ businessUnitDetailsOfUser })
+    let businessUnits = businessUnitDetailsOfUser.map(
+      (bu) => bu.businessUnit as string,
+    );
+    if (role === roles.ADMIN) {
+      const allBusinessUnits: IBusinessUnit[] =
+        await this.requisitionRepository.getAllBusinessUnits();
+      businessUnits = allBusinessUnits.map((bu) => bu.businessUnit as string);
+    }
+    // console.log({ businessUnits })
+    //applications which are offer_discussion,offered,bu reject in requisitions
+    if (businessUnits.length === 0)
+      throw new Error('User does not have any valid businessUnits');
+    const applicationDetailsWithOffer =
+      await this.repository.getOffersAndRequisitionDetails(
+        businessUnits,
+        attributes,
+        limit,
+        offset,
+        role,
+      );
+    return applicationDetailsWithOffer;
   }
 }
 

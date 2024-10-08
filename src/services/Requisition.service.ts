@@ -12,6 +12,8 @@ import {
   roles,
 } from '../utils/constants.utils';
 import InterviewService from './Interview.service';
+import ApplicationService from './Application.service';
+
 import { ITitles } from 'database/models/title';
 class RequisitionService {
   private repository: RequisitionRepository = new RequisitionRepository();
@@ -20,6 +22,7 @@ class RequisitionService {
     new ApplicationRepository();
   private candidateRepository: CandidateRepository = new CandidateRepository();
   private interviewService = new InterviewService();
+  private applicationService: ApplicationService = new ApplicationService();
 
   public getRequisitionById(
     requisitionID: string,
@@ -331,8 +334,22 @@ class RequisitionService {
   public async deleteByID(
     requisitionID: string,
     email: string,
-  ): Promise<IRequisition | string> {
-    return this.repository.deleteByID(requisitionID, email);
+    role: string,
+  ): Promise<IRequisition> {
+    const requisitionDetails = await this.repository.readById(requisitionID);
+    if (!requisitionDetails) {
+      throw new Error('Unable to find this requisition');
+    }
+    if (requisitionDetails.createdBy === email || role === roles.ADMIN) {
+      const deletedRequisition = await this.repository.deleteById(
+        requisitionID,
+        email,
+      );
+      if (!deletedRequisition) throw new Error('Unable to delete requisition');
+      return deletedRequisition;
+    } else {
+      throw new Error('Unauthorized');
+    }
   }
 
   public async updateByID(
@@ -350,24 +367,63 @@ class RequisitionService {
   }
 
   public async updateAllByID(
-    requisitionID: string,
+    requisitionID: number,
     requisitionObject: IRequisition,
+    role: string,
+    email: string,
     transaction: any,
-    //email: string,
   ): Promise<IRequisition | string> {
-    const data = await this.getRequisitionById(requisitionID);
-    let updatedData = {};
+    const response = await this.repository.readOneWithTransaction(
+      requisitionID,
+      transaction,
+    );
+
     if (
-      data?.hrApprovalStatus === approvalStatus.PENDING &&
-      data?.buApprovalStatus === approvalStatus.PENDING &&
-      data?.financeApprovalStatus === approvalStatus.PENDING
+      [
+        requisitionStatus.CLOSED,
+        requisitionStatus.CANCELLED,
+        requisitionStatus.REJECTED,
+      ].includes(response?.requisitionStatus ?? '')
     ) {
-      updatedData = await this.repository.updateAllByID(
-        requisitionID,
-        requisitionObject /*, email*/,
-        transaction,
-      );
+      throw {
+        statusCode: 500,
+        message: 'Unable to update requisition',
+        code: 'RQ-UA-1',
+      };
     }
+    if (response) {
+      const { joinedApplications } = response;
+      if (
+        (requisitionObject.totalToJoin as number) <
+        (joinedApplications as number[]).length
+      ) {
+        throw {
+          statusCode: 500,
+          message:
+            'Total candidates required cannot be less than candidates joined',
+        };
+      }
+      if (role === roles?.BU_OWNER) {
+        const businessUnit = response?.businessUnit ?? '';
+        const emailOfBuOwner: string[] =
+          await this.repository.getBusinessUnitEmail(businessUnit as string);
+        if (!emailOfBuOwner.includes(email)) {
+          throw { statusCode: 403, message: 'Unauthorized' };
+        }
+      }
+    } else {
+      throw {
+        statusCode: 500,
+        message: 'Requisition with this id not found',
+      };
+    }
+    const updatedData = await this.repository.updateAllByID(
+      requisitionID,
+      requisitionObject,
+      email,
+      transaction,
+    );
+
     return updatedData;
   }
 
@@ -509,10 +565,8 @@ class RequisitionService {
           code: 'RQ-CA-1',
         };
       }
-      // console.log(response)
       if (response) {
         const { joinedApplications } = response;
-        // console.log({joinedApplications});
         if ((joinedApplications as number[]).length > 0) {
           throw {
             statusCode: 500,
@@ -560,35 +614,31 @@ class RequisitionService {
         transaction,
       );
 
-      // const { updatedRows } =
-      //   await this.applicationRepository.closeAllApplications(
-      //     requisitionID,
-      //     email,
-      //     transaction,
-      //   );
-      const candidateIDs =
+      const { candidateIDs, applicationIDs } =
         await this.applicationRepository.readApplicationByRequisitionIdWithTransaction(
           requisitionID,
           transaction,
         );
-      // console.log({updatedRows})
-      // const candidateIds: Array<number> = updatedRows?.map(
-      //   (row: any) => row?.dataValues?.candidateID,
-      // );
-      // console.log({candidateIds})
+
       const res =
         await this.candidateRepository.updateCandidateStatusWithTransaction(
           candidateIDs,
           email,
           transaction,
         );
-      // console.log({res})
+
+      await this.applicationService.bulkUpdateDateOfJoiningInApplicationAndCandidateWithTransaction(
+        applicationIDs,
+        candidateIDs,
+        null,
+        email,
+        transaction,
+      );
       const cancelInterviews = await this.interviewService.cancelInterview(
         requisitionID,
         email,
         transaction,
       );
-      // console.log(cancelInterviews);
       return cancelledRequisition;
     } catch (error) {
       throw error;

@@ -30,6 +30,7 @@ import {
   requisitionCloseReasonSchema,
   requisitionSchema,
   requisitionSchemaUpdate,
+  requisitionUpdateAllSchema,
 } from '../validations/requisitions.validations';
 
 const { sequelize } = require('../../models/index');
@@ -508,15 +509,11 @@ function requisition() {
             403,
           );
         }
-        const response: IRequisition | string = await service.deleteByID(
+        const response: IRequisition = await service.deleteByID(
           requisitionID,
           email,
+          role,
         );
-
-        if (typeof response === 'string') {
-          return res.success(response, {});
-        }
-
         return res.success('Job requisition deleted successfully', response);
       } catch (err: any) {
         next(err);
@@ -732,7 +729,7 @@ function requisition() {
         const email: string = user?.email ?? '';
         const role = user?.role ?? '';
         const requisitionID: string = req?.params?.requisitionID ?? '';
-        if (role === roles.PANELIST) {
+        if (![roles.ADMIN, roles.BU_OWNER].includes(role)) {
           await transaction.rollback(); // Rollback the transaction if there is an error
           return res.error(
             'You do not have access to update requisition',
@@ -741,7 +738,12 @@ function requisition() {
             403,
           );
         }
-        const { error, value } = requisitionSchema.validate(req?.body); //joi validations for userInput
+        const { error, value } = requisitionUpdateAllSchema.validate(
+          req?.body,
+          {
+            allowUnknown: true,
+          },
+        ); //joi validations for userInput
         if (error) {
           const errorData = error.details.map((detail) => detail.message);
           await transaction.rollback(); // Rollback the transaction if there is an error
@@ -756,36 +758,48 @@ function requisition() {
           jobDescriptionFileKey,
           band,
           grade,
-          title,
           skills,
           panelists,
-          interviewRounds,
           location,
           minExperience,
           maxExperience,
           requisitionStory,
           designation,
+          isScreeningRequired,
+          totalToJoin,
+          priority,
+          screeners,
+          hrRecruiters,
         } = value ?? {
           jobDescriptionFileKey: { key: '', type: '' },
           band: '',
+          requisitionStory: null,
           grade: '',
-          title: '',
           skills: [],
           businessUnit: '',
           panelists: [],
-          interviewRounds: [],
           location: '',
           minExperience: 0,
           maxExperience: 0,
-          requisitionStory: '',
           designation: '',
+          isScreeningRequired: true,
+          totalToJoin: 1,
+          priority: 0,
+          screeners: [],
+          hrRecruiters: null,
         };
-
-        let { client, project } = value ?? { client: '', project: '' };
+        let { hiringManager, client, project, tags, title } = value ?? {
+          hiringManager: '',
+          client: '',
+          project: '',
+          tags: null,
+          title: '',
+        };
+        if (Array.isArray(tags))
+          tags = tags.map((tag: any) => tag.toLowerCase());
 
         client = client.toLowerCase();
         project = project.toLowerCase();
-        // console.log({client,project})
 
         const existingClientDetails = await clientService.readByClient(client);
         if (existingClientDetails) {
@@ -802,18 +816,46 @@ function requisition() {
             client,
             projects: [project],
           };
-          // console.log({clientInput})
           await clientService.create(clientInput, transaction);
         }
 
-        const requisitionObject = {
+        let emailsOfAllUsers = await userService.getAllUserEmails();
+        emailsOfAllUsers = new Set(emailsOfAllUsers);
+
+        const uniquePanelistAndScreeners = [
+          ...new Set([...panelists, ...screeners]),
+        ];
+        for (const userEmail of uniquePanelistAndScreeners) {
+          if (!emailsOfAllUsers.has(userEmail)) {
+            const loggedInUser = email;
+            // Add the panelist to the user table
+            await userService.addPanelistFromRequisition(
+              userEmail,
+              transaction,
+              loggedInUser,
+            );
+          }
+        }
+        if (tags) {
+          let allTags: any = await tagService.readAllTags();
+
+          allTags = new Set(allTags);
+          for (const tag of tags) {
+            if (!allTags.has(tag)) {
+              // Add the tag to the Tags table
+              await tagService.createOne(tag, transaction);
+            }
+          }
+        }
+
+        const requisitionObject: Partial<IRequisition> = {
           jobDescriptionFileKey,
+          hiringManager,
           band,
           grade,
-          title,
+          title: !title ? designation.trim() : title.trim(),
           skills,
           panelists,
-          interviewRounds,
           location,
           minExperience,
           maxExperience,
@@ -822,23 +864,22 @@ function requisition() {
           designation,
           client,
           project,
+          isScreeningRequired,
+          tags: !tags ? [] : tags,
+          totalToJoin: totalToJoin ?? 1,
+          priority,
+          screeners,
+          hrRecruiters,
         };
+
         const response: IRequisition | string = await service.updateAllByID(
-          requisitionID,
+          requisitionID as unknown as number,
           requisitionObject,
+          role,
+          email,
           transaction,
         );
-        if (typeof response === 'string') {
-          await transaction.rollback(); // Rollback the transaction if there is an error
-          return res.success(response, {});
-        }
-        if (Object.keys(response).length === 0) {
-          return res.error(
-            'Requisition can not be update at this stage',
-            null,
-            'REQUISITION-PUT',
-            500,
-          );
+        if (response) {
         }
         await transaction.commit(); // Commit the transaction if everything is successful
 
@@ -1019,14 +1060,12 @@ function requisition() {
         const businessUnit = requisitionDetails?.businessUnit ?? '';
         const businessUnitsOfRequestedUser =
           await service.getBuNamesByEmail(email);
-        // console.log({ businessUnitsOfRequestedUser });
         const joinedApplications = requisitionDetails?.joinedApplications ?? [];
         const businessUnitsOfUser = businessUnitsOfRequestedUser.map(
           (buObject) => {
             return buObject?.businessUnit ?? '';
           },
         );
-        // console.log({ businessUnitsOfUser });
         if (
           [
             requisitionStatus.CLOSED,

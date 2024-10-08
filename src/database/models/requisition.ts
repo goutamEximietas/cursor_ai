@@ -57,7 +57,7 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       jobDescriptionFileKey: {
         type: DataTypes.JSON,
-        allowNull: false,
+        allowNull: true,
         get() {
           const value = this.getDataValue('jobDescriptionFileKey');
           return typeof value !== 'undefined'
