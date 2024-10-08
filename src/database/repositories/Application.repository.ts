@@ -545,6 +545,7 @@ class ApplicationRepository
           'dateOfJoining',
           'relevantExperience',
           'currentCompany',
+          'owner',
         ],
       });
       const applicationIds: any = data.map(
@@ -691,6 +692,7 @@ class ApplicationRepository
           'createdBy',
           'relevantExperience',
           'currentCompany',
+          'owner',
         ],
         // include: [
         //   {

@@ -82,8 +82,6 @@ function reports() {
 
       let { f = null }: { f?: string[] | null } = req.query;
 
-      // console.log({ f });
-
       const filter: Record<string, any> = {};
 
       if (requisitionID) {
@@ -169,13 +167,11 @@ function reports() {
           orderKey,
         );
         const requisitionData = JSON.parse(JSON.stringify(data.data));
-        // console.log({requisitionData})
         const requisitionIDs = requisitionData.map(
           (requisition: IRequisition) => {
             return requisition.requisitionID;
           },
         );
-        // console.log({ requisitionIDs });
         if (requisitionIDs.length !== 0) {
           const { requisitions, maxInterviewRounds } =
             await service.getSummaryDataForRequisitionIDs(
@@ -185,12 +181,10 @@ function reports() {
                 safeFetchAllowedAttributesForRequisition,
               ),
             );
-          // console.log({response:JSON.parse(JSON.stringify(requisitions))})
           requisitions.sort(
             (a: IRequisition, b: IRequisition) =>
               b.dataValues.requisitionID - a.dataValues.requisitionID,
           );
-          // console.log({response:JSON.parse(JSON.stringify(requisitions))})
 
           return res.success('Successfully generated summary report', {
             data: requisitions,
@@ -205,81 +199,23 @@ function reports() {
       }
     },
   );
-  router.get(
-    '/:requisitionID',
-    async (req: Request, res: Response, next: NextFunction) => {
-      try {
-        const requisitionID = req?.params?.requisitionID ?? '';
-        const user: any = req?.user ?? '';
-        const role: string = user?.role ?? '';
-        if (role === roles.PANELIST) {
-          return errorResponse(res, 403, 'You do not have sufficient access');
-        }
-        const excelBuffer =
-          await service.getReportsByRequisitionID(requisitionID);
 
-        // Set response headers for file download
-        res.set({
-          'Content-Type':
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          'Content-Disposition': 'attachment; filename="report.xlsx"',
-          // 'Content-Length': excelBuffer.length.toString() // Convert to string
-        });
-
-        // Send the Excel buffer as response
-        res.send(excelBuffer);
-      } catch (err) {
-        next(err);
-      }
-    },
-  );
-  // router.get(
-  //   '/summary',
-  //   async (req: Request, res: Response, next: NextFunction) => {
-  //     try {
-  //       const user: any = req?.user ?? '';
-  //       const role: string = user?.role ?? '';
-  //       const email: string = user?.email ?? '';
-  //       const requisitionID: any = req.query?.requisitionID ?? null;
-  //       let requisitionIDs = convertToArray(requisitionID);
-  //       requisitionIDs = requisitionIDs?.sort(
-  //         (a, b) => parseInt(a) - parseInt(b),
-  //       );
-  //       if (requisitionIDs) {
-  //         const response =
-  //           await service.getSummaryDataForRequisitionIDs(requisitionIDs);
-  //         // console.log({response})
-  //         return res.success('Successfully generated summary report', response);
-  //       } else {
-  //         return res.error('No RequisitionIDs inputted', [], 'RE-SU-1');
-  //       }
-  //     } catch (error) {
-  //       next(error);
-  //     }
-  //   },
-  // );
   //for fetching all details of requisition for finance and head_hr and for bu_owner using query
   router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const user: any = req?.user ?? '';
       const role: string = user?.role ?? '';
       const email: string = user?.email ?? '';
-      // const businessUnit = req?.query?.businessUnit ?? '';
       const requisitionID: any = req.query?.requisitionID ?? null;
-      // console.log(req.query.isSummaryReport)
       const isSummaryReport =
         req?.query?.isSummaryReport === 'true' ? true : false;
-      // console.log({isSummaryReport})
       let requisitionIDs = convertToArray(requisitionID);
       requisitionIDs = requisitionIDs?.sort(
         (a, b) => parseInt(b) - parseInt(a),
       );
-      // console.log({requisitionIDs})
       let excelBuffer;
-      // console.log({requisitionIDs})
 
       if (requisitionIDs) {
-        // console.log({ requisitionIDs });
         if (isSummaryReport) {
           excelBuffer =
             await service.getSummaryReportsForRequisitionIDs(requisitionIDs);
@@ -294,7 +230,6 @@ function reports() {
             role,
             email,
           );
-          // console.log(excelBuffer)
           res.set({
             'Content-Type':
               'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
