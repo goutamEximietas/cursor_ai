@@ -207,6 +207,7 @@ class ReportService {
           businessUnit,
           hrRecruiters,
           title,
+          vertical,
         } = JSON.parse(
           JSON.stringify(
             await this.requisitionRepository.getInterviewRoundsByRequisitionID(
@@ -221,6 +222,7 @@ class ReportService {
         requisitions[index].dataValues.businessUnit = businessUnit;
         requisitions[index].dataValues.hrRecruiters = hrRecruiters;
         requisitions[index].dataValues.title = title;
+        requisitions[index].dataValues.vertical = vertical;
 
         if (interviewRounds.length >= maxInterviewRounds)
           maxInterviewRounds = interviewRounds.length;

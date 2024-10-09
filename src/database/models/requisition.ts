@@ -37,6 +37,7 @@ interface RequisitionAttributes {
   joinedApplications: number[];
   priority: number;
   screeners: string[];
+  vertical: string;
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -196,6 +197,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       priority: {
         type: DataTypes.INTEGER,
         allowNull: false,
+      },
+      vertical: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        defaultValue: '',
       },
       screeners: {
         type: DataTypes.ARRAY(DataTypes.STRING),

@@ -347,6 +347,7 @@ export async function createExcelSheetForRequisitionIDs(
     const row1Values = [
       'Requisition ID',
       'Business Unit',
+      'Vertical',
       'Title',
       'Created By',
       'Owned By',
@@ -419,6 +420,7 @@ export async function createExcelSheetForRequisitionIDs(
           ws.addRow([
             findDesignationByID(requisitionDetails, requisitionID),
             findBusinessUnitByID(requisitionDetails, requisitionID),
+            findVerticalByRequisitionID(requisitionDetails, requisitionID),
             findTitleByRequisitionID(requisitionDetails, requisitionID),
             createdBy,
             owner ?? '--',
@@ -698,6 +700,7 @@ export async function createExcelSheetForSummaryReport(
       'Created At',
       'Age(in days)',
       'Business Unit',
+      'Vertical',
       'HR Recruiters',
       'Created By',
       'Applications',
@@ -769,6 +772,7 @@ export async function createExcelSheetForSummaryReport(
         totalToJoin,
         createdBy,
         businessUnit,
+        vertical,
         hrRecruiters,
         status: allStatus,
       } = requisition.dataValues;
@@ -788,6 +792,7 @@ export async function createExcelSheetForSummaryReport(
         new Date(createdAt),
         days,
         businessUnit,
+        vertical,
         stringifiedHrRecruiters,
         createdBy,
         totalNumberOfApplications,
@@ -1012,6 +1017,17 @@ const findTitleByRequisitionID = (
   for (let i = 0; i < requisitionDetails.length; i++) {
     if (requisitionDetails[i].requisitionID === requisitionID) {
       return requisitionDetails[i].title ?? '--';
+    }
+  }
+  return '--';
+};
+const findVerticalByRequisitionID = (
+  requisitionDetails: any[],
+  requisitionID: number,
+) => {
+  for (let i = 0; i < requisitionDetails.length; i++) {
+    if (requisitionDetails[i].requisitionID === requisitionID) {
+      return requisitionDetails[i].vertical ?? '--';
     }
   }
   return '--';
