@@ -49,6 +49,7 @@ export interface IRequisition {
   joinedApplications?: number[];
   priority?: number;
   screeners?: string[];
+  vertical?: string;
   createdAt?: Date;
   updatedAt?: Date;
   createdBy?: string;

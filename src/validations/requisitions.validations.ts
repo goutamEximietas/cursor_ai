@@ -51,6 +51,7 @@ export const requisitionSchema = Joi.object({
       then: Joi.array().min(1).required(),
       otherwise: Joi.array().min(0).max(0).default([]),
     }),
+  vertical: Joi.string().required(),
 });
 export const requisitionSchemaUpdate = Joi.object({
   //validating the request fields of the requisition schema
@@ -99,6 +100,7 @@ export const requisitionSchemaUpdate = Joi.object({
       then: Joi.array().min(0).optional(),
       otherwise: Joi.array().default([]),
     }),
+  vertical: Joi.string().required(),
 });
 
 export const requisitionUpdateAllSchema = Joi.object({
@@ -148,6 +150,7 @@ export const requisitionUpdateAllSchema = Joi.object({
       then: Joi.array().min(0).optional(),
       otherwise: Joi.array().default([]),
     }),
+  vertical: Joi.string().required(),
 });
 export const updateRequisitionSchema = Joi.object({
   //validating the request fields of the requisition schema
