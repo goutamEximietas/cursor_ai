@@ -99,7 +99,7 @@ function user() {
         'https://www.xceedhire.eximietasdesign.online/home';
 
       res.redirect(
-        `/user/authentication?redirect=${encodeURIComponent(redirectUrl)}`,
+        `${successRedirectURLForCallback[process?.env?.NODE_ENV ?? '']}?redirect=${encodeURIComponent(redirectUrl)}`,
       );
     },
   );
