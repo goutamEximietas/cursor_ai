@@ -52,28 +52,6 @@ passport.use(
       done: (a: any, b: any) => {},
     ) => {
       try {
-        // oauth2Client.setCredentials({
-        //   access_token: accessToken,
-        //   refresh_token: refreshToken,
-        // });
-        // const userDetails = await userService.readUser(profile.email);
-        // if (userDetails) {
-        //   const updatedUserDetails = {
-        //     ...userDetails,
-        //     googleAccessToken: accessToken,
-        //     googleRefreshToken: refreshToken,
-        //   };
-        //   const updatedUserResponse = await userService.updateGoogleTokenOfUser(
-        //     updatedUserDetails as any,
-        //   );
-        // }
-        // oauth2Client.on('tokens', (tokens) => {
-        //   if (tokens.refresh_token) {
-        //     console.log(tokens.refresh_token);
-        //   }
-        //   console.log(tokens.access_token);
-        // });
-
         return done(null, profile._json);
       } catch (error) {
         return done(error, null);
@@ -95,10 +73,12 @@ function user() {
   const service = new UserService();
 
   router.get('/auth/google', (req, res) => {
+    const redirectUrl = req?.query?.redirect ?? '';
     const authUrl = oauth2Client.generateAuthUrl({
       // access_type: 'offline',
       scope: ['profile', 'email'],
       prompt: 'consent',
+      state: JSON.stringify({ redirectUrl }),
       // include_granted_scopes: true,
     });
     res.redirect(authUrl);
@@ -108,17 +88,27 @@ function user() {
     '/auth/google/callback',
     passport.authenticate('google', {
       prompt: 'consent',
-      // successRedirect: `http://localhost:5000/user/authentication`,
-      successRedirect:
-        successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
+      // successRedirect:
+      //   successRedirectURLForCallback[process?.env?.NODE_ENV ?? ''],
       failureRedirect: `https://${envMapper[envConfiguration?.ENVIRONMENT ?? 'development']}.${process.env.DOMAIN_NAME}`,
     }),
+    (req, res) => {
+      const state = JSON.parse(req.query.state as string);
+      const redirectUrl =
+        state.redirectUrl ||
+        'https://www.xceedhire.eximietasdesign.online/home';
+
+      res.redirect(
+        `/user/authentication?redirect=${encodeURIComponent(redirectUrl)}`,
+      );
+    },
   );
 
   router.get(
     '/user/authentication',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
+        const redirectUrl = req?.query?.redirect ?? '';
         if ((req as any).isAuthenticated()) {
           const userProfile = (req as any)?.user ?? '';
           if (!userProfile) {
@@ -211,8 +201,8 @@ function user() {
               secure: true,
               // sameSite: 'strict',
             });
-
-            res.redirect(`http://localhost:3000/home`);
+            res.redirect(redirectUrl as string);
+            // res.redirect(`http://localhost:3000/home`);
           } else if (!domainName.includes('localhost')) {
             res.header(
               'Authorization',
@@ -236,9 +226,10 @@ function user() {
               secure: true,
               // sameSite: 'strict',
             });
-            res.redirect(
-              `https://${envMapper[process.env.NODE_ENV ?? 'production']}.${process.env.DOMAIN_NAME}/home`,
-            );
+            // res.redirect(
+            //   `https://${envMapper[process.env.NODE_ENV ?? 'production']}.${process.env.DOMAIN_NAME}/home`,
+            // );
+            res.redirect(redirectUrl as string);
           } else {
             res.error('Login Failed', null, 'UR-AUTH-1', 401);
           }
