@@ -235,21 +235,6 @@ export class InterviewRepository
     }
   }
 
-  // async updateFeedback(data: FeedbackAttributes) {
-  //   const feedbackDetails = await Feedback.findOne({
-  //     where: {
-  //       applicationID: data.applicationID,
-  //       interviewID: data.interviewID,
-  //     },
-  //   });
-
-  //   if (feedbackDetails) {
-  //     const updatedDetails = await feedbackDetails?.save();
-  //     return updatedDetails;
-  //   } else {
-  //     return undefined;
-  //   }
-  // }
   async getInterviewById(id: string): Promise<InterviewAttributes | undefined> {
     const interviewDetails = Interview.findOne({
       where: {
@@ -316,18 +301,6 @@ export class InterviewRepository
       ),
     );
   }
-  // async getAllInterviewForRequisitionIDWithoutTransaction(requisitionID: number):Promise<InterviewAttributes[] | undefined> {
-  //   const allInterviews = Interview.findAll({
-  //     where: {
-  //       requisitionID: requisitionID
-  //     },
-  //   })
-  //   if(allInterviews) {
-  //     return allInterviews as any;
-  //   } else {
-  //     return undefined
-  //   }
-  // }
 
   async getDetailsOfHrRecruiter(
     email: string,
