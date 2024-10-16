@@ -66,36 +66,36 @@ interface IStakeHolderApprovalMailTemplate {
   requisitionID: string;
   approvedBy: string;
 }
-export function getRescheduleInterviewTemplate({
-  panelistName,
-  interviewLink,
-  date,
-  startTime,
-  endTime,
-  interviewType,
-}: IInterviewReschedule) {
-  return `<p>Hello ${panelistName},</p><p> Your interview has been rescheduled. Here are the details:</p><p>Interview Link: ${interviewLink || '--'}</p><p>Interview Type: ${interviewType || '--'}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
-}
-export function getScheduleInterviewTemplate({
-  panelistName,
-  interviewLink,
-  date,
-  startTime,
-  endTime,
-  interviewType,
-}: IInterviewReschedule) {
-  return `<p>Hello ${panelistName},</p><p> You have a new interview scheduled. Here are the details:</p><p>Interview Link: ${interviewLink || '--'}</p><p>Interview Type: ${interviewType || '--'}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
-}
-export function getApplicantMailTemplate({
-  applicantName,
-  interviewLink,
-  date,
-  startTime,
-  endTime,
-  interviewType,
-}: IApplicantMailScheduleTemplate) {
-  return `<p>Hello ${applicantName},</p><p> Your interview has been schedule. Here are the details:</p><p>Interview Link: ${interviewLink || '--'}</p><p>Interview Type: ${interviewType || '--'}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
-}
+// export function getRescheduleInterviewTemplate({
+//   panelistName,
+//   interviewLink,
+//   date,
+//   startTime,
+//   endTime,
+//   interviewType,
+// }: IInterviewReschedule) {
+//   return `<p>Hello ${panelistName},</p><p> Your interview has been rescheduled. Here are the details:</p><p>Interview Link: ${interviewLink || '--'}</p><p>Interview Type: ${interviewType || '--'}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
+// }
+// export function getScheduleInterviewTemplate({
+//   panelistName,
+//   interviewLink,
+//   date,
+//   startTime,
+//   endTime,
+//   interviewType,
+// }: IInterviewReschedule) {
+//   return `<p>Hello ${panelistName},</p><p> You have a new interview scheduled. Here are the details:</p><p>Interview Link: ${interviewLink || '--'}</p><p>Interview Type: ${interviewType || '--'}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
+// }
+// export function getApplicantMailTemplate({
+//   applicantName,
+//   interviewLink,
+//   date,
+//   startTime,
+//   endTime,
+//   interviewType,
+// }: IApplicantMailScheduleTemplate) {
+//   return `<p>Hello ${applicantName},</p><p> Your interview has been schedule. Here are the details:</p><p>Interview Link: ${interviewLink || '--'}</p><p>Interview Type: ${interviewType || '--'}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
+// }
 export function getHiringMangerMailTemplateOnApplicationAddition({
   applicantData,
   requisitionTitle,

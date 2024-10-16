@@ -1,5 +1,4 @@
 import { NextFunction, Request, Response, Router } from 'express';
-import { envConfiguration } from '../configs/env.config';
 import { InterviewAttributes } from '../database/models/Interview.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
@@ -11,16 +10,7 @@ import {
   ROUND_REJECT_REGEX,
   ROUND_SCHEDULED_REGEX,
 } from '../utils/constants.utils';
-import {
-  compareTimes,
-  isCurrentDateLesserThanGivenDate,
-} from '../utils/functions.utils';
-import {
-  getApplicantMailTemplate,
-  getRescheduleInterviewTemplate,
-  getScheduleInterviewTemplate,
-} from '../utils/mailTemplates';
-import { sendEmail } from '../utils/sendMail.utils';
+import { compareTimes } from '../utils/functions.utils';
 import { interviewSchema } from '../validations/interview.validation';
 import auth from './middleware/auth.middleware';
 // import user from './users.routes'
@@ -202,8 +192,8 @@ function interview() {
         //   throw new Error('Unable to get the presigned url link.');
         // }
         // const resumeFileLink = presignedUrlLink.data;
-        const applicantEmail = getApplicationDetails?.email ?? '';
-        const applicantName = getApplicationDetails?.name ?? '';
+        // const applicantEmail = getApplicationDetails?.email ?? '';
+        // const applicantName = getApplicationDetails?.name ?? '';
         // const attendees = [...panelists, applicantEmail];
         // const attendeesFormatted = attendees?.map((email) => ({
         //   email,
@@ -303,9 +293,9 @@ function interview() {
         //   );
         // }
 
-        const currentDate = new Date();
-        const givenDate = new Date(date);
-        const emailSubject = 'Interview Schedule';
+        // const currentDate = new Date();
+        // const givenDate = new Date(date);
+        // const emailSubject = 'Interview Schedule';
         // const emailBodyForApplicant = getApplicantMailTemplate({
         //   applicantName,
         //   startTime,
@@ -314,51 +304,52 @@ function interview() {
         //   date,
         //   interviewType: isVirtualInterview ? 'Virtual' : 'In-Person',
         // });
-        panelists.forEach(async (panelist: string) => {
-          const panelistDetails = await userService.readUser(panelist);
-          const panelistEmail = panelist;
-          let formattedName = '';
-          if (!panelistDetails) {
-            const panelistEmailParts = panelist.split('@');
-            const panelistNameFromEmail =
-              panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
-            formattedName = panelistNameFromEmail
-              .split('.')
-              .map(
-                (part) =>
-                  part.charAt(0).toUpperCase() + part.slice(1).toLowerCase(),
-              )
-              .join(' ');
-          }
-          const panelistName = panelistDetails?.name ?? formattedName;
-          /**
-           * This code has to commented out in case the link to give feedback has to be sent
-           */
-          // const emailBody = sendFeedbackLinkTemplateOnInterviewSchedule({
-          //   panelistName,
-          //   startTime,
-          //   endTime,
-          //   date,
-          //   feedbackID,
-          // });
-          const emailBody = getScheduleInterviewTemplate({
-            panelistName,
-            startTime,
-            endTime,
-            interviewLink,
-            date,
-            interviewType: isVirtualInterview ? 'Virtual' : 'In-Person',
-          });
-          //   //Don't use async in the below function as it should be async function
-          if (
-            envConfiguration.ENVIRONMENT !==
-            envConfiguration.DEV_ENVIRONMENT_NAME
-          ) {
-            if (isCurrentDateLesserThanGivenDate(currentDate, givenDate)) {
-              await sendEmail(panelistEmail, emailSubject, emailBody);
-            }
-          }
-        });
+        // panelists.forEach(async (panelist: string) => {
+        //   const panelistDetails = await userService.readUser(panelist);
+        //   const panelistEmail = panelist;
+        //   let formattedName = '';
+        //   if (!panelistDetails) {
+        //     const panelistEmailParts = panelist.split('@');
+        //     const panelistNameFromEmail =
+        //       panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+        //     formattedName = panelistNameFromEmail
+        //       .split('.')
+        //       .map(
+        //         (part) =>
+        //           part.charAt(0).toUpperCase() + part.slice(1).toLowerCase(),
+        //       )
+        //       .join(' ');
+        //   }
+        //   const panelistName = panelistDetails?.name ?? formattedName;
+        /**
+         * This code has to commented out in case the link to give feedback has to be sent
+         */
+        // const emailBody = sendFeedbackLinkTemplateOnInterviewSchedule({
+        //   panelistName,
+        //   startTime,
+        //   endTime,
+        //   date,
+        //   feedbackID,
+        // });
+        // const emailBody = getScheduleInterviewTemplate({
+        //   panelistName,
+        //   startTime,
+        //   endTime,
+        //   interviewLink,
+        //   date,
+        //   interviewType: isVirtualInterview ? 'Virtual' : 'In-Person',
+        // });
+        //Don't use async in the below function as it should be async function
+        // if (
+        //   envConfiguration.ENVIRONMENT !==
+        //   envConfiguration.DEV_ENVIRONMENT_NAME
+        // ) {
+        //   if (isCurrentDateLesserThanGivenDate(currentDate, givenDate)) {
+        // await sendEmail(panelistEmail, emailSubject, emailBody);
+        // }
+        // }
+
+        // });
         // if (
         //   envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
         // ) {
@@ -882,36 +873,36 @@ function interview() {
             500,
           );
         }
-        if (
-          new Date(date).getDate() !==
-            new Date(oldInterviewDate as Date).getDate() ||
-          compareTimes(oldInterviewEndTime as string, endTime) ||
-          compareTimes(oldInterviewStartTime as string, startTime) ||
-          interviewLink !== oldInterviewLink
-        ) {
-          panelists.forEach((panelist: string) => {
-            const panelistEmail = panelist;
-            const emailSubject = 'Interview Schedule';
-            const panelistEmailParts = panelist.split('@');
-            const panelistName =
-              panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
-            const emailBody = getRescheduleInterviewTemplate({
-              interviewLink,
-              startTime,
-              endTime,
-              date,
-              panelistName,
-              interviewType: isVirtualInterview ? 'Online' : 'Offline',
-            });
-            //Don't use async in the below function as it should be async function
-            if (
-              envConfiguration.ENVIRONMENT !==
-              envConfiguration.DEV_ENVIRONMENT_NAME
-            ) {
-              sendEmail(panelistEmail, emailSubject, emailBody);
-            }
-          });
-        }
+        // if (
+        //   new Date(date).getDate() !==
+        //   new Date(oldInterviewDate as Date).getDate() ||
+        //   compareTimes(oldInterviewEndTime as string, endTime) ||
+        //   compareTimes(oldInterviewStartTime as string, startTime) ||
+        //   interviewLink !== oldInterviewLink
+        // ) {
+        // panelists.forEach((panelist: string) => {
+        //   const panelistEmail = panelist;
+        //   const emailSubject = 'Interview Schedule';
+        //   const panelistEmailParts = panelist.split('@');
+        //   const panelistName =
+        //     panelistEmailParts.length > 0 ? panelistEmailParts[0] : '';
+        // const emailBody = getRescheduleInterviewTemplate({
+        //   interviewLink,
+        //   startTime,
+        //   endTime,
+        //   date,
+        //   panelistName,
+        //   interviewType: isVirtualInterview ? 'Online' : 'Offline',
+        // });
+        //Don't use async in the below function as it should be async function
+        //   if (
+        //     envConfiguration.ENVIRONMENT !==
+        //     envConfiguration.DEV_ENVIRONMENT_NAME
+        //   ) {
+        //     sendEmail(panelistEmail, emailSubject, emailBody);
+        //   }
+        // });
+        // }
         await transaction.commit();
         return res.success(
           'Interview details updated successfully',
