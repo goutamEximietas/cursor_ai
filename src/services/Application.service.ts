@@ -1055,6 +1055,7 @@ class ApplicationService {
     page: number,
     pageSize: number,
     attributes: string[] | null,
+    filters: Record<string, string>,
   ) {
     const limit = pageSize;
     const offset = page * pageSize;
@@ -1064,7 +1065,7 @@ class ApplicationService {
     let businessUnits = businessUnitDetailsOfUser.map(
       (bu) => bu.businessUnit as string,
     );
-    if (role === roles.ADMIN) {
+    if ([roles.ADMIN, roles.HEAD_HR].includes(role)) {
       const allBusinessUnits: IBusinessUnit[] =
         await this.requisitionRepository.getAllBusinessUnits();
       businessUnits = allBusinessUnits.map((bu) => bu.businessUnit as string);
@@ -1080,6 +1081,7 @@ class ApplicationService {
         limit,
         offset,
         role,
+        filters,
       );
     return applicationDetailsWithOffer;
   }

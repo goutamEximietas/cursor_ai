@@ -353,18 +353,31 @@ function applications() {
           page = 0,
           pageSize = 10,
           f = null,
+          applicationStatus,
+          name,
         }: {
           page?: number;
           pageSize?: number;
           f?: string[] | null;
+          applicationStatus?: string;
+          name?: string;
         } = req?.query ?? {};
 
+        const filters: Record<string, any> = {};
+
+        if (applicationStatus) {
+          filters.applicationStatus = applicationStatus;
+        }
+        if (name) {
+          filters.name = { [Op.iLike]: `%${name}%` };
+        }
         const offers = await applicationService.getAllOffersForBU_Owner(
           role,
           email,
           page,
           pageSize,
           f,
+          filters,
         );
         return res.success('Offers fetched successfully', offers, 200);
       } catch (error) {
