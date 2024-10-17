@@ -972,53 +972,80 @@ class ApplicationRepository
     limit: number,
     offset: number,
     role: string,
+    filters: Record<string, string>,
   ) {
     Requisition.hasMany(ApplicationModel, { foreignKey: 'requisitionID' });
     ApplicationModel.belongsTo(Requisition, { foreignKey: 'requisitionID' });
 
-    return JSON.parse(
-      JSON.stringify(
-        await ApplicationModel.findAll({
+    const offersData = await ApplicationModel.findAll({
+      where: {
+        applicationStatus: {
+          [Op.in]: [
+            applicationStatus.OFFER_DISCUSSION,
+            applicationStatus.OFFERED,
+            applicationStatus.BU_REJECT,
+          ],
+        },
+        ...filters,
+      },
+      attributes: [
+        ...getResourceProjectionAttributesAccordingToRole(
+          applicationAttributes,
+          attributes,
+          role,
+        ),
+        'offerDetails',
+      ],
+      include: [
+        {
+          model: Requisition,
+          attributes: getResourceProjectionAttributesAccordingToRole(
+            requisitionAttributes,
+            attributes,
+            role,
+          ),
           where: {
-            applicationStatus: {
-              [Op.in]: [
-                applicationStatus.OFFER_DISCUSSION,
-                applicationStatus.OFFERED,
-                applicationStatus.BU_REJECT,
-              ],
+            businessUnit: {
+              [Op.in]: [...businessUnits],
             },
           },
-          attributes: [
-            ...getResourceProjectionAttributesAccordingToRole(
-              applicationAttributes,
-              attributes,
-              role,
-            ),
-            'offerDetails',
+          required: true,
+        },
+      ],
+      raw: false,
+      limit: limit,
+      offset: offset,
+      order: [['applicationID', 'DESC']],
+    });
+
+    const totalOffersCount = await ApplicationModel.count({
+      where: {
+        applicationStatus: {
+          [Op.in]: [
+            applicationStatus.OFFER_DISCUSSION,
+            applicationStatus.OFFERED,
+            applicationStatus.BU_REJECT,
           ],
-          include: [
-            {
-              model: Requisition, // Include the Requisition model to get requisition details
-              attributes: getResourceProjectionAttributesAccordingToRole(
-                requisitionAttributes,
-                attributes,
-                role,
-              ),
-              where: {
-                businessUnit: {
-                  [Op.in]: [...businessUnits],
-                },
-              },
-              required: true,
+        },
+        ...filters,
+      },
+      include: [
+        {
+          model: Requisition,
+          where: {
+            businessUnit: {
+              [Op.in]: [...businessUnits],
             },
-          ],
-          raw: false,
-          limit: limit,
-          offset: offset,
-          order: [['applicationID', 'DESC']],
-        }),
-      ),
-    );
+          },
+          required: true,
+        },
+      ],
+    });
+
+    return {
+      data: JSON.parse(JSON.stringify(offersData)),
+      totalCount: totalOffersCount,
+    };
   }
 }
 
