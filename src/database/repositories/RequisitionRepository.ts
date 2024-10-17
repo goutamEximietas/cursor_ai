@@ -345,17 +345,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     hrRecruiters: string[],
     email: string,
   ): Promise<IRequisition | string | undefined> {
-    // if (requisitionToUpdate.requisitionStatus === requisitionStatus.APPROVED) {
-    //   requisitionToUpdate.requisitionStatus = requisitionStatus.ACTIVE as any;
-    //   requisitionToUpdate.hrRecruiters = hrRecruiters;
-    // } else if (
-    //   requisitionToUpdate.requisitionStatus === requisitionStatus.ACTIVE
-    // ) {
-    //   return Promise.resolve('HR recruiter already assigned');
-    // } else {
-    //   return Promise.resolve('Requisition is not yet approved');
-    // }
-
     requisitionToUpdate.hrRecruiters = hrRecruiters;
     requisitionToUpdate.updatedBy = email;
     await (requisitionToUpdate as any).save();
@@ -517,14 +506,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return requisitionCount;
   }
 
-  // async getBusinessUnit(email:string){
-  //   const businessUnit = await BusinessUnit.findOne({
-  //     where:{
-  //       email
-  //     }
-  //   })
-  //   return businessUnit;
-  // }
   async getNumberOfRequisitionsForBusinessUnit(where: any) {
     const requisitionCount = await Requisition.count({
       where: {
@@ -664,6 +645,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         'project',
         'businessUnit',
         'title',
+        'vertical',
       ],
     });
 
@@ -686,6 +668,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         'businessUnit',
         'hrRecruiters',
         'title',
+        'vertical',
       ],
     });
   }

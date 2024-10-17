@@ -36,6 +36,7 @@ function reports() {
         client,
         project,
         tags,
+        vertical,
         order = 'DESC',
         orderKey = 'requisitionID',
       }: {
@@ -56,6 +57,7 @@ function reports() {
         client?: string;
         project?: string;
         tags?: string[];
+        vertical?: string;
         order?: string;
         orderKey?: string;
       } = req?.query ?? {
@@ -76,6 +78,7 @@ function reports() {
         client: null,
         project: null,
         tags: null,
+        vertical: null,
         order: null,
         orderKey: null,
       };
@@ -100,6 +103,9 @@ function reports() {
 
       if (band) {
         filter.band = band;
+      }
+      if (vertical) {
+        filter.vertical = vertical;
       }
       if (businessUnit) {
         filter.businessUnit = businessUnit;

@@ -26,6 +26,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.ARRAY(DataTypes.STRING),
         allowNull: false,
       },
+      verticals: {
+        type: DataTypes.ARRAY(DataTypes.STRING),
+        allowNull: false,
+        defaultValue: [],
+      },
     },
     {
       sequelize,

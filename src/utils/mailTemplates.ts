@@ -5,7 +5,6 @@ import { UserAttributes } from '../database/models/User.models';
 import { frontendURL, roles } from './constants.utils';
 import {
   getFormattedDate,
-  getFormattedDateForMail,
   getFormattedDateForSupportMail,
   getNameFromEmail,
   getOfferNumber,
@@ -59,43 +58,13 @@ interface IBuOfferApprovalMailTemplate {
   applicantData: IApplicantDataForEmail;
   requisitionID: number;
   createdBy: string;
-  // buOwnerDetails: IBuOwnerDetailsForMail;
 }
 interface IStakeHolderApprovalMailTemplate {
   applicantData: IApplicantDataForEmail;
   requisitionID: string;
   approvedBy: string;
 }
-// export function getRescheduleInterviewTemplate({
-//   panelistName,
-//   interviewLink,
-//   date,
-//   startTime,
-//   endTime,
-//   interviewType,
-// }: IInterviewReschedule) {
-//   return `<p>Hello ${panelistName},</p><p> Your interview has been rescheduled. Here are the details:</p><p>Interview Link: ${interviewLink || '--'}</p><p>Interview Type: ${interviewType || '--'}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
-// }
-// export function getScheduleInterviewTemplate({
-//   panelistName,
-//   interviewLink,
-//   date,
-//   startTime,
-//   endTime,
-//   interviewType,
-// }: IInterviewReschedule) {
-//   return `<p>Hello ${panelistName},</p><p> You have a new interview scheduled. Here are the details:</p><p>Interview Link: ${interviewLink || '--'}</p><p>Interview Type: ${interviewType || '--'}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
-// }
-// export function getApplicantMailTemplate({
-//   applicantName,
-//   interviewLink,
-//   date,
-//   startTime,
-//   endTime,
-//   interviewType,
-// }: IApplicantMailScheduleTemplate) {
-//   return `<p>Hello ${applicantName},</p><p> Your interview has been schedule. Here are the details:</p><p>Interview Link: ${interviewLink || '--'}</p><p>Interview Type: ${interviewType || '--'}</p><p>Date: ${getFormattedDateForMail(date)}</p><p>Time: ${startTime} - ${endTime}</p>`;
-// }
+
 export function getHiringMangerMailTemplateOnApplicationAddition({
   applicantData,
   requisitionTitle,
@@ -457,7 +426,6 @@ export function getTemplateForHiringManager({
 </html>
   `;
 }
-// <div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/applicationDetails/${applicantData.applicationID}'>here</a> to approve/reject the generated offer.</p><p>-- XceedHire</p></div>
 
 type templateForRecruiter = {
   requisitionID: number;

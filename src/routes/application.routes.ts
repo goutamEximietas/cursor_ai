@@ -161,14 +161,7 @@ function application() {
           currentCompany = null,
         } = candidateDetails as any;
         const candidateEmail = (candidateDetails as any)?.email ?? '';
-        // if (!candidateEmail) {
-        //   return res.error(
-        //     'Unable to fetch Candidate email',
-        //     null,
-        //     'AP-RO-4',
-        //     500,
-        //   );
-        // }
+
         const duplicateApplication =
           await applicationService.readApplicationsByRequisitionIDAndCandidateID(
             requisitionID,
@@ -359,7 +352,6 @@ function application() {
           500,
         );
       }
-      // console.log({requisitionDetails:JSON.parse(JSON.stringify(requisitionDetails))})
       const screeners = requisitionDetails?.screeners ?? [];
       const hiringManagerEmail = requisitionDetails?.hiringManager ?? '';
       if (!hiringManagerEmail) {
@@ -371,15 +363,7 @@ function application() {
         );
       }
       const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? [];
-      // console.log(hrRecruiterEmailArray)
-      // if (!hrRecruiterEmailArray || hrRecruiterEmailArray?.length == 0) {
-      //   return res.error(
-      //     'Unable to read HR recruiter or HR recruiter may not be assigned',
-      //     null,
-      //     'AP-RO-9',
-      //     500,
-      //   );
-      // }
+
       const businessUnit = requisitionDetails?.businessUnit ?? '';
       const buOwnerDetails =
         await requisitionService.getEmailAndNameOfBU(businessUnit);

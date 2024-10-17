@@ -28,6 +28,7 @@ function requisitions() {
       project,
       tags,
       priority,
+      vertical,
       order = 'DESC',
       orderKey = 'requisitionID',
     }: {
@@ -49,6 +50,7 @@ function requisitions() {
       project?: string;
       tags?: string[];
       priority?: number;
+      vertical?: string;
       order?: string;
       orderKey?: string;
     } = req?.query ?? {
@@ -70,13 +72,12 @@ function requisitions() {
       project: null,
       tags: null,
       priority: null,
+      vertical: null,
       order: null,
       orderKey: null,
     };
 
     const { f = null }: { f?: string[] | null } = req.query;
-
-    // console.log({f})
 
     const filter: Record<string, any> = {};
 
@@ -130,6 +131,9 @@ function requisitions() {
     }
     if (client) {
       filter.client = client;
+    }
+    if (vertical) {
+      filter.vertical = vertical;
     }
     if (project) {
       filter.project = project;

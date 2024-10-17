@@ -52,28 +52,6 @@ passport.use(
       done: (a: any, b: any) => {},
     ) => {
       try {
-        // oauth2Client.setCredentials({
-        //   access_token: accessToken,
-        //   refresh_token: refreshToken,
-        // });
-        // const userDetails = await userService.readUser(profile.email);
-        // if (userDetails) {
-        //   const updatedUserDetails = {
-        //     ...userDetails,
-        //     googleAccessToken: accessToken,
-        //     googleRefreshToken: refreshToken,
-        //   };
-        //   const updatedUserResponse = await userService.updateGoogleTokenOfUser(
-        //     updatedUserDetails as any,
-        //   );
-        // }
-        // oauth2Client.on('tokens', (tokens) => {
-        //   if (tokens.refresh_token) {
-        //     console.log(tokens.refresh_token);
-        //   }
-        //   console.log(tokens.access_token);
-        // });
-
         return done(null, profile._json);
       } catch (error) {
         return done(error, null);
@@ -170,7 +148,7 @@ function user() {
             secret: envConfiguration?.JWT_SECRET ?? '',
             type: 'access',
           });
-          if (!accessTokenResponse?.success ?? '') {
+          if (!accessTokenResponse.success) {
             return res.error(
               'Unable to generate access token',
               null,
@@ -183,7 +161,7 @@ function user() {
             secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? '',
             type: 'refresh',
           });
-          if (!refreshTokenResponse?.success ?? '') {
+          if (!refreshTokenResponse.success) {
             return res.error(
               'Unable to generate refresh token',
               null,
@@ -321,7 +299,7 @@ function user() {
           secret: envConfiguration?.JWT_SECRET ?? '',
           type: 'access',
         });
-        if (!accessTokenResponse?.success ?? '') {
+        if (!accessTokenResponse.success) {
           return res.error(
             'Unable to generate access token',
             null,
@@ -334,7 +312,7 @@ function user() {
           secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? '',
           type: 'refresh',
         });
-        if (!refreshTokenResponse?.success ?? '') {
+        if (!refreshTokenResponse.success) {
           return res.error(
             'Unable to generate refresh token',
             null,

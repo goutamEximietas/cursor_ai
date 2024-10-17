@@ -237,6 +237,7 @@ function requisition() {
         totalToJoin,
         priority,
         screeners,
+        vertical,
       } = value ?? {
         jobDescriptionFileKey: { key: '', type: '' },
         band: '',
@@ -254,6 +255,7 @@ function requisition() {
         totalToJoin: 1,
         priority: 0,
         screeners: [],
+        vertical: '',
       };
       let { hiringManager, client, project, tags, title } = value ?? {
         hiringManager: '',
@@ -264,8 +266,6 @@ function requisition() {
       };
 
       const buDetails = await service.getNameAndEmailOfBuOwner(businessUnit);
-      // console.log({ buDetails });
-      // const { email: buEmails } = buDetails as UserAttributes;
 
       const buEmails = buDetails.map(
         (buDetail: { name: string; email: string; role: string }) => {
@@ -284,15 +284,11 @@ function requisition() {
           400,
         );
       }
-      // console.log({client,project})
       client = client.toLowerCase();
       project = project.toLowerCase();
       //to get all the clients from the clients table
-      // console.log({client,project})
-      // console.log({tags})
       if (Array.isArray(tags)) tags = tags.map((tag: any) => tag.toLowerCase());
 
-      //console.log({tags})
       const requisitionObject: Partial<IRequisition> = {
         jobDescriptionFileKey,
         hiringManager,
@@ -320,24 +316,9 @@ function requisition() {
         totalToJoin,
         priority,
         screeners,
+        vertical,
       };
 
-      // if (role === roles.BU_OWNER && buEmail === email) {
-      //   requisitionObject.buApprovalStatus = 'APPROVED';
-      // }
-      // if (role === roles.HEAD_HR) {
-      //   requisitionObject.hrApprovalStatus = 'APPROVED';
-      //   if (buEmail === user.email) {
-      //     requisitionObject.buApprovalStatus = 'APPROVED';
-      //   }
-      // }
-      // if (role === roles.FINANCE) {
-      //   requisitionObject.financeApprovalStatus = 'APPROVED';
-      //   if (buEmail === user.email) {
-      //     requisitionObject.buApprovalStatus = 'APPROVED';
-      //   }
-      // }
-      // console.log({ buEmails });
       if (buEmails.includes(user.email)) {
         requisitionObject.buApprovalStatus = 'APPROVED';
         requisitionObject.requisitionStatus = 'ACTIVE';
@@ -346,7 +327,6 @@ function requisition() {
       requisitionObject.financeApprovalStatus = 'APPROVED';
       requisitionObject.hrApprovalStatus = 'APPROVED';
 
-      // console.log(requisitionObject)
       const existingClientDetails = await clientService.readByClient(client);
       if (existingClientDetails) {
         const projects: string[] = existingClientDetails?.projects ?? [];
@@ -362,20 +342,14 @@ function requisition() {
           client,
           projects: [project],
         };
-        // console.log({clientInput})
         await clientService.create(clientInput, transaction);
       }
 
-      // console.log({panelists})
       let emailsOfAllUsers = await userService.getAllUserEmails();
-      // console.log(emailsOfAllUsers)
       emailsOfAllUsers = new Set(emailsOfAllUsers);
-      // console.log(typeof emailsOfAllUsers)
-      // console.log({emails:[...panelists,...screeners]})
       const uniquePanelistAndScreeners = [
         ...new Set([...panelists, ...screeners]),
       ];
-      // console.log({uniquePanelistAndScreeners})
       for (const userEmail of uniquePanelistAndScreeners) {
         if (!emailsOfAllUsers.has(userEmail)) {
           const loggedInUser = email;
@@ -388,14 +362,11 @@ function requisition() {
         }
       }
       title = !title ? designation.trim() : title.trim();
-      // console.log({title})
       if (title.trim() !== '') {
         service.addTitleFromRequisition(title.trim());
       }
       if (tags) {
         let allTags: any = await tagService.readAllTags();
-        // console.log(allTags)
-        // console.log({tagsInput:tags})
         allTags = new Set(allTags);
         for (const tag of tags) {
           if (!allTags.has(tag)) {
@@ -457,14 +428,11 @@ function requisition() {
         [roles.FINANCE]: defaultMailForRoleFinance,
       };
 
-      // const emailDetails = emailDetailsMap[role];
-
       let emailDetails: UserAttributes[] = [];
       if (!buEmails.includes(user.email)) {
         emailDetails = buDetails;
       }
 
-      // console.log({ emailDetails: JSON.parse(JSON.stringify(emailDetails)) });
       if (
         envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
       ) {
@@ -562,6 +530,7 @@ function requisition() {
           totalToJoin,
           priority,
           screeners,
+          vertical,
         } = value ?? {
           jobDescriptionFileKey: { key: '', type: '' },
           band: '',
@@ -582,6 +551,7 @@ function requisition() {
           totalToJoin: 1,
           priority: 0,
           screeners: [],
+          vertical: '',
         };
 
         let { client, project, title, tags } = value ?? {
@@ -646,6 +616,7 @@ function requisition() {
           totalToJoin,
           priority,
           screeners,
+          vertical,
         };
         if (role === roles.HIRING_MANAGER)
           requisitionObject.hiringManager = email;
@@ -770,6 +741,7 @@ function requisition() {
           priority,
           screeners,
           hrRecruiters,
+          vertical,
         } = value ?? {
           jobDescriptionFileKey: { key: '', type: '' },
           band: '',
@@ -787,6 +759,7 @@ function requisition() {
           priority: 0,
           screeners: [],
           hrRecruiters: null,
+          vertical: '',
         };
         let { hiringManager, client, project, tags, title } = value ?? {
           hiringManager: '',
@@ -870,6 +843,7 @@ function requisition() {
           priority,
           screeners,
           hrRecruiters,
+          vertical,
         };
 
         const response: IRequisition | string = await service.updateAllByID(
