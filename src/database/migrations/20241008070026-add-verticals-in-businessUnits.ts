@@ -7,7 +7,7 @@ module.exports = {
     await queryInterface.addColumn('BusinessUnits', 'verticals', {
       type: Sequelize.ARRAY(Sequelize.STRING),
       allowNull: false,
-      defaultValue: [],
+      defaultValue: ['Default'],
     });
   },
   down: async (queryInterface: any, Sequelize: any) => {
