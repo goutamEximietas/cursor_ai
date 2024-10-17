@@ -150,32 +150,7 @@ class ApplicationRepository
       return undefined;
     }
   }
-  // async closeApplications(requisitionID: string, applicationIDs: number[]) {
-  //   // return await ApplicationModel.update(
-  //   //   { applicationStatus: applicationStatus.CANCELLED },
-  //   //   {
-  //   //     where: {
-  //   //       requisitionID: Number(requisitionID),
-  //   //       applicationID: {
-  //   //         [Op.ne]: Number(applicationID),
-  //   //       },
-  //   //     },
-  //   //   },
-  //   // );
-  //   const [updatedRowCount, updatedRows] = await ApplicationModel.update(
-  //     { applicationStatus: applicationStatus.CANCELLED },
-  //     {
-  //       where: {
-  //         requisitionID: Number(requisitionID),
-  //         applicationID: {
-  //           [Op.notIn]: applicationIDs,
-  //         },
-  //       },
-  //       returning: true, // This ensures that the updated rows are returned
-  //     },
-  //   );
-  //   return { updatedRowCount, updatedRows };
-  // }
+
   async getAllApplicationsWhichAreNotJoined(
     requisitionID: string,
     applicationIDs: number[],
@@ -327,7 +302,6 @@ class ApplicationRepository
         returning: true, // This ensures that the updated rows are returned
       },
     );
-    // return { updatedRowCount, updatedRows };
     return !updatedRows[0] ? false : updatedRows[0];
   }
   async updateMovedTo(
@@ -344,26 +318,9 @@ class ApplicationRepository
         returning: true, // This ensures that the updated rows are returned
       },
     );
-    // return { updatedRowCount, updatedRows };
     return !updatedRows[0] ? false : updatedRows[0];
   }
-  // async updateMovedFrom(
-  //   applicationID: number,
-  //   email: string,
-  //   movedFrom: number,
-  //   transaction: Transaction,
-  // ): Promise<ApplicationAttributes | undefined> {
-  //   const [updatedRowCount, updatedRows] = await ApplicationModel.update(
-  //     { movedFrom, updatedBy: email },
-  //     {
-  //       where: { applicationID },
-  //       transaction,
-  //       returning: true, // This ensures that the updated rows are returned
-  //     },
-  //   );
-  //   // return { updatedRowCount, updatedRows };
-  //   return !updatedRows[0] ? false : updatedRows[0];
-  // }
+
   async readByRequisitionId(
     requisitionID: string,
     page: number,
@@ -694,17 +651,6 @@ class ApplicationRepository
           'currentCompany',
           'owner',
         ],
-        // include: [
-        //   {
-        //     model: Feedback,
-        //     attributes: ['roundName', 'overallRemarks', 'feedbackStatus'],
-        //     required: true,
-        //     // all:true,
-        //     where: {
-        //       // can add additional condition if needed
-        //     },
-        //   },
-        // ],
       });
       const applicationIds: any = data.map(
         (app: any) => app?.dataValues?.applicationID,
@@ -813,28 +759,7 @@ class ApplicationRepository
     );
     return { candidateIDs, applicationIDs };
   }
-  // async closeAllApplications(
-  //   requisitionID: string,
-  //   email: string,
-  //   transaction: any,
-  // ) {
-  //   //to close all the applications when requisition is cancelled
 
-  //   const [updatedRowCount, updatedRows] = await ApplicationModel.update(
-  //     {
-  //       applicationStatus: applicationStatus.CANCELLED,
-  //       updatedBy: email,
-  //     },
-  //     {
-  //       where: {
-  //         requisitionID: Number(requisitionID),
-  //       },
-  //       returning: true, // This ensures that the updated rows are returned
-  //       transaction: transaction,
-  //     },
-  //   );
-  //   return { updatedRowCount, updatedRows };
-  // }
   async updateInterviewRounds(
     applicationID: string,
     newInterviewRoundName: string,

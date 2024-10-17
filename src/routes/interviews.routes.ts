@@ -41,7 +41,6 @@ function interviews() {
         if (feedbackStatus) {
           filter.feedbackStatus = feedbackStatus;
         }
-        //  service.validatePaginationParameters(page, pageSize);
         const panelistInterviews = await service.getInterviewsForPanelist(
           email,
           role,
