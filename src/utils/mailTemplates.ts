@@ -52,7 +52,7 @@ interface IHiringManagerMailTemplateInterface {
   requisitionTitle: string;
   hiringMangerName: any;
   roleOfHiringManager: string;
-  businessUnit: string;
+  businessUnit: string | null;
 }
 interface IBuOfferApprovalMailTemplate {
   applicantData: IApplicantDataForEmail;

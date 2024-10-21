@@ -1,20 +1,16 @@
-import { DateOnlyDataType, Op, Sequelize, Transaction, where } from 'sequelize';
-const db = require('../../../models/index.js');
-const sequelize = db.sequelize;
-import { ICandidates } from '../models/Candidates.models';
-import Repository from '../repository';
-import {
-  applicationStatus,
-  candidateStatus,
-  HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
-  MIGRATOR_USER_EMAIL,
-  roles,
-} from '../../utils/constants.utils'; // const Candidates = require("../models/candidates")
-import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
+import { DateOnlyDataType, Op, Sequelize, Transaction } from 'sequelize';
 import {
   applicationAttributes,
   candidateAttributes,
 } from '../../utils/allowedAttributes.utils';
+import {
+  candidateStatus,
+  HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+  roles,
+} from '../../utils/constants.utils'; // const Candidates = require("../models/candidates")
+import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
+import { ICandidates } from '../models/Candidates.models';
+import Repository from '../repository';
 const {
   Candidate: Candidates,
   Application,
@@ -681,6 +677,42 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     );
     return !updatedRows?.[0] ? false : updatedRows[0];
   }
+  public async updateBusinessUnitAndVerticalInCandidateWithTransaction(
+    candidateID: number,
+    businessUnit: string | null,
+    vertical: string | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { businessUnit, vertical, updatedBy: email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
+  public async updateBusinessUnitAndVerticalInCandidate(
+    candidateID: number,
+    businessUnit: string | null,
+    vertical: string | null,
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { businessUnit, vertical, updatedBy: email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
 }
-
-// export default  CandidateRepository();

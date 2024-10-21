@@ -1,9 +1,8 @@
-import { Router, Request, Response, NextFunction } from 'express';
+import { NextFunction, Request, Response, Router } from 'express';
 import CandidateService from '../services/Candidate.service';
-// import { Candidates } from '../database/models/Candidates.models';
-import auth from './middleware/auth.middleware';
 import { Op } from 'sequelize';
-import { applicationStatus, roles } from '../utils/constants.utils';
+import { roles } from '../utils/constants.utils';
+import auth from './middleware/auth.middleware';
 
 function candidates() {
   const router = Router();
@@ -36,6 +35,8 @@ function candidates() {
           owner,
           order = 'DESC',
           orderKey = 'candidateID',
+          businessUnit,
+          vertical,
         }: {
           page?: number;
           pageSize?: number;
@@ -52,6 +53,8 @@ function candidates() {
           owner?: string;
           order?: string;
           orderKey?: string;
+          businessUnit?: string;
+          vertical?: string;
         } = req?.query ?? {
           page: null,
           pageSize: null,
@@ -68,8 +71,9 @@ function candidates() {
           currentApplicationStatus: null,
           order: null,
           orderKey: null,
+          businessUnit: null,
+          vertical: null,
         };
-        // console.log({order,orderKey,searchQuery})
         const { f = null }: { f?: string[] | null } = req.query;
 
         const filter: Record<string, any> = {};
@@ -79,7 +83,6 @@ function candidates() {
         }
 
         if (noticePeriod) {
-          // filter.noticePeriod = typeof noticePeriod === 'string' ? Number(noticePeriod) : noticePeriod;
           filter.noticePeriod = { [Op.gte]: noticePeriod };
         }
 
@@ -99,11 +102,16 @@ function candidates() {
         if (currentLocation) {
           filter.currentLocation = currentLocation;
         }
+        if (businessUnit) {
+          filter.businessUnit = businessUnit;
+        }
+        if (vertical) {
+          filter.vertical = vertical;
+        }
         if (preferredLocation) {
           filter.preferredLocation = preferredLocation;
         }
         if (skills) {
-          // filter.skills=skills;
           const skillsArray = (skills as unknown as string)
             .replace(/\[|\]|'/g, '')
             .split(',')
@@ -118,10 +126,6 @@ function candidates() {
           filter.owner = { [Op.iLike]: `%${owner}%` };
         }
         if (currentApplicationStatus) {
-          // filter.currentApplicationStatus =
-          //   currentApplicationStatus === applicationStatus?.CANCELLED
-          //     ? applicationStatus?.CANCELLED
-          //     : { [Op.iLike]: `${currentApplicationStatus}%` };
           filter.currentApplicationStatus = {
             [Op.iLike]: `${currentApplicationStatus}%`,
           };

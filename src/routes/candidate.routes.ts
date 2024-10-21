@@ -111,8 +111,6 @@ function candidate() {
     '/orchestrate',
     auth,
     async (req: Request, res: Response, next: NextFunction) => {
-      // const t = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
-
       try {
         await sequelize.transaction(async (transaction: any) => {
           const createdBy = (req as any)?.user?.email ?? '';
@@ -191,7 +189,6 @@ function candidate() {
           }
           if (!requisitionID) {
             // If requisitionID is not provided, create only candidate
-            // await t.commit(); // Commit the transaction if everything is successful
             return res.success(
               'Candidate added successfully!',
               candidateResponse,
@@ -205,11 +202,13 @@ function candidate() {
             const hiringManagerEmail =
               getInterviewRoundsDetails?.hiringManager ?? '';
             const requisitionTitle = getInterviewRoundsDetails?.title ?? '';
-            const businessUnit = getInterviewRoundsDetails?.businessUnit ?? '';
+            const businessUnit =
+              getInterviewRoundsDetails?.businessUnit ?? null;
             const isScreeningRequired =
               getInterviewRoundsDetails?.isScreeningRequired ?? true;
             const interviewRounds =
               getInterviewRoundsDetails?.interviewRounds ?? [];
+            const vertical = getInterviewRoundsDetails?.vertical ?? null;
             if (
               getInterviewRoundsDetails?.requisitionStatus !==
               requisitionStatus.ACTIVE
@@ -219,8 +218,22 @@ function candidate() {
                 message: 'Application cannot be created at this state',
               };
             }
-            // const candidateEmail = candidateDetails.email;
             const candidateID = candidateResponse.candidateID;
+            const updatedBusinessUnitAndVertical =
+              await candidateService.updateBusinessUnitAndVerticalInCandidateWithTransaction(
+                candidateID as number,
+                businessUnit,
+                vertical,
+                emailOfRequestedUser,
+                transaction,
+              );
+            if (!updatedBusinessUnitAndVertical) {
+              throw {
+                statusCode: 500,
+                message:
+                  'Unable to update businessUnit and vertical in candidate',
+              };
+            }
             const applicationData = {
               requisitionID,
               interviewRounds: interviewRounds,
@@ -249,6 +262,8 @@ function candidate() {
               relevantExperience: relevantExperience ?? null,
               referredBy: referredBy ?? null,
               currentCompany,
+              businessUnit,
+              vertical,
             };
 
             const applicationResponse =
@@ -497,7 +512,6 @@ function candidate() {
           return res.error('Unauthorized to this route', null, 'CA-GE-1');
         }
 
-        // const getCandidateDetails =await candidateService.getCandidateDetails(candidateID);
         const getCandidateDetails =
           await candidateService.getCandidateAndApplications(
             candidateID,

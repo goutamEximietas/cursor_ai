@@ -750,6 +750,38 @@ class CandidateService {
       ),
     );
   }
+  public async updateBusinessUnitAndVerticalInCandidateWithTransaction(
+    candidateID: number,
+    businessUnit: string | null,
+    vertical: string | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const response =
+      await this.repository.updateBusinessUnitAndVerticalInCandidateWithTransaction(
+        candidateID,
+        businessUnit,
+        vertical,
+        email,
+        transaction,
+      );
+    return response;
+  }
+  public async updateBusinessUnitAndVerticalInCandidate(
+    candidateID: number,
+    businessUnit: string | null,
+    vertical: string | null,
+    email: string,
+  ) {
+    const response =
+      await this.repository.updateBusinessUnitAndVerticalInCandidate(
+        candidateID,
+        businessUnit,
+        vertical,
+        email,
+      );
+    return response;
+  }
 }
 
 export default CandidateService;
