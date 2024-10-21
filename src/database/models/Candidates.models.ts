@@ -1,8 +1,5 @@
 import { DateOnlyDataType } from 'sequelize';
-interface PhoneAttributes {
-  countryCode: string;
-  number: string;
-}
+
 interface resumeAttributes {
   key: string;
   type: string;
@@ -36,4 +33,6 @@ export interface ICandidates {
   referredBy?: string;
   owner?: string;
   currentCompany?: string | null;
+  businessUnit?: string | null;
+  vertical?: string | null;
 }

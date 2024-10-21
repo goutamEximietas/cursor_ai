@@ -138,6 +138,8 @@ const allowedAttributesForApplication = [
   'createdAt',
   'updatedAt',
   'owner',
+  'businessUnit',
+  'vertical',
 ];
 const allowedAttributesForCandidate = [
   'candidateID',
@@ -168,6 +170,8 @@ const allowedAttributesForCandidate = [
   'createdAt',
   'updatedAt',
   'owner',
+  'businessUnit',
+  'vertical',
 ];
 const allowedAttributedForRequisition = [
   'requisitionID',

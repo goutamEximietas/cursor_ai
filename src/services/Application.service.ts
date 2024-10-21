@@ -527,8 +527,6 @@ class ApplicationService {
         };
       }
       const currentRequisitionOfApplicant = applicationDetails?.requisitionID;
-      // const currentCandidateIdOfApplicant = applicationDetails?.candidateID;
-      // console.log({ applicationDetails });
 
       const currentRequisitionDetails =
         await this.requisitionRepository.readByIdWithTransaction(
@@ -575,15 +573,10 @@ class ApplicationService {
 
       const interviewRoundsOfApplicant =
         applicationDetails?.interviewRounds ?? [];
-      // const additionalInterviewRoundsOfApplicant =
-      //   applicationDetails?.additionalInterviewRounds ?? [];
       const interviewRoundsOfRequisition =
         requisitionDetails?.interviewRounds ?? [];
 
-      const allRoundsOfApplication = [
-        ...interviewRoundsOfApplicant,
-        // ...additionalInterviewRoundsOfApplicant,
-      ];
+      const allRoundsOfApplication = [...interviewRoundsOfApplicant];
       let interviewRoundsOfNewApplication: string[] = []; //to add it in new application
       let additionalInterviewRoundsOfNewApplication: string[] = []; //to add it in new application
 
@@ -634,6 +627,8 @@ class ApplicationService {
         buRejectReason: applicationDetails.buRejectReason,
         screenedBy: applicationDetails.screenedBy,
         owner: applicationDetails.owner,
+        businessUnit: requisitionDetails?.businessUnit ?? null,
+        vertical: requisitionDetails?.vertical ?? null,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,
@@ -662,7 +657,6 @@ class ApplicationService {
           createdBy: email,
           updatedBy: email,
         };
-        // console.log({ interviewObj });
         const interviewResponse: InterviewAttributes = JSON.parse(
           JSON.stringify(
             await this.interviewRepository.createWithTransaction(
@@ -677,7 +671,6 @@ class ApplicationService {
             interview.interviewID as number,
             transaction,
           );
-        // console.log({ feedbackOfInterview });
         const createFeedbackResponse = JSON.parse(
           JSON.stringify(
             await this.feedbackRepository.createWithTransaction(
@@ -697,7 +690,6 @@ class ApplicationService {
             ),
           ),
         );
-        // console.log({ createFeedbackResponse, interviewResponse });
         return { createFeedbackResponse, interviewResponse };
       });
       const response = await Promise.all(interviewPromises);
@@ -749,7 +741,20 @@ class ApplicationService {
           message: 'Unable to update requisitions in candidate',
         };
       }
-
+      const updatedBuAndVerticalInCandidate =
+        await this.candidateService.updateBusinessUnitAndVerticalInCandidateWithTransaction(
+          candidateID,
+          requisitionDetails?.businessUnit ?? null,
+          requisitionDetails?.vertical ?? null,
+          email,
+          transaction,
+        );
+      if (!updatedBuAndVerticalInCandidate) {
+        throw {
+          statusCode: 500,
+          message: 'Unable to update businessUnit and vertical in candidates',
+        };
+      }
       return {
         applicationID: applicationResponse?.applicationID,
         interviewIDs,

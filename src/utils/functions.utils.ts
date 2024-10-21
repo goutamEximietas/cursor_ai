@@ -321,13 +321,11 @@ export async function createExcelSheetForRequisitionIDs(
   requisitionDetails: string[],
 ) {
   try {
-    // console.log({ requisitionDetails });
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Applications');
 
     // Define headers for application data
-    // const feedbackHeaders = getFeedbackHeadersByRoundNumber(applicationsOfRequisitions[0]);
-    // console.log({feedbackHeaders})
+
     const feedbackHeadersToShow = [
       'L1',
       'L2',
@@ -346,6 +344,7 @@ export async function createExcelSheetForRequisitionIDs(
 
     const row1Values = [
       'Requisition ID',
+      'Requisition Status',
       'Business Unit',
       'Vertical',
       'Title',
@@ -369,7 +368,6 @@ export async function createExcelSheetForRequisitionIDs(
       'Relevant Experience',
       'Date of joining',
       ...updatedFeedbackHeaders,
-      // ...feedbackRemarkHeaders,
     ];
     const allColumns = row1Values;
     allColumns.forEach((col, index) => {
@@ -416,17 +414,26 @@ export async function createExcelSheetForRequisitionIDs(
             application,
             feedbackHeaders,
           );
-          // console.log({feedbackHeaders})
+          const {
+            designation,
+            requisitionStatus,
+            client,
+            businessUnit,
+            title,
+            vertical,
+            project,
+          } = findRequisitionDetailsByID(requisitionDetails, requisitionID);
           ws.addRow([
-            findDesignationByID(requisitionDetails, requisitionID),
-            findBusinessUnitByID(requisitionDetails, requisitionID),
-            findVerticalByRequisitionID(requisitionDetails, requisitionID),
-            findTitleByRequisitionID(requisitionDetails, requisitionID),
+            designation,
+            requisitionStatusMapper[requisitionStatus] ?? '--',
+            businessUnit,
+            vertical,
+            title,
             createdBy,
             owner ?? '--',
             new Date(createdAt),
-            findClientByRequisitionID(requisitionDetails, requisitionID),
-            findProjectByRequisitionID(requisitionDetails, requisitionID),
+            client,
+            project,
             candidateID,
             applicationID,
             name,
@@ -938,8 +945,6 @@ export const getResourceProjectionAttributesAccordingToRole = (
   attributes: string[] | null | string,
   userRole: string,
 ) => {
-  // console.log({attributes,userRole});
-
   if (userRole in resourceAttributes) {
     const maxAttributes = resourceAttributes[userRole];
 
@@ -967,81 +972,35 @@ export const convertToArray = (value: string[] | string) => {
   }
 };
 
-const findDesignationByID = (
-  requisitionDetails: any,
-  requisitionID: number,
-) => {
-  for (let i = 0; i < requisitionDetails.length; i++) {
-    if (requisitionDetails[i].requisitionID === requisitionID) {
-      return (
-        requisitionDetails[i].requisitionID +
-        '-' +
-        requisitionDetails[i].designation +
-        '(' +
-        requisitionDetails[i].minExperience +
-        '-' +
-        requisitionDetails[i].maxExperience +
-        ' years' +
-        ')'
-      );
-    }
-  }
-  return '--';
-};
-const findClientByRequisitionID = (
+const findRequisitionDetailsByID = (
   requisitionDetails: any[],
   requisitionID: number,
 ) => {
-  for (let i = 0; i < requisitionDetails.length; i++) {
-    if (requisitionDetails[i].requisitionID === requisitionID) {
-      return requisitionDetails[i].client ?? '--';
-    }
+  const requisition = requisitionDetails.find(
+    (req) => req.requisitionID === requisitionID,
+  );
+
+  if (!requisition) {
+    return {
+      designation: '--',
+      requisitionStatus: '--',
+      client: '--',
+      businessUnit: '--',
+      title: '--',
+      vertical: '--',
+      project: '--',
+    };
   }
-  return '--';
-};
-const findBusinessUnitByID = (
-  requisitionDetails: any[],
-  requisitionID: number,
-) => {
-  for (let i = 0; i < requisitionDetails.length; i++) {
-    if (requisitionDetails[i].requisitionID === requisitionID) {
-      return requisitionDetails[i].businessUnit ?? '--';
-    }
-  }
-  return '--';
-};
-const findTitleByRequisitionID = (
-  requisitionDetails: any[],
-  requisitionID: number,
-) => {
-  for (let i = 0; i < requisitionDetails.length; i++) {
-    if (requisitionDetails[i].requisitionID === requisitionID) {
-      return requisitionDetails[i].title ?? '--';
-    }
-  }
-  return '--';
-};
-const findVerticalByRequisitionID = (
-  requisitionDetails: any[],
-  requisitionID: number,
-) => {
-  for (let i = 0; i < requisitionDetails.length; i++) {
-    if (requisitionDetails[i].requisitionID === requisitionID) {
-      return requisitionDetails[i].vertical ?? '--';
-    }
-  }
-  return '--';
-};
-const findProjectByRequisitionID = (
-  requisitionDetails: any[],
-  requisitionID: number,
-) => {
-  for (let i = 0; i < requisitionDetails.length; i++) {
-    if (requisitionDetails[i].requisitionID === requisitionID) {
-      return requisitionDetails[i].project ?? '--';
-    }
-  }
-  return '--';
+
+  return {
+    designation: `${requisition.requisitionID}-${requisition.designation} (${requisition.minExperience}-${requisition.maxExperience} years)`,
+    requisitionStatus: requisition.requisitionStatus ?? '--',
+    client: requisition.client ?? '--',
+    businessUnit: requisition.businessUnit ?? '--',
+    title: requisition.title ?? '--',
+    vertical: requisition.vertical ?? '--',
+    project: requisition.project ?? '--',
+  };
 };
 
 export function getFormattedDateForSupportMail(date: string) {
@@ -1213,3 +1172,13 @@ export function getOfferNumber(
 
   return formattedRequisitionID + formattedApplicationID;
 }
+
+const requisitionStatusMapper: Record<string, string> = {
+  PENDING: 'Pending',
+  APPROVED: 'Approved',
+  ACTIVE: 'Active',
+  CLOSED: 'Closed',
+  REJECTED: 'Rejected',
+  CANCELLED: 'Cancelled',
+  PAUSED: 'Paused',
+};
