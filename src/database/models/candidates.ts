@@ -135,6 +135,14 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.STRING,
         allowNull: true,
       },
+      businessUnit: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      vertical: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
     },
     {
       sequelize,

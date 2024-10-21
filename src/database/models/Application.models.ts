@@ -78,4 +78,6 @@ export interface ApplicationAttributes {
   movedFrom?: number | null;
   movedTo?: number | null;
   currentCompany?: string | null;
+  businessUnit?: string | null;
+  vertical?: string | null;
 }

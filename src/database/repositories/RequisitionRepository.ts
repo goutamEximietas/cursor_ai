@@ -646,6 +646,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         'businessUnit',
         'title',
         'vertical',
+        'requisitionStatus',
       ],
     });
 

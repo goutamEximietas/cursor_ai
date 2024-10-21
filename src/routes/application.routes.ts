@@ -174,6 +174,8 @@ function application() {
             'AP-RO-41',
           );
         }
+        const businessUnit = requisitionDetails.businessUnit ?? null;
+        const vertical = requisitionDetails?.vertical ?? null;
         const application = {
           requisitionID: requisitionID,
           interviewRounds: requisitionDetails.interviewRounds,
@@ -202,6 +204,8 @@ function application() {
           relevantExperience,
           referredBy: referredBy,
           currentCompany,
+          businessUnit,
+          vertical,
         };
         const response = await applicationService.createApplication(
           application as any,
@@ -220,15 +224,18 @@ function application() {
             requisitionID,
             email,
           );
-          // console.log({updatedCandidateDetails})
-          // console.log({candidateID,applicationStatusForCandidate,email})
+          await candidateService.updateBusinessUnitAndVerticalInCandidate(
+            candidateID,
+            businessUnit,
+            vertical,
+            email,
+          );
           const updatedCurrentApplication =
             await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
               candidateID,
               applicationStatusForCandidate,
               email,
             );
-          // console.log({updatedCurrentApplication})
           if (!updatedCurrentApplication) {
             throw Error(
               'Unable to update current application status of candidate',
