@@ -382,51 +382,8 @@ function requisition() {
       );
 
       // send Mail to the HR,BU,Finance
-      const HiringManagerDetails =
-        await service.getDetailsOfHiringManager(hiringManager);
+
       const HEAD_HRDetails = await service.getDetails(roles.HEAD_HR);
-      const FINANCEDetails = await service.getDetails(roles.FINANCE);
-
-      const userDetails = [
-        HiringManagerDetails,
-        buDetails,
-        HEAD_HRDetails,
-        FINANCEDetails,
-      ] as UserAttributes[];
-      //TODO: update mail template for multiple BU owner
-      let defaultMailForRoleFinance = [
-        userDetails[0],
-        userDetails[1],
-        userDetails[2],
-      ];
-      let defaultMailForRoleHRHead = [
-        userDetails[0],
-        userDetails[1],
-        userDetails[3],
-      ];
-      if (buEmails.includes(user.email) && role === roles.FINANCE) {
-        defaultMailForRoleFinance = [userDetails[0], userDetails[2]];
-      }
-      if (buEmails.includes(user.email) && role === roles.HEAD_HR) {
-        defaultMailForRoleHRHead = [userDetails[0], userDetails[3]];
-      }
-
-      const emailDetailsMap = {
-        [roles.HIRING_MANAGER]: [
-          userDetails[1],
-          userDetails[2],
-          userDetails[3],
-        ],
-        [roles.HR_RECRUITER]: [
-          userDetails[0],
-          userDetails[1],
-          userDetails[2],
-          userDetails[3],
-        ],
-        [roles.BU_OWNER]: [userDetails[0], userDetails[2], userDetails[3]],
-        [roles.HEAD_HR]: defaultMailForRoleHRHead,
-        [roles.FINANCE]: defaultMailForRoleFinance,
-      };
 
       let emailDetails: UserAttributes[] = [];
       if (!buEmails.includes(user.email)) {

@@ -383,11 +383,16 @@ class ApplicationService {
       if (!requisitionDetails) {
         throw new Error(`Requisition with this id doesn't exist`);
       }
+      const businessUnit = requisitionDetails.businessUnit ?? '';
+      const buOwnerDetails =
+        await this.requisitionRepository.getEmailAndNameOfBU(businessUnit);
+      // console.log({ buOwnerDetails })
       let updatedApplication = null;
       if (
         requisitionDetails.screeners?.includes(emailOfRequestedUser) ||
         requisitionDetails.hiringManager === emailOfRequestedUser ||
-        roleOfRequestedUser === roles.ADMIN
+        roleOfRequestedUser === roles.ADMIN ||
+        buOwnerDetails.email.includes(emailOfRequestedUser)
       ) {
         if (
           applicationDetails.applicationStatus ===
