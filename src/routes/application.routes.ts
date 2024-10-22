@@ -374,7 +374,6 @@ function application() {
       const businessUnit = requisitionDetails?.businessUnit ?? '';
       const buOwnerDetails =
         await requisitionService.getEmailAndNameOfBU(businessUnit);
-      // console.log({buOwnerDetails})
       if (!email || !role) {
         return res.error(
           'Unable to read email and role',
@@ -446,7 +445,6 @@ function application() {
               const finalEmailListForMailing = allStakeHolderEmail.filter(
                 (email) => email !== userEmail,
               );
-              // console.log({ finalEmailListForMailing });
               const businessUnit = requisitionDetails?.businessUnit ?? '';
               const applicationDetails = {
                 ...JSON.parse(JSON.stringify(application)),
@@ -461,7 +459,6 @@ function application() {
                 ...(offerDetails ?? {}),
                 businessUnit,
               };
-              // console.log({ applicantData });
               sendApprovalEmailToStakeHolders(
                 finalEmailListForMailing,
                 applicantData,
@@ -555,7 +552,6 @@ function application() {
       }
 
       //This is added in case of bu owner or finance or hr head added as hiring manager
-      // console.log({screeners,email,role})
       if (
         (role === roles.ADMIN &&
           [
@@ -570,6 +566,11 @@ function application() {
             applicationStatus.SCREEN_REJECT,
           ].includes(status)) ||
         ((screeners as string[]).includes(email) &&
+          [
+            applicationStatus?.SCREEN_SELECT,
+            applicationStatus.SCREEN_REJECT,
+          ].includes(status)) ||
+        ((buOwnerDetails as UserAttributes)?.email?.includes(email) &&
           [
             applicationStatus?.SCREEN_SELECT,
             applicationStatus.SCREEN_REJECT,
@@ -740,7 +741,6 @@ function application() {
             );
             // }
           }
-          // console.log({ feedbacks: JSON.parse(JSON.stringify(feedbacks)) });
 
           feedbacks.forEach((feedback: FeedbackAttributes) => {
             if (feedback?.feedbackStatus !== feedbackStatus?.APPROVED)
@@ -771,7 +771,6 @@ function application() {
           if (!updatedOfferDetails) {
             throw Error('Unable to update offer details of candidate');
           }
-          // console.log({ updatedOfferDetails });
           const updateDateOfJoining =
             await applicationService.updateDateOfJoiningInApplicationAndCandidate(
               application.applicationID,
@@ -1012,10 +1011,6 @@ function application() {
               'AP-PATCH-33',
               500,
             );
-          // await candidateService.updateRequisitionStatusOfCandidateAsPending(
-          //   application.candidateID,
-          //   email,
-          // );
           await interviewService.cancelPendingInterviewOfApplication(
             applicationID,
             email,
@@ -1055,11 +1050,7 @@ function application() {
             const totalNumberOfInterviewRounds = (
               application?.interviewRounds ?? []
             ).length;
-            // console.log({
-            //   interviews: application.interviewRounds,
-            //   currentApplicationStatus: application.applicationStatus,
-            //   totalNumberOfInterviewRounds,
-            // });
+
             if (currentRoundNumber === totalNumberOfInterviewRounds) {
               return res.error(
                 'Already in the last round of interview',
@@ -1070,7 +1061,6 @@ function application() {
             }
             statusToUpdate = `B${getStatusNumberFromRoundNumber(currentRoundNumber + 1, 'YTS')}.L${currentRoundNumber + 1}-YTS`;
           }
-          // console.log({ statusToUpdate });
           //update the candidate and application
           const updatedApplication = await applicationService.updateApplication(
             applicationID,
@@ -1112,7 +1102,6 @@ function application() {
             [
               applicationStatus.ABSCONDED,
               applicationStatus.TECHNICAL_HOLD,
-              // applicationStatus.CANCELLED,
               applicationStatus.JOINED,
               applicationStatus.OFFER_DECLINED,
               applicationStatus.CANDIDATE_DROP,
@@ -1124,22 +1113,17 @@ function application() {
               null,
             );
           }
-          // console.log({applicationID,status})
           await applicationService.updateApplication(
             applicationID,
             status,
             email,
           );
-          // console.log({updatedApplication})
           await candidateService.updateRequisitionStatusOfCandidateAsPending(
             application.candidateID,
             email,
           );
-          // console.log({updatedCandidateDetails})
           const allFeedbacksOfApplication =
             await interviewService.getAllFeedbacksForApplication(applicationID);
-          // console.log(allFeedbacksOfApplication.length)
-          // console.log({allFeedbacksOfApplication})
           if (allFeedbacksOfApplication.length > 0) {
             for (const feedback of allFeedbacksOfApplication) {
               if (feedback?.feedbackStatus === feedbackStatus.PENDING) {
@@ -1156,7 +1140,6 @@ function application() {
               status,
               email,
             );
-          // console.log(updateCurrentApplicationStatusOfCandidate)
           if (!updateCurrentApplicationStatusOfCandidate)
             return res.error(
               'Unable to update the current application status of candidate',
@@ -1188,20 +1171,17 @@ function application() {
           status === applicationStatus.SCREEN_HOLD &&
           application?.applicationStatus === applicationStatus.SCREENING
         ) {
-          // console.log({applicationID,status})
           await applicationService.updateApplication(
             applicationID,
             status,
             email,
           );
-          // console.log({updatedApplication})
           const updateCurrentApplicationStatusOfCandidate =
             await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
               application.candidateID,
               applicationStatus.SCREEN_HOLD,
               email,
             );
-          // console.log(updateCurrentApplicationStatusOfCandidate)
           if (!updateCurrentApplicationStatusOfCandidate)
             return res.error(
               'Unable to update the current application status of candidate',
@@ -1261,7 +1241,6 @@ function application() {
           role,
           email,
         );
-        // console.log({application})
         if (!application) {
           return res.error('Unable to read application', null, 'AP-PA-22', 500);
         }
@@ -1329,7 +1308,6 @@ function application() {
             );
           }
         } else if (role === roles?.HR_RECRUITER) {
-          // && (requisition?.hrRecruiters ?? []).includes(email)
           return res.success(
             'Application fetched successfully',
             applicationData,
@@ -1532,21 +1510,9 @@ function application() {
           data = await applicationService.getOfferDetails(
             applicationID as unknown as number,
           );
-        }
-        // else if (
-        //   role === roles?.HIRING_MANAGER &&
-        //   email === requisitionDetails?.hiringManager
-        // ) {
-        //   if (email === requisitionDetails?.hiringManager) {
-        //     data = await applicationService.getOfferDetails(
-        //       applicationID as unknown as number,
-        //     );
-        //   }
-        // }
-        else {
+        } else {
           return res.error('Unauthorized', null, 'AP-OS-6', 401);
         }
-        // const data= await applicationService.getOfferDetails(applicationID as unknown as number);
 
         return res.success('Offer details fetched successfully', data);
       } catch (error) {
@@ -1554,7 +1520,6 @@ function application() {
       }
     },
   );
-  // test done
   router.get(
     '/:applicationID/interviews',
     async (req: Request, res: Response, next: NextFunction) => {
@@ -1594,8 +1559,7 @@ function application() {
             return buObject?.businessUnit ?? '';
           },
         );
-        // && (requisitionDetails?.hrRecruiters ?? []).includes(email)
-        //Add Case Bu Owner changes check if role is bu owner and the requisition hiring manager is assigned to the email
+
         if (
           role === roles?.ADMIN ||
           role === roles?.HIRING_MANAGER ||
@@ -1692,14 +1656,12 @@ function application() {
         if (
           [
             applicationStatus.ABSCONDED,
-            // applicationStatus.CANCELLED,
             applicationStatus.CANDIDATE_DROP,
             applicationStatus.JOINED,
             applicationStatus.OFFERED,
             applicationStatus.OFFER_DECLINED,
             applicationStatus.SCREENING,
             applicationStatus.SCREEN_REJECT,
-            // applicationStatus.REJECT,
           ].includes(application?.applicationStatus) ||
           ROUND_REJECT_REGEX.test(application.applicationStatus)
         ) {
