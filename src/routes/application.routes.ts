@@ -433,7 +433,7 @@ function application() {
           ) {
             try {
               const getHRAndFinanceEmail = await userService.getUsersByRoles(
-                [roles.HEAD_HR, roles.FINANCE],
+                [roles.HEAD_HR],
                 ['email'],
               );
               const parsedEmail = getHRAndFinanceEmail.map(
