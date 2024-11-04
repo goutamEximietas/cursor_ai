@@ -18,6 +18,7 @@ import {
 import { IUser } from '../utils/interfaces';
 import { skillSchema } from '../validations/skills.validations';
 import { sourceSchema } from '../validations/source.validations';
+import { getS3DocumentURL } from '../utils/aws.utils';
 const {
   Skills,
   JobDetails,
@@ -534,6 +535,28 @@ function masterRoutes() {
     },
   );
 
+  router.get(
+    '/file',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const fileKey: string = req?.body?.fileKey ?? '';
+
+        const getPresignedResponse = await getS3DocumentURL({
+          Key: fileKey,
+        });
+        if (!getPresignedResponse?.data) {
+          throw Error('Cannot create download link');
+        }
+        res.success(
+          'Successfully created presigned url',
+          getPresignedResponse.data,
+          200,
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   return router;
 }
 
