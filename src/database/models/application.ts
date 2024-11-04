@@ -85,18 +85,15 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       resumeFileKey: {
         type: DataTypes.JSONB,
-        allowNull: false,
+        allowNull: true,
         get: function () {
           const thisReference: any = this;
-
-          const value = thisReference.getDataValue('resumeFileKey');
+          const value = thisReference.getDataValue('resumeFileKey') as any;
           return typeof value !== 'undefined'
-            ? JSON.parse(value as string)
+            ? typeof value === 'string'
+              ? JSON.parse(value)
+              : value
             : { default: 'Undefined' };
-        },
-        set: function (value: any) {
-          const thisReference: any = this;
-          thisReference.setDataValue('resumeFileKey', JSON.stringify(value));
         },
       },
       applicationStatus: {
