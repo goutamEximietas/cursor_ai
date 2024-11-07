@@ -328,23 +328,23 @@ class ReportService {
 
           break;
 
-        case roles.HR_RECRUITER:
-          const requisitionsOfHrRecruiter =
-            await this.requisitionRepository.getAllRequisitionsOfHrRecruiter(
-              email,
-            );
-          for (const requisitionID of requisitionIDs) {
-            if (requisitionsOfHrRecruiter.includes(Number(requisitionID))) {
-              const application =
-                await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionIDWithRole(
-                  requisitionID,
-                  role,
-                  email,
-                );
-              if (application) applicationsOfRequisitions.push(application);
-            }
-          }
-          break;
+        // case roles.HR_RECRUITER:
+        //   const requisitionsOfHrRecruiter =
+        //     await this.requisitionRepository.getAllRequisitionsOfHrRecruiter(
+        //       email,
+        //     );
+        //   for (const requisitionID of requisitionIDs) {
+        //     if (requisitionsOfHrRecruiter.includes(Number(requisitionID))) {
+        //       const application =
+        //         await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionIDWithRole(
+        //           requisitionID,
+        //           role,
+        //           email,
+        //         );
+        //       if (application) applicationsOfRequisitions.push(application);
+        //     }
+        //   }
+        //   break;
 
         default:
           throw { statusCode: 401, message: 'Invalid role' };
