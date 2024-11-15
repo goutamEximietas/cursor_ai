@@ -1,13 +1,17 @@
 import Repository from '../repository';
 import { InterviewAttributes } from '../models/Interview.models';
 import { FeedbackAttributes } from '../models/Feedback.models';
-import { feedbackStatus } from '../../utils/constants.utils';
+import { feedbackStatus, roles } from '../../utils/constants.utils';
 import { Op, Transaction } from 'sequelize';
 import { UserAttributes } from '../models/User.models';
 // const Interview = require("../models/interview");
 // const Feedback = require("../models/feedback")
-const { Interview, Feedback, User } = require('../modelDefinitions');
-
+const {
+  Application,
+  Interview,
+  Feedback,
+  User,
+} = require('../modelDefinitions');
 export class InterviewRepository
   implements Repository<InterviewAttributes, string>
 {
@@ -340,5 +344,95 @@ export class InterviewRepository
       ],
     });
     return interviewDetails;
+  }
+  async getAllInterviewDetailsByPanelistEmail(
+    role: string,
+    panelistEmail: string,
+    whereForInterview: Record<string, any>,
+    whereForApplication: Record<string, any>,
+    whereForFeedbacks: Record<string, any>,
+    limit: number,
+    offset: number,
+  ) {
+    Feedback.belongsTo(Interview, { foreignKey: 'interviewID' });
+    Interview.belongsTo(Application, { foreignKey: 'applicationID' });
+    Application.hasMany(Interview, { foreignKey: 'applicationID' });
+    Interview.hasOne(Feedback, { foreignKey: 'interviewID' });
+
+    let whereClauseForInterview: Record<string, any> = {};
+    if (role === roles.ADMIN) {
+      whereClauseForInterview = {
+        ...whereForInterview,
+      };
+    } else {
+      whereClauseForInterview = {
+        interviewers: { [Op.contains]: [panelistEmail] },
+        ...whereForInterview,
+      };
+    }
+
+    const interviews = await Interview.findAll({
+      where: whereClauseForInterview,
+      order: [['createdAt', 'DESC']],
+      limit: limit,
+      offset: offset,
+      include: [
+        {
+          model: Application,
+          where: { ...whereForApplication },
+          attributes: [
+            'name',
+            'resumeFileKey',
+            'candidateID',
+            'applicationStatus',
+          ],
+          required: true,
+        },
+        {
+          model: Feedback,
+          where: { ...whereForFeedbacks },
+          attributes: ['feedbackStatus', 'updatedBy'],
+          required: true,
+        },
+      ],
+    });
+    const numberOfInterviews = await Interview.count({
+      where: whereClauseForInterview,
+      order: [['createdAt', 'DESC']],
+      include: [
+        {
+          model: Application,
+          where: { ...whereForApplication },
+          attributes: [
+            'name',
+            'resumeFileKey',
+            'candidateID',
+            'applicationStatus',
+          ],
+          required: true,
+        },
+        {
+          model: Feedback,
+          where: { ...whereForFeedbacks },
+          attributes: ['feedbackStatus', 'updatedBy'],
+          required: true,
+        },
+      ],
+    });
+
+    const result = interviews.map((interview: any) => {
+      const interviewData = interview.toJSON();
+      return {
+        ...interviewData,
+        name: interviewData?.Application?.name ?? '',
+        resumeFileKey: interviewData?.Application?.resumeFileKey ?? '',
+        candidateID: interviewData?.Application?.candidateID ?? '',
+        applicationStatus: interviewData?.Application?.applicationStatus ?? '',
+        feedbackStatus: interviewData?.Feedback?.feedbackStatus ?? '',
+        feedbackUpdatedBy: interviewData?.Feedback?.updatedBy ?? '',
+      };
+    });
+
+    return { data: result, numberOfInterviews };
   }
 }

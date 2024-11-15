@@ -207,38 +207,14 @@ class InterviewService {
     searchQuery: any,
   ): Promise<any> {
     try {
-      const startIndex = page * pageSize;
-      const endIndex = startIndex + pageSize;
-
+      const limit = pageSize;
+      const offset = page * pageSize;
       let whereForInterview: Record<string, any> = {};
 
       whereForInterview.isInterviewValid = true; //panelist should see all the active interviews only
 
       if (filter.isVirtualInterview !== undefined) {
         whereForInterview.isVirtualInterview = filter.isVirtualInterview;
-      }
-
-      let panelistInterviews;
-      if (role === roles.ADMIN) {
-        // Fetch all interviews if the user is an admin
-        panelistInterviews =
-          await this.repository.getAllInterviews(whereForInterview);
-      } else {
-        // Fetch interviews for the specific panelist
-        if (filter.isVirtualInterview !== undefined) {
-          panelistInterviews =
-            await this.repository.readByPanelistEmailWithWhereClause(
-              panelistEmail,
-              whereForInterview,
-            );
-        } else {
-          panelistInterviews =
-            await this.repository.readByPanelistEmail(panelistEmail);
-        }
-      }
-
-      if (!panelistInterviews || panelistInterviews.length === 0) {
-        return [];
       }
 
       let whereForApplicant: Record<string, any> = {};
@@ -248,42 +224,21 @@ class InterviewService {
         };
       }
 
-      const paginatedInterviews = [];
-      for (const interview of panelistInterviews) {
-        const applicantDetails =
-          await this.applicationRepository.getApplicantDetailsByIdWithWhereClause(
-            interview.applicationID,
-            whereForApplicant,
-          );
-
-        let feedbacks;
-        if (filter.feedbackStatus !== undefined) {
-          feedbacks =
-            await this.feedbackRepository.findByInterviewIdWithWhereClause(
-              interview.interviewID,
-              { feedbackStatus: filter.feedbackStatus },
-            );
-        } else {
-          feedbacks = await this.feedbackRepository.findByInterviewId(
-            interview.interviewID,
-          );
-        }
-
-        if (feedbacks && applicantDetails) {
-          const feedbackStatus = feedbacks.feedbackStatus;
-          const feedbackUpdatedBy = feedbacks?.updatedBy ?? '';
-          paginatedInterviews.push({
-            ...JSON.parse(JSON.stringify(interview)),
-            ...applicantDetails,
-            feedbackStatus,
-            feedbackUpdatedBy,
-          });
-        }
+      let whereForFeedback: Record<string, any> = {};
+      if (filter.feedbackStatus) {
+        whereForFeedback = { feedbackStatus: filter.feedbackStatus };
       }
+      const data = await this.repository.getAllInterviewDetailsByPanelistEmail(
+        role,
+        panelistEmail,
+        whereForInterview,
+        whereForApplicant,
+        whereForFeedback,
+        limit,
+        offset,
+      );
 
-      const numberOfInterviews = paginatedInterviews.length;
-      const paginatedResult = paginatedInterviews.slice(startIndex, endIndex);
-      return { data: paginatedResult, numberOfInterviews };
+      return data;
     } catch (error) {
       throw new Error('Failed to fetch interview details: ');
     }
