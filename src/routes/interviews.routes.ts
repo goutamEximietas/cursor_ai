@@ -26,7 +26,7 @@ function interviews() {
           feedbackStatus?: string;
           searchQuery?: string;
         } = req?.query ?? {
-          page: 1,
+          page: 0,
           pageSize: 10,
           isVirtualInterview: true,
           feedbackStatus: '',
