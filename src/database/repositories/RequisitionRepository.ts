@@ -647,6 +647,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         'title',
         'vertical',
         'requisitionStatus',
+        'location',
       ],
     });
 
@@ -670,6 +671,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         'hrRecruiters',
         'title',
         'vertical',
+        'location',
       ],
     });
   }
