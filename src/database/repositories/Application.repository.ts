@@ -503,6 +503,8 @@ class ApplicationRepository
           'relevantExperience',
           'currentCompany',
           'owner',
+          'currentLocation',
+          'preferredLocation',
         ],
       });
       const applicationIds: any = data.map(
@@ -650,6 +652,8 @@ class ApplicationRepository
           'relevantExperience',
           'currentCompany',
           'owner',
+          'currentLocation',
+          'preferredLocation',
         ],
       });
       const applicationIds: any = data.map(

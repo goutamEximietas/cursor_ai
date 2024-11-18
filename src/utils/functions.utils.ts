@@ -348,6 +348,7 @@ export async function createExcelSheetForRequisitionIDs(
       'Business Unit',
       'Vertical',
       'Title',
+      'Requisition Location',
       'Created By',
       'Owned By',
       'Added On',
@@ -363,6 +364,8 @@ export async function createExcelSheetForRequisitionIDs(
       'Current Company',
       'Current CTC',
       'Expected CTC',
+      'Current Location',
+      'Preferred Location',
       'Notice Period',
       'Experience',
       'Relevant Experience',
@@ -399,6 +402,8 @@ export async function createExcelSheetForRequisitionIDs(
             skills,
             currentCTC,
             expectedCTC,
+            currentLocation,
+            preferredLocation,
             noticePeriod,
             experience,
             requisitionID,
@@ -422,13 +427,18 @@ export async function createExcelSheetForRequisitionIDs(
             title,
             vertical,
             project,
+            location,
           } = findRequisitionDetailsByID(requisitionDetails, requisitionID);
+          const stringifiedLocation = Array.isArray(location)
+            ? location.join(',')
+            : 'N/A';
           ws.addRow([
             designation,
             requisitionStatusMapper[requisitionStatus] ?? '--',
             businessUnit,
             vertical,
             title,
+            stringifiedLocation,
             createdBy,
             owner ?? '--',
             new Date(createdAt),
@@ -444,6 +454,8 @@ export async function createExcelSheetForRequisitionIDs(
             currentCompany ?? '--',
             currentCTC ?? '--',
             expectedCTC ?? '--',
+            currentLocation ?? '--',
+            preferredLocation ?? '--',
             noticePeriod === null || noticePeriod === ''
               ? '--'
               : Number(noticePeriod),
@@ -709,6 +721,7 @@ export async function createExcelSheetForSummaryReport(
       'Business Unit',
       'Vertical',
       'HR Recruiters',
+      'Requisition Location',
       'Created By',
       'Applications',
       'Rounds',
@@ -781,10 +794,14 @@ export async function createExcelSheetForSummaryReport(
         businessUnit,
         vertical,
         hrRecruiters,
+        location,
         status: allStatus,
       } = requisition.dataValues;
       const stringifiedHrRecruiters = Array.isArray(hrRecruiters)
         ? hrRecruiters.join(',')
+        : 'N/A';
+      const stringifiedLocations = Array.isArray(location)
+        ? location.join(',')
         : 'N/A';
       const days = getDaysDifference(createdAt);
       const roundNumber = interviewRounds.length;
@@ -801,6 +818,7 @@ export async function createExcelSheetForSummaryReport(
         businessUnit,
         vertical,
         stringifiedHrRecruiters,
+        stringifiedLocations,
         createdBy,
         totalNumberOfApplications,
         roundNumber,
@@ -989,6 +1007,7 @@ const findRequisitionDetailsByID = (
       title: '--',
       vertical: '--',
       project: '--',
+      location: '--',
     };
   }
 
@@ -1000,6 +1019,7 @@ const findRequisitionDetailsByID = (
     title: requisition.title ?? '--',
     vertical: requisition.vertical ?? '--',
     project: requisition.project ?? '--',
+    location: requisition.location ?? '--',
   };
 };
 

@@ -208,6 +208,7 @@ class ReportService {
           hrRecruiters,
           title,
           vertical,
+          location,
         } = JSON.parse(
           JSON.stringify(
             await this.requisitionRepository.getInterviewRoundsByRequisitionID(
@@ -221,6 +222,7 @@ class ReportService {
         requisitions[index].dataValues.createdBy = createdBy;
         requisitions[index].dataValues.businessUnit = businessUnit;
         requisitions[index].dataValues.hrRecruiters = hrRecruiters;
+        requisitions[index].dataValues.location = location;
         requisitions[index].dataValues.title = title;
         requisitions[index].dataValues.vertical = vertical;
 
