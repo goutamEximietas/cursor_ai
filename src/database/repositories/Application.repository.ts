@@ -227,6 +227,27 @@ class ApplicationRepository
       return undefined;
     }
   }
+  async updateReasonInAbscond({
+    applicationID,
+    status,
+    abscondReason,
+    email,
+  }: {
+    applicationID: number;
+    status: string;
+    abscondReason: string;
+    email: string;
+  }): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = await ApplicationModel.update(
+      { abscondReason, applicationStatus: status, updatedBy: email },
+      { where: { applicationID } },
+    );
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
   async updateReasonInScreenReject(
     applicationID: number,
     screenRejectReason: string,

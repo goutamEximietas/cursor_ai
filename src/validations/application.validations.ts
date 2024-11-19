@@ -19,6 +19,11 @@ export const applicationUpdateSchemaForScreenReject = Joi.object({
   status: Joi.string().valid(applicationStatus.SCREEN_REJECT).required(),
   screenRejectReason: Joi.string().required(),
 });
+export const applicationUpdateSchemaForAbscondState = Joi.object({
+  applicationID: Joi.number().required(),
+  status: Joi.string().valid(applicationStatus.ABSCONDED).required(),
+  abscondReason: Joi.string().required(),
+});
 
 export const applicationOfferDiscussionSchema = Joi.object({
   applicationID: Joi.number().required(),

@@ -37,6 +37,7 @@ import {
   applicationOfferDiscussionSchema,
   applicationOfferUpdateSchema,
   applicationUpdateSchema,
+  applicationUpdateSchemaForAbscondState,
   applicationUpdateSchemaForScreenReject,
   buRejectSchema,
   updateDateOfJoiningSchema,
@@ -290,6 +291,7 @@ function application() {
         status,
         dateOfJoining,
         screenRejectReason,
+        abscondReason,
         buRejectReason,
       } = req?.body ?? {
         applicationID: '',
@@ -297,6 +299,7 @@ function application() {
         dateOfJoining: '',
         screenRejectReason: '',
         buRejectReason: '',
+        abscondReason: '',
       };
       if (!applicationID || !status) {
         const missingFields: Record<string, string> = {};
@@ -1113,11 +1116,33 @@ function application() {
               null,
             );
           }
-          await applicationService.updateApplication(
-            applicationID,
-            status,
-            email,
-          );
+          if (status === applicationStatus.ABSCONDED) {
+            const errorValidation =
+              applicationUpdateSchemaForAbscondState.validate(req?.body);
+            if (errorValidation?.error) {
+              const errorData = errorValidation?.error.details.map(
+                (detail) => detail.message,
+              );
+              return res.error(
+                'Invalid Input or missing required fields',
+                errorData,
+                'AP-PATCH-37',
+                400,
+              );
+            }
+            await applicationService.updateApplicationForAbscondState(
+              applicationID,
+              abscondReason,
+              status,
+              email,
+            );
+          } else {
+            await applicationService.updateApplication(
+              applicationID,
+              status,
+              email,
+            );
+          }
           await candidateService.updateRequisitionStatusOfCandidateAsPending(
             application.candidateID,
             email,
@@ -1134,12 +1159,25 @@ function application() {
               }
             }
           }
-          const updateCurrentApplicationStatusOfCandidate =
-            await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
-              application.candidateID,
-              status,
-              email,
-            );
+          let updateCurrentApplicationStatusOfCandidate = false;
+          if (status === applicationStatus.ABSCONDED) {
+            updateCurrentApplicationStatusOfCandidate =
+              await candidateService.updateCurrentApplicationStatusOfCandidateOnAbscondWithoutTransaction(
+                {
+                  candidateID: application.candidateID,
+                  status,
+                  email,
+                  abscondReason,
+                },
+              );
+          } else {
+            updateCurrentApplicationStatusOfCandidate =
+              await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+                application.candidateID,
+                status,
+                email,
+              );
+          }
           if (!updateCurrentApplicationStatusOfCandidate)
             return res.error(
               'Unable to update the current application status of candidate',

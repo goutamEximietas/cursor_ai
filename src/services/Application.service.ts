@@ -107,6 +107,19 @@ class ApplicationService {
   public updateApplication(id: string, status: string, email: string) {
     return this.repository.updateStatus(id, status, email);
   }
+  public updateApplicationForAbscondState(
+    id: string | number,
+    abscondReason: string,
+    status: string,
+    email: string,
+  ) {
+    return this.repository.updateReasonInAbscond({
+      applicationID: id as number,
+      status,
+      email,
+      abscondReason,
+    });
+  }
   public updateReasonInScreenReject(
     applicationID: number,
     screenRejectReason: string,
