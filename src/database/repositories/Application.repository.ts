@@ -887,6 +887,18 @@ class ApplicationRepository
       attributes: ['applicationID', 'offerDetails', 'dateOfJoining'],
     });
   }
+  async getOfferForApplication(applicationID: number) {
+    return JSON.parse(
+      JSON.stringify(
+        await ApplicationModel.findOne({
+          where: {
+            applicationID: Number(applicationID),
+          },
+          attributes: ['offerDetails'],
+        }),
+      ),
+    );
+  }
   async updateScreenedByInApplications(applicationID: number, email: string) {
     const [updatedRowCount, updatedRows] = await ApplicationModel.update(
       { screenedBy: email },

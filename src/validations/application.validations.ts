@@ -13,6 +13,11 @@ export const buRejectSchema = Joi.object({
   status: Joi.string().valid(applicationStatus.BU_REJECT).required(),
   buRejectReason: Joi.string().required(),
 });
+export const buOfferedSchema = Joi.object({
+  applicationID: Joi.number().required(),
+  status: Joi.string().valid(applicationStatus.OFFERED).required(),
+  buRemarks: Joi.string().required().allow(null),
+});
 
 export const applicationUpdateSchemaForScreenReject = Joi.object({
   applicationID: Joi.number().required(),

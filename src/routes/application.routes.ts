@@ -39,6 +39,7 @@ import {
   applicationUpdateSchema,
   applicationUpdateSchemaForAbscondState,
   applicationUpdateSchemaForScreenReject,
+  buOfferedSchema,
   buRejectSchema,
   updateDateOfJoiningSchema,
 } from '../validations/application.validations';
@@ -100,7 +101,7 @@ function application() {
         ].includes(role) &&
         requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED &&
         requisitionDetails?.financeApprovalStatus ===
-          requisitionStatus?.APPROVED &&
+        requisitionStatus?.APPROVED &&
         requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED
       ) {
         if (
@@ -293,6 +294,7 @@ function application() {
         screenRejectReason,
         abscondReason,
         buRejectReason,
+        buRemarks,
       } = req?.body ?? {
         applicationID: '',
         status: '',
@@ -300,6 +302,7 @@ function application() {
         screenRejectReason: '',
         buRejectReason: '',
         abscondReason: '',
+        buRemarks: '',
       };
       if (!applicationID || !status) {
         const missingFields: Record<string, string> = {};
@@ -332,6 +335,20 @@ function application() {
             'Invalid Input or missing required fields',
             errorData,
             'AP-PATCH-2',
+            400,
+          );
+        }
+      }
+      if ([applicationStatus?.OFFERED].includes(status)) {
+        const errorValidation = buOfferedSchema.validate(req?.body);
+        if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map(
+            (detail) => detail.message,
+          );
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'AP-PATCH-29',
             400,
           );
         }
@@ -373,7 +390,6 @@ function application() {
         );
       }
       const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? [];
-
       const businessUnit = requisitionDetails?.businessUnit ?? '';
       const buOwnerDetails =
         await requisitionService.getEmailAndNameOfBU(businessUnit);
@@ -419,6 +435,16 @@ function application() {
               'Unable to update current application status of candidate',
             );
           }
+
+          const updatedOfferRemarks =
+            await applicationService.updateOfferRemarksInOffer(
+              applicationID,
+              buRemarks,
+              email,
+            );
+          if (!updatedOfferRemarks) {
+            throw Error('Unable to update remarks in offer of application');
+          }
           applicationService.sendEmailOnStatusChange(
             applicationOwner,
             candidateID,
@@ -431,7 +457,7 @@ function application() {
           //send mail to HR head finance
           if (
             envConfiguration.ENVIRONMENT !==
-              envConfiguration.DEV_ENVIRONMENT_NAME &&
+            envConfiguration.DEV_ENVIRONMENT_NAME &&
             status === applicationStatus.OFFERED
           ) {
             try {
@@ -529,10 +555,6 @@ function application() {
           if (!updateDateOfJoiningToNull) {
             throw Error('Unable to update date of joining of candidate');
           }
-          // await candidateService.updateRequisitionStatusOfCandidateAsPending(
-          //   application.candidateID,
-          //   email,
-          // );
           applicationService.sendEmailOnStatusChange(
             applicationOwner,
             candidateID,
@@ -546,12 +568,6 @@ function application() {
         } else {
           return res.error('Invalid Status', null, 'AP-PATCH-10', 400);
         }
-        //   return res.error(
-        //     'Invalid status for current state',
-        //     null,
-        //     'AP-RO-17',
-        //     400,
-        //   );
       }
 
       //This is added in case of bu owner or finance or hr head added as hiring manager
@@ -713,7 +729,7 @@ function application() {
               400,
             );
           }
-          const offerDetails: offerDetailsAttributes = value;
+          let offerDetails: offerDetailsAttributes = value;
           if (
             [
               applicationStatus?.SCREENING,
@@ -742,7 +758,6 @@ function application() {
               'AP-PATCH-16',
               500,
             );
-            // }
           }
 
           feedbacks.forEach((feedback: FeedbackAttributes) => {
@@ -764,6 +779,26 @@ function application() {
             throw Error(
               'Unable to update current application status of candidate',
             );
+          }
+          console.log({
+            applicationStatus: application.applicationStatus,
+            application,
+          });
+          if (
+            [applicationStatus.OFFERED].includes(
+              application?.applicationStatus ?? '',
+            )
+          ) {
+            const { offerDetails: currentOfferDetails } =
+              await applicationService.getOfferForApplication(applicationID);
+            console.log({ currentOfferDetails });
+            if (currentOfferDetails.buRemarks) {
+              offerDetails = {
+                ...offerDetails,
+                buRemarks: currentOfferDetails.buRemarks,
+              };
+              console.log({ offerDetails: offerDetails });
+            }
           }
           const updatedOfferDetails =
             await applicationService.updateOfferDetails(
@@ -811,7 +846,6 @@ function application() {
                   applicantData,
                   createdBy,
                   requisitionID,
-                  // buOwnerDetails: email, //TODO:This has to be changed as multiple bu owners can be there  //done
                 });
               sendEmail(
                 email,
@@ -1053,7 +1087,6 @@ function application() {
             const totalNumberOfInterviewRounds = (
               application?.interviewRounds ?? []
             ).length;
-
             if (currentRoundNumber === totalNumberOfInterviewRounds) {
               return res.error(
                 'Already in the last round of interview',
@@ -1101,6 +1134,7 @@ function application() {
           );
           res.success('Updated successfully', null, 200);
         } else if (status === applicationStatus.ABSCONDED) {
+
           if (
             [
               applicationStatus.ABSCONDED,
@@ -1205,6 +1239,8 @@ function application() {
             status,
           );
           return res.success('Updated successfully', null, 200);
+
+
         } else if (
           status === applicationStatus.SCREEN_HOLD &&
           application?.applicationStatus === applicationStatus.SCREENING
@@ -1955,6 +1991,7 @@ function application() {
           manager: value.manager,
           remarks: value.remarks,
           dateOfJoining: value.dateOfJoining,
+          buRemarks: null,
         };
         const applicationID: number = value.applicationID;
         const updateOfferDetails =
