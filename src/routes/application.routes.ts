@@ -780,10 +780,6 @@ function application() {
               'Unable to update current application status of candidate',
             );
           }
-          console.log({
-            applicationStatus: application.applicationStatus,
-            application,
-          });
           if (
             [applicationStatus.OFFERED].includes(
               application?.applicationStatus ?? '',
@@ -791,13 +787,11 @@ function application() {
           ) {
             const { offerDetails: currentOfferDetails } =
               await applicationService.getOfferForApplication(applicationID);
-            console.log({ currentOfferDetails });
             if (currentOfferDetails.buRemarks) {
               offerDetails = {
                 ...offerDetails,
                 buRemarks: currentOfferDetails.buRemarks,
               };
-              console.log({ offerDetails: offerDetails });
             }
           }
           const updatedOfferDetails =
