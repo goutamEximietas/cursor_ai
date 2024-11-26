@@ -66,6 +66,7 @@ export const safeFetchAllowedAttributesForCandidate = {
   updatedBy: 'updatedBy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  abscondReason: 'abscondReason',
 };
 export const safeFetchAllowedAttributesForApplication = {
   applicationID: 'applicationID',
@@ -99,6 +100,7 @@ export const safeFetchAllowedAttributesForApplication = {
   updatedBy: 'updatedBy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  abscondReason: 'abscondReason',
   // feedbacks: "feedbacks"
 };
 
@@ -140,6 +142,7 @@ const allowedAttributesForApplication = [
   'owner',
   'businessUnit',
   'vertical',
+  'abscondReason',
 ];
 const allowedAttributesForCandidate = [
   'candidateID',
@@ -172,6 +175,7 @@ const allowedAttributesForCandidate = [
   'owner',
   'businessUnit',
   'vertical',
+  'abscondReason',
 ];
 const allowedAttributedForRequisition = [
   'requisitionID',

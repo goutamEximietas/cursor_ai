@@ -510,6 +510,30 @@ class CandidateService {
       return updatedRows[0] ? true : false;
     } else return false;
   }
+  async updateCurrentApplicationStatusOfCandidateOnAbscondWithoutTransaction({
+    candidateID,
+    status,
+    email,
+    abscondReason,
+  }: {
+    candidateID: number;
+    status: string;
+    email: string;
+    abscondReason: string;
+  }) {
+    const { updatedRowCount, updatedRows } =
+      await this.repository.updateCurrentApplicationStatusOfCandidateOnAbscondWithoutTransaction(
+        {
+          candidateID,
+          status,
+          email,
+          abscondReason,
+        },
+      );
+    if (updatedRowCount !== 0) {
+      return updatedRows[0] ? true : false;
+    } else return false;
+  }
 
   async getAllCandidates(
     page: number,
