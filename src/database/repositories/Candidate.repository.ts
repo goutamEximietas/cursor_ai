@@ -341,6 +341,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       const res = await Candidates.update(
         {
           candidateStatus: candidateStatus.ACTIVE,
+          abscondReason: null,
           updatedBy: email,
           requisitions: Sequelize.literal(
             `array_append("requisitions", ${Number(requisitionID)})`,
@@ -578,7 +579,30 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     return { updatedRowCount, updatedRows };
     // return updatedRows[0];
   }
-
+  async updateCurrentApplicationStatusOfCandidateOnAbscondWithoutTransaction({
+    candidateID,
+    status,
+    email,
+    abscondReason,
+  }: {
+    candidateID: number;
+    status: string;
+    email: string;
+    abscondReason: string;
+  }) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { currentApplicationStatus: status, updatedBy: email, abscondReason },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return { updatedRowCount, updatedRows };
+    // return updatedRows[0];
+  }
   async addDateOfJoiningInCandidate(
     candidateID: number,
     dateOfJoining: DateOnlyDataType | null,

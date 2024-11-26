@@ -80,6 +80,7 @@ class ApplicationService {
       stocks,
       manager,
       remarks,
+      buRemarks = null,
     } = offerDetails;
     return this.repository.updateOfferDetails(
       applicationID,
@@ -95,6 +96,7 @@ class ApplicationService {
         stocks,
         manager,
         remarks,
+        buRemarks,
       },
       email,
     );
@@ -103,9 +105,24 @@ class ApplicationService {
   public getOfferDetails(applicationID: number) {
     return this.repository.getOfferDetails(applicationID);
   }
-
+  public getOfferForApplication(applicationID: number) {
+    return this.repository.getOfferForApplication(applicationID);
+  }
   public updateApplication(id: string, status: string, email: string) {
     return this.repository.updateStatus(id, status, email);
+  }
+  public updateApplicationForAbscondState(
+    id: string | number,
+    abscondReason: string,
+    status: string,
+    email: string,
+  ) {
+    return this.repository.updateReasonInAbscond({
+      applicationID: id as number,
+      status,
+      email,
+      abscondReason,
+    });
   }
   public updateReasonInScreenReject(
     applicationID: number,
@@ -977,7 +994,7 @@ class ApplicationService {
         role === roles.ADMIN ||
         role === roles.HEAD_HR
       ) {
-        const offerToUpdate = {
+        const offerToUpdate: Omit<offerDetailsAttributes, 'dateOfJoining'> = {
           name: offerDetails.name,
           designation: offerDetails.designation,
           grade: offerDetails.grade,
@@ -989,9 +1006,8 @@ class ApplicationService {
           stocks: offerDetails.stocks,
           manager: offerDetails.manager,
           remarks: offerDetails.remarks,
+          buRemarks: null,
         };
-
-        // const updatedOfferDetails = await this.repository.updateOfferDetailsWithTransaction(applicationID, offerToUpdate, email, transaction);
 
         const candidateDetails: ICandidates = JSON.parse(
           JSON.stringify(
@@ -1094,6 +1110,26 @@ class ApplicationService {
         filters,
       );
     return applicationDetailsWithOffer;
+  }
+  async updateOfferRemarksInOffer(
+    applicationID: number,
+    buRemarks: string,
+    email: string,
+  ) {
+    const offerDetails = JSON.parse(
+      JSON.stringify(
+        await this.repository.getOfferForApplication(applicationID),
+      ),
+    );
+    const updatedOfferObj: offerDetailsAttributes = {
+      ...offerDetails.offerDetails,
+      buRemarks,
+    };
+    return await this.repository.updateOfferDetails(
+      applicationID,
+      updatedOfferObj,
+      email,
+    );
   }
 }
 

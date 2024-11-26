@@ -26,6 +26,7 @@ export interface offerDetailsAttributes {
   dateOfJoining: DateOnlyDataType;
   manager: string;
   remarks: string;
+  buRemarks: string | null;
   // status: string;
 }
 
