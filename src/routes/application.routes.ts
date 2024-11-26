@@ -101,7 +101,7 @@ function application() {
         ].includes(role) &&
         requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED &&
         requisitionDetails?.financeApprovalStatus ===
-        requisitionStatus?.APPROVED &&
+          requisitionStatus?.APPROVED &&
         requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED
       ) {
         if (
@@ -457,7 +457,7 @@ function application() {
           //send mail to HR head finance
           if (
             envConfiguration.ENVIRONMENT !==
-            envConfiguration.DEV_ENVIRONMENT_NAME &&
+              envConfiguration.DEV_ENVIRONMENT_NAME &&
             status === applicationStatus.OFFERED
           ) {
             try {
@@ -780,10 +780,6 @@ function application() {
               'Unable to update current application status of candidate',
             );
           }
-          console.log({
-            applicationStatus: application.applicationStatus,
-            application,
-          });
           if (
             [applicationStatus.OFFERED].includes(
               application?.applicationStatus ?? '',
@@ -791,13 +787,11 @@ function application() {
           ) {
             const { offerDetails: currentOfferDetails } =
               await applicationService.getOfferForApplication(applicationID);
-            console.log({ currentOfferDetails });
             if (currentOfferDetails.buRemarks) {
               offerDetails = {
                 ...offerDetails,
                 buRemarks: currentOfferDetails.buRemarks,
               };
-              console.log({ offerDetails: offerDetails });
             }
           }
           const updatedOfferDetails =
@@ -1134,7 +1128,6 @@ function application() {
           );
           res.success('Updated successfully', null, 200);
         } else if (status === applicationStatus.ABSCONDED) {
-
           if (
             [
               applicationStatus.ABSCONDED,
@@ -1239,8 +1232,6 @@ function application() {
             status,
           );
           return res.success('Updated successfully', null, 200);
-
-
         } else if (
           status === applicationStatus.SCREEN_HOLD &&
           application?.applicationStatus === applicationStatus.SCREENING
