@@ -163,7 +163,10 @@ function application() {
           currentCompany = null,
         } = candidateDetails as any;
         const candidateEmail = (candidateDetails as any)?.email ?? '';
-
+        const candidateOwner = candidateDetails.owner ?? '';
+        if (role === roles.HR_RECRUITER && candidateOwner !== email) {
+          return res.error('Invalid candidate owner', null, 'AP-PO-3', 500);
+        }
         const duplicateApplication =
           await applicationService.readApplicationsByRequisitionIDAndCandidateID(
             requisitionID,
