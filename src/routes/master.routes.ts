@@ -19,6 +19,8 @@ import { IUser } from '../utils/interfaces';
 import { skillSchema } from '../validations/skills.validations';
 import { sourceSchema } from '../validations/source.validations';
 import { getS3DocumentURL } from '../utils/aws.utils';
+import { roles as allRoles } from '../utils/constants.utils';
+
 const {
   Skills,
   JobDetails,
@@ -237,6 +239,13 @@ function masterRoutes() {
     const rolesParam: string = (req?.query?.roles as string) ?? '';
     const loggedInUserDetails: any = req?.user;
     const loggedInUserRole = loggedInUserDetails?.role ?? '';
+    if (loggedInUserRole === allRoles.HR_OPS) {
+      return res.status(200).json({
+        success: true,
+        message: 'No users found with the specified roles',
+        data: { data: [], totalNoOfUsers: 0 },
+      });
+    }
     const { page = -1, pageSize = -1 } = req?.query ?? {
       page: -1,
       pageSize: -1,
