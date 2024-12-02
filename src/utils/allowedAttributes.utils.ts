@@ -223,6 +223,7 @@ export const requisitionAttributes: Record<string, string[]> = {
   HIRING_MANAGER: [...allowedAttributedForRequisition],
   HR_RECRUITER: [...allowedAttributedForRequisition],
   PANELIST: [...allowedAttributedForRequisition],
+  HR_OPS: [...allowedAttributedForRequisition],
 };
 
 export const candidateAttributes: Record<string, string[]> = {
@@ -266,6 +267,7 @@ export const candidateAttributes: Record<string, string[]> = {
   ],
   HR_RECRUITER: [...allowedAttributesForCandidate, 'currentCTC', 'expectedCTC'],
   PANELIST: [],
+  HR_OPS: [],
 };
 
 export const applicationAttributes = {
@@ -318,6 +320,7 @@ export const applicationAttributes = {
     'phone',
     'resumeFileKey',
   ],
+  HR_OPS: [...allowedAttributesForApplication],
 };
 
 export const interviewAttributes = {
@@ -357,4 +360,5 @@ export const userAllowedAttributes: Record<string, string[]> = {
   HIRING_MANAGER: [...Object.values(allowedAttributesForUsers)],
   HR_RECRUITER: [...Object.values(allowedAttributesForUsers)],
   PANELIST: [],
+  HR_OPS: [...Object.values(allowedAttributesForUsers)],
 };

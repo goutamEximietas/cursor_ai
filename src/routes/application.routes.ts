@@ -1555,7 +1555,8 @@ function application() {
         } else if (
           role === roles?.FINANCE ||
           role === roles?.HEAD_HR ||
-          role === roles?.ADMIN
+          role === roles?.ADMIN ||
+          role === roles.HR_OPS
         ) {
           const userDetails = await userService.readUser(email);
           if (!userDetails) {

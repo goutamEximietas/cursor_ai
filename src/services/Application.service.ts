@@ -1091,7 +1091,7 @@ class ApplicationService {
     let businessUnits = businessUnitDetailsOfUser.map(
       (bu) => bu.businessUnit as string,
     );
-    if ([roles.ADMIN, roles.HEAD_HR].includes(role)) {
+    if ([roles.ADMIN, roles.HEAD_HR, roles.HR_OPS].includes(role)) {
       const allBusinessUnits: IBusinessUnit[] =
         await this.requisitionRepository.getAllBusinessUnits();
       businessUnits = allBusinessUnits.map((bu) => bu.businessUnit as string);
