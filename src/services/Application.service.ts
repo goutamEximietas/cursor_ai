@@ -135,6 +135,17 @@ class ApplicationService {
       email,
     );
   }
+  public updateReasonInScreenSelect(
+    applicationID: number,
+    screenSelectReason: string,
+    email: string,
+  ) {
+    return this.repository.updateReasonInScreenSelect(
+      applicationID,
+      screenSelectReason,
+      email,
+    );
+  }
   public updateReasonInBUReject(
     applicationID: number,
     buRejectReason: string,
@@ -448,7 +459,7 @@ class ApplicationService {
           applicationStatus.SCREEN_SELECT
         ) {
           //update application status to screening and candidate status to screening
-          updatedApplication = this.repository.updateStatusWithTransaction(
+          this.repository.updateStatusWithTransaction(
             applicationID as unknown as string,
             applicationStatus.SCREENING,
             emailOfRequestedUser,
@@ -460,6 +471,14 @@ class ApplicationService {
             emailOfRequestedUser,
             transaction,
           );
+          //update screen_select reason to null
+
+          updatedApplication =
+            this.repository.updateReasonInScreenSelectToNullWithTransaction(
+              applicationID,
+              emailOfRequestedUser,
+              transaction,
+            );
         } else {
           throw new Error('Cannot update the applicationStatus in this state');
         }
@@ -651,6 +670,7 @@ class ApplicationService {
         owner: applicationDetails.owner,
         businessUnit: requisitionDetails?.businessUnit ?? null,
         vertical: requisitionDetails?.vertical ?? null,
+        screenSelectReason: applicationDetails.screenSelectReason,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,

@@ -36,6 +36,7 @@ import {
   applicationMoveSchema,
   applicationOfferDiscussionSchema,
   applicationOfferUpdateSchema,
+  applicationScreenSelectSchema,
   applicationUpdateSchema,
   applicationUpdateSchemaForAbscondState,
   applicationUpdateSchemaForScreenReject,
@@ -298,6 +299,7 @@ function application() {
         abscondReason,
         buRejectReason,
         buRemarks,
+        screenSelectReason,
       } = req?.body ?? {
         applicationID: '',
         status: '',
@@ -306,6 +308,7 @@ function application() {
         buRejectReason: '',
         abscondReason: '',
         buRemarks: '',
+        screenSelectReason: null,
       };
       if (!applicationID || !status) {
         const missingFields: Record<string, string> = {};
@@ -324,6 +327,22 @@ function application() {
             'Invalid Input or missing required fields',
             errorData,
             'AP-PATCH-1',
+            400,
+          );
+        }
+      }
+      if ([applicationStatus?.SCREEN_SELECT].includes(status)) {
+        const errorValidation = applicationScreenSelectSchema.validate(
+          req?.body,
+        );
+        if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map(
+            (detail) => detail.message,
+          );
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'AP-PATCH-35',
             400,
           );
         }
@@ -667,11 +686,19 @@ function application() {
                 status,
                 email,
               );
+
             if (!updatedCurrentApplication) {
               throw Error(
                 'Unable to update current application status of candidate',
               );
             }
+            //update reason in screen_select here
+
+            await applicationService.updateReasonInScreenSelect(
+              applicationID,
+              screenSelectReason,
+              email,
+            );
           }
           if (status === applicationStatus.SCREEN_HOLD) {
             const updatedCurrentApplication =
@@ -1088,7 +1115,7 @@ function application() {
               return res.error(
                 'Already in the last round of interview',
                 null,
-                'AP-PATCH-32',
+                'AP-PATCH-34',
                 500,
               );
             }

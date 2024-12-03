@@ -69,6 +69,7 @@ export interface ApplicationAttributes {
   updatedAt: string;
   recruiterRemark?: string;
   screenRejectReason?: string | null;
+  screenSelectReason?: string | null;
   offerDetails?: offerDetailsAttributes;
   buRejectReason?: string;
   screenedBy?: string;

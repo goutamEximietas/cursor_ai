@@ -8,6 +8,11 @@ export const applicationUpdateSchema = Joi.object({
   applicationID: Joi.number().required(),
   status: Joi.string().valid(applicationStatus.JOINED).required(),
 });
+export const applicationScreenSelectSchema = Joi.object({
+  screenSelectReason: Joi.string().optional().allow(null),
+  applicationID: Joi.number().required(),
+  status: Joi.string().valid(applicationStatus.SCREEN_SELECT).required(),
+});
 export const buRejectSchema = Joi.object({
   applicationID: Joi.number().required(),
   status: Joi.string().valid(applicationStatus.BU_REJECT).required(),
