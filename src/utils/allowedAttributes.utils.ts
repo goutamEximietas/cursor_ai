@@ -101,6 +101,7 @@ export const safeFetchAllowedAttributesForApplication = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   abscondReason: 'abscondReason',
+  screenSelectReason: 'screenSelectReason',
   // feedbacks: "feedbacks"
 };
 
@@ -143,6 +144,7 @@ const allowedAttributesForApplication = [
   'businessUnit',
   'vertical',
   'abscondReason',
+  'screenSelectReason',
 ];
 const allowedAttributesForCandidate = [
   'candidateID',

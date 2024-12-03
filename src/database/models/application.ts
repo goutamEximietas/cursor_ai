@@ -181,6 +181,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.TEXT,
         allowNull: true,
       },
+      screenSelectReason: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
     },
     {
       sequelize,
