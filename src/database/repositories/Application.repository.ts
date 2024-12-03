@@ -263,6 +263,21 @@ class ApplicationRepository
       return undefined;
     }
   }
+  async updateReasonInScreenSelect(
+    applicationID: number,
+    screenSelectReason: string,
+    email: string,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = await ApplicationModel.update(
+      { screenSelectReason, updatedBy: email },
+      { where: { applicationID } },
+    );
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
   async updateReasonInScreenRejectToNullWithTransaction(
     applicationID: number,
     email: string,
@@ -272,6 +287,21 @@ class ApplicationRepository
       JSON.stringify(
         await ApplicationModel.update(
           { screenRejectReason: null, updatedBy: email },
+          { where: { applicationID }, transaction },
+        ),
+      ),
+    );
+    return updateApplication as ApplicationAttributes;
+  }
+  async updateReasonInScreenSelectToNullWithTransaction(
+    applicationID: number,
+    email: string,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = JSON.parse(
+      JSON.stringify(
+        await ApplicationModel.update(
+          { screenSelectReason: null, updatedBy: email },
           { where: { applicationID }, transaction },
         ),
       ),
