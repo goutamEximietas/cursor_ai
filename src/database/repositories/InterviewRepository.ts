@@ -385,6 +385,7 @@ export class InterviewRepository
             'resumeFileKey',
             'candidateID',
             'applicationStatus',
+            'isTechnicalHold',
           ],
           required: true,
         },

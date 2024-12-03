@@ -35,4 +35,5 @@ export interface ICandidates {
   currentCompany?: string | null;
   businessUnit?: string | null;
   vertical?: string | null;
+  isTechnicalHold?: boolean;
 }

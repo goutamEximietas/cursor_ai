@@ -19,6 +19,7 @@ import {
   candidateStatus,
   requisitionStatus,
   roles,
+  ROUND_REJECT_REGEX,
   UPDATED_OFFER_VERIFICATION_SUBJECT,
 } from '../utils/constants.utils';
 import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
@@ -403,6 +404,9 @@ class ApplicationService {
       if (!applicationDetails) {
         throw new Error(`Application with this id doesn't exist`);
       }
+      if (applicationDetails.isTechnicalHold) {
+        throw new Error('Application is in technical hold');
+      }
       const requisitionDetails =
         await this.requisitionRepository.readByIdWithTransaction(
           applicationDetails.requisitionID,
@@ -525,6 +529,12 @@ class ApplicationService {
         throw {
           statusCode: 500,
           message: 'Application has already moved to requisition',
+        };
+      }
+      if (applicationDetails.isTechnicalHold) {
+        throw {
+          statusCode: 500,
+          message: 'Application is in technical hold',
         };
       }
       const candidateID = applicationDetails?.candidateID;
@@ -671,6 +681,7 @@ class ApplicationService {
         businessUnit: requisitionDetails?.businessUnit ?? null,
         vertical: requisitionDetails?.vertical ?? null,
         screenSelectReason: applicationDetails.screenSelectReason,
+        isTechnicalHold: applicationDetails.isTechnicalHold,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,
@@ -846,59 +857,106 @@ class ApplicationService {
       if (
         (requisitionDetails.hrRecruiters?.includes(emailOfRequestedUser) ||
           [roles.ADMIN, roles.HEAD_HR].includes(roleOfRequestedUser)) &&
-        applicationDetails.applicationStatus ===
-          applicationStatus.TECHNICAL_HOLD
+        applicationDetails.isTechnicalHold
       ) {
-        //update applications status and candidate status to the previous interview scheduled state
-
-        const pendingFeedback =
-          await this.feedbackRepository.findPendingFeedbackByApplicationIdWithTransaction(
+        //update application and candidate's isTechnicalHold to false
+        updatedApplication =
+          await this.repository.updateIsTechnicalHoldWithTransaction(
             applicationID,
-            transaction,
-          );
-        if (!pendingFeedback) {
-          throw new Error(
-            `Pending feedback does not exist with this applicationID`,
-          );
-        } else {
-          //update isFeedbackValid so that panelist can add feedbacks
-          const { updatedInterview, updatedFeedback } =
-            await this.feedbackRepository.updateIsFeedbackValidAndIsInterviewValid(
-              pendingFeedback.interviewID as number,
-              pendingFeedback.feedbackID as number,
-              transaction,
-            );
-          //update candidateStatus and currentApplicationStatus and applicationStatus in candidate and application
-          const currentInterviewRoundNumber =
-            pendingFeedback.roundNumber as number;
-
-          const statusToUpdate = `B${getStatusNumberFromRoundNumber(currentInterviewRoundNumber, 'SCHEDULED')}.L${currentInterviewRoundNumber}-SCHEDULED`;
-
-          //update applicationStatus of application to scheduled
-          updatedApplication =
-            await this.repository.updateStatusWithTransaction(
-              applicationID as unknown as string,
-              statusToUpdate,
-              emailOfRequestedUser,
-              transaction,
-            );
-          //update currentApplicationStatus of candidate to scheduled
-          await this.candidateService.updateCurrentApplicationStatusOfCandidate(
-            applicationDetails.candidateID,
-            statusToUpdate,
+            false,
             emailOfRequestedUser,
             transaction,
           );
 
-          //update candidateStatus to active
-          await this.candidateRepository.updateSingleCandidateStatusWithTransaction(
-            applicationDetails.candidateID,
-            emailOfRequestedUser,
-            transaction,
-          );
-        }
+        await this.candidateRepository.updateIsTechnicalHoldWithTransaction(
+          candidateDetails.candidateID as number,
+          false,
+          emailOfRequestedUser,
+          transaction,
+        );
       } else {
         throw new Error(`Unauthorized access/Application is not in hold state`);
+      }
+      return updatedApplication;
+    } catch (error) {
+      throw error;
+    }
+  }
+  public async technicalHold(
+    applicationID: number,
+    emailOfRequestedUser: string,
+    roleOfRequestedUser: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails) {
+        throw new Error(`Application with this id doesn't exist`);
+      }
+      if (applicationDetails.isTechnicalHold) {
+        throw new Error(`Application is already in technical hold`);
+      }
+      if (
+        [
+          applicationStatus.ABSCONDED,
+          applicationStatus.CANDIDATE_DROP,
+          applicationStatus.JOINED,
+          applicationStatus.MOVED,
+          applicationStatus.OFFER_DECLINED,
+          applicationStatus.SCREEN_REJECT,
+        ].includes(applicationDetails.applicationStatus) ||
+        ROUND_REJECT_REGEX.test(applicationDetails?.applicationStatus ?? '')
+      ) {
+        throw new Error(`Unable to update application to technical hold`);
+      }
+      const candidateDetails =
+        await this.candidateRepository.readByIdWithTransaction(
+          applicationDetails.candidateID,
+          transaction,
+        );
+      if (candidateDetails?.candidateStatus !== candidateStatus.ACTIVE) {
+        throw new Error(`Candidate is not assigned in a requisition`);
+      }
+      if (candidateDetails?.isCandidateValid === false) {
+        throw new Error(`Candidate has already been deleted`);
+      }
+      const requisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          applicationDetails.requisitionID,
+          transaction,
+        );
+      if (!requisitionDetails) {
+        throw new Error(`Requisition with this id doesn't exist`);
+      }
+      if (requisitionDetails.requisitionStatus !== requisitionStatus.ACTIVE) {
+        throw new Error(`Requisition is not active`);
+      }
+      let updatedApplication = null;
+      if (
+        (requisitionDetails.hrRecruiters?.includes(emailOfRequestedUser) ||
+          [roles.ADMIN, roles.HEAD_HR].includes(roleOfRequestedUser)) &&
+        applicationDetails.isTechnicalHold === false
+      ) {
+        //update application and candidate's isTechnicalHold flags to true
+        updatedApplication =
+          await this.repository.updateIsTechnicalHoldWithTransaction(
+            applicationID,
+            true,
+            emailOfRequestedUser,
+            transaction,
+          );
+
+        await this.candidateRepository.updateIsTechnicalHoldWithTransaction(
+          candidateDetails.candidateID as number,
+          true,
+          emailOfRequestedUser,
+          transaction,
+        );
+      } else {
+        throw new Error(`Unauthorized access/Invalid state`);
       }
       return updatedApplication;
     } catch (error) {
@@ -920,6 +978,9 @@ class ApplicationService {
       if (!applicationDetails)
         throw new Error('Unable to get the application details');
 
+      if (applicationDetails.isTechnicalHold) {
+        throw new Error('Application is in technical hold');
+      }
       if (
         ![
           applicationStatus.OFFERED,
@@ -992,7 +1053,9 @@ class ApplicationService {
       );
       if (!applicationDetails)
         throw new Error('Unable to get the application details');
-
+      if (applicationDetails.isTechnicalHold) {
+        throw new Error('Application is in technical hold');
+      }
       if (
         ![applicationStatus.OFFER_DISCUSSION].includes(
           applicationDetails.applicationStatus,

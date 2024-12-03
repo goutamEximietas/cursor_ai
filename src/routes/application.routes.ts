@@ -385,6 +385,9 @@ function application() {
           500,
         );
       }
+      if (application.isTechnicalHold) {
+        throw new Error('Application is in technical hold');
+      }
       const requisitionID = application.requisitionID;
       const candidateID = application.candidateID;
       const previousState = application.applicationStatus;
@@ -742,7 +745,6 @@ function application() {
           applicationStatus.OFFER_DECLINED,
           applicationStatus.SCREEN_HOLD,
           applicationStatus.YTS,
-          applicationStatus.TECHNICAL_HOLD,
         ].includes(status) ||
           YTS_REGEX.test(status))
       ) {
@@ -1043,51 +1045,51 @@ function application() {
           res.success('Updated successfully', null, 200);
         }
         //for technical hold
-        else if (
-          [applicationStatus.TECHNICAL_HOLD].includes(status) &&
-          ROUND_SCHEDULED_REGEX.test(application.applicationStatus)
-        ) {
-          const updatedApplication = await applicationService.updateApplication(
-            applicationID,
-            applicationStatus.TECHNICAL_HOLD,
-            email,
-          );
-          if (!updatedApplication)
-            return res.error(
-              'Error in updating Application',
-              null,
-              'AP-PATCH-32',
-              500,
-            );
-          const updateCurrentApplicationStatusOfCandidate =
-            await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
-              application.candidateID,
-              applicationStatus.TECHNICAL_HOLD,
-              email,
-            );
-          if (!updateCurrentApplicationStatusOfCandidate)
-            return res.error(
-              'Unable to update the current application status of candidate',
-              null,
-              'AP-PATCH-33',
-              500,
-            );
-          await interviewService.cancelPendingInterviewOfApplication(
-            applicationID,
-            email,
-          );
+        // else if (
+        //   [applicationStatus.TECHNICAL_HOLD].includes(status) &&
+        //   ROUND_SCHEDULED_REGEX.test(application.applicationStatus)
+        // ) {
+        //   const updatedApplication = await applicationService.updateApplication(
+        //     applicationID,
+        //     applicationStatus.TECHNICAL_HOLD,
+        //     email,
+        //   );
+        //   if (!updatedApplication)
+        //     return res.error(
+        //       'Error in updating Application',
+        //       null,
+        //       'AP-PATCH-32',
+        //       500,
+        //     );
+        //   const updateCurrentApplicationStatusOfCandidate =
+        //     await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+        //       application.candidateID,
+        //       applicationStatus.TECHNICAL_HOLD,
+        //       email,
+        //     );
+        //   if (!updateCurrentApplicationStatusOfCandidate)
+        //     return res.error(
+        //       'Unable to update the current application status of candidate',
+        //       null,
+        //       'AP-PATCH-33',
+        //       500,
+        //     );
+        // await interviewService.cancelPendingInterviewOfApplication(
+        //   applicationID,
+        //   email,
+        // );
 
-          applicationService.sendEmailOnStatusChange(
-            applicationOwner,
-            candidateID,
-            applicationID,
-            name,
-            requisitionID,
-            previousState,
-            status,
-          );
-          res.success('Updated successfully', null, 200);
-        }
+        //   applicationService.sendEmailOnStatusChange(
+        //     applicationOwner,
+        //     candidateID,
+        //     applicationID,
+        //     name,
+        //     requisitionID,
+        //     previousState,
+        //     status,
+        //   );
+        //   res.success('Updated successfully', null, 200);
+        // }
         //checking if it is YTS and previous status is SCREEN_SELECT or any round selected
         else if (
           status === applicationStatus.YTS &&
@@ -1161,12 +1163,12 @@ function application() {
           if (
             [
               applicationStatus.ABSCONDED,
-              applicationStatus.TECHNICAL_HOLD,
               applicationStatus.JOINED,
               applicationStatus.OFFER_DECLINED,
               applicationStatus.CANDIDATE_DROP,
               applicationStatus.MOVED,
-            ].includes(application?.applicationStatus)
+            ].includes(application?.applicationStatus) ||
+            application.isTechnicalHold
           ) {
             return res.error(
               'Application status is already in end state',
@@ -1759,7 +1761,8 @@ function application() {
             applicationStatus.SCREENING,
             applicationStatus.SCREEN_REJECT,
           ].includes(application?.applicationStatus) ||
-          ROUND_REJECT_REGEX.test(application.applicationStatus)
+          ROUND_REJECT_REGEX.test(application.applicationStatus) ||
+          application.isTechnicalHold
         ) {
           return res.error(
             'Unable to add new interview rounds at this stage',
@@ -1838,10 +1841,48 @@ function application() {
           ? Number(req.params.applicationID)
           : null;
         if (!applicationID) {
+          await transaction.rollback();
           return res.error('applicationID is required', undefined, 'AP-RVTH-1');
         }
         const applicationUpdateResponse =
           await applicationService.revertApplicationFromTechnicalHold(
+            applicationID,
+            email,
+            role,
+            transaction,
+          );
+
+        await transaction.commit();
+        return res.success(
+          'Application status changed successfully',
+          applicationUpdateResponse,
+          200,
+        );
+      } catch (error) {
+        await transaction.rollback();
+        next(error);
+      }
+    },
+  );
+  router.patch(
+    '/:applicationID/technicalHold',
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      try {
+        const { role, email } = (req as any)?.user ?? {
+          role: '',
+          email: '',
+        };
+
+        const applicationID: number | null = req.params.applicationID
+          ? Number(req.params.applicationID)
+          : null;
+        if (!applicationID) {
+          await transaction.rollback();
+          return res.error('applicationID is required', undefined, 'AP-TH-1');
+        }
+        const applicationUpdateResponse =
+          await applicationService.technicalHold(
             applicationID,
             email,
             role,
