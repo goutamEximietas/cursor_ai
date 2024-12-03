@@ -18,88 +18,88 @@ class ReportService {
     new RequisitionRepository();
   private feedbackRepository: FeedbackRepository = new FeedbackRepository();
 
-  public async getReportsByRequisitionID(requisitionID: string) {
-    const applications =
-      await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(
-        requisitionID,
-      );
-    if (!applications || applications.length === 0) {
-      throw {
-        message: 'Applications for requisitionID not found',
-      };
-    }
-    const requisitionDetails =
-      await this.requisitionRepository.getInterviewRoundsByRequisitionID(
-        requisitionID as unknown as number,
-      );
+  // public async getReportsByRequisitionID(requisitionID: string) {
+  //   const applications =
+  //     await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(
+  //       requisitionID,
+  //     );
+  //   if (!applications || applications.length === 0) {
+  //     throw {
+  //       message: 'Applications for requisitionID not found',
+  //     };
+  //   }
+  //   const requisitionDetails =
+  //     await this.requisitionRepository.getInterviewRoundsByRequisitionID(
+  //       requisitionID as unknown as number,
+  //     );
 
-    // Applications is an array of objects representing application data
-    return createExcelSheet(applications, requisitionDetails);
-  }
+  //   // Applications is an array of objects representing application data
+  //   return createExcelSheet(applications, requisitionDetails);
+  // }
 
-  public async getReportsAllRequisition(businessUnit: string, email: string) {
-    let requisitions: IRequisition[];
-    if (!businessUnit || businessUnit === '') {
-      if (!email || email === '') {
-        requisitions = await this.requisitionRepository.readAllRequisition();
-      } else {
-        requisitions =
-          await this.requisitionRepository.readRequisitionsByEmails(email);
-      }
-    } else {
-      requisitions =
-        await this.requisitionRepository.getRequisitionByBusinessUnits(
-          businessUnit,
-        );
+  // public async getReportsAllRequisition(businessUnit: string, email: string) {
+  //   let requisitions: IRequisition[];
+  //   if (!businessUnit || businessUnit === '') {
+  //     if (!email || email === '') {
+  //       requisitions = await this.requisitionRepository.readAllRequisition();
+  //     } else {
+  //       requisitions =
+  //         await this.requisitionRepository.readRequisitionsByEmails(email);
+  //     }
+  //   } else {
+  //     requisitions =
+  //       await this.requisitionRepository.getRequisitionByBusinessUnits(
+  //         businessUnit,
+  //       );
 
-      if (requisitions.length === 0 || !requisitions) {
-        return {
-          message: 'Invalid business unit or no applications found',
-          data: [],
-        };
-      }
-    }
-    const requisitionIds = requisitions.map(
-      (requisition) => requisition.requisitionID,
-    );
+  //     if (requisitions.length === 0 || !requisitions) {
+  //       return {
+  //         message: 'Invalid business unit or no applications found',
+  //         data: [],
+  //       };
+  //     }
+  //   }
+  //   const requisitionIds = requisitions.map(
+  //     (requisition) => requisition.requisitionID,
+  //   );
 
-    await Promise.all(
-      requisitionIds.map(async (requisitionId: any, index) => {
-        const noOfApplications =
-          await this.applicationRepository.readNumberOfApplicationsByRequisitionID(
-            requisitionId as any,
-          );
-        requisitions[index].dataValues.numberOfApplications = noOfApplications;
+  //   await Promise.all(
+  //     requisitionIds.map(async (requisitionId: any, index) => {
+  //       const noOfApplications =
+  //         await this.applicationRepository.readNumberOfApplicationsByRequisitionID(
+  //           requisitionId as any,
+  //         );
+  //       requisitions[index].dataValues.numberOfApplications = noOfApplications;
 
-        const applicationData =
-          await this.applicationRepository.readApplicationByRequisitionId(
-            requisitionId as any,
-          );
-        requisitions[index].dataValues.applicationData = applicationData;
-        //reading other features
-        let noOfSelected = 0;
-        let offered = 0;
-        const applicationDatas: ApplicationAttributes[] =
-          await this.applicationRepository.readApplicationByRequisitionId(
-            requisitionId,
-          );
-        applicationDatas.map((application) => {
-          if (
-            application.applicationStatus === applicationStatus.SCREEN_SELECT
-          ) {
-            noOfSelected++;
-          }
-          if (application.applicationStatus === applicationStatus.OFFERED) {
-            offered++;
-          }
-        });
-        requisitions[index].dataValues.noOfSelected = noOfSelected;
-        requisitions[index].dataValues.offered = offered;
-      }),
-    );
+  //       const applicationData =
+  //         await this.applicationRepository.readApplicationByRequisitionId(
+  //           requisitionId as any,
+  //         );
+  //       requisitions[index].dataValues.applicationData = applicationData;
+  //       //reading other features
+  //       let noOfSelected = 0;
+  //       let offered = 0;
+  //       const applicationDatas: ApplicationAttributes[] =
+  //         await this.applicationRepository.readApplicationByRequisitionId(
+  //           requisitionId,
+  //         );
+  //       applicationDatas.map((application) => {
+  //         if (
+  //           application.applicationStatus === applicationStatus.SCREEN_SELECT
+  //         ) {
+  //           noOfSelected++;
+  //         }
+  //         if (application.applicationStatus === applicationStatus.OFFERED) {
+  //           offered++;
+  //         }
+  //       });
+  //       requisitions[index].dataValues.noOfSelected = noOfSelected;
+  //       requisitions[index].dataValues.offered = offered;
+  //     }),
+  //   );
 
-    return createRequisitionExcelSheet(requisitions);
-  }
+  //   return createRequisitionExcelSheet(requisitions);
+  // }
 
   public async getSummaryDataForRequisitionIDs(
     requisitionIDs: string[],
@@ -144,6 +144,10 @@ class ReportService {
           await this.applicationRepository.readApplicationByRequisitionId(
             requisitionId,
           );
+        const holdApplicationCount =
+          await this.applicationRepository.readNumberOfApplicationByRequisitionIdWhichAreTechnicalHold(
+            requisitionId,
+          );
         const statusCount: Record<string, number> = {};
 
         // Loop through the applications and count the statuses
@@ -155,7 +159,11 @@ class ReportService {
             statusCount[status] = 1;
           }
         });
+        if (holdApplicationCount > 0)
+          statusCount[applicationStatus.TECHNICAL_HOLD] = holdApplicationCount;
+
         requisitions[index].dataValues.status = statusCount;
+        // requisitions[index].dataValues.holdApplicationCount = holdApplicationCount;
         const createdAt =
           await this.requisitionRepository.getCreationDateByRequisitionID(
             requisitionId,
@@ -234,6 +242,10 @@ class ReportService {
             requisitionId,
           );
         const statusCount: Record<string, number> = {};
+        const holdApplicationCount =
+          await this.applicationRepository.readNumberOfApplicationByRequisitionIdWhichAreTechnicalHold(
+            requisitionId,
+          );
 
         // Loop through the applications and count the statuses
         applicationDatas.forEach(async (application) => {
@@ -244,6 +256,8 @@ class ReportService {
             statusCount[status] = 1;
           }
         });
+        if (holdApplicationCount > 0)
+          statusCount[applicationStatus.TECHNICAL_HOLD] = holdApplicationCount;
         requisitions[index].dataValues.status = statusCount;
         const createdAt =
           await this.requisitionRepository.getCreationDateByRequisitionID(
@@ -267,7 +281,6 @@ class ReportService {
   ) {
     try {
       let applicationsOfRequisitions: any = [];
-
       const requisitionDetails =
         await this.requisitionRepository.getNameAndRequisitionID(
           requisitionIDs,

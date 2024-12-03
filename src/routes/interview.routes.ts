@@ -94,11 +94,13 @@ function interview() {
             applicationStatus.SCREENING,
             applicationStatus.SCREEN_HOLD,
             applicationStatus.SCREEN_REJECT,
-            applicationStatus.TECHNICAL_HOLD,
             applicationStatus.MOVED,
           ].includes(getApplicationDetails?.applicationStatus) ||
           ROUND_REJECT_REGEX.test(getApplicationDetails?.applicationStatus) ||
-          ROUND_SCHEDULED_REGEX.test(getApplicationDetails?.applicationStatus)
+          ROUND_SCHEDULED_REGEX.test(
+            getApplicationDetails?.applicationStatus,
+          ) ||
+          getApplicationDetails.isTechnicalHold
         ) {
           await transaction.rollback();
           return res.error(

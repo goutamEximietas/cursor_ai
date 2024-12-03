@@ -4,7 +4,8 @@ import { FilterInterface } from '../database/models/Application.models';
 import ApplicationService from '../services/Application.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
-import { roles } from '../utils/constants.utils';
+import { applicationStatus, roles } from '../utils/constants.utils';
+import { stat } from 'fs';
 const { sequelize } = require('../../models/index');
 
 function applications() {
@@ -61,7 +62,9 @@ function applications() {
         whereClause.owner = { [Op.iLike]: `%${owner}%` };
       }
       if (status) {
-        whereClause.applicationStatus = { [Op.iLike]: `${status}%` };
+        if (status === applicationStatus.TECHNICAL_HOLD)
+          whereClause.isTechnicalHold = true;
+        else whereClause.applicationStatus = { [Op.iLike]: `${status}%` };
       }
 
       if (minExperience || maxExperience) {
@@ -272,7 +275,9 @@ function applications() {
         ) {
           whereClause.requisitionID = requisitionID;
           // whereClause.applicationStatus = { [Op.iLike]: `%${status}%` };
-          whereClause.applicationStatus = { [Op.iLike]: `${status}%` };
+          if (status === applicationStatus.TECHNICAL_HOLD)
+            whereClause.isTechnicalHold = true;
+          else whereClause.applicationStatus = { [Op.iLike]: `${status}%` };
 
           // applicationStatus?.[status ?? ''] ?? ('' as string);
           const applications: any[] | undefined =

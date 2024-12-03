@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import CandidateService from '../services/Candidate.service';
 import { Op } from 'sequelize';
-import { roles } from '../utils/constants.utils';
+import { applicationStatus, roles } from '../utils/constants.utils';
 import auth from './middleware/auth.middleware';
 
 function candidates() {
@@ -126,9 +126,12 @@ function candidates() {
           filter.owner = { [Op.iLike]: `%${owner}%` };
         }
         if (currentApplicationStatus) {
-          filter.currentApplicationStatus = {
-            [Op.iLike]: `${currentApplicationStatus}%`,
-          };
+          if (currentApplicationStatus === applicationStatus.TECHNICAL_HOLD)
+            filter.isTechnicalHold = true;
+          else
+            filter.currentApplicationStatus = {
+              [Op.iLike]: `${currentApplicationStatus}%`,
+            };
         }
         const data = await candidateService.getAllCandidates(
           page!,

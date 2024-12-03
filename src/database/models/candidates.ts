@@ -147,6 +147,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.TEXT,
         allowNull: true,
       },
+      isTechnicalHold: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+      },
     },
     {
       sequelize,
