@@ -395,7 +395,7 @@ export async function createExcelSheetForRequisitionIDs(
           const {
             applicationID,
             name,
-            applicationStatus,
+            applicationStatus: applicationStatusToView,
             candidateID,
             email,
             phone,
@@ -414,6 +414,7 @@ export async function createExcelSheetForRequisitionIDs(
             dateOfJoining,
             relevantExperience,
             currentCompany,
+            isTechnicalHold,
           } = application;
           const feedbackValues = getFeedbackValuesByRoundNumber(
             application,
@@ -449,7 +450,9 @@ export async function createExcelSheetForRequisitionIDs(
             name,
             email ?? '--',
             phone ? (countryCode || '+91') + phone : '--',
-            applicationStatus,
+            isTechnicalHold
+              ? applicationStatus.TECHNICAL_HOLD
+              : applicationStatusToView,
             skills.join(', '),
             currentCompany ?? '--',
             currentCTC ?? '--',

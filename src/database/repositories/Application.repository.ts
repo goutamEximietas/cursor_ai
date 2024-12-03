@@ -67,6 +67,7 @@ class ApplicationRepository
         'owner',
         'movedFrom',
         'movedTo',
+        'isTechnicalHold',
       ],
     });
     if (application) {
@@ -355,6 +356,36 @@ class ApplicationRepository
     );
     return !updatedRows[0] ? false : updatedRows[0];
   }
+  async updateIsTechnicalHold(
+    applicationID: number,
+    technicalHold: boolean,
+    email: string,
+  ): Promise<ApplicationAttributes | undefined> {
+    return await ApplicationModel.update(
+      { isTechnicalHold: technicalHold, updatedBy: email },
+      {
+        where: { applicationID },
+        returning: true,
+      },
+    );
+  }
+
+  async updateIsTechnicalHoldWithTransaction(
+    applicationID: number,
+    technicalHold: boolean,
+    email: string,
+    transaction: Transaction,
+  ): Promise<ApplicationAttributes | undefined> {
+    return await ApplicationModel.update(
+      { isTechnicalHold: technicalHold, updatedBy: email },
+      {
+        where: { applicationID },
+        transaction,
+        returning: true,
+      },
+    );
+  }
+
   async updateMovedTo(
     applicationID: number,
     email: string,
@@ -556,6 +587,7 @@ class ApplicationRepository
           'owner',
           'currentLocation',
           'preferredLocation',
+          'isTechnicalHold',
         ],
       });
       const applicationIds: any = data.map(
@@ -705,6 +737,7 @@ class ApplicationRepository
           'owner',
           'currentLocation',
           'preferredLocation',
+          'isTechnicalHold',
         ],
       });
       const applicationIds: any = data.map(
@@ -782,7 +815,16 @@ class ApplicationRepository
   async readApplicationByRequisitionId(requisitionID: any) {
     let applicationData = [];
     applicationData = await ApplicationModel.findAll({
-      where: { requisitionID },
+      where: { requisitionID, isTechnicalHold: false },
+    });
+    return applicationData;
+  }
+  async readNumberOfApplicationByRequisitionIdWhichAreTechnicalHold(
+    requisitionID: any,
+  ) {
+    let applicationData = [];
+    applicationData = await ApplicationModel.count({
+      where: { requisitionID, isTechnicalHold: true },
     });
     return applicationData;
   }

@@ -41,6 +41,7 @@ export interface FilterInterface {
   };
   applicationStatus?: string | any;
   owner?: any;
+  isTechnicalHold?: boolean;
 }
 export interface ApplicationAttributes {
   applicationID: number;
@@ -82,4 +83,5 @@ export interface ApplicationAttributes {
   currentCompany?: string | null;
   businessUnit?: string | null;
   vertical?: string | null;
+  isTechnicalHold?: boolean;
 }

@@ -739,4 +739,33 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     );
     return !updatedRows?.[0] ? false : updatedRows[0];
   }
+  async updateIsTechnicalHold(
+    candidateID: number,
+    technicalHold: boolean,
+    email: string,
+  ): Promise<ICandidates | undefined> {
+    return await Candidates.update(
+      { isTechnicalHold: technicalHold, updatedBy: email },
+      {
+        where: { candidateID },
+        returning: true,
+      },
+    );
+  }
+
+  async updateIsTechnicalHoldWithTransaction(
+    candidateID: number,
+    technicalHold: boolean,
+    email: string,
+    transaction: Transaction,
+  ): Promise<ICandidates | undefined> {
+    return await Candidates.update(
+      { isTechnicalHold: technicalHold, updatedBy: email },
+      {
+        where: { candidateID },
+        transaction,
+        returning: true,
+      },
+    );
+  }
 }
