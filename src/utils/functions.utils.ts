@@ -1171,6 +1171,7 @@ export function restructureSearchQuery(
       candidateStatus: candidate?.candidateStatus ?? '',
       owner: candidate?.owner ?? '',
       createdBy: candidate?.createdBy ?? '',
+      isTechnicalHold: candidate?.isTechnicalHold ?? false,
       section: SECTIONS.CANDIDATE,
     });
   });
