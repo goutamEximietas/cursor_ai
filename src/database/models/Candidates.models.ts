@@ -1,4 +1,5 @@
 import { DateOnlyDataType } from 'sequelize';
+import { conversationalRecruiterRemarkAttributes } from './Application.models';
 
 interface resumeAttributes {
   key: string;
@@ -27,6 +28,9 @@ export interface ICandidates {
   currentApplicationStatus?: string;
   source?: string;
   recruiterRemark?: string;
+  conversationalRecruiterRemark?:
+    | conversationalRecruiterRemarkAttributes[]
+    | null;
   dateOfJoining?: DateOnlyDataType;
   countryCode?: string;
   relevantExperience?: number;

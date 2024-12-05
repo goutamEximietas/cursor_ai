@@ -8,6 +8,12 @@ interface resumeAttributes {
   key: string;
   type: string;
 }
+
+export interface conversationalRecruiterRemarkAttributes {
+  message: string;
+  createdBy: string;
+  timeStamp: string;
+}
 export interface interviewRoundInterface {
   name?: string;
   interviewers?: string[];
@@ -69,6 +75,9 @@ export interface ApplicationAttributes {
   createdAt: string;
   updatedAt: string;
   recruiterRemark?: string;
+  conversationalRecruiterRemark?:
+    | conversationalRecruiterRemarkAttributes[]
+    | null;
   screenRejectReason?: string | null;
   screenSelectReason?: string | null;
   offerDetails?: offerDetailsAttributes;

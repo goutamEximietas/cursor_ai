@@ -10,7 +10,11 @@ import {
   HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
   roles,
 } from '../utils/constants.utils';
-import { getResourceProjectionAttributesAccordingToRole } from '../utils/functions.utils';
+import {
+  convertJsonArrayToExcel,
+  getResourceProjectionAttributesAccordingToRole,
+} from '../utils/functions.utils';
+import { conversationalRecruiterRemarkAttributes } from '../database/models/Application.models';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
@@ -39,6 +43,7 @@ class CandidateService {
     currentApplicationStatus,
     source,
     recruiterRemark,
+    conversationalRecruiterRemark,
     countryCode,
     relevantExperience,
     referredBy,
@@ -65,6 +70,7 @@ class CandidateService {
         currentApplicationStatus,
         source,
         recruiterRemark,
+        conversationalRecruiterRemark,
         countryCode,
         relevantExperience,
         referredBy,
@@ -123,6 +129,7 @@ class CandidateService {
       currentApplicationStatus,
       source,
       recruiterRemark,
+      conversationalRecruiterRemark,
       countryCode,
       relevantExperience,
       referredBy,
@@ -151,6 +158,7 @@ class CandidateService {
         currentApplicationStatus,
         source,
         recruiterRemark,
+        conversationalRecruiterRemark,
         countryCode,
         relevantExperience,
         referredBy,
@@ -300,6 +308,7 @@ class CandidateService {
   async updateCandidate(
     candidateID: string,
     updatedFields: Partial<ICandidates>,
+    recruiterRemarkToAdd: conversationalRecruiterRemarkAttributes | null,
   ) {
     try {
       const userDetails = await this.userRepository.readById(
@@ -325,10 +334,16 @@ class CandidateService {
           message: 'Candidate with this candidateID does not exist',
         };
       }
-      const updatedCandidate = await this.repository.updateById(
-        candidateID,
-        updatedFields,
-      );
+      let updatedRecruiterRemarks = [
+        ...(candidate?.conversationalRecruiterRemark ?? []),
+      ];
+      if (recruiterRemarkToAdd)
+        updatedRecruiterRemarks.unshift(recruiterRemarkToAdd);
+
+      const updatedCandidate = await this.repository.updateById(candidateID, {
+        ...updatedFields,
+        conversationalRecruiterRemark: updatedRecruiterRemarks,
+      });
       return updatedCandidate;
     } catch (error: any) {
       if (error?.name === 'SequelizeUniqueConstraintError') {
@@ -387,6 +402,7 @@ class CandidateService {
     candidateID: number,
     updateCurrentApplication: boolean,
     updatedDetails: any,
+    recruiterRemarkToAdd: conversationalRecruiterRemarkAttributes | null,
     transaction: Transaction,
   ) {
     try {
@@ -398,17 +414,26 @@ class CandidateService {
           ),
         ),
       );
-
+      // console.log({ candidateDetails });
       if (!candidateDetails) {
         throw {
           statusCode: 500,
           message: 'Candidate with this ID does not exist',
         };
       }
+      let updatedRecruiterRemarks = [
+        ...(candidateDetails?.conversationalRecruiterRemark ?? []),
+      ];
+      if (recruiterRemarkToAdd)
+        updatedRecruiterRemarks.unshift(recruiterRemarkToAdd);
+
       //update the candidate details
       const updatedCandidate = await this.repository.updateByIdWithTransaction(
         candidateID,
-        updatedDetails,
+        {
+          ...updatedDetails,
+          conversationalRecruiterRemark: updatedRecruiterRemarks,
+        },
         transaction,
       );
       if (!updatedCandidate) {
@@ -428,7 +453,10 @@ class CandidateService {
         const updateApplication =
           await this.applicationRepository.updateApplicationWithTransaction(
             applicationID,
-            updatedDetails,
+            {
+              ...updatedDetails,
+              conversationalRecruiterRemark: updatedRecruiterRemarks,
+            },
             transaction,
           );
         if (!updateApplication) {

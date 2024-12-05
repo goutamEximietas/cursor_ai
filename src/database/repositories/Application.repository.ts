@@ -58,6 +58,7 @@ class ApplicationRepository
         'createdBy',
         'updatedBy',
         'recruiterRemark',
+        'conversationalRecruiterRemark',
         'screenRejectReason',
         'buRejectReason',
         'relevantExperience',
@@ -1002,10 +1003,12 @@ class ApplicationRepository
             applicationStatus.OFFER_DECLINED,
             // applicationStatus.REJECT,
             applicationStatus.SCREEN_REJECT,
+            applicationStatus.MOVED,
           ],
           [Op.notRegexp]: '^B\\d+\\.L\\d+-REJECT$',
         },
       },
+      order: [['applicationID', 'DESC']],
       transaction,
     });
     return JSON.parse(JSON.stringify(response));
