@@ -20,6 +20,7 @@ import {
 } from '../validations/candidate.validations';
 import auth from './middleware/auth.middleware';
 import { IUser } from 'utils/interfaces';
+import { conversationalRecruiterRemarkAttributes } from 'database/models/Application.models';
 const { sequelize } = require('../../models/index');
 
 function candidate() {
@@ -67,6 +68,11 @@ function candidate() {
             400,
           );
         }
+        const parsedRecruiterRemark: conversationalRecruiterRemarkAttributes = {
+          message: recruiterRemark,
+          createdBy,
+          timeStamp: new Date().toISOString(),
+        };
         const data: ICandidates = {
           name: name,
           email: email,
@@ -85,6 +91,9 @@ function candidate() {
           currentApplicationStatus: '',
           source,
           recruiterRemark: !recruiterRemark ? null : recruiterRemark,
+          conversationalRecruiterRemark: !recruiterRemark
+            ? []
+            : [parsedRecruiterRemark],
           countryCode: countryCode || '+91',
           relevantExperience,
           referredBy: referredBy ?? null,
@@ -152,6 +161,12 @@ function candidate() {
             currentCompany = null,
           } = errorValidation.value;
 
+          const parsedRecruiterRemark: conversationalRecruiterRemarkAttributes =
+            {
+              message: recruiterRemark,
+              createdBy,
+              timeStamp: new Date().toISOString(),
+            };
           const candidateData: ICandidates = {
             name,
             email,
@@ -174,6 +189,9 @@ function candidate() {
             currentApplicationStatus: '',
             source,
             recruiterRemark: !recruiterRemark ? null : recruiterRemark,
+            conversationalRecruiterRemark: !recruiterRemark
+              ? []
+              : [parsedRecruiterRemark],
             countryCode: countryCode || '+91',
             relevantExperience: relevantExperience ?? null,
             referredBy: referredBy ?? null,
@@ -258,6 +276,9 @@ function candidate() {
               owner: createdBy,
               source,
               recruiterRemark: !recruiterRemark ? null : recruiterRemark,
+              conversationalRecruiterRemark: !recruiterRemark
+                ? []
+                : [parsedRecruiterRemark],
               countryCode: countryCode || '+91',
               relevantExperience: relevantExperience ?? null,
               referredBy: referredBy ?? null,
@@ -436,6 +457,15 @@ function candidate() {
           referredBy: referredBy ?? null,
           currentCompany: currentCompany ?? null,
         };
+        const recruiterRemarkToAdd: conversationalRecruiterRemarkAttributes | null =
+          recruiterRemark
+            ? {
+                message: recruiterRemark,
+                createdBy: emailOfUser,
+                timeStamp: new Date().toISOString(),
+              }
+            : null;
+
         if (!candidateID) {
           await t.rollback(); // Rollback the transaction if there is an error
           return res.error('Unable to get candidateID', null, 'CO-PUT-2');
@@ -445,6 +475,7 @@ function candidate() {
             candidateID,
             willUpdateCurrentApplication,
             dataToAdd,
+            recruiterRemarkToAdd,
             t,
           );
         t.commit(); //commit the transaction on success
@@ -550,7 +581,7 @@ function candidate() {
           experience,
           resumeFileKey,
           source,
-          recruiterRemark,
+          recruiterRemark = null,
           referredBy,
           currentCompany = null,
         } = req.body;
@@ -584,9 +615,18 @@ function candidate() {
           referredBy: referredBy ?? null,
           currentCompany,
         };
+        const recruiterRemarkToAdd: conversationalRecruiterRemarkAttributes | null =
+          recruiterRemark
+            ? {
+                message: recruiterRemark,
+                createdBy: updatedBy,
+                timeStamp: new Date().toISOString(),
+              }
+            : null;
         const updatedCandidateDetails = await candidateService.updateCandidate(
           candidateID,
           data,
+          recruiterRemarkToAdd,
         );
         return res.success(
           'Candidate details updated successfully',

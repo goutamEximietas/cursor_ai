@@ -108,6 +108,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.STRING,
         allowNull: true,
       },
+      conversationalRecruiterRemark: {
+        type: DataTypes.JSONB,
+        allowNull: false,
+      },
       dateOfJoining: {
         type: DataTypes.DATEONLY,
         allowNull: true,

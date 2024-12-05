@@ -328,7 +328,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       });
       application.dataValues.feedbacks = feedbacks;
     }
-
     return { ...candidateDetails?.dataValues, applications } as any;
   }
 
