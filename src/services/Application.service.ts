@@ -682,6 +682,8 @@ class ApplicationService {
         vertical: requisitionDetails?.vertical ?? null,
         screenSelectReason: applicationDetails.screenSelectReason,
         isTechnicalHold: applicationDetails.isTechnicalHold,
+        conversationalRecruiterRemark:
+          applicationDetails.conversationalRecruiterRemark ?? [],
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,
