@@ -27,4 +27,6 @@ export const envConfiguration = {
   SOURCEEMAIL: process.env.SOURCEEMAIL ?? '',
   FRONTEND_VERSION: parseInt(process.env.FRONTEND_VERSION ?? '1'),
   NEW_FRONTEND_VERSION: 2,
+  METABASE_SITE_URL: process.env.METABASE_SITE_URL || '',
+  METABASE_SECRET_KEY: process.env.METABASE_SECRET_KEY || '',
 };
