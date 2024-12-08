@@ -63,3 +63,6 @@ export const verifyJWTToken = (token: string, secret: string) => {
     }
   }
 };
+export const jwtSign = (payload: any, secret: string) => {
+  return Jwt.sign(payload, secret);
+};

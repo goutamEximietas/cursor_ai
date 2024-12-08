@@ -19,7 +19,10 @@ import { IUser } from '../utils/interfaces';
 import { skillSchema } from '../validations/skills.validations';
 import { sourceSchema } from '../validations/source.validations';
 import { getS3DocumentURL } from '../utils/aws.utils';
-import { roles as allRoles } from '../utils/constants.utils';
+import { roles as allRoles, envMapper } from '../utils/constants.utils';
+import axios from 'axios';
+import { jwtSign } from '../utils/jwt.utils';
+import { envConfiguration } from '../configs/env.config';
 
 const {
   Skills,
@@ -75,25 +78,29 @@ function masterRoutes() {
       }
     },
   );
-
-  router.post(
-    '/skills',
+  router.get(
+    '/proxy',
 
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const { error, value } = skillSchema.validate(req?.body); //joi validations for userInput
-        if (error) {
-          const errorData = error.details.map((detail) => detail.message);
-          return res.error(
-            'The request body is invalid or missing required fields',
-            errorData,
-            'M-POST-1',
-            400,
-          );
-        }
-        const { skill, aliases } = value ?? { skill: '', aliases: [] };
-        const response = await skillService.create(skill, aliases);
-        return res.success('Skill added successfully', response);
+        // you will need to install via 'npm install jsonwebtoken' or in your package.json
+
+        var METABASE_SITE_URL = envConfiguration.METABASE_SITE_URL;
+        var METABASE_SECRET_KEY = envConfiguration.METABASE_SECRET_KEY;
+
+        var payload = {
+          resource: { dashboard: 14 },
+          params: {},
+          exp: Math.round(Date.now() / 1000) + 50 * 60, // 50 minute expiration
+        };
+        var token = jwtSign(payload, METABASE_SECRET_KEY);
+
+        var iframeUrl =
+          METABASE_SITE_URL +
+          '/embed/dashboard/' +
+          token +
+          '#bordered=true&titled=true';
+        return res.success('data', iframeUrl);
       } catch (error) {
         next(error);
       }
