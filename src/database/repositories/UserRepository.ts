@@ -206,7 +206,10 @@ class UserRepository implements Repository<UserAttributes, string> {
     entity: UserAttributes,
     transaction: Transaction,
   ): Promise<UserAttributes | undefined> {
-    const userDetails = await User.create(entity, { transaction });
+    const [userDetails, created] = await User.upsert(entity, {
+      transaction,
+      returning: true, // Ensures the method returns the updated/created entity
+    });
     if (userDetails) {
       return userDetails.toJSON() as any;
     } else {
