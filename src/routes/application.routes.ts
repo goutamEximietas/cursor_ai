@@ -1662,6 +1662,7 @@ function application() {
 
         if (
           role === roles?.ADMIN ||
+          role === roles?.HR_OPS ||
           role === roles?.HIRING_MANAGER ||
           role === roles?.HR_RECRUITER ||
           role === roles.HEAD_HR ||

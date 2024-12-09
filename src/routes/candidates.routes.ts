@@ -16,7 +16,7 @@ function candidates() {
         const user: any = req?.user ?? '';
         const role: string = user?.role ?? '';
         const email: string = user?.email ?? '';
-        if (role === roles.PANELIST) {
+        if ([roles.PANELIST, roles.HR_OPS].includes(role)) {
           return res.error('Forbidden', null, 'CA-GA-1', 403);
         }
         const {

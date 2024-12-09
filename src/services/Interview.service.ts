@@ -310,7 +310,6 @@ class InterviewService {
       // const interviewRounds = await this.requisitionRepository.readById(
       //   requisitionId as any,
       // );
-      console.log({ technicalHold: application.isTechnicalHold });
       if (
         [applicationStatus.MOVED].includes(application.applicationStatus) ||
         application.isTechnicalHold

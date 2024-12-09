@@ -90,7 +90,7 @@ export class FeedbackRepository
     return updatedFeedback as FeedbackAttributes;
   }
   async findByApplicationID(
-    applicationID: string,
+    applicationID: string | number,
   ): Promise<FeedbackAttributes | undefined> {
     const feedbackDetails = await Feedback.findAll({
       where: {

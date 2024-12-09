@@ -109,7 +109,7 @@ export const safeFetchAllowedAttributesForApplication = {
   // feedbacks: "feedbacks"
 };
 
-const allowedAttributesForApplication = [
+export const allowedAttributesForApplication = [
   'applicationID',
   'requisitionID',
   'interviewRounds',
@@ -255,8 +255,8 @@ export const candidateAttributes: Record<string, string[]> = {
   ],
   FINANCE: [
     ...allowedAttributesForCandidate,
-    'currentCTC',
-    'expectedCTC',
+    // 'currentCTC',
+    // 'expectedCTC',
     'email',
     'phone',
     'resumeFileKey',
@@ -277,7 +277,7 @@ export const candidateAttributes: Record<string, string[]> = {
   ],
   HR_RECRUITER: [...allowedAttributesForCandidate, 'currentCTC', 'expectedCTC'],
   PANELIST: [],
-  HR_OPS: [],
+  HR_OPS: [...allowedAttributesForCandidate],
 };
 
 export const applicationAttributes = {
@@ -299,8 +299,8 @@ export const applicationAttributes = {
   ],
   FINANCE: [
     ...allowedAttributesForApplication,
-    'currentCTC',
-    'expectedCTC',
+    // 'currentCTC',
+    // 'expectedCTC',
     'email',
     'phone',
     'resumeFileKey',
