@@ -26,8 +26,9 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   read(): Promise<IRequisition[] | undefined> {
     throw new Error('Method not implemented.');
   }
-  async readById(requisitionID: string): Promise<IRequisition | undefined> {
-    // const responseData = await Requisition.findByPk(requisitionID);
+  async readById(
+    requisitionID: string | number,
+  ): Promise<IRequisition | undefined> {
     const responseData = await Requisition.findOne({
       where: {
         requisitionID: Number(requisitionID),

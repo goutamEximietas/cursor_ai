@@ -1176,7 +1176,9 @@ class ApplicationService {
     let businessUnits = businessUnitDetailsOfUser.map(
       (bu) => bu.businessUnit as string,
     );
-    if ([roles.ADMIN, roles.HEAD_HR, roles.HR_OPS].includes(role)) {
+    if (
+      [roles.ADMIN, roles.HEAD_HR, roles.HR_OPS, roles.FINANCE].includes(role)
+    ) {
       const allBusinessUnits: IBusinessUnit[] =
         await this.requisitionRepository.getAllBusinessUnits();
       businessUnits = allBusinessUnits.map((bu) => bu.businessUnit as string);
@@ -1215,6 +1217,58 @@ class ApplicationService {
       updatedOfferObj,
       email,
     );
+  }
+
+  async getAllDetailsOfCandidateForOffers(
+    applicationID: number,
+    email: string,
+    role: string,
+  ) {
+    const businessUnitDetailsOfUser =
+      await this.requisitionRepository.getBusinessUnits(email);
+    let businessUnits = businessUnitDetailsOfUser.map(
+      (bu) => bu.businessUnit as string,
+    );
+    if ([roles.ADMIN, roles.HEAD_HR, roles.HR_OPS].includes(role)) {
+      const allBusinessUnits: IBusinessUnit[] =
+        await this.requisitionRepository.getAllBusinessUnits();
+      businessUnits = allBusinessUnits.map((bu) => bu.businessUnit as string);
+    }
+    const applicationDetails = await this.repository.readByIdForOffers(
+      applicationID,
+      role,
+    );
+    if (!applicationDetails)
+      throw new Error('Unable to get application details');
+
+    const candidateDetails = JSON.parse(
+      JSON.stringify(
+        await this.candidateRepository.readByIdForOffers(
+          applicationDetails.candidateID ?? null,
+          role,
+        ),
+      ),
+    );
+    const requisitionDetails = JSON.parse(
+      JSON.stringify(
+        await this.requisitionRepository.readById(
+          applicationDetails?.requisitionID ?? null,
+        ),
+      ),
+    );
+
+    const feedbackDetails = JSON.parse(
+      JSON.stringify(
+        await this.feedbackRepository.findByApplicationID(applicationID),
+      ),
+    );
+
+    return {
+      requisitionDetails,
+      applicationDetails,
+      feedbackDetails,
+      candidateDetails,
+    };
   }
 }
 

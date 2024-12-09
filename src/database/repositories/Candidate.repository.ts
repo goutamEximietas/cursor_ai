@@ -37,7 +37,20 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     });
     return candidateDetails as any;
   }
-
+  async readByIdForOffers(
+    candidateID: number,
+    role: string,
+  ): Promise<ICandidates | null> {
+    const application = await Candidates.findOne({
+      where: { candidateID },
+      attributes: getResourceProjectionAttributesAccordingToRole(
+        candidateAttributes,
+        null,
+        role,
+      ),
+    });
+    return JSON.parse(JSON.stringify(application)) as ICandidates;
+  }
   async readByIdWithTransaction(
     candidateID: number,
     transaction: Transaction,
