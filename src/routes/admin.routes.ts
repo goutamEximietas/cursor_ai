@@ -57,9 +57,23 @@ function adminRoutes() {
         }
         let allUserEmails = await userService.getAllUserEmails();
         allUserEmails = new Set(allUserEmails);
+        let hasExistingRole = false;
+        let userDetails = { role: '' };
         if (allUserEmails.has(email)) {
-          await transaction.rollback();
-          return res.error('Email already Exists', null, 'AD-PO-3', 400);
+          hasExistingRole = true;
+          const { role } = await userService.getRoleByEmail(email);
+          userDetails.role = role as string;
+        }
+        if (allUserEmails.has(email) && hasExistingRole) {
+          if (![roles.PANELIST].includes(userDetails.role)) {
+            await transaction.rollback();
+            return res.error(
+              'Email already exists with a different role contact admin',
+              null,
+              'AD-PO-3',
+              400,
+            );
+          }
         }
         const newUser: UserAttributes = {
           email,
