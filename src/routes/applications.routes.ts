@@ -390,6 +390,31 @@ function applications() {
       }
     },
   );
+  router.get(
+    '/offers/:applicationID',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const { role, email } = (req as any)?.user ?? {
+          role: '',
+          email: '',
+        };
+        const applicationID = Number(req?.params?.applicationID) ?? null;
+        if (!applicationID) {
+          return res.error('Please enter the applicationID', null, 'AP-OF-01');
+        }
+
+        const offers =
+          await applicationService.getAllDetailsOfCandidateForOffers(
+            applicationID,
+            email,
+            role,
+          );
+        return res.success('Offers fetched successfully', offers, 200);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   return router;
 }
 

@@ -1,8 +1,10 @@
 // import { Feedback } from '../models/Feedback.models';
 import { DateOnlyDataType, Op, Sequelize, Transaction } from 'sequelize';
 import {
+  allowedAttributesForApplication,
   applicationAttributes,
   requisitionAttributes,
+  safeFetchAllowedAttributesForApplication,
 } from '../../utils/allowedAttributes.utils';
 import {
   applicationStatus,
@@ -76,6 +78,32 @@ class ApplicationRepository
     } else {
       return undefined;
     }
+  }
+  async readByIDWithFieldOptions(
+    applicationID: number,
+    filedOptions?: string[],
+  ): Promise<ApplicationAttributes | null> {
+    const application = await ApplicationModel.findOne({
+      where: { applicationID },
+      attributes: filedOptions ?? [
+        ...Object.keys(safeFetchAllowedAttributesForApplication),
+      ],
+    });
+    return JSON.parse(JSON.stringify(application)) as ApplicationAttributes;
+  }
+  async readByIdForOffers(
+    applicationID: number,
+    role: string,
+  ): Promise<ApplicationAttributes | null> {
+    const application = await ApplicationModel.findOne({
+      where: { applicationID },
+      attributes: getResourceProjectionAttributesAccordingToRole(
+        applicationAttributes,
+        null,
+        role,
+      ),
+    });
+    return JSON.parse(JSON.stringify(application)) as ApplicationAttributes;
   }
   async readByIdWithTransaction(
     applicationID: number,
