@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response, Router } from 'express';
+import { envConfiguration } from '../configs/env.config';
 import { InterviewAttributes } from '../database/models/Interview.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
@@ -6,15 +7,26 @@ import RequisitionRepository from '../database/repositories/RequisitionRepositor
 import InterviewService from '../services/Interview.service';
 import {
   applicationStatus,
+  frontendURL,
   roles,
   ROUND_REJECT_REGEX,
   ROUND_SCHEDULED_REGEX,
 } from '../utils/constants.utils';
 import { compareTimes } from '../utils/functions.utils';
-import { interviewSchema } from '../validations/interview.validation';
-import auth from './middleware/auth.middleware';
+
 import ApplicationService from '../services/Application.service';
 import UserService from '../services/User.service';
+import { getS3DocumentURL } from '../utils/aws.utils';
+import {
+  cancelGoogleMeetEvent,
+  createGoogleMeetEvent,
+  googleCalenderEventForWalkInInterview,
+  rescheduleGoogleMeetEvent,
+} from '../utils/googleMeetFunctions.utils';
+import { interviewSchema } from '../validations/interview.validation';
+import auth from './middleware/auth.middleware';
+import { refreshTokenMiddleware } from './middleware/refreshToken.middleware';
+import { oauth2Client } from './users.routes';
 const { sequelize } = require('../../models/index');
 
 function interview() {
@@ -31,6 +43,7 @@ function interview() {
   router.post(
     '/',
     auth,
+    refreshTokenMiddleware,
     async (req: Request, res: Response, next: NextFunction) => {
       const transaction = await sequelize.transaction();
       try {
@@ -165,6 +178,98 @@ function interview() {
             500,
           );
         }
+        let newInterview: InterviewAttributes = {} as InterviewAttributes;
+
+        const applicantEmail = getApplicationDetails?.email ?? '';
+        const applicantName = getApplicationDetails?.name ?? '';
+        const attendees = [...panelists, applicantEmail];
+        const attendeesFormatted = attendees?.map((email) => ({ email }));
+        const hrRecruiterDetails =
+          await service.getHrRecruiterDetails(createdBy);
+        const requisitionDetails =
+          await requisitionRepository.readById(requisitionID);
+        const designation = requisitionDetails?.designation ?? '';
+        const title = requisitionDetails?.title ?? '';
+        if (isVirtualInterview === false) {
+          const calenderId = await googleCalenderEventForWalkInInterview(
+            oauth2Client,
+            startTime,
+            endTime,
+            attendeesFormatted,
+            date,
+            roundNumber,
+            designation,
+            title,
+            requisitionID,
+            applicationID,
+            hrRecruiterDetails,
+            applicantName,
+          );
+          newInterview = {
+            requisitionID,
+            applicationID,
+            roundNumber,
+            interviewID: response.interviewID,
+            roundName,
+            interviewStartTime: startTime,
+            interviewEndTime: endTime,
+            date,
+            interviewers: panelists,
+            isVirtualInterview,
+            interviewLink,
+            createdBy: createdBy,
+            updatedBy: updatedBy,
+            googleMeetEventId: calenderId.id as any, //Uncomment this when google meet link is sent
+          };
+        } else {
+          const googleMeetData = await createGoogleMeetEvent(
+            oauth2Client,
+            startTime,
+            endTime,
+            attendeesFormatted,
+            date,
+            roundNumber,
+            designation,
+            applicantName,
+            title,
+            requisitionID,
+            applicationID,
+            hrRecruiterDetails,
+          );
+          const googleMeetLink = googleMeetData.hangoutLink;
+          const googleMeetEventId = googleMeetData.id;
+
+          newInterview = {
+            requisitionID,
+            applicationID,
+            roundNumber,
+            interviewID: response.interviewID,
+            roundName,
+            interviewStartTime: startTime,
+            interviewEndTime: endTime,
+            date,
+            interviewLink: googleMeetLink as any,
+            interviewers: panelists,
+            createdBy: createdBy,
+            updatedBy: updatedBy,
+            googleMeetEventId: googleMeetEventId as any,
+            isVirtualInterview,
+          };
+        }
+        const updatedResponse = await service.updateInterview(
+          newInterview,
+          transaction,
+        );
+        if (!updatedResponse) {
+          await transaction.rollback();
+          return res.error(
+            'Error while updating the meeting information in the interview',
+            null,
+            'IN-PO-8',
+            500,
+          );
+        }
+
         await transaction.commit();
         const applicationDetails =
           await applicationRepository.readById(applicationID);
@@ -178,8 +283,8 @@ function interview() {
           applicationDetails?.applicationStatus as string,
         );
         return res.success(
-          'Interview created successfully and email has been send to panelist',
-          response,
+          'Interview created and google meet invite has been sent Successfully',
+          updatedResponse,
           200,
         );
       } catch (error) {
@@ -237,16 +342,15 @@ function interview() {
     },
   );
 
-  // Uncomment this route when google meet invite works
   router.put(
     '/',
     auth,
-    // refreshTokenMiddleware,
+    refreshTokenMiddleware,
     async (req: Request, res: Response, next: NextFunction) => {
       const transaction = await sequelize.transaction();
       try {
         const role = (req as any)?.user?.role;
-        // const createdBy = (req as any)?.user?.email ?? '';
+        const createdBy = (req as any)?.user?.email ?? '';
         const updatedBy = (req as any)?.user?.email ?? '';
         if (![roles.HR_RECRUITER, roles.ADMIN].includes(role)) {
           await transaction.rollback();
@@ -331,6 +435,196 @@ function interview() {
               500,
             );
           }
+          const applicantName = getApplicationDetails?.name ?? '';
+
+          const interviewDetailsResponse =
+            await service.getInterviewDetails(interviewID);
+          const feedbackDetails =
+            interviewDetailsResponse?.feedbackDetails ?? {};
+          const feedbackID = feedbackDetails.feedbackID;
+
+          const requisitionDetails =
+            await requisitionRepository.readById(requisitionID);
+          const hrRecruiterDetails =
+            await service.getHrRecruiterDetails(createdBy);
+          const designation = requisitionDetails?.designation ?? '';
+          const title = requisitionDetails?.title ?? '';
+          const applicantEmail = getApplicationDetails?.email ?? '';
+          const attendees = [...panelists, applicantEmail];
+          const attendeesFormatted = attendees.map((email) => ({ email }));
+          if (!isVirtualInterview && oldVirtualInterviewData) {
+            if (eventId) {
+              const cancelMeetEvent = await cancelGoogleMeetEvent(
+                oauth2Client,
+                eventId,
+              );
+              if (!cancelMeetEvent) {
+                await transaction.rollback();
+                return res.error(
+                  'Unable to delete previous Google meet event',
+                  null,
+                  'IN-PATCH-4',
+                  500,
+                );
+              }
+            }
+            try {
+              const recreatedEvent =
+                await googleCalenderEventForWalkInInterview(
+                  oauth2Client,
+                  startTime,
+                  endTime,
+                  attendeesFormatted,
+                  date,
+                  roundNumber,
+                  designation,
+                  title,
+                  requisitionID,
+                  applicationID,
+                  hrRecruiterDetails,
+                  applicantName,
+                );
+              meetId = recreatedEvent.id;
+            } catch (error) {
+              await transaction.rollback();
+              return res.error(
+                'Error while rescheduling Google Meet event',
+                null,
+                'IN-PATCH-5',
+                500,
+              );
+            }
+          } else if (isVirtualInterview && !oldVirtualInterviewData) {
+            if (eventId) {
+              const cancelMeetEvent = await cancelGoogleMeetEvent(
+                oauth2Client,
+                eventId,
+              );
+              if (!cancelMeetEvent) {
+                await transaction.rollback();
+                return res.error(
+                  'Unable to delete the previous Google meet event',
+                  null,
+                  'IN-PATCH-6',
+                  500,
+                );
+              }
+            }
+            try {
+              const recreatedEvent = await createGoogleMeetEvent(
+                oauth2Client,
+                startTime,
+                endTime,
+                attendeesFormatted,
+                date,
+                roundNumber,
+                designation,
+                applicantName,
+                title,
+                requisitionID,
+                applicationID,
+                hrRecruiterDetails,
+              );
+              meetId = recreatedEvent.id;
+              newMeetLink = recreatedEvent.hangoutLink;
+            } catch (error) {
+              await transaction.rollback();
+              return res.error(
+                'Error while rescheduling Google Meet event',
+                null,
+                'IN-PATCH-7',
+                500,
+              );
+            }
+          } else {
+            if (eventId) {
+              try {
+                let modeOfInterview: string;
+                if (isVirtualInterview) {
+                  modeOfInterview = 'Video Conference';
+                } else {
+                  modeOfInterview = 'WalkIn';
+                }
+                newEvent = await rescheduleGoogleMeetEvent(
+                  oauth2Client,
+                  eventId,
+                  startTime,
+                  endTime,
+                  date,
+                  attendeesFormatted,
+                  modeOfInterview,
+                  requisitionID,
+                  applicationID,
+                  hrRecruiterDetails,
+                  applicantName,
+                );
+                newMeetLink = newEvent?.hangsOutLink;
+                meetId = newEvent?.id;
+              } catch (error) {
+                await transaction.rollback();
+                return res.error(
+                  'Error while rescheduling Google Meet event',
+                  null,
+                  'IN-PATCH-8',
+                  500,
+                );
+              }
+            } else if (isVirtualInterview) {
+              try {
+                const newGoogleMeetEvent = await createGoogleMeetEvent(
+                  oauth2Client,
+                  startTime,
+                  endTime,
+                  attendeesFormatted,
+                  date,
+                  roundNumber,
+                  designation,
+                  applicantName,
+                  title,
+                  requisitionID,
+                  applicationID,
+                  hrRecruiterDetails,
+                );
+                newMeetLink = newGoogleMeetEvent?.hangoutLink;
+                meetId = newGoogleMeetEvent?.id;
+              } catch (error) {
+                await transaction.rollback();
+                return res.error(
+                  'Error while rescheduling Google Meet event',
+                  null,
+                  'IN-PATCH-9',
+                  500,
+                );
+              }
+            } else {
+              try {
+                const recreatedEvent =
+                  await googleCalenderEventForWalkInInterview(
+                    oauth2Client,
+                    startTime,
+                    endTime,
+                    attendeesFormatted,
+                    date,
+                    roundNumber,
+                    designation,
+                    title,
+                    requisitionID,
+                    applicationID,
+                    hrRecruiterDetails,
+                    applicantName,
+                  );
+                meetId = recreatedEvent.id;
+              } catch (error) {
+                await transaction.rollback();
+                return res.error(
+                  'Error while rescheduling Google Meet event',
+                  null,
+                  'IN-PATCH-10',
+                  500,
+                );
+              }
+            }
+          }
         }
         const newInterview: InterviewAttributes = {
           requisitionID,
@@ -342,9 +636,9 @@ function interview() {
           interviewStartTime: startTime,
           interviewEndTime: endTime,
           date,
-          interviewLink,
+          interviewLink: newMeetLink as any,
           interviewers: panelists,
-          createdBy: createdby,
+          createdBy: createdBy,
           updatedBy: updatedBy,
           googleMeetEventId: meetId as any,
         };
@@ -361,6 +655,7 @@ function interview() {
             500,
           );
         }
+
         await transaction.commit();
         return res.success(
           'Interview details updated successfully',

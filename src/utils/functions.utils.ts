@@ -1206,3 +1206,16 @@ const requisitionStatusMapper: Record<string, string> = {
   CANCELLED: 'Cancelled',
   PAUSED: 'Paused',
 };
+export function convertToKolkataTimestamp(isoString: any) {
+  // Parse the ISO string into a Date object (assumed to be in UTC)
+  const utcDate = new Date(isoString);
+
+  // Asia/Kolkata is +5:30 hours from UTC
+  const IST_OFFSET = 5.5 * 60 * 60 * 1000; // Offset in milliseconds
+
+  // Create a new date object with the IST offset
+  const istDate = new Date(utcDate.getTime() - IST_OFFSET);
+
+  // Return the IST timestamp
+  return istDate;
+}

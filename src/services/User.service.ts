@@ -29,6 +29,7 @@ class UserService {
     );
   }
   public updateGoogleTokenOfUser(user: UserAttributes) {
+    // console.log({user})
     return this.repository.updateGoogleTokens(user);
   }
   public getAllBusinessUnitDetails() {

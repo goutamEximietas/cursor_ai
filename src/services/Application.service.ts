@@ -709,6 +709,7 @@ class ApplicationService {
           isVirtualInterview: interview.isVirtualInterview,
           interviewLink: interview.interviewLink,
           isInterviewValid: interview.isInterviewValid,
+          googleMeetEventId: interview.googleMeetEventId,
           createdBy: email,
           updatedBy: email,
         };
@@ -811,7 +812,8 @@ class ApplicationService {
         };
       }
       return {
-        applicationID: applicationResponse?.applicationID,
+        applicationID: applicationResponse?.applicationID ?? '',
+        name: applicationResponse?.name ?? '',
         interviewIDs,
         feedbackIDs,
       };
