@@ -92,7 +92,7 @@ function user() {
     const redirectUrl = req?.query?.redirect ?? '';
     // console.log({ redirectUrl })
     const authUrl = oauth2Client.generateAuthUrl({
-      // access_type: 'offline',
+      access_type: 'offline',
       scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
       prompt: 'consent',
       state: JSON.stringify({ redirectUrl }),
