@@ -14,23 +14,15 @@ import {
 } from '../utils/constants.utils';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import CandidateService from './Candidate.service';
-// import { cancelGoogleMeetEvent } from '../utils/googleMeetFunctions.utils';
-// import { oauth2Client } from '../routes/users.routes';
 import { Op, Transaction } from 'sequelize';
 import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
 import ApplicationService from './Application.service';
-// import { feedbackStatus } from '../utils/constants.utils';
-// import RequisitionRepository from '../database/repositories/RequisitionRepository';
+import {
+  cancelGoogleMeetEvent,
+  rescheduleGoogleMeetEventForMovedApplication,
+} from '../utils/googleMeetFunctions.utils';
+import { oauth2Client } from '../routes/users.routes';
 
-// export interface IFeedbackUpdate {
-//   interviewID: number;
-//   applicationID: number;
-//   roundName: string;
-//   roundNumber: number;
-//   feedback: Record<string, any>;
-//   overallRemarks: string;
-//   feedbackStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
-// }
 class InterviewService {
   private repository: InterviewRepository = new InterviewRepository();
   private requisitionRepository: RequisitionRepository =
@@ -40,6 +32,7 @@ class InterviewService {
     new ApplicationRepository();
   private candidateService = new CandidateService();
   private applicationService: ApplicationService = new ApplicationService();
+  // private interviewService = new InterviewService()
 
   // methods
   async createInterview(
@@ -530,22 +523,23 @@ class InterviewService {
             await this.feedbackRepository.findByInterviewId(interviewID);
           const feedbackStatus = feedback.feedbackStatus;
           if (feedbackStatus === 'PENDING') {
-            // if (meetId) {
-            //   const cancelMeetEvent = await cancelGoogleMeetEvent(
-            //     oauth2Client,
-            //     meetId,
-            //   );
-            //   // if(!cancelMeetEvent) {
-            //   //   throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
-            //   // }
-            // }
+            if (meetId) {
+              const cancelMeetEvent = await cancelGoogleMeetEvent(
+                oauth2Client,
+                meetId,
+              );
+              // if (!cancelMeetEvent) {
+              //   throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
+              // }
+            }
             const cancelInterview = await this.repository.deleteById(
               interviewID,
               email,
               transaction,
             );
-            // if(cancelInterview === 0) {
-            //   throw { statusCode: 400, message: 'Error while deleting Interview'}
+            // console.log({ cancelInterview })
+            // if (cancelInterview === 0) {
+            //   throw { statusCode: 400, message: 'Error while deleting Interview' }
             // }
           }
         }
@@ -566,6 +560,8 @@ class InterviewService {
       if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
         for (const interview of allInterviews) {
           const interviewID = interview.interviewID;
+          const meetId = interview.googleMeetEventId;
+
           const feedback = JSON.parse(
             JSON.stringify(
               await this.feedbackRepository.findByInterviewId(interviewID),
@@ -573,6 +569,12 @@ class InterviewService {
           );
           const feedbackStatus = feedback.feedbackStatus;
           if (feedbackStatus === feedbackStatusAttributes.PENDING) {
+            if (meetId) {
+              const cancelMeetEvent = await cancelGoogleMeetEvent(
+                oauth2Client,
+                meetId,
+              );
+            }
             const cancelInterview =
               await this.repository.deleteByIdWithoutTransaction(
                 interviewID,
@@ -587,9 +589,12 @@ class InterviewService {
     }
   }
 
-  public async cancelPendingInterviewOfApplicationWithTransaction(
+  public async cancelPendingInterviewOfApplicationWithTransactionInMoveApplication(
     applicationID: number,
     email: string,
+    requisitionID: number,
+    newApplicationID: number | string,
+    applicantName: string,
     transaction: Transaction,
   ): Promise<boolean> {
     try {
@@ -601,6 +606,7 @@ class InterviewService {
       if (Array.isArray(allInterviews) || allInterviews.length !== 0) {
         for (const interview of allInterviews) {
           const interviewID = interview.interviewID;
+          const meetId = interview.googleMeetEventId;
           const feedback = JSON.parse(
             JSON.stringify(
               await this.feedbackRepository.findByInterviewIdWithTransaction(
@@ -611,6 +617,31 @@ class InterviewService {
           );
           const feedbackStatus = feedback.feedbackStatus;
           if (feedbackStatus === feedbackStatusAttributes.PENDING) {
+            if (meetId) {
+              let modeOfInterview: string;
+              if (interview.isVirtualInterview) {
+                modeOfInterview = 'Video Conference';
+              } else {
+                modeOfInterview = 'WalkIn';
+              }
+              const hrRecruiterDetails = await this.getHrRecruiterDetails(
+                interview.createdBy,
+              );
+              const changeDetails =
+                await rescheduleGoogleMeetEventForMovedApplication(
+                  oauth2Client,
+                  meetId,
+                  interview.interviewStartTime,
+                  interview.interviewEndTime,
+                  interview.date,
+                  interview.interviewers,
+                  modeOfInterview,
+                  requisitionID,
+                  newApplicationID,
+                  hrRecruiterDetails,
+                  applicantName,
+                );
+            }
             const cancelInterview = await this.repository.deleteById(
               interviewID,
               email,
@@ -639,24 +670,18 @@ class InterviewService {
           const feedback =
             await this.feedbackRepository.findByInterviewId(interviewID);
           const feedbackStatus = feedback.feedbackStatus;
-          if (feedbackStatus === 'PENDING') {
-            // if (meetId) {
-            //   const cancelMeetEvent = await cancelGoogleMeetEvent(
-            //     oauth2Client,
-            //     meetId,
-            //   );
-            //   // if(!cancelMeetEvent) {
-            //   //   throw { statusCode: 400, message: 'Error while cancelling the googleMeet event' };
-            //   // }
-            // }
+          if (feedbackStatus === feedbackStatusAttributes.PENDING) {
+            if (meetId) {
+              const cancelMeetEvent = await cancelGoogleMeetEvent(
+                oauth2Client,
+                meetId,
+              );
+            }
             const cancelInterview =
               await this.repository.deleteByIdWithoutTransaction(
                 interviewID,
                 email,
               );
-            // if(cancelInterview === 0) {
-            //   throw { statusCode: 400, message: 'Error while deleting Interview'}
-            // }
           }
         }
       }

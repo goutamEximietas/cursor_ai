@@ -44,6 +44,8 @@ import {
   buRejectSchema,
   updateDateOfJoiningSchema,
 } from '../validations/application.validations';
+import { cancelGoogleMeetEvent } from '../utils/googleMeetFunctions.utils';
+import { oauth2Client } from './users.routes';
 const { sequelize } = require('../../models/index');
 
 function application() {
@@ -1213,6 +1215,22 @@ function application() {
           if (allFeedbacksOfApplication.length > 0) {
             for (const feedback of allFeedbacksOfApplication) {
               if (feedback?.feedbackStatus === feedbackStatus.PENDING) {
+                // console.log({ feedback })
+                const interviewID = feedback.interviewID;
+                const interviewDetails = JSON.parse(
+                  JSON.stringify(
+                    await interviewService.getInterviewById(interviewID),
+                  ),
+                );
+                // console.log({ interviewDetails })
+
+                if (interviewDetails.googleMeetEventId) {
+                  // console.log({ data: "cancelling event" })
+                  const cancelMeetEvent = await cancelGoogleMeetEvent(
+                    oauth2Client,
+                    interviewDetails.googleMeetEventId,
+                  );
+                }
                 await applicationService.updateFeedbackWhenApplicantAbsconds(
                   feedback.feedbackID,
                   'APPLICANT ABSCONDED',
@@ -1948,9 +1966,12 @@ function application() {
 
         //update interviews and feedback whose feedback is pending to invalid
         const cancelResponse =
-          await interviewService.cancelPendingInterviewOfApplicationWithTransaction(
+          await interviewService.cancelPendingInterviewOfApplicationWithTransactionInMoveApplication(
             applicationID,
             email,
+            requisitionID,
+            response.applicationID,
+            response.name,
             transaction,
           );
 
