@@ -107,6 +107,31 @@ function masterRoutes() {
     },
   );
 
+  router.post(
+    '/skills',
+
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const { error, value } = skillSchema.validate(req?.body); //joi validations for userInput
+        if (error) {
+          const errorData = error.details.map((detail) => detail.message);
+          return res.error(
+            'The request body is invalid or missing required fields',
+            errorData,
+            'M-POST-1',
+            400,
+          );
+        }
+        // console.log(value)
+        const { skill, aliases } = value ?? { skill: '', aliases: [] };
+        const response = await skillService.create(skill, aliases);
+        return res.success('Skill added successfully', response);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
   router.get('/jobDetails', async (req: Request, res: Response) => {
     try {
       const { searchQuery } = req?.query ?? { searchQuery: '' };

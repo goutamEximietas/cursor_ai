@@ -837,8 +837,8 @@ export async function createExcelSheetForSummaryReport(
         rowData.push(
           allStatus[`B${(i - 1) * 4 + 1}.L${i}-YTS`] || 0,
           allStatus[`B${(i - 1) * 4 + 2}.L${i}-SCHEDULED`] || 0,
-          allStatus[`B${(i - 1) * 4 + 3}.L${i}-REJECT`] || 0,
           allStatus[`B${(i - 1) * 4 + 4}.L${i}-SELECT`] || 0,
+          allStatus[`B${(i - 1) * 4 + 3}.L${i}-REJECT`] || 0,
         );
       }
       const technicalHold = allStatus[applicationStatus.TECHNICAL_HOLD] ?? 0;
