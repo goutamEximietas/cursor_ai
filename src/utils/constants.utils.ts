@@ -70,7 +70,6 @@ const getDomainAndRoutePrefix = () => {
 };
 
 export const successRedirectURLForCallback: { [key: string]: string } = {
-  // development: `http://localhost:5000/user/authentication`,
   development: `${getDomainAndRoutePrefix()}/user/authentication`,
   staging: `${getDomainAndRoutePrefix()}/user/authentication`,
   production:

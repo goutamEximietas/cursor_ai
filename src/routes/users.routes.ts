@@ -41,8 +41,8 @@ passport.use(
       session: false,
       // callbackURL: 'http://localhost:5000/auth/google/callback',
       callbackURL: callbackURL[process?.env?.NODE_ENV ?? ''],
-      scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
-      access_type: 'offline',
+      scope: ['profile', 'email'],
+      // access_type: 'offline',
       prompt: 'consent',
     },
     async (
@@ -52,22 +52,6 @@ passport.use(
       done: (a: any, b: any) => {},
     ) => {
       try {
-        oauth2Client.setCredentials({
-          access_token: accessToken,
-          refresh_token: refreshToken,
-        });
-        const userDetails = await userService.readUser(profile.email);
-        if (userDetails) {
-          const updatedUserDetails = {
-            ...userDetails,
-            googleAccessToken: accessToken,
-            googleRefreshToken: refreshToken,
-          };
-          const updatedUserResponse = await userService.updateGoogleTokenOfUser(
-            updatedUserDetails as any,
-          );
-        }
-
         return done(null, profile._json);
       } catch (error) {
         return done(error, null);
@@ -90,13 +74,12 @@ function user() {
 
   router.get('/auth/google', (req, res) => {
     const redirectUrl = req?.query?.redirect ?? '';
-    // console.log({ redirectUrl })
     const authUrl = oauth2Client.generateAuthUrl({
-      access_type: 'offline',
-      scope: ['profile', 'email', 'https://www.googleapis.com/auth/calendar'],
+      // access_type: 'offline',
+      scope: ['profile', 'email'],
       prompt: 'consent',
       state: JSON.stringify({ redirectUrl }),
-      include_granted_scopes: true,
+      // include_granted_scopes: true,
     });
     res.redirect(authUrl);
   });
@@ -114,7 +97,6 @@ function user() {
       const redirectUrl =
         state.redirectUrl ||
         'https://www.xceedhire.eximietasdesign.online/home';
-      // 'http://localhost:3000/home';
 
       res.redirect(
         `${successRedirectURLForCallback[process?.env?.NODE_ENV ?? '']}?redirect=${encodeURIComponent(redirectUrl)}`,
@@ -166,7 +148,7 @@ function user() {
             secret: envConfiguration?.JWT_SECRET ?? '',
             type: 'access',
           });
-          if (!accessTokenResponse?.success) {
+          if (!accessTokenResponse?.success ?? '') {
             return res.error(
               'Unable to generate access token',
               null,
@@ -179,7 +161,7 @@ function user() {
             secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? '',
             type: 'refresh',
           });
-          if (!refreshTokenResponse?.success) {
+          if (!refreshTokenResponse?.success ?? '') {
             return res.error(
               'Unable to generate refresh token',
               null,
@@ -317,7 +299,7 @@ function user() {
           secret: envConfiguration?.JWT_SECRET ?? '',
           type: 'access',
         });
-        if (!accessTokenResponse?.success) {
+        if (!accessTokenResponse?.success ?? '') {
           return res.error(
             'Unable to generate access token',
             null,
@@ -330,7 +312,7 @@ function user() {
           secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? '',
           type: 'refresh',
         });
-        if (!refreshTokenResponse?.success) {
+        if (!refreshTokenResponse?.success ?? '') {
           return res.error(
             'Unable to generate refresh token',
             null,
