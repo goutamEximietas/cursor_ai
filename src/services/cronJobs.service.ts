@@ -4,8 +4,15 @@ import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { FeedbackAttributes } from '../database/models/Feedback.models';
 import { IRequisition } from '../database/models/Requisition.models';
 import logger from '../logger';
-import { requisitionStatus, roles } from '../utils/constants.utils';
-import { isCurrentDateLesserThanGivenDate } from '../utils/functions.utils';
+import {
+  ADMIN_USER_EMAIL,
+  requisitionStatus,
+  roles,
+} from '../utils/constants.utils';
+import {
+  convertToArray,
+  isCurrentDateLesserThanGivenDate,
+} from '../utils/functions.utils';
 import { getReminderMailForPendingTaskTemplate } from '../utils/mailTemplates';
 import {
   getAllTokens,
@@ -16,6 +23,9 @@ import ApplicationService from './Application.service';
 import InterviewService from './Interview.service';
 import RequisitionService from './Requisition.service';
 import UserService from './User.service';
+import ReportService from './Report.service';
+import { createPresignedUrlForActiveReqsBackup } from '../utils/aws.utils';
+import axios from 'axios';
 
 export function removeExpiredTokens() {
   try {
@@ -59,6 +69,7 @@ const requisitionService = new RequisitionService();
 const interviewService = new InterviewService();
 const applicationService = new ApplicationService();
 const userService = new UserService();
+const reportService = new ReportService();
 
 async function getAllPendingRequisitions() {
   try {
@@ -102,6 +113,48 @@ async function getAllPendingRequisitions() {
       err,
     );
     return {};
+  }
+}
+
+async function getAllActiveRequisitionReports() {
+  try {
+    const activeReqs = await requisitionService.getAllActiveReqs();
+    let requisitionIDs = convertToArray(activeReqs);
+    requisitionIDs = requisitionIDs?.sort((a, b) => parseInt(b) - parseInt(a));
+    let excelBuffer;
+
+    if (requisitionIDs) {
+      excelBuffer = await reportService.getBulkReports(
+        requisitionIDs,
+        roles.ADMIN,
+        ADMIN_USER_EMAIL,
+      );
+      const presingedUrlForFileUpload =
+        await createPresignedUrlForActiveReqsBackup(2000);
+      const uploadResponse = await axios.put(
+        presingedUrlForFileUpload.data.preSignedUrl,
+        excelBuffer,
+        {
+          headers: {
+            'Content-Type':
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          },
+        },
+      );
+
+      if (uploadResponse.status === 200) {
+        logger.info('Reports file uploaded successfully to S3!');
+      } else {
+        logger.error('File upload failed with status:', uploadResponse.status);
+      }
+    } else {
+      logger.error(
+        'No active requisition found to run cronjob',
+        'Not enough data to generate report',
+      );
+    }
+  } catch (error) {
+    logger.error('Something went wrong while generating bulk report', error);
   }
 }
 async function getAllUnscreenedApplications() {
@@ -327,6 +380,28 @@ export function sendEmailNotification() {
       () => {
         sendPeriodicNotification();
         logger.info('Sent email notification for pending tasks');
+      },
+      {
+        scheduled: true,
+        timezone: 'Asia/Kolkata',
+      },
+    );
+  }
+}
+
+export function uploadBackUpReportForApplicationsInRequisitions() {
+  const envToCronTimeMapper: Record<string, string> = {
+    development: '*/10 * * * * *', //every 10th second
+    production: '0 6-23/3 * * *', //every 3 hour from 6am to midnight everyday
+    staging: '0 6-23/3 * * *', //every 3 hour from 6am to midnight everyday
+  };
+  const environment = envConfiguration?.ENVIRONMENT ?? 'development';
+  if (envConfiguration?.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+    cron.schedule(
+      envToCronTimeMapper[environment],
+      () => {
+        getAllActiveRequisitionReports();
+        logger.info('Uploaded a backup report to S3!');
       },
       {
         scheduled: true,

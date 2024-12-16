@@ -782,6 +782,18 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       ],
     });
   }
+  async getAllActiveRequisitions(): Promise<number> {
+    return await Requisition.findAll({
+      where: {
+        isRequisitionDeleted: false,
+        requisitionStatus: requisitionStatus.ACTIVE,
+      },
+      attributes: ['requisitionID'],
+      raw: true,
+    }).then((results: Array<Record<string, number>>) =>
+      results.map((item) => item.requisitionID),
+    );
+  }
 }
 
 export default RequisitionRepository;
