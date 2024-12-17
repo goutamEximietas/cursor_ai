@@ -15,6 +15,7 @@ import { getResourceProjectionAttributesAccordingToRole } from '../../utils/func
 import {
   ApplicationAttributes,
   FilterInterface,
+  IOfferStatusMessage,
   offerDetailsAttributes,
 } from '../models/Application.models';
 import Repository from '../repository';
@@ -71,6 +72,7 @@ class ApplicationRepository
         'movedFrom',
         'movedTo',
         'isTechnicalHold',
+        'offerStatus',
       ],
     });
     if (application) {
@@ -251,6 +253,36 @@ class ApplicationRepository
       { applicationStatus: status, updatedBy: email },
       { where: { applicationID: id } },
     );
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
+  async updateOfferStatusToOne(
+    applicationID: string,
+    email: string,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = await ApplicationModel.update(
+      { offerStatus: 1, updatedBy: email },
+      { where: { applicationID } },
+    );
+
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
+  async updateOfferStatusToNull(
+    applicationID: string,
+    email: string,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = await ApplicationModel.update(
+      { offerStatus: null, updatedBy: email },
+      { where: { applicationID } },
+    );
+
     if (updateApplication) {
       return updateApplication as any;
     } else {
@@ -1087,6 +1119,25 @@ class ApplicationRepository
     );
     return !updatedRows?.[0] ? false : updatedRows[0];
   }
+  async updateOfferStatusInApplication(
+    applicationID: number,
+    offerStatus: number,
+    offerStatusMessage: IOfferStatusMessage[],
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { offerStatus, offerStatusMessage, updatedBy: email },
+      {
+        where: {
+          applicationID,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
   async updateOfferDetailsWithTransaction(
     applicationID: number,
     offerDetails: Partial<offerDetailsAttributes>,
@@ -1181,7 +1232,6 @@ class ApplicationRepository
         },
       ],
     });
-
     return {
       data: JSON.parse(JSON.stringify(offersData)),
       totalCount: totalOffersCount,

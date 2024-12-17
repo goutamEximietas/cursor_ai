@@ -175,3 +175,9 @@ export const SECTIONS = {
   CANDIDATE: 'Candidate',
   USER: 'User',
 };
+
+export const OFFER_STATUS = {
+  GREEN: 1,
+  YELLOW: 2,
+  RED: 3,
+};

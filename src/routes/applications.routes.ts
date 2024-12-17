@@ -391,7 +391,7 @@ function applications() {
     },
   );
   router.get(
-    '/offers/:applicationID',
+    '/offers/:applicationID', //to get all the requisition candidate and feedback details of an applicant
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const { role, email } = (req as any)?.user ?? {
