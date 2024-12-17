@@ -1073,8 +1073,7 @@ class ApplicationService {
         )
       )
         throw new Error('Application is not in offered state');
-
-      if (applicationDetails?.offerStatus ?? 0 === offerStatus)
+      if (applicationDetails.offerStatus === offerStatus)
         throw new Error(
           'Current offer status is the same as the request to update',
         );
