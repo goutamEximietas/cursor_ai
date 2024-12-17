@@ -77,3 +77,9 @@ export const applicationOfferUpdateSchema = Joi.object({
   manager: Joi.string().email().required(),
   remarks: Joi.string().required().allow(null),
 });
+
+export const offerStatusUpdateSchema = Joi.object({
+  applicationID: Joi.number().required(),
+  offerStatus: Joi.number().valid(1, 2, 3).required(),
+  message: Joi.string().required(),
+});

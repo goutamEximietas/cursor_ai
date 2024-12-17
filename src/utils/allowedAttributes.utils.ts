@@ -1,5 +1,3 @@
-import { movedFrom } from './functions.utils';
-
 export const safeFetchAllowedAttributesForRequisition = {
   requisitionID: 'requisitionID',
   jobDescriptionFileKey: 'jobDescriptionFileKey',
@@ -69,6 +67,8 @@ export const safeFetchAllowedAttributesForCandidate = {
   updatedAt: 'updatedAt',
   abscondReason: 'abscondReason',
   isTechnicalHold: 'isTechnicalHold',
+  offerStatus: 'offerStatus',
+  offerStatusMessage: 'offerStatusMessage',
 };
 export const safeFetchAllowedAttributesForApplication = {
   applicationID: 'applicationID',
@@ -106,6 +106,8 @@ export const safeFetchAllowedAttributesForApplication = {
   abscondReason: 'abscondReason',
   screenSelectReason: 'screenSelectReason',
   isTechnicalHold: 'isTechnicalHold',
+  offerStatus: 'offerStatus',
+  offerStatusMessage: 'offerStatusMessage',
   // feedbacks: "feedbacks"
 };
 
@@ -151,6 +153,8 @@ export const allowedAttributesForApplication = [
   'abscondReason',
   'screenSelectReason',
   'isTechnicalHold',
+  'offerStatus',
+  'offerStatusMessage',
 ];
 const allowedAttributesForCandidate = [
   'candidateID',
@@ -186,6 +190,8 @@ const allowedAttributesForCandidate = [
   'vertical',
   'abscondReason',
   'isTechnicalHold',
+  'offerStatus',
+  'offerStatusMessage',
 ];
 const allowedAttributedForRequisition = [
   'requisitionID',

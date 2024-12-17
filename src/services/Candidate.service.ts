@@ -836,6 +836,12 @@ class CandidateService {
       );
     return response;
   }
+  public updateOfferStatusToOne(candidateID: string | number, email: string) {
+    return this.repository.updateOfferStatusToOne(candidateID, email);
+  }
+  public updateOfferStatusToNull(candidateID: string | number, email: string) {
+    return this.repository.updateOfferStatusToNull(candidateID, email);
+  }
 }
 
 export default CandidateService;
