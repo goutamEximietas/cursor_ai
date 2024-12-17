@@ -137,3 +137,37 @@ export async function createPresignedUrlForSupport(expiresIn = 3600) {
     };
   }
 }
+export async function createPresignedUrlForActiveReqsBackup(expiresIn = 3600) {
+  try {
+    const params = {
+      Bucket: awsBucketName,
+      Key: `backupReports/${uuidV4()}-${Date()}.xlsx`,
+      ContentType:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    };
+    try {
+      const command = new PutObjectCommand(params);
+      const url = await getSignedUrl(s3Client, command, {
+        expiresIn,
+      });
+      return {
+        success: true,
+        message:
+          'Successfully created pre-signed upload url, use this link to upload your file to our server within 15 minutes.',
+        data: { preSignedUrl: url, Key: params.Key },
+      };
+    } catch (error: any) {
+      return {
+        success: false,
+        message: error?.message ?? 'Failed to create pre-signed upload url.',
+        data: error,
+      };
+    }
+  } catch (error: any) {
+    return {
+      success: false,
+      message: 'Uncaught error at server',
+      data: error,
+    };
+  }
+}

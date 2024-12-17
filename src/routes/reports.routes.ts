@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import ReportService from '../services/Report.service';
-import { roles } from '../utils/constants.utils';
+import { ADMIN_USER_EMAIL, roles } from '../utils/constants.utils';
 import { errorResponse, successResponse } from '../utils/response.utils';
 import {
   convertToArray,
@@ -252,6 +252,50 @@ function reports() {
     }
   });
 
+  router.get(
+    '/backupReports',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const activeReqs = await requisitionService.getAllActiveReqs();
+        const isSummaryReport = false;
+        let requisitionIDs = convertToArray(activeReqs);
+        requisitionIDs = requisitionIDs?.sort(
+          (a, b) => parseInt(b) - parseInt(a),
+        );
+        let excelBuffer;
+
+        if (requisitionIDs) {
+          if (isSummaryReport) {
+            excelBuffer =
+              await service.getSummaryReportsForRequisitionIDs(requisitionIDs);
+            res.set({
+              'Content-Type':
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'Content-Disposition':
+                'attachment; filename="summary-report.xlsx"',
+            });
+          } else {
+            excelBuffer = await service.getBulkReports(
+              requisitionIDs,
+              roles.ADMIN,
+              ADMIN_USER_EMAIL,
+            );
+            res.set({
+              'Content-Type':
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'Content-Disposition': 'attachment; filename="BulkReport.xlsx"',
+            });
+          }
+        } else {
+          return res.error('Unable to generate report', null, 'RP-GET-1');
+        }
+
+        res.send(excelBuffer);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   return router;
 }
 

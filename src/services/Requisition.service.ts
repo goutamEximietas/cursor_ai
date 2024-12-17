@@ -812,6 +812,11 @@ class RequisitionService {
       JSON.stringify(await this.repository.getRequisitionGlobalSearch(where)),
     );
   }
+  public async getAllActiveReqs() {
+    return JSON.parse(
+      JSON.stringify(await this.repository.getAllActiveRequisitions()),
+    );
+  }
 }
 
 export default RequisitionService;
