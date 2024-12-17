@@ -1073,7 +1073,10 @@ class ApplicationService {
         )
       )
         throw new Error('Application is not in offered state');
-
+      if (applicationDetails.offerStatus === offerStatus)
+        throw new Error(
+          'Current offer status is the same as the request to update',
+        );
       let offerStatusMessage: IOfferStatusMessage[] =
         applicationDetails?.offerStatusMessage ?? [];
       offerStatusMessage = [offerStatusMessageToAdd, ...offerStatusMessage];
@@ -1112,7 +1115,6 @@ class ApplicationService {
             email,
             transaction,
           );
-        // console.log({ applicationDetails })
         const candidateResponse =
           await this.candidateRepository.updateOfferStatusInCandidate(
             applicationDetails.candidateID,
