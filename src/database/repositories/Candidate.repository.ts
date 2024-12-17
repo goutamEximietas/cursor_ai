@@ -11,6 +11,7 @@ import {
 import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
+import { IOfferStatusMessage } from 'database/models/Application.models';
 const {
   Candidate: Candidates,
   Application,
@@ -64,7 +65,25 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     });
     return candidateDetails as any;
   }
-
+  async updateOfferStatusInCandidate(
+    candidateID: number,
+    offerStatus: number,
+    offerStatusMessage: IOfferStatusMessage[],
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { offerStatus, offerStatusMessage, updatedBy: email },
+      {
+        where: {
+          candidateID,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
   async updateByIdWithTransaction(
     candidateID: number,
     candidateData: Partial<ICandidates>,
@@ -779,5 +798,35 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         returning: true,
       },
     );
+  }
+  async updateOfferStatusToOne(
+    candidateID: string | number,
+    email: string,
+  ): Promise<ICandidates | undefined> {
+    const updateApplication = await Candidates.update(
+      { offerStatus: 1, updatedBy: email },
+      { where: { candidateID } },
+    );
+
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
+  async updateOfferStatusToNull(
+    candidateID: string | number,
+    email: string,
+  ): Promise<ICandidates | undefined> {
+    const updateApplication = await Candidates.update(
+      { offerStatus: null, updatedBy: email },
+      { where: { candidateID } },
+    );
+
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
   }
 }

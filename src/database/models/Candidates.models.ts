@@ -1,5 +1,8 @@
 import { DateOnlyDataType } from 'sequelize';
-import { conversationalRecruiterRemarkAttributes } from './Application.models';
+import {
+  conversationalRecruiterRemarkAttributes,
+  IOfferStatusMessage,
+} from './Application.models';
 
 interface resumeAttributes {
   key: string;
@@ -40,4 +43,6 @@ export interface ICandidates {
   businessUnit?: string | null;
   vertical?: string | null;
   isTechnicalHold?: boolean;
+  offerStatus?: number | null;
+  offerStatusMessage?: IOfferStatusMessage[];
 }

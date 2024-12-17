@@ -3,6 +3,7 @@ import { envConfiguration } from '../configs/env.config';
 import {
   ApplicationAttributes,
   FilterInterface,
+  IOfferStatusMessage,
   offerDetailsAttributes,
 } from '../database/models/Application.models';
 import { ICandidates } from '../database/models/Candidates.models';
@@ -111,6 +112,12 @@ class ApplicationService {
   }
   public updateApplication(id: string, status: string, email: string) {
     return this.repository.updateStatus(id, status, email);
+  }
+  public updateOfferStatusToOne(applicationID: string, email: string) {
+    return this.repository.updateOfferStatusToOne(applicationID, email);
+  }
+  public updateOfferStatusToNull(applicationID: string, email: string) {
+    return this.repository.updateOfferStatusToNull(applicationID, email);
   }
   public updateApplicationForAbscondState(
     id: string | number,
@@ -1037,6 +1044,90 @@ class ApplicationService {
           throw new Error('Unable to update joining date in application');
         }
       } else throw new Error('Unauthorized');
+    } catch (error) {
+      throw error;
+    }
+  }
+  async updateOfferStatus(
+    applicationID: number,
+    offerStatus: number,
+    offerStatusMessageToAdd: IOfferStatusMessage,
+    email: string,
+    role: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByIdWithTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails)
+        throw new Error('Unable to get the application details');
+
+      if (applicationDetails.isTechnicalHold) {
+        throw new Error('Application is in technical hold');
+      }
+      if (
+        ![applicationStatus.OFFERED].includes(
+          applicationDetails.applicationStatus,
+        )
+      )
+        throw new Error('Application is not in offered state');
+
+      let offerStatusMessage: IOfferStatusMessage[] =
+        applicationDetails?.offerStatusMessage ?? [];
+      offerStatusMessage = [offerStatusMessageToAdd, ...offerStatusMessage];
+
+      const requisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          applicationDetails.requisitionID,
+          transaction,
+        );
+      if (!requisitionDetails)
+        throw new Error('Unable to fetch requisition details');
+
+      if (
+        (role === roles.HR_RECRUITER &&
+          requisitionDetails.hrRecruiters?.includes(email)) ||
+        role === roles.ADMIN ||
+        role === roles.HEAD_HR
+      ) {
+        const candidateDetails: ICandidates = JSON.parse(
+          JSON.stringify(
+            await this.candidateRepository.readByIdWithTransaction(
+              applicationDetails.candidateID,
+              transaction,
+            ),
+          ),
+        );
+        if (candidateDetails.candidateStatus !== candidateStatus.ACTIVE) {
+          throw new Error('Candidate is not assigned in a requisition');
+        }
+
+        const applicationResponse =
+          await this.repository.updateOfferStatusInApplication(
+            applicationID,
+            offerStatus,
+            offerStatusMessage,
+            email,
+            transaction,
+          );
+        // console.log({ applicationDetails })
+        const candidateResponse =
+          await this.candidateRepository.updateOfferStatusInCandidate(
+            applicationDetails.candidateID,
+            offerStatus,
+            offerStatusMessage,
+            email,
+            transaction,
+          );
+
+        if (applicationResponse && candidateResponse) {
+          return applicationResponse;
+        } else {
+          throw new Error('Unable to update offer status in application');
+        }
+      } else throw new Error('Unauthorized user!');
     } catch (error) {
       throw error;
     }

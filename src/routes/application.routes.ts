@@ -1,7 +1,10 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import ApplicationService from '../services/Application.service';
 
-import { offerDetailsAttributes } from 'database/models/Application.models';
+import {
+  IOfferStatusMessage,
+  offerDetailsAttributes,
+} from 'database/models/Application.models';
 import { DateOnlyDataType } from 'sequelize';
 import { envConfiguration } from '../configs/env.config';
 import { FeedbackAttributes } from '../database/models/Feedback.models';
@@ -16,6 +19,7 @@ import {
   BU_OFFER_VERIFICATION_SUBJECT,
   candidateStatus,
   feedbackStatus,
+  OFFER_STATUS,
   requisitionStatus,
   roles,
   ROUND_REJECT_REGEX,
@@ -42,6 +46,7 @@ import {
   applicationUpdateSchemaForScreenReject,
   buOfferedSchema,
   buRejectSchema,
+  offerStatusUpdateSchema,
   updateDateOfJoiningSchema,
 } from '../validations/application.validations';
 const { sequelize } = require('../../models/index');
@@ -444,6 +449,11 @@ function application() {
             status,
             email,
           );
+          await applicationService.updateOfferStatusToOne(applicationID, email);
+          await candidateService.updateOfferStatusToOne(
+            application.candidateID,
+            email,
+          );
           if (!updatedApplication)
             return res.error(
               'Error in updating Application',
@@ -819,6 +829,14 @@ function application() {
               application?.applicationStatus ?? '',
             )
           ) {
+            await applicationService.updateOfferStatusToNull(
+              applicationID,
+              email,
+            );
+            await candidateService.updateOfferStatusToNull(
+              application.candidateID,
+              email,
+            );
             const { offerDetails: currentOfferDetails } =
               await applicationService.getOfferForApplication(applicationID);
             if (currentOfferDetails.buRemarks) {
@@ -901,6 +919,13 @@ function application() {
           (status === applicationStatus.OFFER_DECLINED &&
             application?.applicationStatus === applicationStatus.OFFERED)
         ) {
+          // console.log({ offerStatus: application?.offerStatus, green: OFFER_STATUS.GREEN })
+          if (
+            status === applicationStatus.JOINED &&
+            application.offerStatus !== OFFER_STATUS.GREEN
+          ) {
+            return res.error('Offer status is not green', null);
+          }
           const updatedApplication = await applicationService.updateApplication(
             applicationID,
             status,
@@ -2076,6 +2101,63 @@ function application() {
             ...updateOfferDetails.offerDetails,
             dateOfJoining: updateOfferDetails.dateOfJoining,
           },
+          200,
+        );
+      } catch (error) {
+        await transaction.rollback();
+        next(error);
+      }
+    },
+  );
+  router.patch(
+    '/offerStatus',
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      try {
+        const { role, email } = (req as any)?.user ?? {
+          role: '',
+          email: '',
+        };
+
+        const { error, value } = offerStatusUpdateSchema.validate(
+          req?.body ?? {},
+        );
+        if (error) {
+          const errorData = error.details.map((detail) => detail.message);
+          await transaction.rollback(); // Rollback the transaction if there is an error
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'AP-POS-1',
+            400,
+          );
+        }
+        const {
+          applicationID,
+          offerStatus,
+          message,
+        }: { applicationID: number; offerStatus: number; message: string } =
+          value;
+        let offerStatusMessage: IOfferStatusMessage = {
+          message,
+          createdBy: email,
+          currentOfferStatus: offerStatus,
+          timeStamp: new Date().toISOString(),
+        };
+
+        const updateOfferStatus = await applicationService.updateOfferStatus(
+          applicationID,
+          offerStatus,
+          offerStatusMessage,
+          email,
+          role,
+          transaction,
+        );
+
+        await transaction.commit();
+        return res.success(
+          'Offer status updated successfully',
+          updateOfferStatus,
           200,
         );
       } catch (error) {

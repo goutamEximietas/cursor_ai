@@ -36,6 +36,12 @@ export interface offerDetailsAttributes {
   // status: string;
 }
 
+export interface IOfferStatusMessage {
+  message: string;
+  createdBy: string;
+  timeStamp: string;
+  currentOfferStatus: number;
+}
 export interface FilterInterface {
   requisitionID?: number | string;
   noticePeriod?: {
@@ -93,4 +99,6 @@ export interface ApplicationAttributes {
   businessUnit?: string | null;
   vertical?: string | null;
   isTechnicalHold?: boolean;
+  offerStatus?: number | null;
+  offerStatusMessage?: IOfferStatusMessage[];
 }

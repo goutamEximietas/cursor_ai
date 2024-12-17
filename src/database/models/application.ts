@@ -194,6 +194,15 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         allowNull: false,
         defaultValue: false,
       },
+      offerStatus: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
+      offerStatusMessage: {
+        type: DataTypes.JSONB,
+        allowNull: false,
+        defaultValue: [],
+      },
     },
     {
       sequelize,
