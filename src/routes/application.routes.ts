@@ -243,6 +243,11 @@ function application() {
             vertical,
             email,
           );
+          await candidateService.updateOfferStatusMessagesToEmptyArray(
+            candidateID,
+            email,
+          );
+          await candidateService.updateOfferStatusToNull(candidateID, email);
           const updatedCurrentApplication =
             await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
               candidateID,
