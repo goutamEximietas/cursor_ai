@@ -1169,6 +1169,7 @@ export function restructureSearchQuery(
       phone: candidate?.phone ?? '',
       currentApplicationStatus: candidate?.currentApplicationStatus ?? '',
       candidateStatus: candidate?.candidateStatus ?? '',
+      offerStatus: candidate?.offerStatus ?? '',
       owner: candidate?.owner ?? '',
       createdBy: candidate?.createdBy ?? '',
       isTechnicalHold: candidate?.isTechnicalHold ?? false,
