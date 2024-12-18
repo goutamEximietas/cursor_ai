@@ -829,4 +829,19 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       return undefined;
     }
   }
+  async updateOfferStatusMessagesToEmptyArray(
+    candidateID: string | number,
+    email: string,
+  ): Promise<ICandidates | undefined> {
+    const updateApplication = await Candidates.update(
+      { offerStatusMessage: [], updatedBy: email },
+      { where: { candidateID } },
+    );
+
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
 }

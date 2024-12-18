@@ -839,6 +839,16 @@ class CandidateService {
   public updateOfferStatusToOne(candidateID: string | number, email: string) {
     return this.repository.updateOfferStatusToOne(candidateID, email);
   }
+
+  public updateOfferStatusMessagesToEmptyArray(
+    candidateID: string | number,
+    email: string,
+  ) {
+    return this.repository.updateOfferStatusMessagesToEmptyArray(
+      candidateID,
+      email,
+    );
+  }
   public updateOfferStatusToNull(candidateID: string | number, email: string) {
     return this.repository.updateOfferStatusToNull(candidateID, email);
   }
