@@ -247,6 +247,7 @@ function application() {
             candidateID,
             email,
           );
+          await candidateService.updateOfferStatusToNull(candidateID, email);
           const updatedCurrentApplication =
             await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
               candidateID,
