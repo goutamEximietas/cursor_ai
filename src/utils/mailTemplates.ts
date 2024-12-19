@@ -35,6 +35,7 @@ interface IApplicantDataForEmail {
   variableCTC: number;
   joiningBonus: number;
   joiningBonusClauses: string | null;
+  joiningLocation: string;
   stocks: string | null;
   manager: string;
   businessUnit?: string;
@@ -234,6 +235,10 @@ export function getTemplateForBUOfferApproval({
             <td><strong>Date of joining</strong></td>
             <td>${getFormattedDate(applicantData?.dateOfJoining as unknown as string) ?? '--'}</td>
         </tr>
+        <tr>
+            <td><strong>Joining Location</strong></td>
+            <td>${applicantData?.joiningLocation ?? '--'}</td>
+        </tr>
          <tr>
             <td><strong>CTC</strong></td>
             <td>${applicantData?.ctc ?? ''} LPA</td>
@@ -329,6 +334,10 @@ export function getTemplateForHRHeadAndFinance({
             <td><strong>Date of joining</strong></td>
             <td>${getFormattedDate(applicantData?.dateOfJoining as unknown as string) ?? '--'}</td>
         </tr>
+        <tr>
+            <td><strong>JoiningLocation</strong></td>
+            <td>${applicantData?.joiningLocation ?? '--'}</td>
+        </tr>
          <tr>
             <td><strong>CTC</strong></td>
             <td>${applicantData?.ctc ?? ''} LPA</td>
@@ -417,6 +426,10 @@ export function getTemplateForHiringManager({
          <tr>
             <td><strong>Date of joining</strong></td>
             <td>${getFormattedDate(applicantData?.dateOfJoining as unknown as string) ?? '--'}</td>
+        </tr>
+         <tr>
+            <td><strong>Joining Location</strong></td>
+            <td>${getFormattedDate(applicantData?.joiningLocation as unknown as string) ?? '--'}</td>
         </tr>
          <tr>
             <td><strong>Manager</strong></td>

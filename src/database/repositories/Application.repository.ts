@@ -73,6 +73,7 @@ class ApplicationRepository
         'movedTo',
         'isTechnicalHold',
         'offerStatus',
+        'joiningLocation',
       ],
     });
     if (application) {
@@ -643,6 +644,7 @@ class ApplicationRepository
           'createdAt',
           'countryCode',
           'dateOfJoining',
+          'joiningLocation',
           'relevantExperience',
           'currentCompany',
           'owner',
@@ -792,6 +794,7 @@ class ApplicationRepository
           'countryCode',
           'createdAt',
           'dateOfJoining',
+          'joiningLocation',
           'createdBy',
           'relevantExperience',
           'currentCompany',
@@ -964,6 +967,23 @@ class ApplicationRepository
     // return { updatedRowCount, updatedRows };
     return !updatedRows?.[0] ? false : updatedRows[0];
   }
+  async addJoiningLocationInApplication(
+    applicationID: number,
+    joiningLocation: string | null,
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { joiningLocation, updatedBy: email },
+      {
+        where: {
+          applicationID,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    // return { updatedRowCount, updatedRows };
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
   async bulkAddDateOfJoiningInApplication(
     applicationIDs: number[],
     dateOfJoining: DateOnlyDataType | null,
@@ -971,6 +991,20 @@ class ApplicationRepository
   ) {
     const [updatedRowCount, updatedRows] = await ApplicationModel.update(
       { dateOfJoining, updatedBy: email },
+      {
+        where: { applicationID: applicationIDs },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return updatedRows;
+  }
+  async bulkAddJoiningLocationInApplication(
+    applicationIDs: number[],
+    joiningLocation: string | null,
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { joiningLocation, updatedBy: email },
       {
         where: { applicationID: applicationIDs },
         returning: true, // This ensures that the updated rows are returned
@@ -986,6 +1020,22 @@ class ApplicationRepository
   ) {
     const [updatedRowCount, updatedRows] = await ApplicationModel.update(
       { dateOfJoining, updatedBy: email },
+      {
+        where: { applicationID: applicationIDs },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return updatedRows;
+  }
+  async bulkAddJoiningLocationInApplicationWithTransaction(
+    applicationIDs: number[],
+    joiningLocation: string | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { joiningLocation, updatedBy: email },
       {
         where: { applicationID: applicationIDs },
         transaction,
@@ -1017,7 +1067,12 @@ class ApplicationRepository
       where: {
         applicationID: Number(applicationID),
       },
-      attributes: ['applicationID', 'offerDetails', 'dateOfJoining'],
+      attributes: [
+        'applicationID',
+        'offerDetails',
+        'dateOfJoining',
+        'joiningLocation',
+      ],
     });
   }
   async getOfferForApplication(applicationID: number) {
@@ -1109,6 +1164,24 @@ class ApplicationRepository
   ) {
     const [updatedRowCount, updatedRows] = await ApplicationModel.update(
       { dateOfJoining, updatedBy: email },
+      {
+        where: {
+          applicationID,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
+  async updateJoiningLocationInApplicationWithTransaction(
+    applicationID: number,
+    joiningLocation: string,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { joiningLocation, updatedBy: email },
       {
         where: {
           applicationID,

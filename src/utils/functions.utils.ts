@@ -370,6 +370,7 @@ export async function createExcelSheetForRequisitionIDs(
       'Experience',
       'Relevant Experience',
       'Date of joining',
+      'Joining Location',
       ...updatedFeedbackHeaders,
     ];
     const allColumns = row1Values;
@@ -412,6 +413,7 @@ export async function createExcelSheetForRequisitionIDs(
             createdAt,
             countryCode = '+91',
             dateOfJoining,
+            joiningLocation,
             relevantExperience,
             currentCompany,
             isTechnicalHold,
@@ -467,6 +469,7 @@ export async function createExcelSheetForRequisitionIDs(
             dateOfJoining === null || dateOfJoining === ''
               ? '--'
               : new Date(dateOfJoining),
+            joiningLocation ?? '--',
             ...feedbackValues,
           ]);
         });
