@@ -7,6 +7,7 @@ export const applicationUpdateSchema = Joi.object({
   dateOfJoining: Joi.date().iso().required(),
   applicationID: Joi.number().required(),
   status: Joi.string().valid(applicationStatus.JOINED).required(),
+  joiningLocation: Joi.string().required(),
 });
 export const applicationScreenSelectSchema = Joi.object({
   screenSelectReason: Joi.string().optional().allow(null),
@@ -51,6 +52,7 @@ export const applicationOfferDiscussionSchema = Joi.object({
   manager: Joi.string().email().required(),
   rejectReason: Joi.string(),
   remarks: Joi.string().required().allow(null),
+  joiningLocation: Joi.string().required(),
 });
 
 export const applicationMoveSchema = Joi.object({
@@ -76,6 +78,7 @@ export const applicationOfferUpdateSchema = Joi.object({
   dateOfJoining: Joi.date().iso().required(),
   manager: Joi.string().email().required(),
   remarks: Joi.string().required().allow(null),
+  joiningLocation: Joi.string().required(),
 });
 
 export const offerStatusUpdateSchema = Joi.object({

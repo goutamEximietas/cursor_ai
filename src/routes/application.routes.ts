@@ -307,6 +307,7 @@ function application() {
         applicationID,
         status,
         dateOfJoining,
+        joiningLocation,
         screenRejectReason,
         abscondReason,
         buRejectReason,
@@ -316,6 +317,7 @@ function application() {
         applicationID: '',
         status: '',
         dateOfJoining: '',
+        joiningLocation: '',
         screenRejectReason: '',
         buRejectReason: '',
         abscondReason: '',
@@ -597,6 +599,16 @@ function application() {
           if (!updateDateOfJoiningToNull) {
             throw Error('Unable to update date of joining of candidate');
           }
+          const updateJoiningLocation =
+            await applicationService.updateJoiningLocationInCandidateAndApplication(
+              application.applicationID,
+              application.candidateID,
+              null,
+              email,
+            );
+          if (!updateJoiningLocation) {
+            throw Error('Unable to update joining location of candidate');
+          }
           applicationService.sendEmailOnStatusChange(
             applicationOwner,
             candidateID,
@@ -870,6 +882,16 @@ function application() {
           if (!updateDateOfJoining) {
             throw Error('Unable to update date of joining of candidate');
           }
+          const updateJoiningLocation =
+            await applicationService.updateJoiningLocationInCandidateAndApplication(
+              application.applicationID,
+              application.candidateID,
+              offerDetails?.joiningLocation,
+              email,
+            );
+          if (!updateJoiningLocation) {
+            throw Error('Unable to update joining location of candidate');
+          }
           const returnedResponse =
             await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
               application.candidateID,
@@ -1040,6 +1062,12 @@ function application() {
             if (!updateDateOfJoining) {
               throw Error('Unable to update date of joining of candidate');
             }
+            await applicationService.updateJoiningLocationInCandidateAndApplication(
+              application.applicationID,
+              application.candidateID,
+              joiningLocation,
+              email,
+            );
           } else {
             const updateDateOfJoiningToNull =
               await applicationService.updateDateOfJoiningInApplicationAndCandidate(
@@ -1051,6 +1079,13 @@ function application() {
             if (!updateDateOfJoiningToNull) {
               throw Error('Unable to update date of joining of candidate');
             }
+
+            await applicationService.updateJoiningLocationInCandidateAndApplication(
+              application.applicationID,
+              application.candidateID,
+              null,
+              email,
+            );
           }
           const updateCurrentApplicationStatusOfCandidate =
             await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
@@ -1250,6 +1285,7 @@ function application() {
               }
             }
           }
+
           let updateCurrentApplicationStatusOfCandidate = false;
           if (status === applicationStatus.ABSCONDED) {
             updateCurrentApplicationStatusOfCandidate =
@@ -1285,6 +1321,16 @@ function application() {
             );
           if (!updateDateOfJoiningToNull) {
             throw Error('Unable to update date of joining of candidate');
+          }
+          const updateJoiningLocation =
+            await applicationService.updateJoiningLocationInCandidateAndApplication(
+              application.applicationID,
+              application.candidateID,
+              null,
+              email,
+            );
+          if (!updateJoiningLocation) {
+            throw Error('Unable to update joining location of candidate');
           }
           applicationService.sendEmailOnStatusChange(
             applicationOwner,
@@ -1478,6 +1524,7 @@ function application() {
               isInternalSourcing: application?.isInternalSourcing ?? true,
               recruiterRemark: application?.recruiterRemark ?? null,
               dateOfJoining: application?.dateOfJoining ?? null,
+              joiningLocation: application?.joiningLocation ?? null,
               screenRejectReason: application?.screenRejectReason ?? null,
               buRejectReason: application?.buRejectReason ?? null,
               screenedBy: application?.screenedBy ?? null,
@@ -2088,6 +2135,7 @@ function application() {
           remarks: value.remarks,
           dateOfJoining: value.dateOfJoining,
           buRemarks: null,
+          joiningLocation: value.joiningLocation,
         };
         const applicationID: number = value.applicationID;
         const updateOfferDetails =
@@ -2105,6 +2153,7 @@ function application() {
           {
             ...updateOfferDetails.offerDetails,
             dateOfJoining: updateOfferDetails.dateOfJoining,
+            joiningLocation: updateOfferDetails.joiningLocation,
           },
           200,
         );

@@ -634,6 +634,13 @@ class RequisitionService {
         email,
         transaction,
       );
+      await this.applicationService.bulkUpdateJoiningLocationInApplicationAndCandidateWithTransaction(
+        applicationIDs,
+        candidateIDs,
+        null,
+        email,
+        transaction,
+      );
       const cancelInterviews = await this.interviewService.cancelInterview(
         requisitionID,
         email,
