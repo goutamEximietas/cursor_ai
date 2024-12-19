@@ -652,6 +652,40 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     // return { updatedRowCount, updatedRows };
     return !updatedRows?.[0] ? false : updatedRows[0];
   }
+  async addJoiningLocationInCandidate(
+    candidateID: number,
+    joiningLocation: string | null,
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { joiningLocation, updatedBy: email },
+      {
+        where: {
+          candidateID,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
+  async updateJoiningLocationInCandidateWithTransaction(
+    candidateID: number,
+    joiningLocation: string,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { joiningLocation, updatedBy: email },
+      {
+        where: {
+          candidateID,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
   async bulkAddDateOfJoiningInCandidate(
     candidateIDs: number[],
     dateOfJoining: DateOnlyDataType | null,
@@ -659,6 +693,24 @@ export class CandidateRepository implements Repository<ICandidates, string> {
   ) {
     const [updatedRowCount, updatedRows] = await Candidates.update(
       { dateOfJoining, updatedBy: email },
+      {
+        where: {
+          candidateID: candidateIDs,
+          isCandidateValid: true,
+        },
+
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return updatedRows;
+  }
+  async bulkAddJoiningLocationInCandidate(
+    candidateIDs: number[],
+    joiningLocation: string | null,
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { joiningLocation, updatedBy: email },
       {
         where: {
           candidateID: candidateIDs,
@@ -678,6 +730,25 @@ export class CandidateRepository implements Repository<ICandidates, string> {
   ) {
     const [updatedRowCount, updatedRows] = await Candidates.update(
       { dateOfJoining, updatedBy: email },
+      {
+        where: {
+          candidateID: candidateIDs,
+          isCandidateValid: true,
+        },
+        transaction,
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return updatedRows;
+  }
+  async bulkAddJoiningLocationInCandidateWithTransaction(
+    candidateIDs: number[],
+    joiningLocation: string | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { joiningLocation, updatedBy: email },
       {
         where: {
           candidateID: candidateIDs,

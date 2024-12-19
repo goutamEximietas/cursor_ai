@@ -45,4 +45,5 @@ export interface ICandidates {
   isTechnicalHold?: boolean;
   offerStatus?: number | null;
   offerStatusMessage?: IOfferStatusMessage[];
+  joiningLocation?: string | null;
 }

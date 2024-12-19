@@ -226,6 +226,12 @@ class ApplicationService {
         null,
         email,
       );
+      await this.bulkUpdateJoiningLocationInApplicationAndCandidate(
+        applicationIDsWhichAreNotJoined,
+        candidateIDs,
+        null,
+        email,
+      );
 
       return data;
     } catch (error) {
@@ -299,6 +305,30 @@ class ApplicationService {
     }
     return false;
   }
+  public async updateJoiningLocationInCandidateAndApplication(
+    applicationID: number,
+    candidateID: number,
+    joiningLocation: string | null,
+    email: string,
+  ) {
+    const applicationResponse =
+      await this.repository.addJoiningLocationInApplication(
+        applicationID,
+        joiningLocation,
+        email,
+      );
+    const candidateResponse =
+      await this.candidateRepository.addJoiningLocationInCandidate(
+        candidateID,
+        joiningLocation,
+        email,
+      );
+    if (applicationResponse && candidateResponse) {
+      return true;
+    }
+    return false;
+  }
+
   public async bulkUpdateDateOfJoiningInApplicationAndCandidate(
     applicationIDs: number[],
     candidateIDs: number[],
@@ -315,6 +345,29 @@ class ApplicationService {
       await this.candidateRepository.bulkAddDateOfJoiningInCandidate(
         candidateIDs,
         dateOfJoining,
+        email,
+      );
+    if (applicationResponse && candidateResponse) {
+      return true;
+    }
+    return false;
+  }
+  public async bulkUpdateJoiningLocationInApplicationAndCandidate(
+    applicationIDs: number[],
+    candidateIDs: number[],
+    joiningLocation: string | null,
+    email: string,
+  ) {
+    const applicationResponse =
+      await this.repository.bulkAddJoiningLocationInApplication(
+        applicationIDs,
+        joiningLocation,
+        email,
+      );
+    const candidateResponse =
+      await this.candidateRepository.bulkAddJoiningLocationInCandidate(
+        candidateIDs,
+        joiningLocation,
         email,
       );
     if (applicationResponse && candidateResponse) {
@@ -341,6 +394,32 @@ class ApplicationService {
       await this.candidateRepository.bulkAddDateOfJoiningInCandidateWithTransaction(
         candidateIDs,
         dateOfJoining,
+        email,
+        transaction,
+      );
+    if (applicationResponse && candidateResponse) {
+      return true;
+    }
+    return false;
+  }
+  public async bulkUpdateJoiningLocationInApplicationAndCandidateWithTransaction(
+    applicationIDs: number[],
+    candidateIDs: number[],
+    joiningLocation: string | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const applicationResponse =
+      await this.repository.bulkAddJoiningLocationInApplicationWithTransaction(
+        applicationIDs,
+        joiningLocation,
+        email,
+        transaction,
+      );
+    const candidateResponse =
+      await this.candidateRepository.bulkAddJoiningLocationInCandidateWithTransaction(
+        candidateIDs,
+        joiningLocation,
         email,
         transaction,
       );
@@ -691,6 +770,9 @@ class ApplicationService {
         isTechnicalHold: applicationDetails.isTechnicalHold,
         conversationalRecruiterRemark:
           applicationDetails.conversationalRecruiterRemark ?? [],
+        offerStatus: applicationDetails.offerStatus ?? null,
+        offerStatusMessage: applicationDetails.offerStatusMessage ?? [],
+        joiningLocation: applicationDetails.joiningLocation ?? null,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,
@@ -1172,7 +1254,10 @@ class ApplicationService {
         role === roles.ADMIN ||
         role === roles.HEAD_HR
       ) {
-        const offerToUpdate: Omit<offerDetailsAttributes, 'dateOfJoining'> = {
+        const offerToUpdate: Omit<
+          offerDetailsAttributes,
+          'dateOfJoining' | 'joiningLocation'
+        > = {
           name: offerDetails.name,
           designation: offerDetails.designation,
           grade: offerDetails.grade,
@@ -1210,6 +1295,21 @@ class ApplicationService {
           await this.candidateRepository.updateDateOfJoiningInCandidateWithTransaction(
             applicationDetails.candidateID,
             offerDetails.dateOfJoining,
+            email,
+            transaction,
+          );
+
+        const applicationUpdateResponse =
+          await this.repository.updateJoiningLocationInApplicationWithTransaction(
+            applicationID,
+            offerDetails.joiningLocation,
+            email,
+            transaction,
+          );
+        const candidateUpdateResponse =
+          await this.candidateRepository.updateJoiningLocationInCandidateWithTransaction(
+            applicationDetails.candidateID,
+            offerDetails.joiningLocation,
             email,
             transaction,
           );

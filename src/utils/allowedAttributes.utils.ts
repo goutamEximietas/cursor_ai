@@ -69,6 +69,7 @@ export const safeFetchAllowedAttributesForCandidate = {
   isTechnicalHold: 'isTechnicalHold',
   offerStatus: 'offerStatus',
   offerStatusMessage: 'offerStatusMessage',
+  joiningLocation: 'joiningLocation',
 };
 export const safeFetchAllowedAttributesForApplication = {
   applicationID: 'applicationID',
@@ -108,7 +109,7 @@ export const safeFetchAllowedAttributesForApplication = {
   isTechnicalHold: 'isTechnicalHold',
   offerStatus: 'offerStatus',
   offerStatusMessage: 'offerStatusMessage',
-  // feedbacks: "feedbacks"
+  joiningLocation: 'joiningLocation',
 };
 
 export const allowedAttributesForApplication = [
@@ -155,6 +156,7 @@ export const allowedAttributesForApplication = [
   'isTechnicalHold',
   'offerStatus',
   'offerStatusMessage',
+  'joiningLocation',
 ];
 const allowedAttributesForCandidate = [
   'candidateID',
@@ -192,6 +194,7 @@ const allowedAttributesForCandidate = [
   'isTechnicalHold',
   'offerStatus',
   'offerStatusMessage',
+  'joiningLocation',
 ];
 const allowedAttributedForRequisition = [
   'requisitionID',

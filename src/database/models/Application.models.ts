@@ -33,6 +33,7 @@ export interface offerDetailsAttributes {
   manager: string;
   remarks: string;
   buRemarks: string | null;
+  joiningLocation: string;
   // status: string;
 }
 
@@ -101,4 +102,5 @@ export interface ApplicationAttributes {
   isTechnicalHold?: boolean;
   offerStatus?: number | null;
   offerStatusMessage?: IOfferStatusMessage[];
+  joiningLocation?: string | null;
 }
