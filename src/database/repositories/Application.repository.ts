@@ -1237,12 +1237,14 @@ class ApplicationRepository
     offset: number,
     role: string,
     filters: Record<string, string>,
+    requisitionFilters: Record<string, string>,
   ) {
     Requisition.hasMany(ApplicationModel, { foreignKey: 'requisitionID' });
     ApplicationModel.belongsTo(Requisition, { foreignKey: 'requisitionID' });
 
     const offersData = await ApplicationModel.findAll({
       where: {
+        isTechnicalHold: false,
         applicationStatus: {
           [Op.in]: [
             applicationStatus.OFFER_DISCUSSION,
@@ -1272,6 +1274,7 @@ class ApplicationRepository
             businessUnit: {
               [Op.in]: [...businessUnits],
             },
+            ...requisitionFilters,
           },
           required: true,
         },
@@ -1284,6 +1287,7 @@ class ApplicationRepository
 
     const totalOffersCount = await ApplicationModel.count({
       where: {
+        isTechnicalHold: false,
         applicationStatus: {
           [Op.in]: [
             applicationStatus.OFFER_DISCUSSION,
@@ -1300,6 +1304,7 @@ class ApplicationRepository
             businessUnit: {
               [Op.in]: [...businessUnits],
             },
+            ...requisitionFilters,
           },
           required: true,
         },

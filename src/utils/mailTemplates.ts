@@ -269,7 +269,7 @@ export function getTemplateForBUOfferApproval({
             <td>${applicantData?.stocks ?? '--'}</td>
         </tr>
          <tr>
-            <td><strong>Manager</strong></td>
+            <td><strong>Reporting Manager</strong></td>
             <td>${getNameFromEmail(applicantData?.manager ?? '--')}</td>
         </tr>
          <tr>
@@ -368,7 +368,7 @@ export function getTemplateForHRHeadAndFinance({
             <td>${applicantData?.stocks ?? '--'}</td>
         </tr>
          <tr>
-            <td><strong>Manager</strong></td>
+            <td><strong>Reporting Manager</strong></td>
             <td>${getNameFromEmail(applicantData?.manager ?? '--')}</td>
         </tr>
 </table><p>-- XceedHire</p>
@@ -429,10 +429,10 @@ export function getTemplateForHiringManager({
         </tr>
          <tr>
             <td><strong>Joining Location</strong></td>
-            <td>${getFormattedDate(applicantData?.joiningLocation as unknown as string) ?? '--'}</td>
+            <td>${applicantData?.joiningLocation ?? '--'}</td>
         </tr>
          <tr>
-            <td><strong>Manager</strong></td>
+            <td><strong>Reporting Manager</strong></td>
             <td>${getNameFromEmail(applicantData?.manager ?? '--')}</td>
         </tr>
 </table><p>-- XceedHire</p>

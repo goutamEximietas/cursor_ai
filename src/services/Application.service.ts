@@ -1,5 +1,6 @@
-import { DateOnlyDataType, Transaction } from 'sequelize';
+import { DateOnlyDataType, Transaction, where } from 'sequelize';
 import { envConfiguration } from '../configs/env.config';
+import { Op } from 'sequelize';
 import {
   ApplicationAttributes,
   FilterInterface,
@@ -1360,9 +1361,29 @@ class ApplicationService {
     pageSize: number,
     attributes: string[] | null,
     filters: Record<string, string>,
+    requisitionFilters: Record<string, string>,
+    searchQuery: string,
   ) {
     const limit = pageSize;
     const offset = page * pageSize;
+    let whereClause: Record<string, string> = { ...filters };
+    // console.log({ filters, searchQuery, whereClause })
+    if (searchQuery) {
+      const searchConditions = {
+        [Op.or]: [
+          { candidateID: parseInt(searchQuery, 10) || null },
+          { applicationID: parseInt(searchQuery, 10) || null },
+          { requisitionID: parseInt(searchQuery, 10) || null },
+          { name: { [Op.iLike]: `%${searchQuery}%` } },
+          // { email: { [Op.iLike]: `%${searchQuery}%` } },
+          // { phone: { [Op.iLike]: `%${searchQuery}%` } },
+        ],
+      };
+
+      whereClause = {
+        [Op.and]: [whereClause, searchConditions],
+      };
+    }
     const businessUnitDetailsOfUser =
       await this.requisitionRepository.getBusinessUnits(email);
     // console.log({ businessUnitDetailsOfUser })
@@ -1387,7 +1408,8 @@ class ApplicationService {
         limit,
         offset,
         role,
-        filters,
+        whereClause,
+        requisitionFilters,
       );
     return applicationDetailsWithOffer;
   }
