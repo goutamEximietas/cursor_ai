@@ -4,7 +4,11 @@ import { FilterInterface } from '../database/models/Application.models';
 import ApplicationService from '../services/Application.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
-import { applicationStatus, roles } from '../utils/constants.utils';
+import {
+  applicationStatus as APPLICATION_STATUS,
+  OFFER_STATUS,
+  roles,
+} from '../utils/constants.utils';
 import { stat } from 'fs';
 const { sequelize } = require('../../models/index');
 
@@ -62,7 +66,7 @@ function applications() {
         whereClause.owner = { [Op.iLike]: `%${owner}%` };
       }
       if (status) {
-        if (status === applicationStatus.TECHNICAL_HOLD)
+        if (status === APPLICATION_STATUS.TECHNICAL_HOLD)
           whereClause.isTechnicalHold = true;
         else whereClause.applicationStatus = { [Op.iLike]: `${status}%` };
       }
@@ -275,7 +279,7 @@ function applications() {
         ) {
           whereClause.requisitionID = requisitionID;
           // whereClause.applicationStatus = { [Op.iLike]: `%${status}%` };
-          if (status === applicationStatus.TECHNICAL_HOLD)
+          if (status === APPLICATION_STATUS.TECHNICAL_HOLD)
             whereClause.isTechnicalHold = true;
           else whereClause.applicationStatus = { [Op.iLike]: `${status}%` };
 
@@ -359,23 +363,33 @@ function applications() {
           pageSize = 10,
           f = null,
           applicationStatus,
-          name,
+          searchQuery = '',
+          requisitionStatus,
         }: {
           page?: number;
           pageSize?: number;
           f?: string[] | null;
           applicationStatus?: string;
-          name?: string;
+          searchQuery?: string;
+          requisitionStatus?: string;
         } = req?.query ?? {};
 
         const filters: Record<string, any> = {};
-
-        if (applicationStatus) {
+        const requisitionFilters: Record<string, any> = {};
+        if (requisitionStatus) {
+          requisitionFilters.requisitionStatus = requisitionStatus;
+        }
+        if (
+          applicationStatus &&
+          [
+            APPLICATION_STATUS.OFFER_DISCUSSION,
+            APPLICATION_STATUS.OFFERED,
+            APPLICATION_STATUS.BU_REJECT,
+          ].includes(applicationStatus)
+        ) {
           filters.applicationStatus = applicationStatus;
         }
-        if (name) {
-          filters.name = { [Op.iLike]: `%${name}%` };
-        }
+
         const offers = await applicationService.getAllOffersForBU_Owner(
           role,
           email,
@@ -383,6 +397,8 @@ function applications() {
           pageSize,
           f,
           filters,
+          requisitionFilters,
+          searchQuery!,
         );
         return res.success('Offers fetched successfully', offers, 200);
       } catch (error) {
