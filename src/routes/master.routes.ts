@@ -580,8 +580,7 @@ function masterRoutes() {
     '/file',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        const fileKey: string = req?.body?.fileKey ?? '';
-
+        const fileKey: string = String(req?.query?.fileKey) ?? '';
         const getPresignedResponse = await getS3DocumentURL({
           Key: fileKey,
         });
