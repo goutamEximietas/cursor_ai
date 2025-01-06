@@ -1,7 +1,15 @@
-import { Op, Sequelize, Transaction } from 'sequelize';
+import { Op, Sequelize, Transaction, QueryTypes } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
-import { requisitionStatus, roles } from '../../utils/constants.utils';
+import {
+  getQueryForReport,
+  requisitionStatus,
+  roles,
+  TypeReportQueryType,
+} from '../../utils/constants.utils';
 import { IBusinessUnit } from '../models/BusinessUnit.models';
+const dbDetails = require('../../../models/index.js');
+
+const sequelize = dbDetails.sequelize;
 
 const {
   BusinessUnit,
@@ -101,6 +109,19 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     } else if ([roles.BU_OWNER].includes(role)) {
       //for bu owner
       const buDetails = await this.getBusinessUnits(userEmail);
+      const businessUnits = buDetails.map((item) => item.businessUnit);
+      whereClause = {
+        requisitionID: Number(requisitionID),
+        isRequisitionDeleted: false,
+        [Op.or]: [
+          { businessUnit: { [Op.in]: [...(businessUnits ?? [])] } },
+          { hiringManager: userEmail },
+          { screeners: { [Op.contains]: [userEmail] } },
+        ],
+      };
+    } else if ([roles.BU_TA_HEAD].includes(role)) {
+      //for bu TA Head
+      const buDetails = await this.getBusinessUnitsForTaHead(userEmail);
       const businessUnits = buDetails.map((item) => item.businessUnit);
       whereClause = {
         requisitionID: Number(requisitionID),
@@ -249,6 +270,24 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return Requisition.findAll({
       attributes: ['title', 'requisitionID'],
     });
+  }
+
+  async insightReportDataFromRequisitionAndApplication(
+    businessUnit: string,
+    queryType: TypeReportQueryType,
+  ) {
+    try {
+      const results = await sequelize.query(
+        getQueryForReport(queryType, businessUnit),
+        {
+          type: QueryTypes.SELECT,
+        },
+      );
+
+      return results;
+    } catch (error) {
+      throw error;
+    }
   }
 
   async closedStatus(
@@ -406,6 +445,37 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return userDetails;
   }
 
+  async getTaHeadEmailAndNameOfBU(
+    bu: string,
+  ): Promise<UserAttributes | string | any> {
+    const data = (await BusinessUnit.findOne({
+      where: { businessUnit: bu },
+    })) as IBusinessUnit;
+
+    const taHeadsEmail = data.taHeads;
+    const userDetails = {
+      email: taHeadsEmail ?? [],
+      businessUnit: bu,
+    };
+    return userDetails;
+  }
+
+  async getTaHeadEmailAndNameOfBUWithTransaction(
+    bu: string,
+    transaction: Transaction,
+  ): Promise<UserAttributes | string | any> {
+    const data = (await BusinessUnit.findOne({
+      where: { businessUnit: bu },
+      transaction: transaction,
+    })) as IBusinessUnit;
+
+    const taHeadsEmail = data.taHeads;
+    const userDetails = {
+      email: taHeadsEmail ?? [],
+      businessUnit: bu,
+    };
+    return userDetails;
+  }
   async getNameAndEmailOfBuOwner(
     bu: string,
   ): Promise<UserAttributes | string | any> {
@@ -465,6 +535,19 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: { email: { [Op.contains]: [email] } },
     })) as IBusinessUnit[];
     return data as IBusinessUnit[];
+  }
+  async getBusinessUnitsForTaHead(email: string) {
+    let data = (await BusinessUnit.findAll({
+      where: { taHeads: { [Op.contains]: [email] } },
+    })) as IBusinessUnit[];
+    return data as IBusinessUnit[];
+  }
+  async getAssignedBusinessUnitsNameForTaHead(email: string) {
+    let data = (await BusinessUnit.findAll({
+      where: { taHeads: { [Op.contains]: [email] } },
+    })) as IBusinessUnit[];
+    const buNames = data.map((businessUnitObj) => businessUnitObj.businessUnit);
+    return buNames;
   }
   async getAllBusinessUnits() {
     return JSON.parse(JSON.stringify(await BusinessUnit.findAll()));

@@ -4,6 +4,7 @@ import {
   candidateAttributes,
 } from '../../utils/allowedAttributes.utils';
 import {
+  BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
   candidateStatus,
   HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
   roles,
@@ -12,12 +13,14 @@ import { getResourceProjectionAttributesAccordingToRole } from '../../utils/func
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import { IOfferStatusMessage } from 'database/models/Application.models';
+import RequisitionRepository from './RequisitionRepository';
 const {
   Candidate: Candidates,
   Application,
   Feedback,
 } = require('../modelDefinitions');
 
+const requisitionRepository = new RequisitionRepository();
 export class CandidateRepository implements Repository<ICandidates, string> {
   async read(): Promise<ICandidates[]> {
     const allCandidates = await Candidates.findAll({
@@ -280,7 +283,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     let updatedWhereCondition: Record<string, any> = {};
     let updatedWhereConditionForApplication: Record<string, any> = {};
 
-    if (role !== roles.HR_RECRUITER) {
+    if (![roles.HR_RECRUITER, roles.BU_TA_HEAD].includes(role)) {
       updatedWhereCondition = {
         where: {
           candidateID,
@@ -303,39 +306,85 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         ),
       };
     } else {
-      updatedWhereCondition = {
-        where: {
-          candidateID,
-          isCandidateValid: true,
-        },
-        attributes: [
-          ...getResourceProjectionAttributesAccordingToRole(
-            candidateAttributes,
-            null,
-            roles.HR_RECRUITER,
-          ),
-          ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
-        ],
-        replacements: {
-          userEmail: email,
-        },
-      };
-      updatedWhereConditionForApplication = {
-        where: {
-          candidateID: candidateID,
-        },
-        attributes: [
-          ...getResourceProjectionAttributesAccordingToRole(
-            applicationAttributes,
-            null,
-            roles.HR_RECRUITER,
-          ),
-          ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
-        ],
-        replacements: {
-          userEmail: email,
-        },
-      };
+      if (role === roles.HR_RECRUITER) {
+        updatedWhereCondition = {
+          where: {
+            candidateID,
+            isCandidateValid: true,
+          },
+          attributes: [
+            ...getResourceProjectionAttributesAccordingToRole(
+              candidateAttributes,
+              null,
+              roles.HR_RECRUITER,
+            ),
+            ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+          ],
+          replacements: {
+            userEmail: email,
+          },
+        };
+        updatedWhereConditionForApplication = {
+          where: {
+            candidateID: candidateID,
+          },
+          attributes: [
+            ...getResourceProjectionAttributesAccordingToRole(
+              applicationAttributes,
+              null,
+              roles.HR_RECRUITER,
+            ),
+            ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+          ],
+          replacements: {
+            userEmail: email,
+          },
+        };
+      } else {
+        const businessUnitAssigned =
+          await requisitionRepository.getAssignedBusinessUnitsNameForTaHead(
+            email,
+          );
+        updatedWhereCondition = {
+          where: {
+            candidateID,
+            isCandidateValid: true,
+          },
+          attributes: [
+            ...getResourceProjectionAttributesAccordingToRole(
+              candidateAttributes,
+              null,
+              roles.BU_TA_HEAD,
+            ),
+            ...BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION(
+              businessUnitAssigned as string[],
+            ),
+          ],
+          replacements: {
+            userEmail: email,
+            businessUnit: businessUnitAssigned,
+          },
+        };
+        updatedWhereConditionForApplication = {
+          where: {
+            candidateID: candidateID,
+          },
+          attributes: [
+            ...getResourceProjectionAttributesAccordingToRole(
+              applicationAttributes,
+              null,
+              roles.BU_TA_HEAD,
+            ),
+            ...BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION(
+              businessUnitAssigned as string[],
+            ),
+          ],
+          replacements: {
+            userEmail: email,
+            businessUnit: businessUnitAssigned,
+          },
+        };
+      }
     }
 
     const candidateDetails = await Candidates.findOne({
@@ -509,7 +558,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     email: string,
   ) {
     let updatedWhereCondition = {};
-    if (role !== roles.HR_RECRUITER) {
+    if (![roles.HR_RECRUITER, roles.BU_TA_HEAD].includes(role)) {
       updatedWhereCondition = {
         where: {
           ...where,
@@ -521,22 +570,48 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         ),
       };
     } else {
-      updatedWhereCondition = {
-        where: {
-          ...where,
-        },
-        attributes: [
-          ...getResourceProjectionAttributesAccordingToRole(
-            candidateAttributes,
-            attributes,
-            roles.HR_RECRUITER,
-          ),
-          ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
-        ],
-        replacements: {
-          userEmail: email,
-        },
-      };
+      if (role === roles.HR_RECRUITER) {
+        updatedWhereCondition = {
+          where: {
+            ...where,
+          },
+          attributes: [
+            ...getResourceProjectionAttributesAccordingToRole(
+              candidateAttributes,
+              attributes,
+              roles.HR_RECRUITER,
+            ),
+            ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+          ],
+          replacements: {
+            userEmail: email,
+          },
+        };
+      } else {
+        const businessUnitAssigned =
+          await requisitionRepository.getAssignedBusinessUnitsNameForTaHead(
+            email,
+          );
+        updatedWhereCondition = {
+          where: {
+            ...where,
+          },
+          attributes: [
+            ...getResourceProjectionAttributesAccordingToRole(
+              candidateAttributes,
+              attributes,
+              roles.HR_RECRUITER,
+            ),
+            ...BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION(
+              businessUnitAssigned as string[],
+            ),
+          ],
+          replacements: {
+            userEmail: email,
+            businessUnit: businessUnitAssigned,
+          },
+        };
+      }
     }
     return Candidates.findAll({
       limit: limit,

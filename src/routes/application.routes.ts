@@ -104,6 +104,7 @@ function application() {
           roles.HEAD_HR,
           roles.FINANCE,
           roles.ADMIN,
+          roles.BU_TA_HEAD,
         ].includes(role) &&
         requisitionDetails?.buApprovalStatus === requisitionStatus?.APPROVED &&
         requisitionDetails?.financeApprovalStatus ===
@@ -135,6 +136,27 @@ function application() {
             )
           ) {
             return res.error('Invalid Bu Owner', null, 'AP-RO-12', 500);
+          }
+        }
+        if (role === roles.BU_TA_HEAD) {
+          const businessUnitsOfRequestedUser =
+            await requisitionService.getBuNamesByEmailForTAHead(email);
+          const businessUnitsOfUser = businessUnitsOfRequestedUser.map(
+            (buObject) => {
+              return buObject?.businessUnit ?? '';
+            },
+          );
+          if (
+            !businessUnitsOfUser.includes(
+              requisitionDetails?.businessUnit ?? '',
+            )
+          ) {
+            return res.error(
+              'Invalid Business unit for the user',
+              null,
+              'AP-RO-18',
+              500,
+            );
           }
         }
         let candidateDetails =
@@ -437,6 +459,16 @@ function application() {
           'Unable to read email and role',
           null,
           'AP-PATCH-6',
+          500,
+        );
+      }
+      const buTaHeadDetails =
+        await requisitionService.getTaHeadEmailAndNameOfBU(businessUnit);
+      if (!email || !role) {
+        return res.error(
+          'Unable to read email and role',
+          null,
+          'AP-PATCH-61',
           500,
         );
       }
@@ -765,6 +797,7 @@ function application() {
         ((role === roles?.HR_RECRUITER &&
           hrRecruiterEmailArray?.includes(email)) ||
           role === roles.ADMIN ||
+          buTaHeadDetails.email.includes(email) ||
           role === roles.HEAD_HR) &&
         ([
           applicationStatus.OFFER_DISCUSSION,
@@ -1482,7 +1515,7 @@ function application() {
               200,
             );
           }
-        } else if (role === roles?.HR_RECRUITER) {
+        } else if (role === roles?.HR_RECRUITER || role === roles.BU_TA_HEAD) {
           return res.success(
             'Application fetched successfully',
             applicationData,
@@ -1664,7 +1697,8 @@ function application() {
           role === roles?.FINANCE ||
           role === roles?.HEAD_HR ||
           role === roles?.ADMIN ||
-          role === roles.HR_OPS
+          role === roles.HR_OPS ||
+          role === roles.BU_TA_HEAD
         ) {
           const userDetails = await userService.readUser(email);
           if (!userDetails) {
@@ -1736,6 +1770,8 @@ function application() {
             return buObject?.businessUnit ?? '';
           },
         );
+        const businessUnitsOfRequestedUserAsTaHead =
+          await requisitionService.getOnlyBuNamesByEmailForTAHead(email);
 
         if (
           role === roles?.ADMIN ||
@@ -1745,7 +1781,11 @@ function application() {
           role === roles.HEAD_HR ||
           role === roles.FINANCE ||
           (role === roles?.BU_OWNER &&
-            businessUnitsOfUser.includes(businessUnitOfRequisition))
+            businessUnitsOfUser.includes(businessUnitOfRequisition)) ||
+          (role === roles?.BU_TA_HEAD &&
+            businessUnitsOfRequestedUserAsTaHead.includes(
+              businessUnitOfRequisition,
+            ))
         ) {
           const interviews =
             await interviewService.readApplicationById(applicationId);
@@ -1815,7 +1855,9 @@ function application() {
           role: '',
           email: '',
         };
-        if (![roles.HR_RECRUITER, roles.ADMIN].includes(role)) {
+        if (
+          ![roles.HR_RECRUITER, roles.ADMIN, roles.BU_TA_HEAD].includes(role)
+        ) {
           return res.error(
             'Unauthorized to access this feature',
             null,
@@ -1990,7 +2032,9 @@ function application() {
           email: '',
           role: '',
         };
-        if (![roles.HR_RECRUITER, roles.ADMIN].includes(role)) {
+        if (
+          ![roles.HR_RECRUITER, roles.ADMIN, roles.BU_TA_HEAD].includes(role)
+        ) {
           await transaction.rollback(); // Rollback the transaction if there is an error
           return res.error(
             'Forbidden to access this route',

@@ -13,6 +13,7 @@ export const roles = {
   PANELIST: 'PANELIST',
   ADMIN: 'ADMIN',
   HR_OPS: 'HR_OPS',
+  BU_TA_HEAD: 'BU_TA_HEAD',
 };
 
 export const approvalStatus = {
@@ -163,6 +164,44 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
   ],
 ];
 
+export const BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = (
+  businessUnitsInWhichUserIsAssingnedAsBUTaHead: string[],
+) => {
+  console.log(businessUnitsInWhichUserIsAssingnedAsBUTaHead);
+  return [
+    [
+      sequelize.literal(`
+              CASE
+                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
+                  THEN "phone"
+                  ELSE NULL
+              END
+          `),
+      'phone',
+    ],
+    [
+      sequelize.literal(`
+              CASE
+                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
+                  THEN "email"
+                  ELSE NULL
+              END
+          `),
+      'email',
+    ],
+    [
+      sequelize.literal(`
+              CASE
+                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
+                  THEN "resumeFileKey"
+                  ELSE NULL
+              END
+          `),
+      'resumeFileKey',
+    ],
+  ];
+};
+
 export const ROUND_REJECT_REGEX = /^B\d+\.L\d+-REJECT$/;
 export const ROUND_SELECTED_REGEX = /^B\d+\.L\d+-SELECT$/;
 export const ROUND_SCHEDULED_REGEX = /^B\d+\.L\d+-SCHEDULED$/;
@@ -181,3 +220,212 @@ export const OFFER_STATUS = {
   YELLOW: 2,
   RED: 3,
 };
+export const REPORT_TYPE: Record<string, string> = {
+  NEXT_90_DAYS: 'NEXT_90_DAYS',
+  PREVIOUS_QUARTER: 'PREVIOUS_QUARTER',
+  CURRENT_STATUS: 'CURRENT_STATUS',
+};
+export type TypeReportQueryType = keyof typeof REPORT_TYPE;
+
+export function getQueryForReport(
+  queryType: TypeReportQueryType,
+  businessUnit: string,
+) {
+  switch (queryType) {
+    case REPORT_TYPE.NEXT_90_DAYS:
+      return ` SELECT
+  "requisitiontitle",
+  json_agg(
+    json_build_object(
+      'yearWeekOfJoining', "yearWeekOfJoining",
+      'count', "count"
+    )
+  ) AS "weeks"
+FROM (
+  SELECT
+    CONCAT(
+      EXTRACT(YEAR FROM "source"."dateOfJoining"), '-',
+      CEIL(
+        (
+          CAST(
+            EXTRACT(DOY FROM DATE_TRUNC('week', CAST("source"."dateOfJoining" AS timestamp))) AS integer
+          ) / 7.0
+        )
+      )
+    ) AS "yearWeekOfJoining",
+    "source"."requisitiontitle" AS "requisitiontitle",
+    COUNT(*) AS "count"
+  FROM
+    "public"."applicationrequisitionview" AS "source"
+  WHERE
+    "source"."dateOfJoining" >= NOW()
+    AND "source"."dateOfJoining" < NOW() + INTERVAL '90 days'
+    AND "source"."requisitionbusinessunit" = '${businessUnit}'
+  GROUP BY
+    "source"."requisitiontitle", "yearWeekOfJoining"
+  ORDER BY
+    "source"."requisitiontitle", "yearWeekOfJoining"
+) AS grouped_data
+GROUP BY
+  "requisitiontitle"
+ORDER BY
+  "requisitiontitle";`;
+
+    case REPORT_TYPE.PREVIOUS_QUARTER:
+      return ` SELECT
+  "requisitiontitle",
+  json_agg(
+    json_build_object(
+      'yearWeekOfJoining', "yearWeekOfJoining",
+      'count', "count"
+    )
+  ) AS "weeks"
+FROM (
+  SELECT
+    CONCAT(
+      EXTRACT(YEAR FROM "source"."dateOfJoining"), '-',
+      CEIL(
+        (
+          CAST(
+            EXTRACT(DOY FROM DATE_TRUNC('week', CAST("source"."dateOfJoining" AS timestamp))) AS integer
+          ) / 7.0
+        )
+      )
+    ) AS "yearWeekOfJoining",
+    "source"."requisitiontitle" AS "requisitiontitle",
+    COUNT(*) AS "count"
+  FROM
+    "public"."applicationrequisitionview" AS "source"
+  WHERE
+     "source"."dateOfJoining" >= DATE_TRUNC('quarter', (NOW() - INTERVAL '3 month'))
+AND "source"."dateOfJoining" < DATE_TRUNC('quarter', NOW())
+
+    AND "source"."requisitionbusinessunit" = '${businessUnit}'
+  GROUP BY
+    "source"."requisitiontitle", "yearWeekOfJoining"
+  ORDER BY
+    "source"."requisitiontitle", "yearWeekOfJoining"
+) AS grouped_data
+GROUP BY
+  "requisitiontitle"
+ORDER BY
+  "requisitiontitle";`;
+
+    case REPORT_TYPE.CURRENT_STATUS && businessUnit === 'VLSI':
+      return `SELECT 
+      "source"."requisitiontitle" AS "Title",
+      SUM(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 ELSE 0 END) AS "A1.SCREENING_PENDING",
+      SUM(CASE WHEN "source"."applicationStatus" = 'B1.L1-YTS' THEN 1 ELSE 0 END) AS "B1.L1-YTS",
+      SUM(CASE WHEN "source"."applicationStatus" = 'B5.L2-YTS' THEN 1 ELSE 0 END) AS "B5.L2-YTS",
+      SUM(CASE WHEN "source"."applicationStatus" = 'E2.OFFERED' THEN 1 ELSE 0 END) AS "E2.OFFERED",
+      SUM(CASE WHEN "source"."applicationStatus" = 'G1.JOINED' THEN 1 ELSE 0 END) AS "G1.JOINED",
+      COUNT(*) AS "Row_totals"
+    FROM (
+      SELECT
+        "applicationrequisitionview"."requisitiontitle",
+        "applicationrequisitionview"."applicationStatus"
+      FROM
+        "public"."applicationrequisitionview"
+      WHERE
+        "applicationbusinessunit" = '${businessUnit}'
+        AND "applicationStatus" IN (
+          'A1.SCREENING_PENDING',
+          'B1.L1-YTS',
+          'B5.L2-YTS',
+          'E2.OFFERED',
+          'G1.JOINED'
+        )
+        AND "requisitionStatus" ='ACTIVE'
+    ) AS "source"
+    GROUP BY 
+      "source"."requisitiontitle"
+    ORDER BY 
+      "source"."requisitiontitle" ASC`;
+    case REPORT_TYPE.CURRENT_STATUS && businessUnit === 'Embedded Software':
+      return ` SELECT
+  "source"."client" AS "Client",
+  "source"."requisitiontitle" AS "Title",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 END) AS "A1.SCREENING_PENDING",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B1.L1-YTS' THEN 1 END) AS "B1.L1-YTS",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B3.L1-REJECT' THEN 1 END) AS "B3.L1-REJECT",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B4.L1-SELECT' THEN 1 END) AS "B4.L1-SELECT",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B7.L2-REJECT' THEN 1 END) AS "B7.L2-REJECT",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B8.L2-SELECT' THEN 1 END) AS "B8.L2-SELECT",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'E1.OFFER_DISCUSSION' THEN 1 END) AS "E1.OFFER_DISCUSSION",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'E2.OFFERED' THEN 1 END) AS "E2.OFFERED",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'G1.JOINED' THEN 1 END) AS "G1.JOINED",
+  COUNT(*) AS "Row_totals"
+FROM
+  "public"."applicationrequisitionview" AS "source"
+WHERE
+  "source"."applicationbusinessunit" = '${businessUnit}'
+  AND "source"."applicationStatus" IN (
+    'A1.SCREENING_PENDING', 'B1.L1-YTS', 'B3.L1-REJECT',
+    'B4.L1-SELECT', B7.L2-REJECT','B8.L2-SELECT', '
+    'E1.OFFER_DISCUSSION','E2.OFFERED','G1.JOINED' 
+  )
+  AND "source"."requisitionStatus" = 'ACTIVE'
+GROUP BY
+  "source"."client", "source"."requisitiontitle"
+ORDER BY
+  "source"."client", "source"."requisitiontitle";
+`;
+    case REPORT_TYPE.CURRENT_STATUS && businessUnit === 'Cloud':
+      return ` SELECT
+  "source"."client" AS "Client",
+  "source"."requisitiontitle" AS "Title",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 END) AS "A1.SCREENING_PENDING",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B3.L1-REJECT' THEN 1 END) AS "B3.L1-REJECT",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B4.L1-SELECT' THEN 1 END) AS "B4.L1-SELECT",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B5.L2-YTS' THEN 1 END) AS "B5.L2-YTS",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B7.L2-REJECT' THEN 1 END) AS "B7.L2-REJECT",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B9.L3-YTS' THEN 1 END) AS "B9.L3-YTS",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'E2.OFFERED' THEN 1 END) AS "E2.OFFERED",
+  COUNT(*) AS "Row_totals"
+FROM
+  "public"."applicationrequisitionview" AS "source"
+WHERE
+  "source"."applicationbusinessunit" = '${businessUnit}'
+  AND "source"."applicationStatus" IN (
+    'A1.SCREENING_PENDING', 'B3.L1-REJECT',
+    'B4.L1-SELECT', 'B5.L2-YTS', 'B7.L2-REJECT',
+    'B9.L3-YTS','E2.OFFERED'
+  )
+  AND "source"."requisitionStatus" = 'ACTIVE'
+GROUP BY
+  "source"."client", "source"."requisitiontitle"
+ORDER BY
+  "source"."client", "source"."requisitiontitle";
+`;
+    case REPORT_TYPE.CURRENT_STATUS:
+      return ` SELECT
+  "source"."client" AS "Client",
+  "source"."requisitiontitle" AS "Title",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 END) AS "A1.SCREENING_PENDING",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B3.L1-REJECT' THEN 1 END) AS "B3.L1-REJECT",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B4.L1-SELECT' THEN 1 END) AS "B4.L1-SELECT",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B5.L2-YTS' THEN 1 END) AS "B5.L2-YTS",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B7.L2-REJECT' THEN 1 END) AS "B7.L2-REJECT",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'B9.L3-YTS' THEN 1 END) AS "B9.L3-YTS",
+  COUNT(CASE WHEN "source"."applicationStatus" = 'E2.OFFERED' THEN 1 END) AS "E2.OFFERED",
+  COUNT(*) AS "Row_totals"
+FROM
+  "public"."applicationrequisitionview" AS "source"
+WHERE
+  "source"."applicationbusinessunit" = '${businessUnit}'
+  AND "source"."applicationStatus" IN (
+    'A1.SCREENING_PENDING', 'B3.L1-REJECT',
+    'B4.L1-SELECT', 'B5.L2-YTS', 'B7.L2-REJECT',
+    'B9.L3-YTS','E2.OFFERED'
+  )
+  AND "source"."requisitionStatus" = 'ACTIVE'
+GROUP BY
+  "source"."client", "source"."requisitiontitle"
+ORDER BY
+  "source"."client", "source"."requisitiontitle";
+`;
+
+    default:
+      return null;
+  }
+}

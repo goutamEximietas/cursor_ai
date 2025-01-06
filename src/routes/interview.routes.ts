@@ -37,7 +37,9 @@ function interview() {
         const role = (req as any)?.user?.role;
         const createdBy = (req as any)?.user?.email ?? '';
         const updatedBy = (req as any)?.user?.email ?? '';
-        if (![roles.HR_RECRUITER, roles.ADMIN].includes(role)) {
+        if (
+          ![roles.HR_RECRUITER, roles.ADMIN, roles.BU_TA_HEAD].includes(role)
+        ) {
           await transaction.rollback();
           return res.error(
             'You are not authorized to schedule Interview',
@@ -248,7 +250,14 @@ function interview() {
         const role = (req as any)?.user?.role;
         // const createdBy = (req as any)?.user?.email ?? '';
         const updatedBy = (req as any)?.user?.email ?? '';
-        if (![roles.HR_RECRUITER, roles.ADMIN].includes(role)) {
+        if (
+          ![
+            roles.HR_RECRUITER,
+            roles.ADMIN,
+            roles.HEAD_HR,
+            roles.BU_TA_HEAD,
+          ].includes(role)
+        ) {
           await transaction.rollback();
           return res.error(
             'You are not authorized to schedule Interview',

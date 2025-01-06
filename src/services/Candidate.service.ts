@@ -6,6 +6,7 @@ import { CandidateRepository } from '../database/repositories/Candidate.reposito
 import UserRepository from '../database/repositories/UserRepository';
 import { candidateAttributes } from '../utils/allowedAttributes.utils';
 import {
+  BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
   candidateStatus,
   HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
   roles,
@@ -15,13 +16,15 @@ import {
   getResourceProjectionAttributesAccordingToRole,
 } from '../utils/functions.utils';
 import { conversationalRecruiterRemarkAttributes } from '../database/models/Application.models';
+import RequisitionRepository from '../database/repositories/RequisitionRepository';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
   private userRepository: UserRepository = new UserRepository();
   private applicationRepository: ApplicationRepository =
     new ApplicationRepository();
-
+  private requisitionRepository: RequisitionRepository =
+    new RequisitionRepository();
   //Create candidate
   async createCandidate({
     name,
@@ -174,6 +177,7 @@ class CandidateService {
           roles.HEAD_HR,
           roles.FINANCE,
           roles.ADMIN,
+          roles.BU_TA_HEAD,
         ].includes(userDetails?.role as string)
       ) {
         throw {
@@ -320,6 +324,7 @@ class CandidateService {
           roles?.BU_OWNER,
           roles?.HEAD_HR,
           roles.ADMIN,
+          roles.BU_TA_HEAD,
         ].includes(userDetails?.role as string)
       ) {
         throw {
@@ -748,7 +753,7 @@ class CandidateService {
     };
 
     let updatedWhereCondition = {};
-    if (role !== roles.HR_RECRUITER) {
+    if (![roles.HR_RECRUITER, roles.BU_TA_HEAD].includes(role)) {
       updatedWhereCondition = {
         where: {
           ...whereClause,
@@ -771,33 +776,70 @@ class CandidateService {
         ),
       };
     } else {
-      updatedWhereCondition = {
-        where: {
-          ...whereClause,
-        },
-        attributes: [
-          ...getResourceProjectionAttributesAccordingToRole(
-            candidateAttributes,
-            [
-              'candidateID',
-              'name',
-              'email',
-              'phone',
-              'currentApplicationStatus',
-              'candidateStatus',
-              'owner',
-              'createdBy',
-              'isTechnicalHold',
-              'offerStatus',
-            ],
-            roles.HR_RECRUITER,
-          ),
-          ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
-        ],
-        replacements: {
-          userEmail: email,
-        },
-      };
+      if (role === roles.HR_RECRUITER) {
+        updatedWhereCondition = {
+          where: {
+            ...whereClause,
+          },
+          attributes: [
+            ...getResourceProjectionAttributesAccordingToRole(
+              candidateAttributes,
+              [
+                'candidateID',
+                'name',
+                'email',
+                'phone',
+                'currentApplicationStatus',
+                'candidateStatus',
+                'owner',
+                'createdBy',
+                'isTechnicalHold',
+                'offerStatus',
+              ],
+              roles.HR_RECRUITER,
+            ),
+            ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+          ],
+          replacements: {
+            userEmail: email,
+          },
+        };
+      } else {
+        const assignedBusinessUnit =
+          await this.requisitionRepository.getAssignedBusinessUnitsNameForTaHead(
+            email,
+          );
+        updatedWhereCondition = {
+          where: {
+            ...whereClause,
+          },
+          attributes: [
+            ...getResourceProjectionAttributesAccordingToRole(
+              candidateAttributes,
+              [
+                'candidateID',
+                'name',
+                'email',
+                'phone',
+                'currentApplicationStatus',
+                'candidateStatus',
+                'owner',
+                'createdBy',
+                'isTechnicalHold',
+                'offerStatus',
+              ],
+              roles.BU_TA_HEAD,
+            ),
+            ...BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION(
+              assignedBusinessUnit as string[],
+            ),
+          ],
+          replacements: {
+            userEmail: email,
+            businessUnit: assignedBusinessUnit,
+          },
+        };
+      }
     }
 
     return JSON.parse(

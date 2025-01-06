@@ -179,6 +179,7 @@ function applications() {
             roles.FINANCE,
             roles.BU_OWNER,
             roles.ADMIN,
+            roles.BU_TA_HEAD,
           ].includes(role)
         ) {
           const requisitionDetailsResponse =
@@ -190,6 +191,16 @@ function applications() {
               'AP-ROS-6',
               500,
             );
+          }
+          const getNameOfBUAsTaHead =
+            await requisitionService.getOnlyBuNamesByEmailForTAHead(email);
+          console.log({ data: JSON.stringify(getNameOfBUAsTaHead) });
+          if (
+            !getNameOfBUAsTaHead.includes(
+              requisitionDetailsResponse.businessUnit,
+            )
+          ) {
+            return res.success('Data fetched successfully', [], 200);
           }
           const requisitionDetails =
             requisitionDetailsResponse?.dataValues ?? {};
