@@ -142,7 +142,10 @@ function requisition() {
             email,
             message,
           );
-        if (role === roles.HEAD_HR && status === approvalStatus.APPROVED) {
+        if (
+          [roles.HEAD_HR, roles.BU_TA_HEAD].includes(role) &&
+          status === approvalStatus.APPROVED
+        ) {
           const requisitionUpdatedBy = email;
           const assignHrRecruiterResponse: IRequisition | string | undefined =
             await service.assignHrRecruiterOnApprovingRequisition(
@@ -876,8 +879,7 @@ function requisition() {
         }
 
         const { hrRecruiters } = value ?? { hrRecruiters: null };
-
-        if (![roles.HEAD_HR, roles.ADMIN].includes(role)) {
+        if (![roles.HEAD_HR, roles.ADMIN, roles.BU_TA_HEAD].includes(role)) {
           return res.error(
             'You do not have access to update requisition',
             undefined,

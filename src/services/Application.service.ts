@@ -697,10 +697,13 @@ class ApplicationService {
       }
       if (
         !(
-          role === roles.ADMIN ||
-          (role === roles.HR_RECRUITER &&
-            (requisitionDetails?.hrRecruiters ?? []).includes(email) &&
-            (currentRequisitionDetails?.hrRecruiters ?? []).includes(email))
+          //TODO check for bu ta head business unit currently it is working in UI as check has been added there
+          (
+            [roles.ADMIN, roles.HEAD_HR, roles.BU_TA_HEAD].includes(role) ||
+            (role === roles.HR_RECRUITER &&
+              (requisitionDetails?.hrRecruiters ?? []).includes(email) &&
+              (currentRequisitionDetails?.hrRecruiters ?? []).includes(email))
+          )
         )
       ) {
         throw {
@@ -948,7 +951,9 @@ class ApplicationService {
       let updatedApplication = null;
       if (
         (requisitionDetails.hrRecruiters?.includes(emailOfRequestedUser) ||
-          [roles.ADMIN, roles.HEAD_HR].includes(roleOfRequestedUser)) &&
+          [roles.ADMIN, roles.HEAD_HR, roles.BU_TA_HEAD].includes(
+            roleOfRequestedUser,
+          )) &&
         applicationDetails.isTechnicalHold
       ) {
         //update application and candidate's isTechnicalHold to false
@@ -1020,6 +1025,11 @@ class ApplicationService {
           applicationDetails.requisitionID,
           transaction,
         );
+      const getTaHeadsEmail =
+        await this.requisitionRepository.getTaHeadEmailAndNameOfBUWithTransaction(
+          requisitionDetails?.businessUnit ?? '',
+          transaction,
+        );
       if (!requisitionDetails) {
         throw new Error(`Requisition with this id doesn't exist`);
       }
@@ -1029,6 +1039,8 @@ class ApplicationService {
       let updatedApplication = null;
       if (
         (requisitionDetails.hrRecruiters?.includes(emailOfRequestedUser) ||
+          (roleOfRequestedUser === roles.BU_TA_HEAD &&
+            getTaHeadsEmail.email.includes(emailOfRequestedUser)) ||
           [roles.ADMIN, roles.HEAD_HR].includes(roleOfRequestedUser)) &&
         applicationDetails.isTechnicalHold === false
       ) {
@@ -1086,6 +1098,11 @@ class ApplicationService {
           applicationDetails.requisitionID,
           transaction,
         );
+      const getTaHeadsEmail =
+        await this.requisitionRepository.getTaHeadEmailAndNameOfBUWithTransaction(
+          requisitionDetails?.businessUnit ?? '',
+          transaction,
+        );
       if (!requisitionDetails)
         throw new Error('Unable to fetch requisition details');
 
@@ -1093,7 +1110,8 @@ class ApplicationService {
         (role === roles.HR_RECRUITER &&
           requisitionDetails.hrRecruiters?.includes(email)) ||
         role === roles.ADMIN ||
-        role === roles.HEAD_HR
+        role === roles.HEAD_HR ||
+        (role == roles.BU_TA_HEAD && getTaHeadsEmail.email.includes(email))
       ) {
         const candidateDetails: ICandidates = JSON.parse(
           JSON.stringify(
@@ -1169,6 +1187,11 @@ class ApplicationService {
           applicationDetails.requisitionID,
           transaction,
         );
+      const getTaHeadsEmail =
+        await this.requisitionRepository.getTaHeadEmailAndNameOfBUWithTransaction(
+          requisitionDetails?.businessUnit ?? '',
+          transaction,
+        );
       if (!requisitionDetails)
         throw new Error('Unable to fetch requisition details');
 
@@ -1176,7 +1199,8 @@ class ApplicationService {
         (role === roles.HR_RECRUITER &&
           requisitionDetails.hrRecruiters?.includes(email)) ||
         role === roles.ADMIN ||
-        role === roles.HEAD_HR
+        role === roles.HEAD_HR ||
+        (role === roles.BU_TA_HEAD && getTaHeadsEmail.email.includes(email))
       ) {
         const candidateDetails: ICandidates = JSON.parse(
           JSON.stringify(
@@ -1246,6 +1270,11 @@ class ApplicationService {
           applicationDetails.requisitionID,
           transaction,
         );
+      const getTaHeadsEmail =
+        await this.requisitionRepository.getTaHeadEmailAndNameOfBUWithTransaction(
+          requisitionDetails?.businessUnit ?? '',
+          transaction,
+        );
       if (!requisitionDetails)
         throw new Error('Unable to fetch requisition details');
 
@@ -1253,7 +1282,8 @@ class ApplicationService {
         (role === roles.HR_RECRUITER &&
           requisitionDetails.hrRecruiters?.includes(email)) ||
         role === roles.ADMIN ||
-        role === roles.HEAD_HR
+        role === roles.HEAD_HR ||
+        (role === roles.BU_TA_HEAD && getTaHeadsEmail.email.includes(email))
       ) {
         const offerToUpdate: Omit<
           offerDetailsAttributes,
@@ -1384,8 +1414,14 @@ class ApplicationService {
         [Op.and]: [whereClause, searchConditions],
       };
     }
-    const businessUnitDetailsOfUser =
-      await this.requisitionRepository.getBusinessUnits(email);
+    let businessUnitDetailsOfUser = null;
+    if (role === roles.BU_TA_HEAD) {
+      businessUnitDetailsOfUser =
+        await this.requisitionRepository.getBusinessUnitsForTaHead(email);
+    } else {
+      businessUnitDetailsOfUser =
+        await this.requisitionRepository.getBusinessUnits(email);
+    }
     // console.log({ businessUnitDetailsOfUser })
     let businessUnits = businessUnitDetailsOfUser.map(
       (bu) => bu.businessUnit as string,
@@ -1439,12 +1475,22 @@ class ApplicationService {
     email: string,
     role: string,
   ) {
-    const businessUnitDetailsOfUser =
-      await this.requisitionRepository.getBusinessUnits(email);
+    let businessUnitDetailsOfUser = null;
+    if (role === roles.BU_TA_HEAD) {
+      businessUnitDetailsOfUser =
+        await this.requisitionRepository.getBusinessUnitsForTaHead(email);
+    } else {
+      businessUnitDetailsOfUser =
+        await this.requisitionRepository.getBusinessUnits(email);
+    }
     let businessUnits = businessUnitDetailsOfUser.map(
       (bu) => bu.businessUnit as string,
     );
-    if ([roles.ADMIN, roles.HEAD_HR, roles.HR_OPS].includes(role)) {
+    if (
+      [roles.ADMIN, roles.HEAD_HR, roles.HR_OPS, roles.BU_TA_HEAD].includes(
+        role,
+      )
+    ) {
       const allBusinessUnits: IBusinessUnit[] =
         await this.requisitionRepository.getAllBusinessUnits();
       businessUnits = allBusinessUnits.map((bu) => bu.businessUnit as string);

@@ -111,6 +111,19 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           { screeners: { [Op.contains]: [userEmail] } },
         ],
       };
+    } else if ([roles.BU_TA_HEAD].includes(role)) {
+      //for bu TA Head
+      const buDetails = await this.getBusinessUnitsForTaHead(userEmail);
+      const businessUnits = buDetails.map((item) => item.businessUnit);
+      whereClause = {
+        requisitionID: Number(requisitionID),
+        isRequisitionDeleted: false,
+        [Op.or]: [
+          { businessUnit: { [Op.in]: [...(businessUnits ?? [])] } },
+          { hiringManager: userEmail },
+          { screeners: { [Op.contains]: [userEmail] } },
+        ],
+      };
     } else if ([roles.HIRING_MANAGER].includes(role)) {
       //for hiring manager
       whereClause = {
@@ -406,6 +419,37 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return userDetails;
   }
 
+  async getTaHeadEmailAndNameOfBU(
+    bu: string,
+  ): Promise<UserAttributes | string | any> {
+    const data = (await BusinessUnit.findOne({
+      where: { businessUnit: bu },
+    })) as IBusinessUnit;
+
+    const taHeadsEmail = data.taHeads;
+    const userDetails = {
+      email: taHeadsEmail ?? [],
+      businessUnit: bu,
+    };
+    return userDetails;
+  }
+
+  async getTaHeadEmailAndNameOfBUWithTransaction(
+    bu: string,
+    transaction: Transaction,
+  ): Promise<UserAttributes | string | any> {
+    const data = (await BusinessUnit.findOne({
+      where: { businessUnit: bu },
+      transaction: transaction,
+    })) as IBusinessUnit;
+
+    const taHeadsEmail = data.taHeads;
+    const userDetails = {
+      email: taHeadsEmail ?? [],
+      businessUnit: bu,
+    };
+    return userDetails;
+  }
   async getNameAndEmailOfBuOwner(
     bu: string,
   ): Promise<UserAttributes | string | any> {
@@ -465,6 +509,19 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       where: { email: { [Op.contains]: [email] } },
     })) as IBusinessUnit[];
     return data as IBusinessUnit[];
+  }
+  async getBusinessUnitsForTaHead(email: string) {
+    let data = (await BusinessUnit.findAll({
+      where: { taHeads: { [Op.contains]: [email] } },
+    })) as IBusinessUnit[];
+    return data as IBusinessUnit[];
+  }
+  async getAssignedBusinessUnitsNameForTaHead(email: string) {
+    let data = (await BusinessUnit.findAll({
+      where: { taHeads: { [Op.contains]: [email] } },
+    })) as IBusinessUnit[];
+    const buNames = data.map((businessUnitObj) => businessUnitObj.businessUnit);
+    return buNames;
   }
   async getAllBusinessUnits() {
     return JSON.parse(JSON.stringify(await BusinessUnit.findAll()));

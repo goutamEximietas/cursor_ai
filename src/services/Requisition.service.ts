@@ -225,6 +225,35 @@ class RequisitionService {
               };
             }
             break;
+          case roles.BU_TA_HEAD:
+            const businessUnitDataArray: IBusinessUnit[] =
+              await this.repository.getBusinessUnitsForTaHead(email);
+            const assingedBusinessUnitsForTaHead = businessUnitDataArray.map(
+              (item) => item.businessUnit,
+            );
+            where = {
+              [Op.and]: [
+                where,
+                {
+                  [Op.or]: [
+                    { '$Requisition.hiringManager$': email },
+                    { createdBy: email },
+                    {
+                      '$Requisition.businessUnit$': {
+                        [Op.in]: assingedBusinessUnitsForTaHead,
+                      },
+                    },
+                    { screeners: { [Op.contains]: [email] } },
+                  ],
+                },
+              ],
+            };
+            if (searchQuery) {
+              where = {
+                [Op.and]: [where, buildSearchQueryWhereClause()],
+              };
+            }
+            break;
 
           case roles.HIRING_MANAGER:
             where = {
@@ -281,7 +310,6 @@ class RequisitionService {
       };
 
       const where = await constructWhereClause();
-
       if (page !== undefined && pageSize !== undefined) {
         const offset = page * pageSize;
         totalCount =
@@ -483,6 +511,9 @@ class RequisitionService {
   public getEmailAndNameOfBU(bu: string) {
     return this.repository.getEmailAndNameOfBU(bu);
   }
+  public getTaHeadEmailAndNameOfBU(bu: string) {
+    return this.repository.getTaHeadEmailAndNameOfBU(bu);
+  }
   public getNameAndEmailOfBuOwner(bu: string) {
     return this.repository.getNameAndEmailOfBuOwner(bu);
   }
@@ -655,6 +686,14 @@ class RequisitionService {
     return this.repository.getBusinessUnits(email);
   }
 
+  public async getBuNamesByEmailForTAHead(
+    email: string,
+  ): Promise<IBusinessUnit[]> {
+    return this.repository.getBusinessUnitsForTaHead(email);
+  }
+  public async getOnlyBuNamesByEmailForTAHead(email: string): Promise<any[]> {
+    return this.repository.getAssignedBusinessUnitsNameForTaHead(email);
+  }
   public async getAllTitles(): Promise<string[]> {
     const allTitles = await this.repository.getAllTitles();
     return allTitles?.map((titleIndex: ITitles) => titleIndex?.title);
