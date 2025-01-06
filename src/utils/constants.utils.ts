@@ -364,7 +364,7 @@ WHERE
   "source"."applicationbusinessunit" = '${businessUnit}'
   AND "source"."applicationStatus" IN (
     'A1.SCREENING_PENDING', 'B1.L1-YTS', 'B3.L1-REJECT',
-    'B4.L1-SELECT', B7.L2-REJECT','B8.L2-SELECT', '
+    'B4.L1-SELECT', 'B7.L2-REJECT','B8.L2-SELECT',
     'E1.OFFER_DISCUSSION','E2.OFFERED','G1.JOINED' 
   )
   AND "source"."requisitionStatus" = 'ACTIVE'
