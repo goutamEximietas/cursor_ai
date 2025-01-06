@@ -296,6 +296,24 @@ function reports() {
       }
     },
   );
+  router.get(
+    '/insightReport/:businessUnit',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
+        const businessUnit = req?.params?.businessUnit || '';
+        const queryType = (req?.query?.queryType as string) ?? '';
+        const data = await service.getInsightReportData(
+          businessUnit,
+          queryType,
+        );
+        res.send(data);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   return router;
 }
 

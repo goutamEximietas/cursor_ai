@@ -3,7 +3,11 @@ import { IRequisition } from '../database/models/Requisition.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { FeedbackRepository } from '../database/repositories/FeedbackRepository';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
-import { applicationStatus, roles } from '../utils/constants.utils';
+import {
+  applicationStatus,
+  roles,
+  TypeReportQueryType,
+} from '../utils/constants.utils';
 import {
   createExcelSheet,
   createExcelSheetForRequisitionIDs,
@@ -272,6 +276,21 @@ class ReportService {
       }),
     );
     return createExcelSheetForSummaryReport(requisitions);
+  }
+  public async getInsightReportData(
+    businessUnit: string,
+    queryType: TypeReportQueryType,
+  ) {
+    try {
+      const response =
+        await this.requisitionRepository.insightReportDataFromRequisitionAndApplication(
+          businessUnit,
+          queryType,
+        );
+      return response;
+    } catch (err) {
+      throw err;
+    }
   }
 
   public async getBulkReports(

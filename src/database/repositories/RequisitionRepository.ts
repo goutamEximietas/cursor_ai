@@ -1,7 +1,15 @@
-import { Op, Sequelize, Transaction } from 'sequelize';
+import { Op, Sequelize, Transaction, QueryTypes } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
-import { requisitionStatus, roles } from '../../utils/constants.utils';
+import {
+  getQueryForReport,
+  requisitionStatus,
+  roles,
+  TypeReportQueryType,
+} from '../../utils/constants.utils';
 import { IBusinessUnit } from '../models/BusinessUnit.models';
+const dbDetails = require('../../../models/index.js');
+
+const sequelize = dbDetails.sequelize;
 
 const {
   BusinessUnit,
@@ -262,6 +270,24 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     return Requisition.findAll({
       attributes: ['title', 'requisitionID'],
     });
+  }
+
+  async insightReportDataFromRequisitionAndApplication(
+    businessUnit: string,
+    queryType: TypeReportQueryType,
+  ) {
+    try {
+      const results = await sequelize.query(
+        getQueryForReport(queryType, businessUnit),
+        {
+          type: QueryTypes.SELECT,
+        },
+      );
+
+      return results;
+    } catch (error) {
+      throw error;
+    }
   }
 
   async closedStatus(
