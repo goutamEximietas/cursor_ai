@@ -231,9 +231,10 @@ export function getQueryForReport(
   queryType: TypeReportQueryType,
   businessUnit: string,
 ) {
+  let query = null;
   switch (queryType) {
     case REPORT_TYPE.NEXT_90_DAYS:
-      return ` SELECT
+      query = ` SELECT
   "requisitiontitle",
   json_agg(
     json_build_object(
@@ -270,9 +271,10 @@ GROUP BY
   "requisitiontitle"
 ORDER BY
   "requisitiontitle";`;
+      break;
 
     case REPORT_TYPE.PREVIOUS_QUARTER:
-      return ` SELECT
+      query = ` SELECT
   "requisitiontitle",
   json_agg(
     json_build_object(
@@ -310,9 +312,10 @@ GROUP BY
   "requisitiontitle"
 ORDER BY
   "requisitiontitle";`;
-
-    case REPORT_TYPE.CURRENT_STATUS && businessUnit === 'VLSI':
-      return `SELECT 
+      break;
+    case REPORT_TYPE.CURRENT_STATUS:
+      if (businessUnit === 'VLSI') {
+        query = `SELECT 
       "source"."requisitiontitle" AS "Title",
       SUM(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 ELSE 0 END) AS "A1.SCREENING_PENDING",
       SUM(CASE WHEN "source"."applicationStatus" = 'B1.L1-YTS' THEN 1 ELSE 0 END) AS "B1.L1-YTS",
@@ -341,8 +344,8 @@ ORDER BY
       "source"."requisitiontitle"
     ORDER BY 
       "source"."requisitiontitle" ASC`;
-    case REPORT_TYPE.CURRENT_STATUS && businessUnit === 'Embedded Software':
-      return ` SELECT
+      } else if (businessUnit === 'Embedded Software') {
+        query = ` SELECT
   "source"."client" AS "Client",
   "source"."requisitiontitle" AS "Title",
   COUNT(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 END) AS "A1.SCREENING_PENDING",
@@ -370,8 +373,8 @@ GROUP BY
 ORDER BY
   "source"."client", "source"."requisitiontitle";
 `;
-    case REPORT_TYPE.CURRENT_STATUS && businessUnit === 'Cloud':
-      return ` SELECT
+      } else if (businessUnit === 'Cloud') {
+        query = ` SELECT
   "source"."client" AS "Client",
   "source"."requisitiontitle" AS "Title",
   COUNT(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 END) AS "A1.SCREENING_PENDING",
@@ -397,35 +400,11 @@ GROUP BY
 ORDER BY
   "source"."client", "source"."requisitiontitle";
 `;
-    case REPORT_TYPE.CURRENT_STATUS:
-      return ` SELECT
-  "source"."client" AS "Client",
-  "source"."requisitiontitle" AS "Title",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 END) AS "A1.SCREENING_PENDING",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B3.L1-REJECT' THEN 1 END) AS "B3.L1-REJECT",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B4.L1-SELECT' THEN 1 END) AS "B4.L1-SELECT",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B5.L2-YTS' THEN 1 END) AS "B5.L2-YTS",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B7.L2-REJECT' THEN 1 END) AS "B7.L2-REJECT",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B9.L3-YTS' THEN 1 END) AS "B9.L3-YTS",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'E2.OFFERED' THEN 1 END) AS "E2.OFFERED",
-  COUNT(*) AS "Row_totals"
-FROM
-  "public"."applicationrequisitionview" AS "source"
-WHERE
-  "source"."applicationbusinessunit" = '${businessUnit}'
-  AND "source"."applicationStatus" IN (
-    'A1.SCREENING_PENDING', 'B3.L1-REJECT',
-    'B4.L1-SELECT', 'B5.L2-YTS', 'B7.L2-REJECT',
-    'B9.L3-YTS','E2.OFFERED'
-  )
-  AND "source"."requisitionStatus" = 'ACTIVE'
-GROUP BY
-  "source"."client", "source"."requisitiontitle"
-ORDER BY
-  "source"."client", "source"."requisitiontitle";
-`;
+      }
+      break;
 
     default:
-      return null;
+      query = null;
   }
+  return query;
 }
