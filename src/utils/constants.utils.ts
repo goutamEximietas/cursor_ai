@@ -13,6 +13,7 @@ export const roles = {
   PANELIST: 'PANELIST',
   ADMIN: 'ADMIN',
   HR_OPS: 'HR_OPS',
+  BU_TA_HEAD: 'BU_TA_HEAD',
 };
 
 export const approvalStatus = {
@@ -162,6 +163,44 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
     'resumeFileKey',
   ],
 ];
+
+export const BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = (
+  businessUnitsInWhichUserIsAssingnedAsBUTaHead: string[],
+) => {
+  console.log(businessUnitsInWhichUserIsAssingnedAsBUTaHead);
+  return [
+    [
+      sequelize.literal(`
+              CASE
+                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
+                  THEN "phone"
+                  ELSE NULL
+              END
+          `),
+      'phone',
+    ],
+    [
+      sequelize.literal(`
+              CASE
+                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
+                  THEN "email"
+                  ELSE NULL
+              END
+          `),
+      'email',
+    ],
+    [
+      sequelize.literal(`
+              CASE
+                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
+                  THEN "resumeFileKey"
+                  ELSE NULL
+              END
+          `),
+      'resumeFileKey',
+    ],
+  ];
+};
 
 export const ROUND_REJECT_REGEX = /^B\d+\.L\d+-REJECT$/;
 export const ROUND_SELECTED_REGEX = /^B\d+\.L\d+-SELECT$/;

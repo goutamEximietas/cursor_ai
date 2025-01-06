@@ -140,19 +140,19 @@ class UserRepository implements Repository<UserAttributes, string> {
     try {
       const businessUnitDetails = await BusinessUnit.findAll({
         order: [['email', 'ASC']],
-        attributes: ['email', 'businessUnit', 'verticals'],
+        attributes: ['email', 'businessUnit', 'verticals', 'taHeads'],
       });
       const buEmails = businessUnitDetails.map((bu: any) => bu.email);
-      const userDataPromises = buEmails.map(async (email: string) => {
-        const user = await User.findAll({
-          where: { email: { [Op.in]: email } },
-          attributes: ['name', 'email'],
-        });
-        return JSON.parse(JSON.stringify(user));
-        return user ? { name: user.name, email: user.email } : null;
-      });
+      // const userDataPromises = buEmails.map(async (email: string) => {
+      //   const user = await User.findAll({
+      //     where: { email: { [Op.in]: email } },
+      //     attributes: ['name', 'email'],
+      //   });
+      //   return JSON.parse(JSON.stringify(user));
+      //   return user ? { name: user.name, email: user.email } : null;
+      // });
 
-      const userDetails = await Promise.all(userDataPromises);
+      // const userDetails = await Promise.all(userDataPromises);
       const combinedData = JSON.parse(JSON.stringify(businessUnitDetails))
         .map((bu: any, index: number) => {
           return bu;
