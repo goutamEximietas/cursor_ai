@@ -198,7 +198,8 @@ function applications() {
           if (
             !getNameOfBUAsTaHead.includes(
               requisitionDetailsResponse.businessUnit,
-            )
+            ) &&
+            role === roles.BU_TA_HEAD
           ) {
             return res.success('Data fetched successfully', [], 200);
           }
