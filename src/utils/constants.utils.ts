@@ -14,6 +14,7 @@ export const roles = {
   ADMIN: 'ADMIN',
   HR_OPS: 'HR_OPS',
   BU_TA_HEAD: 'BU_TA_HEAD',
+  REPORT_VIEWER: 'REPORT_VIEWER',
 };
 
 export const approvalStatus = {
@@ -299,9 +300,8 @@ FROM (
   FROM
     "public"."applicationrequisitionview" AS "source"
   WHERE
-     "source"."dateOfJoining" >= DATE_TRUNC('quarter', (NOW() - INTERVAL '3 month'))
-AND "source"."dateOfJoining" < DATE_TRUNC('quarter', NOW())
-
+"source"."dateOfJoining" >= DATE_TRUNC('quarter', NOW())
+    AND "source"."dateOfJoining" < DATE_TRUNC('quarter', (NOW() + INTERVAL '3 month'))
     AND "source"."requisitionbusinessunit" = '${businessUnit}'
   GROUP BY
     "source"."requisitiontitle", "yearWeekOfJoining"

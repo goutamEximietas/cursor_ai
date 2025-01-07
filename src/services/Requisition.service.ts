@@ -194,6 +194,7 @@ class RequisitionService {
           case roles.ADMIN:
           case roles.HEAD_HR:
           case roles.FINANCE:
+          case roles.REPORT_VIEWER:
             if (searchQuery) {
               where = {
                 [Op.and]: [where, buildSearchQueryWhereClause()],
