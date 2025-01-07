@@ -17,7 +17,6 @@ function reports() {
   router.get(
     '/summary',
     async (req: Request, res: Response, next: NextFunction) => {
-      // Can be accessed by the hiring manager who has created it and by the hr-recruiter who is assigned to it
       const {
         page,
         pageSize,
@@ -304,11 +303,23 @@ function reports() {
         const role: string = user?.role ?? '';
         const businessUnit = req?.params?.businessUnit || '';
         const queryType = (req?.query?.queryType as string) ?? '';
-        const data = await service.getInsightReportData(
-          businessUnit,
-          queryType,
-        );
-        res.send(data);
+        if (
+          [
+            roles.ADMIN,
+            roles.BU_OWNER,
+            roles.BU_TA_HEAD,
+            roles.FINANCE,
+            roles.HEAD_HR,
+          ].includes(role)
+        ) {
+          const data = await service.getInsightReportData(
+            businessUnit,
+            queryType,
+          );
+          res.send(data);
+        } else {
+          return res.error('Unauthorized user', [], 'RP-IR-01', 401);
+        }
       } catch (error) {
         next(error);
       }

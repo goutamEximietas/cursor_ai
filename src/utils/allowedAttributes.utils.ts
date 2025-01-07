@@ -244,6 +244,7 @@ export const requisitionAttributes: Record<string, string[]> = {
   PANELIST: [...allowedAttributedForRequisition],
   HR_OPS: [...allowedAttributedForRequisition],
   BU_TA_HEAD: [...allowedAttributedForRequisition],
+  REPORT_VIEWER: [...allowedAttributedForRequisition],
 };
 
 export const candidateAttributes: Record<string, string[]> = {
@@ -398,4 +399,5 @@ export const userAllowedAttributes: Record<string, string[]> = {
   PANELIST: [],
   HR_OPS: [...Object.values(allowedAttributesForUsers)],
   BU_TA_HEAD: [...Object.values(allowedAttributesForUsers)],
+  REPORT_VIEWER: [...Object.values(allowedAttributesForUsers)],
 };

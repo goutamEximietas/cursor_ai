@@ -1856,7 +1856,12 @@ function application() {
           email: '',
         };
         if (
-          ![roles.HR_RECRUITER, roles.ADMIN, roles.BU_TA_HEAD].includes(role)
+          ![
+            roles.HR_RECRUITER,
+            roles.ADMIN,
+            roles.BU_TA_HEAD,
+            roles.HEAD_HR,
+          ].includes(role)
         ) {
           return res.error(
             'Unauthorized to access this feature',
