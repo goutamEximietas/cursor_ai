@@ -312,6 +312,7 @@ class ReportService {
         case roles.ADMIN:
         case roles.HEAD_HR:
         case roles.FINANCE:
+        case roles.REPORT_VIEWER:
           for (const requisitionID of requisitionIDs) {
             const application =
               await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(

@@ -38,7 +38,12 @@ function interview() {
         const createdBy = (req as any)?.user?.email ?? '';
         const updatedBy = (req as any)?.user?.email ?? '';
         if (
-          ![roles.HR_RECRUITER, roles.ADMIN, roles.BU_TA_HEAD].includes(role)
+          ![
+            roles.HR_RECRUITER,
+            roles.ADMIN,
+            roles.BU_TA_HEAD,
+            roles.HEAD_HR,
+          ].includes(role)
         ) {
           await transaction.rollback();
           return res.error(
