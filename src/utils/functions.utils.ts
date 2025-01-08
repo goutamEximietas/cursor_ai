@@ -360,6 +360,7 @@ export async function createExcelSheetForRequisitionIDs(
       'Email',
       'Phone',
       'Application Status',
+      'Offer Status',
       'Skills',
       'Current Company',
       'Current CTC',
@@ -397,6 +398,7 @@ export async function createExcelSheetForRequisitionIDs(
             applicationID,
             name,
             applicationStatus: applicationStatusToView,
+            offerStatus,
             candidateID,
             email,
             phone,
@@ -455,6 +457,12 @@ export async function createExcelSheetForRequisitionIDs(
             isTechnicalHold
               ? applicationStatus.TECHNICAL_HOLD
               : applicationStatusToView,
+            offerStatus
+              ? applicationStatusToView === applicationStatus.OFFERED &&
+                !isTechnicalHold
+                ? OFFER_STATUS_CLASS[offerStatus]
+                : '--'
+              : '--',
             skills.join(', '),
             currentCompany ?? '--',
             currentCTC ?? '--',
@@ -487,6 +495,12 @@ export async function createExcelSheetForRequisitionIDs(
     };
   }
 }
+
+const OFFER_STATUS_CLASS: Record<number, string> = {
+  1: 'Green',
+  2: 'Yellow',
+  3: 'Red',
+};
 
 // Function to get feedback headers
 function getFeedbackHeaders(applications: any[]): string[] {
