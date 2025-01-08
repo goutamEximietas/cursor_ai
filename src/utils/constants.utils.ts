@@ -402,3 +402,4 @@ ORDER BY
   }
   return query;
 }
+export const AUTOMATICALLY_SUBMITTED = 'AUTOMATICALLY SUBMITTED';

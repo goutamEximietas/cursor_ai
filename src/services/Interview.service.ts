@@ -11,6 +11,7 @@ import {
   feedbackStatus,
   roles,
   ROUND_REJECT_REGEX,
+  ROUND_SCHEDULED_REGEX,
 } from '../utils/constants.utils';
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import CandidateService from './Candidate.service';
@@ -283,6 +284,7 @@ class InterviewService {
       createdBy,
       feedbackID,
       updatedBy,
+      submittedBy,
     }: FeedbackAttributes,
     role: string,
   ) {
@@ -297,6 +299,7 @@ class InterviewService {
         feedbackStatus,
         createdBy,
         updatedBy,
+        submittedBy,
       };
       const feedbackData = { ...newFeedback };
       let updatedApplicationStatus = '';
@@ -321,6 +324,12 @@ class InterviewService {
               'unable to update feedback.Application is in technical Hold',
           };
         }
+      }
+      if (!ROUND_SCHEDULED_REGEX.test(application.applicationStatus)) {
+        throw {
+          statusCode: 500,
+          message: 'Application is not in interview scheduled state',
+        };
       }
       const interviewDetails = await this.repository.getInterviewById(
         interviewID as any,
