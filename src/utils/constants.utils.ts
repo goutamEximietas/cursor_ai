@@ -246,14 +246,8 @@ export function getQueryForReport(
 FROM (
   SELECT
     CONCAT(
-      EXTRACT(YEAR FROM "source"."dateOfJoining"), '-',
-      CEIL(
-        (
-          CAST(
-            EXTRACT(DOY FROM DATE_TRUNC('week', CAST("source"."dateOfJoining" AS timestamp))) AS integer
-          ) / 7.0
-        )
-      )
+      EXTRACT('isoyear' FROM "source"."dateOfJoining"), '-',
+      EXTRACT('week' FROM "source"."dateOfJoining")
     ) AS "yearWeekOfJoining",
     "source"."requisitiontitle" AS "requisitiontitle",
     COUNT(*) AS "count"
