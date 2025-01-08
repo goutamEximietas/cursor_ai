@@ -51,6 +51,7 @@ function feedback() {
           feedbackStatus,
           feedbackID,
           updatedBy,
+          submittedBy: updatedBy,
         };
         const savedFeedback = await service.updateFeedback(
           {

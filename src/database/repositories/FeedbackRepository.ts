@@ -1,6 +1,9 @@
 import Repository from '../repository';
 import { FeedbackAttributes } from '../models/Feedback.models';
-import { feedbackStatus } from '../../utils/constants.utils';
+import {
+  AUTOMATICALLY_SUBMITTED,
+  feedbackStatus,
+} from '../../utils/constants.utils';
 import { Transaction } from 'sequelize';
 // const Feedback = require("../models/feedback")
 const { Feedback, Interview } = require('../modelDefinitions');
@@ -165,7 +168,11 @@ export class FeedbackRepository
     overallRemarks: string,
   ) {
     const [updatedRowCount, updatedRows] = await Feedback.update(
-      { feedbackStatus: feedbackStatus.REJECTED, overallRemarks },
+      {
+        feedbackStatus: feedbackStatus.REJECTED,
+        overallRemarks,
+        submittedBy: AUTOMATICALLY_SUBMITTED,
+      },
       {
         where: {
           feedbackID,

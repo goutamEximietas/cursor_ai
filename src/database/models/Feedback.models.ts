@@ -20,6 +20,7 @@ export interface FeedbackAttributes {
   createdAt?: string;
   createdBy?: string;
   updatedBy?: string | null;
+  submittedBy?: string;
   isFeedbackValid?: boolean;
 }
 

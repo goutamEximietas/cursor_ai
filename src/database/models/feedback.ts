@@ -17,6 +17,7 @@ interface FeedbackAttributes {
   createdBy: string | null;
   updatedBy: string | null;
   isFeedbackValid: boolean;
+  submittedBy: string | null;
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -86,6 +87,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         allowNull: true,
       },
       updatedBy: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      submittedBy: {
         type: DataTypes.STRING,
         allowNull: true,
       },
