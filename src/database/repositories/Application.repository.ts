@@ -337,6 +337,25 @@ class ApplicationRepository
       return undefined;
     }
   }
+  async updateAbscondReasonInApplicationToNullInRevertWithTransaction({
+    applicationID,
+    email,
+    transaction,
+  }: {
+    applicationID: number;
+    email: string;
+    transaction: Transaction;
+  }): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = await ApplicationModel.update(
+      { abscondReason: null, updatedBy: email },
+      { where: { applicationID }, transaction },
+    );
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
   async updateReasonInScreenReject(
     applicationID: number,
     screenRejectReason: string,
@@ -1062,6 +1081,43 @@ class ApplicationRepository
     // return { updatedRowCount, updatedRows };
     return !updatedRows?.[0] ? false : updatedRows[0];
   }
+
+  async updatePreviousStatusOfApplication(
+    applicationID: number,
+    previousStatus: string | null,
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { previousStatus, updatedBy: email },
+      {
+        where: { applicationID },
+        returning: true,
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
+
+  async updatePreviousStatusOfApplicationWithTransaction(
+    applicationID: number,
+    previousStatus: string | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { previousStatus, updatedBy: email },
+      {
+        where: { applicationID },
+        returning: true,
+        transaction,
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
+
+  // async updateDetailsInRevertAbscond(applicationID: number) {
+
+  // }
+
   async bulkAddDateOfJoiningInApplication(
     applicationIDs: number[],
     dateOfJoining: DateOnlyDataType | null,

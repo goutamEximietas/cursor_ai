@@ -4,9 +4,9 @@ import {
   AUTOMATICALLY_SUBMITTED,
   feedbackStatus,
 } from '../../utils/constants.utils';
-import { Transaction } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 // const Feedback = require("../models/feedback")
-const { Feedback, Interview } = require('../modelDefinitions');
+const { Feedback, Interview, Application } = require('../modelDefinitions');
 
 export class FeedbackRepository
   implements Repository<FeedbackAttributes, string>
@@ -114,6 +114,19 @@ export class FeedbackRepository
     });
     return JSON.parse(JSON.stringify(feedbackDetails)) as FeedbackAttributes;
   }
+  async findAllValidFeedbacksByApplicationIdWithTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ): Promise<FeedbackAttributes | undefined> {
+    const feedbackDetails = await Feedback.findAll({
+      where: {
+        applicationID: applicationID,
+        isFeedbackValid: true,
+      },
+      transaction,
+    });
+    return JSON.parse(JSON.stringify(feedbackDetails)) as FeedbackAttributes;
+  }
   async findPendingFeedbackByApplicationIdWithTransaction(
     applicationID: number,
     transaction: Transaction,
@@ -181,11 +194,48 @@ export class FeedbackRepository
       },
     );
   }
+  async revertFeedbackFromApplicantAbsconded(
+    feedbackID: number,
+    updatedBy: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await Feedback.update(
+      {
+        feedbackStatus: feedbackStatus.PENDING,
+        overallRemarks: '',
+        submittedBy: null,
+        updatedBy,
+      },
+      {
+        where: {
+          feedbackID,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
 
   async getFeedbacksByApplicationID(applicationID: number) {
     const feedbacks = await Feedback.findAll({
       where: {
         applicationID,
+      },
+    });
+    return JSON.parse(JSON.stringify(feedbacks));
+  }
+  async getFeedbacksByApplicationIDForReport(applicationID: number) {
+    Application.hasMany(Feedback, { foreignKey: 'applicationID' });
+    Feedback.belongsTo(Application, { foreignKey: 'interviewID' });
+    const feedbacks = await Feedback.findAll({
+      where: {
+        applicationID,
+        feedbackStatus: {
+          [Op.in]: [feedbackStatus.APPROVED, feedbackStatus.REJECTED],
+        },
+      },
+      include: {
+        model: Application,
+        attributes: ['name', 'applicationID'],
       },
     });
     return JSON.parse(JSON.stringify(feedbacks));
