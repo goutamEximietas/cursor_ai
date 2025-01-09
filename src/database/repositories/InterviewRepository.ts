@@ -227,7 +227,7 @@ export class InterviewRepository
     interviewID: number,
   ): Promise<FeedbackAttributes | undefined> {
     Application.hasMany(Feedback, { foreignKey: 'applicationID' });
-    Feedback.belongsTo(Application, { foreignKey: 'interviewID' });
+    Feedback.belongsTo(Application, { foreignKey: 'applicationID' });
     const response = await Feedback.findOne({
       where: {
         interviewID: interviewID,
