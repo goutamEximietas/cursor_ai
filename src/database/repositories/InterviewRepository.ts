@@ -223,6 +223,26 @@ export class InterviewRepository
       return {};
     }
   }
+  async readFeedbackByInterviewIdForReport(
+    interviewID: number,
+  ): Promise<FeedbackAttributes | undefined> {
+    Application.hasMany(Feedback, { foreignKey: 'applicationID' });
+    Feedback.belongsTo(Application, { foreignKey: 'interviewID' });
+    const response = await Feedback.findOne({
+      where: {
+        interviewID: interviewID,
+      },
+      include: {
+        model: Application,
+        attributes: ['name', 'applicationID'],
+      },
+    });
+    if (response) {
+      return JSON.parse(JSON.stringify(response)) as any;
+    } else {
+      return {};
+    }
+  }
   async getFeedbackPending(
     id: string,
   ): Promise<FeedbackAttributes | undefined> {

@@ -420,6 +420,11 @@ class InterviewService {
   ): Promise<FeedbackAttributes | undefined> {
     return this.repository.readFeedbackByInterviewId(interviewID);
   }
+  public readFeedbackByInterviewIdForFeedbackReport(
+    interviewID: number,
+  ): Promise<FeedbackAttributes | undefined> {
+    return this.repository.readFeedbackByInterviewIdForReport(interviewID);
+  }
   async getInterviewDetails(interviewID: string): Promise<any> {
     try {
       const interviewDetails = await this.repository.readById(interviewID);

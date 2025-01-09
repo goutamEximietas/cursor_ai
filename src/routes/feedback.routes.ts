@@ -4,6 +4,8 @@ import auth from './middleware/auth.middleware';
 import { feedbackSchema } from '../validations/feedback.validation';
 import { roles } from '../utils/constants.utils';
 import { FeedbackAttributes } from '../database/models/Feedback.models';
+import { generateTextForFeedbackReport } from '../utils/functions.utils';
+import { getS3DocumentURL, uploadFileToCloud } from '../utils/aws.utils';
 
 function feedback() {
   const router = Router();
@@ -87,6 +89,40 @@ function feedback() {
         const feedback = await service.getFeedbackForApplication(applicationID);
 
         return res.success('Feedback fetched successfully', feedback, 200);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  router.get(
+    '/downloadFeedback/:interviewID',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const interviewID: string = req?.params?.interviewID ?? '';
+        const feedback =
+          await service.readFeedbackByInterviewIdForFeedbackReport(
+            Number(interviewID),
+          );
+        console.log({ feedback });
+        if (!feedback) {
+          return res.error('Feedback not found', null, 'FB-UR-1', 404);
+        }
+        const response = generateTextForFeedbackReport(feedback);
+        console.log({ response });
+        const uploadFileResponse = await uploadFileToCloud({
+          body: response,
+          contentType: 'text/plain',
+        });
+        console.log({ uploadFileResponse });
+        const getDocumentLink = await getS3DocumentURL({
+          Key: uploadFileResponse.data.Key,
+        });
+        return res.success(
+          'Feedback fetched successfully',
+          getDocumentLink,
+          200,
+        );
       } catch (error) {
         next(error);
       }

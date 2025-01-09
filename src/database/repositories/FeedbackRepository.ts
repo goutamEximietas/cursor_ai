@@ -4,9 +4,9 @@ import {
   AUTOMATICALLY_SUBMITTED,
   feedbackStatus,
 } from '../../utils/constants.utils';
-import { Transaction } from 'sequelize';
+import { Op, Transaction } from 'sequelize';
 // const Feedback = require("../models/feedback")
-const { Feedback, Interview } = require('../modelDefinitions');
+const { Feedback, Interview, Application } = require('../modelDefinitions');
 
 export class FeedbackRepository
   implements Repository<FeedbackAttributes, string>
@@ -186,6 +186,23 @@ export class FeedbackRepository
     const feedbacks = await Feedback.findAll({
       where: {
         applicationID,
+      },
+    });
+    return JSON.parse(JSON.stringify(feedbacks));
+  }
+  async getFeedbacksByApplicationIDForReport(applicationID: number) {
+    Application.hasMany(Feedback, { foreignKey: 'applicationID' });
+    Feedback.belongsTo(Application, { foreignKey: 'interviewID' });
+    const feedbacks = await Feedback.findAll({
+      where: {
+        applicationID,
+        feedbackStatus: {
+          [Op.in]: [feedbackStatus.APPROVED, feedbackStatus.REJECTED],
+        },
+      },
+      include: {
+        model: Application,
+        attributes: ['name', 'applicationID'],
       },
     });
     return JSON.parse(JSON.stringify(feedbacks));

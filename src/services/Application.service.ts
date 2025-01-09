@@ -1531,6 +1531,11 @@ class ApplicationService {
       candidateDetails,
     };
   }
+  async getAllFeedbacksForApplication(applicationID: number): Promise<any> {
+    return this.feedbackRepository.getFeedbacksByApplicationIDForReport(
+      applicationID,
+    );
+  }
 }
 
 export default ApplicationService;

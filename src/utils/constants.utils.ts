@@ -168,7 +168,6 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
 export const BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = (
   businessUnitsInWhichUserIsAssingnedAsBUTaHead: string[],
 ) => {
-  console.log(businessUnitsInWhichUserIsAssingnedAsBUTaHead);
   return [
     [
       sequelize.literal(`
@@ -397,3 +396,8 @@ ORDER BY
   return query;
 }
 export const AUTOMATICALLY_SUBMITTED = 'AUTOMATICALLY SUBMITTED';
+
+export const FEEDBACK_STATUS_MAPPER_FOR_REPORT: Record<string, string> = {
+  APPROVED: 'Selected',
+  REJECTED: 'Rejected',
+};

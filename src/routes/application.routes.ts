@@ -27,7 +27,10 @@ import {
   ROUND_SELECTED_REGEX,
   YTS_REGEX,
 } from '../utils/constants.utils';
-import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
+import {
+  generateTextForFeedbackReport,
+  getStatusNumberFromRoundNumber,
+} from '../utils/functions.utils';
 import {
   getHiringMangerMailTemplateOnApplicationAddition,
   getTemplateForBUOfferApproval,
@@ -49,6 +52,7 @@ import {
   offerStatusUpdateSchema,
   updateDateOfJoiningSchema,
 } from '../validations/application.validations';
+import { getS3DocumentURL, uploadFileToCloud } from '../utils/aws.utils';
 const { sequelize } = require('../../models/index');
 
 function application() {
@@ -2266,6 +2270,66 @@ function application() {
         );
       } catch (error) {
         await transaction.rollback();
+        next(error);
+      }
+    },
+  );
+  router.get(
+    '/feedbackReport/:applicationID',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const { role, email } = (req as any)?.user ?? {
+          role: '',
+          email: '',
+        };
+        if (!role || !email) {
+          return res.error('Invalid role and email', null, 'AP-FR-1', 500);
+        }
+        const applicationId = req?.params?.applicationID ?? '';
+        if (!applicationId) {
+          return res.error(
+            'Parameter application id is missing',
+            null,
+            'Bad Request',
+            400,
+          );
+        }
+        const application = await applicationService.readOneApplication(
+          applicationId,
+          role,
+          email,
+        );
+        if (!application) {
+          return res.error('Unable to read application', null, 'AP-FR-2', 500);
+        }
+        const findAllFeedbacksofApplication =
+          await applicationService.getAllFeedbacksForApplication(
+            Number(applicationId),
+          );
+        if (findAllFeedbacksofApplication.length === 0) {
+          return res.error(
+            'Not enough data to download feedback',
+            null,
+            'AP-FR-3',
+            500,
+          );
+        }
+        const feedbackResponse = findAllFeedbacksofApplication
+          ?.map((feedback: any) => generateTextForFeedbackReport(feedback))
+          .join('\n');
+        const uploadFileResponse = await uploadFileToCloud({
+          body: feedbackResponse,
+          contentType: 'text/plain',
+        });
+        const getDocumentLink = await getS3DocumentURL({
+          Key: uploadFileResponse.data.Key,
+        });
+        return res.success(
+          'Application fetched successfully',
+          getDocumentLink,
+          200,
+        );
+      } catch (error) {
         next(error);
       }
     },
