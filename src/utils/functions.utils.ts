@@ -5,12 +5,14 @@ import { envConfiguration } from '../configs/env.config';
 import { IRequisition } from '../database/models/Requisition.models';
 import {
   applicationStatus,
+  FEEDBACK_STATUS_MAPPER_FOR_REPORT,
   frontendURL,
   roles,
   SECTIONS,
   STATUS_VIEW,
 } from './constants.utils';
 import { DateOnlyDataType } from 'sequelize';
+import { error } from 'console';
 
 const User = require('../database/models/User.models');
 
@@ -476,8 +478,14 @@ export async function createExcelSheetForRequisitionIDs(
             relevantExperience ?? '--',
             dateOfJoining === null || dateOfJoining === ''
               ? '--'
-              : new Date(dateOfJoining),
-            joiningLocation ?? '--',
+              : applicationStatusToView !== applicationStatus.ABSCONDED
+                ? new Date(dateOfJoining)
+                : '--',
+            joiningLocation
+              ? applicationStatusToView !== applicationStatus.ABSCONDED
+                ? joiningLocation
+                : '--'
+              : '--',
             ...feedbackValues,
           ]);
         });
@@ -1224,3 +1232,30 @@ const requisitionStatusMapper: Record<string, string> = {
   CANCELLED: 'Cancelled',
   PAUSED: 'Paused',
 };
+
+export function generateTextForFeedbackReport(feedbackDetails: any) {
+  try {
+    return `
+Interview Feedback:
+--------------------
+Interview ID: ${feedbackDetails.interviewID}
+Round Name:${feedbackDetails.roundName}
+Round Number:${feedbackDetails.roundNumber}
+Interviewee Name: ${feedbackDetails.Application.name}
+Interviewer Email: ${feedbackDetails.submittedBy}
+
+Question Asked: ${feedbackDetails?.feedback?.questionAsked ?? '-'}
+
+Answers:${feedbackDetails.feedback?.answers ?? '-'}
+  
+Skills Rating:${Object.entries(feedbackDetails.feedback.skillScores)
+      .map(([skillName, rating]) => `${skillName}: ${rating}`)
+      .join(', ')}
+
+Overall Remarks:${feedbackDetails.overallRemarks}
+
+Feedback Status: ${FEEDBACK_STATUS_MAPPER_FOR_REPORT?.[feedbackDetails?.feedbackStatus ?? '']}`;
+  } catch (err) {
+    return '';
+  }
+}
