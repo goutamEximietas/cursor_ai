@@ -990,4 +990,23 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       return undefined;
     }
   }
+  async updateAbscondReasonInCandidateToNullInRevertWithTransaction({
+    candidateID,
+    email,
+    transaction,
+  }: {
+    candidateID: number;
+    email: string;
+    transaction: Transaction;
+  }): Promise<ICandidates | undefined> {
+    const updatedCandidate = await Candidates.update(
+      { abscondReason: null, updatedBy: email },
+      { where: { candidateID }, transaction },
+    );
+    if (updatedCandidate) {
+      return updatedCandidate as any;
+    } else {
+      return undefined;
+    }
+  }
 }

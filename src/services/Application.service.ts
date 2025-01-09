@@ -16,12 +16,16 @@ import { InterviewRepository } from '../database/repositories/InterviewRepositor
 import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import logger from '../logger';
 import {
+  APPLICANT_ABSCONDED,
   applicationStatus,
+  AUTOMATICALLY_SUBMITTED,
   candidateStatus as CANDIDATE_STATUS,
   candidateStatus,
+  feedbackStatus,
   requisitionStatus,
   roles,
   ROUND_REJECT_REGEX,
+  ROUND_SCHEDULED_REGEX,
   UPDATED_OFFER_VERIFICATION_SUBJECT,
 } from '../utils/constants.utils';
 import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
@@ -330,6 +334,55 @@ class ApplicationService {
     return false;
   }
 
+  public async updateDateOfJoiningInCandidateForAbscondState(
+    candidateID: number,
+    dateOfJoining: DateOnlyDataType | null,
+    email: string,
+  ) {
+    const candidateResponse =
+      await this.candidateRepository.addDateOfJoiningInCandidate(
+        candidateID,
+        dateOfJoining,
+        email,
+      );
+    if (candidateResponse) {
+      return true;
+    }
+    return false;
+  }
+  public async updateJoiningLocationInCandidateForAbscondState(
+    candidateID: number,
+    joiningLocation: string | null,
+    email: string,
+  ) {
+    const candidateResponse =
+      await this.candidateRepository.addJoiningLocationInCandidate(
+        candidateID,
+        joiningLocation,
+        email,
+      );
+    if (candidateResponse) {
+      return true;
+    }
+    return false;
+  }
+
+  public async updatePreviousStatusOfApplication(
+    applicationID: number,
+    previousStatus: string | null,
+    email: string,
+  ) {
+    const candidateResponse =
+      await this.repository.updatePreviousStatusOfApplication(
+        applicationID,
+        previousStatus,
+        email,
+      );
+    if (candidateResponse) {
+      return true;
+    }
+    return false;
+  }
   public async bulkUpdateDateOfJoiningInApplicationAndCandidate(
     applicationIDs: number[],
     candidateIDs: number[],
@@ -777,6 +830,7 @@ class ApplicationService {
         offerStatus: applicationDetails.offerStatus ?? null,
         offerStatusMessage: applicationDetails.offerStatusMessage ?? [],
         joiningLocation: applicationDetails.joiningLocation ?? null,
+        previousStatus: applicationDetails.previousStatus ?? null,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,
@@ -977,6 +1031,191 @@ class ApplicationService {
       return updatedApplication;
     } catch (error) {
       throw error;
+    }
+  }
+  public async revertApplicationFromAbsconded(
+    applicationID: number,
+    emailOfRequestedUser: string,
+    roleOfRequestedUser: string,
+    transaction: Transaction,
+  ) {
+    //if it is after offer discussion state then get the joining date and location from application and add it in candidate  -----done
+    //if it is in any interview scheduled state then change the interviewStatus and remove the feedbacks of the candidate     ---------done
+    // use the previous state in the application and add it in the applicationStatus and currentApplicationStatus of candidate -------done
+    // change candidate status to active     ------------done
+    // if candidateStatus is already active then restrict revert also if the applicationStatus is not in absconded --------------done
+    //check all feedbacks . if feedback remarks is 'APPLICANT ABSCONDED' then remove the feedback and submittedBy  ----------------done
+
+    try {
+      const applicationDetails = await this.repository.readByTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails) {
+        throw new Error(`Application with this id doesn't exist`);
+      }
+      if (
+        [
+          applicationStatus.JOINED,
+          applicationStatus.OFFER_DECLINED,
+          applicationStatus.CANDIDATE_DROP,
+          applicationStatus.MOVED,
+        ].includes(applicationDetails?.applicationStatus) ||
+        applicationDetails.isTechnicalHold
+      ) {
+        throw new Error('Application is already in end state/hold state');
+      }
+      const candidateDetails =
+        await this.candidateRepository.readByIdWithTransaction(
+          applicationDetails.candidateID,
+          transaction,
+        );
+      if (!candidateDetails) {
+        throw new Error(`Candidate doesn't exist`);
+      }
+      if (candidateDetails?.candidateStatus === candidateStatus.ACTIVE) {
+        throw new Error(`Candidate is already assigned in a requisition`);
+      }
+      if (candidateDetails?.isCandidateValid === false) {
+        throw new Error(`Candidate has already been deleted`);
+      }
+      const requisitionDetails =
+        await this.requisitionRepository.readByIdWithTransaction(
+          applicationDetails.requisitionID,
+          transaction,
+        );
+      if (!requisitionDetails) {
+        throw new Error(`Requisition with this id doesn't exist`);
+      }
+      if (requisitionDetails.requisitionStatus !== requisitionStatus.ACTIVE) {
+        throw new Error(`Requisition is not active`);
+      }
+      const previousStatus = applicationDetails?.previousStatus ?? null;
+      const currentStatus = applicationDetails?.applicationStatus ?? '';
+
+      if (!previousStatus || currentStatus !== applicationStatus.ABSCONDED) {
+        throw new Error('Cannot revert this application');
+      }
+      const dateOfJoining =
+        applicationDetails?.dateOfJoining as DateOnlyDataType;
+      const joiningLocation = applicationDetails?.joiningLocation as string;
+      //candidate
+
+      //update candidateStatus to active
+      const updateSingleCandidateStatusWithTransaction =
+        await this.candidateRepository.updateSingleCandidateStatusWithTransaction(
+          applicationDetails.candidateID,
+          emailOfRequestedUser,
+          transaction,
+        );
+      //update currentApplicationStatus
+      const updatedCurrentApplicationStatusInCandidate =
+        await this.candidateRepository.updateCurrentApplicationStatusOfCandidate(
+          applicationDetails.candidateID,
+          previousStatus,
+          emailOfRequestedUser,
+          transaction,
+        );
+      //update abscond reason to null in candidate
+      await this.candidateRepository.updateAbscondReasonInCandidateToNullInRevertWithTransaction(
+        {
+          candidateID: applicationDetails.candidateID,
+          email: emailOfRequestedUser,
+          transaction,
+        },
+      );
+      //update dateOfJoining and joiningLocation in candidate from application
+      await this.candidateRepository.updateJoiningLocationInCandidateWithTransaction(
+        applicationDetails.candidateID,
+        joiningLocation,
+        emailOfRequestedUser,
+        transaction,
+      );
+      await this.candidateRepository.updateDateOfJoiningInCandidateWithTransaction(
+        applicationDetails.candidateID,
+        dateOfJoining,
+        emailOfRequestedUser,
+        transaction,
+      );
+
+      return {};
+    } catch (error) {
+      throw error;
+    }
+  }
+  public async updatePreviousStatusOfApplicationWithTransaction(
+    applicationID: number,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const applicationDetails = await this.repository.readByTransaction(
+      applicationID,
+      transaction,
+    );
+    const previousStatus = applicationDetails?.previousStatus ?? '';
+    //remove previous status in application
+    await this.repository.updatePreviousStatusOfApplicationWithTransaction(
+      applicationID,
+      null,
+      email,
+      transaction,
+    );
+    //update currentStatus of application stored in previousStatus
+    await this.repository.updateApplicationStatusWithTransaction(
+      applicationID,
+      previousStatus,
+      email,
+      transaction,
+    );
+    //update abscond reason to null in application
+    const response =
+      await this.repository.updateAbscondReasonInApplicationToNullInRevertWithTransaction(
+        { applicationID, email: email, transaction },
+      );
+    return response;
+  }
+
+  public async updateFeedbacksInAbscondRevert(
+    applicationID: number,
+    emailOfRequestedUser: string,
+    roleOfRequestedUser: string,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByTransaction(
+        applicationID,
+        transaction,
+      );
+      const currentApplicationStatus =
+        applicationDetails?.applicationStatus ?? '';
+
+      if (
+        ROUND_SCHEDULED_REGEX.test(applicationDetails?.previousStatus ?? '') &&
+        currentApplicationStatus === applicationStatus.ABSCONDED
+      ) {
+        const allFeedbacksOfApplication =
+          ((await this.feedbackRepository.findAllValidFeedbacksByApplicationIdWithTransaction(
+            applicationID,
+            transaction,
+          )) ?? []) as any[];
+        if (allFeedbacksOfApplication.length > 0) {
+          for (const feedback of allFeedbacksOfApplication) {
+            if (
+              feedback?.feedbackStatus === feedbackStatus.REJECTED &&
+              feedback?.overallRemarks === APPLICANT_ABSCONDED &&
+              feedback?.submittedBy === AUTOMATICALLY_SUBMITTED
+            ) {
+              const response =
+                await this.feedbackRepository.revertFeedbackFromApplicantAbsconded(
+                  feedback.feedbackID,
+                  emailOfRequestedUser,
+                );
+            }
+          }
+        }
+      }
+    } catch (err) {
+      throw err;
     }
   }
   public async technicalHold(

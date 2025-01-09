@@ -15,6 +15,7 @@ import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
 import UserService from '../services/User.service';
 import {
+  APPLICANT_ABSCONDED,
   applicationStatus,
   BU_OFFER_VERIFICATION_SUBJECT,
   candidateStatus,
@@ -1317,7 +1318,7 @@ function application() {
               if (feedback?.feedbackStatus === feedbackStatus.PENDING) {
                 await applicationService.updateFeedbackWhenApplicantAbsconds(
                   feedback.feedbackID,
-                  'APPLICANT ABSCONDED',
+                  APPLICANT_ABSCONDED,
                 );
               }
             }
@@ -1349,9 +1350,15 @@ function application() {
               'AP-PATCH-25',
               500,
             );
-          const updateDateOfJoiningToNull =
-            await applicationService.updateDateOfJoiningInApplicationAndCandidate(
+          const updatePreviousStatusOfApplication =
+            await applicationService.updatePreviousStatusOfApplication(
               application.applicationID,
+              previousState,
+              email,
+            );
+
+          const updateDateOfJoiningToNull =
+            await applicationService.updateDateOfJoiningInCandidateForAbscondState(
               application.candidateID,
               null,
               email,
@@ -1360,8 +1367,7 @@ function application() {
             throw Error('Unable to update date of joining of candidate');
           }
           const updateJoiningLocation =
-            await applicationService.updateJoiningLocationInCandidateAndApplication(
-              application.applicationID,
+            await applicationService.updateJoiningLocationInCandidateForAbscondState(
               application.candidateID,
               null,
               email,
@@ -1814,7 +1820,6 @@ function application() {
             const interviewDetails = {
               ...(feedbackDetails ?? {}),
               feedbackUpdatedBy: feedbackDetails?.updatedBy ?? '',
-              feedbackSubmittedBy: feedbackDetails?.submittedBy ?? '',
               requisitionID: interview.requisitionID,
               interviewID: interview.interviewID,
               applicationID: interview.applicationID,
@@ -1831,6 +1836,7 @@ function application() {
               updatedBy: interview.updatedBy,
               createdAt: interview.createdAt,
               feedbackStatus: status,
+              feedbackSubmittedBy: feedbackDetails?.submittedBy ?? '',
             };
             interviewsDetails.push(interviewDetails);
           }
@@ -2025,6 +2031,61 @@ function application() {
         return res.success(
           'Application status changed successfully',
           applicationUpdateResponse,
+          200,
+        );
+      } catch (error) {
+        await transaction.rollback();
+        next(error);
+      }
+    },
+  );
+  router.patch(
+    '/:applicationID/revertAbscond',
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
+      try {
+        const { role, email } = (req as any)?.user ?? {
+          role: '',
+          email: '',
+        };
+
+        const applicationID: number | null = req.params.applicationID
+          ? Number(req.params.applicationID)
+          : null;
+        if (!applicationID) {
+          await transaction.rollback();
+          return res.error('applicationID is required', undefined, 'AP-RVAB-1');
+        }
+
+        if (![roles.ADMIN].includes(role)) {
+          await transaction.rollback();
+          return res.error('Unauthorized', undefined, 'AP-RVAB-2');
+        }
+        const applicationUpdateResponse =
+          await applicationService.revertApplicationFromAbsconded(
+            applicationID,
+            email,
+            role,
+            transaction,
+          );
+
+        await applicationService.updateFeedbacksInAbscondRevert(
+          applicationID,
+          email,
+          role,
+          transaction,
+        );
+        const response =
+          await applicationService.updatePreviousStatusOfApplicationWithTransaction(
+            applicationID,
+            email,
+            transaction,
+          );
+
+        await transaction.commit();
+        return res.success(
+          'Application status reverted successfully',
+          response,
           200,
         );
       } catch (error) {

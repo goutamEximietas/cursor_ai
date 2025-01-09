@@ -114,6 +114,19 @@ export class FeedbackRepository
     });
     return JSON.parse(JSON.stringify(feedbackDetails)) as FeedbackAttributes;
   }
+  async findAllValidFeedbacksByApplicationIdWithTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ): Promise<FeedbackAttributes | undefined> {
+    const feedbackDetails = await Feedback.findAll({
+      where: {
+        applicationID: applicationID,
+        isFeedbackValid: true,
+      },
+      transaction,
+    });
+    return JSON.parse(JSON.stringify(feedbackDetails)) as FeedbackAttributes;
+  }
   async findPendingFeedbackByApplicationIdWithTransaction(
     applicationID: number,
     transaction: Transaction,
@@ -180,6 +193,26 @@ export class FeedbackRepository
         returning: true, // This ensures that the updated rows are returned
       },
     );
+  }
+  async revertFeedbackFromApplicantAbsconded(
+    feedbackID: number,
+    updatedBy: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await Feedback.update(
+      {
+        feedbackStatus: feedbackStatus.PENDING,
+        overallRemarks: '',
+        submittedBy: null,
+        updatedBy,
+      },
+      {
+        where: {
+          feedbackID,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
 
   async getFeedbacksByApplicationID(applicationID: number) {

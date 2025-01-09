@@ -110,6 +110,7 @@ export const safeFetchAllowedAttributesForApplication = {
   offerStatus: 'offerStatus',
   offerStatusMessage: 'offerStatusMessage',
   joiningLocation: 'joiningLocation',
+  previousStatus: 'previousStatus',
 };
 
 export const allowedAttributesForApplication = [
@@ -157,6 +158,7 @@ export const allowedAttributesForApplication = [
   'offerStatus',
   'offerStatusMessage',
   'joiningLocation',
+  'previousStatus',
 ];
 const allowedAttributesForCandidate = [
   'candidateID',

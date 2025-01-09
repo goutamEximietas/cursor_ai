@@ -256,6 +256,7 @@ FROM (
     "source"."dateOfJoining" >= NOW()
     AND "source"."dateOfJoining" < NOW() + INTERVAL '90 days'
     AND "source"."requisitionbusinessunit" = '${businessUnit}'
+    AND "source"."applicationStatus" not in ('F3.ABSCONDED')
   GROUP BY
     "source"."requisitiontitle", "yearWeekOfJoining"
   ORDER BY
@@ -290,6 +291,8 @@ FROM (
     "source"."dateOfJoining" >= DATE_TRUNC('quarter', NOW())
     AND "source"."dateOfJoining" < DATE_TRUNC('quarter', (NOW() + INTERVAL '3 month'))
     AND "source"."requisitionbusinessunit" = '${businessUnit}'
+    AND "source"."applicationStatus" not in ('F3.ABSCONDED')
+
   GROUP BY
     "source"."requisitiontitle", "yearWeekOfJoining"
   ORDER BY
@@ -401,3 +404,4 @@ export const FEEDBACK_STATUS_MAPPER_FOR_REPORT: Record<string, string> = {
   APPROVED: 'Selected',
   REJECTED: 'Rejected',
 };
+export const APPLICANT_ABSCONDED = 'APPLICANT ABSCONDED';

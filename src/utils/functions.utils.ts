@@ -478,8 +478,14 @@ export async function createExcelSheetForRequisitionIDs(
             relevantExperience ?? '--',
             dateOfJoining === null || dateOfJoining === ''
               ? '--'
-              : new Date(dateOfJoining),
-            joiningLocation ?? '--',
+              : applicationStatusToView !== applicationStatus.ABSCONDED
+                ? new Date(dateOfJoining)
+                : '--',
+            joiningLocation
+              ? applicationStatusToView !== applicationStatus.ABSCONDED
+                ? joiningLocation
+                : '--'
+              : '--',
             ...feedbackValues,
           ]);
         });
