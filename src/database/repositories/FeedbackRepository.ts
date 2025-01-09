@@ -225,7 +225,7 @@ export class FeedbackRepository
   }
   async getFeedbacksByApplicationIDForReport(applicationID: number) {
     Application.hasMany(Feedback, { foreignKey: 'applicationID' });
-    Feedback.belongsTo(Application, { foreignKey: 'interviewID' });
+    Feedback.belongsTo(Application, { foreignKey: 'applicationID' });
     const feedbacks = await Feedback.findAll({
       where: {
         applicationID,
