@@ -1,3 +1,4 @@
+import { IBusinessUnit } from 'database/models/BusinessUnit.models';
 import { ApplicationAttributes } from '../database/models/Application.models';
 import { IRequisition } from '../database/models/Requisition.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
@@ -343,6 +344,29 @@ class ReportService {
               if (application) applicationsOfRequisitions.push(application);
             }
           }
+          break;
+        case roles.BU_TA_HEAD:
+          const businessUnitDataArray: IBusinessUnit[] =
+            await this.requisitionRepository.getBusinessUnitsForTaHead(email);
+          const businessUnitsOfTaHead = businessUnitDataArray.map(
+            (item) => item.businessUnit,
+          );
+          let requisitionIDsOfTA_HEAD;
+          if (businessUnitsOfTaHead.length >= 1)
+            requisitionIDsOfTA_HEAD =
+              await this.requisitionRepository.getAllRequisitionsOfBU_OWNER(
+                (businessUnitsOfTaHead ?? []) as any,
+              );
+          for (const requisitionID of requisitionIDs) {
+            if (requisitionIDsOfTA_HEAD.includes(Number(requisitionID))) {
+              const application =
+                await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionID(
+                  requisitionID,
+                );
+              if (application) applicationsOfRequisitions.push(application);
+            }
+          }
+
           break;
 
         case roles.HIRING_MANAGER:
