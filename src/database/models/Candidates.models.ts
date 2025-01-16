@@ -46,4 +46,5 @@ export interface ICandidates {
   offerStatus?: number | null;
   offerStatusMessage?: IOfferStatusMessage[];
   joiningLocation?: string | null;
+  currentApplicationID?: number | null;
 }
