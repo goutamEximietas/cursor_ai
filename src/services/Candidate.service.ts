@@ -25,6 +25,11 @@ class CandidateService {
     new ApplicationRepository();
   private requisitionRepository: RequisitionRepository =
     new RequisitionRepository();
+  async readByID(candidateID: number) {
+    return JSON.parse(
+      JSON.stringify(await this.repository.readById(candidateID)),
+    );
+  }
   //Create candidate
   async createCandidate({
     name,
@@ -895,6 +900,48 @@ class CandidateService {
   }
   public updateOfferStatusToNull(candidateID: string | number, email: string) {
     return this.repository.updateOfferStatusToNull(candidateID, email);
+  }
+
+  async updateRequisitionStatusOfCandidateAsActive(
+    candidateID: number,
+    email: string,
+  ) {
+    try {
+      const candidateDetails = await this.repository.readById(candidateID);
+      if (!candidateDetails) throw 'Candidate with this ID does not exist';
+      const updatedCandidateDetails =
+        await this.repository.updateRequisitionStatusOfCandidateAsActive(
+          candidateID,
+          email,
+        );
+      return updatedCandidateDetails;
+    } catch (error) {
+      throw error;
+    }
+  }
+  async updateCurrentApplicationIdOfCandidate(
+    candidateID: number,
+    currentApplicationID: number,
+    email: string,
+  ) {
+    return await this.repository.updateCurrentApplicationIdOfCandidate(
+      candidateID,
+      currentApplicationID,
+      email,
+    );
+  }
+  async updateCurrentApplicationIdOfCandidateWithTransaction(
+    candidateID: number,
+    currentApplicationID: number,
+    email: string,
+    transaction: Transaction,
+  ) {
+    return await this.repository.updateCurrentApplicationIdOfCandidateWithTransaction(
+      candidateID,
+      currentApplicationID,
+      email,
+      transaction,
+    );
   }
 }
 
