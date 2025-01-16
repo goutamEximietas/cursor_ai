@@ -309,8 +309,18 @@ function candidate() {
                 'Error in updating currentApplicationStatus of candidate',
               );
             }
-            // const updatedCandidateDetails = await candidateService.updateRequisitionsOfCandidate(candidateID as any,requisitionID)
-            // await t.commit(); // Commit the transaction if everything is successful
+            const updatedApplicationIdInCandidate =
+              await candidateService.updateCurrentApplicationIdOfCandidateWithTransaction(
+                candidateID as number,
+                applicationResponse.applicationID,
+                emailOfRequestedUser,
+                transaction,
+              );
+            if (!updatedApplicationIdInCandidate) {
+              throw Error(
+                'Error in updating currentApplicationStatus of candidate',
+              );
+            }
             if (isScreeningRequired) {
               const getHiringMangerName =
                 await requisitionService.getDetailsOfHiringManager(

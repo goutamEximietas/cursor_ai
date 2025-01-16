@@ -1009,4 +1009,67 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       return undefined;
     }
   }
+
+  async updateRequisitionStatusOfCandidateAsActive(
+    candidateID: number,
+    email: string,
+  ) {
+    try {
+      const res = await Candidates.update(
+        {
+          candidateStatus: candidateStatus.ACTIVE,
+          updatedBy: email,
+        },
+        {
+          where: {
+            candidateID: Number(candidateID),
+          },
+        },
+      );
+      if (!res) {
+        return Promise.resolve('Candidate with this ID not found');
+      } else {
+        return res as ICandidates;
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async updateCurrentApplicationIdOfCandidateWithTransaction(
+    candidateID: number,
+    currentApplicationID: number,
+    email: string,
+    transaction: any,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { currentApplicationID, updatedBy: email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        returning: true, // This ensures that the updated rows are returned
+        transaction,
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
+  async updateCurrentApplicationIdOfCandidate(
+    candidateID: number,
+    currentApplicationID: number,
+    email: string,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { currentApplicationID, updatedBy: email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
 }

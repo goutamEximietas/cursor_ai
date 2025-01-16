@@ -836,7 +836,13 @@ class ApplicationService {
         newApplication,
         transaction,
       );
-
+      const updatedApplicationIdInCandidate =
+        await this.candidateService.updateCurrentApplicationIdOfCandidateWithTransaction(
+          candidateID,
+          (applicationResponse as ApplicationAttributes).applicationID,
+          email,
+          transaction,
+        );
       const interviewsOfApplicant =
         await this.interviewRepository.findByApplicationIDWithTransaction(
           applicationID,

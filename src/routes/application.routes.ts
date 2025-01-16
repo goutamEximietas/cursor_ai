@@ -270,6 +270,11 @@ function application() {
             vertical,
             email,
           );
+          await candidateService.updateCurrentApplicationIdOfCandidate(
+            candidateID as number,
+            response.applicationID,
+            email,
+          );
           await candidateService.updateOfferStatusMessagesToEmptyArray(
             candidateID,
             email,
@@ -437,6 +442,7 @@ function application() {
       const requisitionDetails = await requisitionService.getRequisitionById(
         (application as any)?.requisitionID ?? '',
       );
+      const candidateDetails = await candidateService.readByID(candidateID);
       if (!requisitionDetails) {
         return res.error(
           'error in reading requisition Details',
@@ -646,6 +652,10 @@ function application() {
           if (!updateJoiningLocation) {
             throw Error('Unable to update joining location of candidate');
           }
+          await candidateService.updateRequisitionStatusOfCandidateAsPending(
+            application.candidateID,
+            email,
+          );
           applicationService.sendEmailOnStatusChange(
             applicationOwner,
             candidateID,
@@ -846,6 +856,22 @@ function application() {
               null,
               'AP-PATCH-15',
               500,
+            );
+          }
+
+          const currentApplicationID =
+            candidateDetails?.currentApplicationID ?? null;
+          if (applicationID !== currentApplicationID) {
+            return res.error(
+              'Candidate is currently assigned in another requisition',
+              null,
+              'AP-PATCH-36',
+              500,
+            );
+          } else {
+            await candidateService.updateRequisitionStatusOfCandidateAsActive(
+              application.candidateID,
+              email,
             );
           }
           const feedbacks =
