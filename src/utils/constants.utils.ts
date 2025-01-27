@@ -405,3 +405,48 @@ export const FEEDBACK_STATUS_MAPPER_FOR_REPORT: Record<string, string> = {
   REJECTED: 'Rejected',
 };
 export const APPLICANT_ABSCONDED = 'APPLICANT ABSCONDED';
+export function getQueryForOfferStatusReport(businessUnit: string) {
+  return `SELECT
+    applicationVertical AS vertical,
+    SUM(CASE WHEN applicationOfferStatus = 3 THEN 1 ELSE 0 END) AS Green,
+    SUM(CASE WHEN applicationOfferStatus = 1 THEN 1 ELSE 0 END) AS Red,
+    SUM(CASE WHEN applicationOfferStatus = 2 THEN 1 ELSE 0 END) AS Yellow,
+    COUNT(*) AS GrandTotal
+FROM
+    ApplicationRequisitionView
+WHERE
+    "applicationStatus" = '${applicationStatus.OFFERED}'
+    AND "requisitionStatus" = '${requisitionStatus.ACTIVE}'
+    AND "requisitionbusinessunit" = '${businessUnit.trim()}'
+GROUP BY
+    applicationVertical
+ORDER BY
+    applicationVertical;
+`;
+}
+
+export function getQueryForJoinersReport(
+  businessUnit: string,
+  month: string,
+  year: string,
+) {
+  return `SELECT
+    candidateName AS Name,
+    ARRAY_TO_STRING(ARRAY[
+        application_skills_1,
+        application_skills_2,
+        application_skills_3,
+        application_skills_4,
+        application_skills_5
+    ], ', ') AS Skills,
+    candidateExperience AS Experience,
+    TO_CHAR("dateOfJoining", 'DD-MM-YYYY') AS "dateOfJoining"
+FROM
+    ApplicationRequisitionView
+WHERE
+    EXTRACT(YEAR FROM "dateOfJoining") = ${year}
+    AND EXTRACT(MONTH FROM "dateOfJoining") = ${month}
+    AND "applicationStatus" = '${applicationStatus.JOINED}'
+    AND "applicationbusinessunit" = '${businessUnit}'
+ORDER BY "dateOfJoining";`;
+}
