@@ -377,6 +377,7 @@ function applications() {
           applicationStatus,
           searchQuery = '',
           requisitionStatus,
+          businessUnit = '',
         }: {
           page?: number;
           pageSize?: number;
@@ -384,6 +385,7 @@ function applications() {
           applicationStatus?: string;
           searchQuery?: string;
           requisitionStatus?: string;
+          businessUnit?: string;
         } = req?.query ?? {};
 
         const filters: Record<string, any> = {};
@@ -411,6 +413,7 @@ function applications() {
           filters,
           requisitionFilters,
           searchQuery!,
+          businessUnit,
         );
         return res.success('Offers fetched successfully', offers, 200);
       } catch (error) {

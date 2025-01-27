@@ -1,6 +1,8 @@
 import { Op, Sequelize, Transaction, QueryTypes } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
 import {
+  getQueryForJoinersReport,
+  getQueryForOfferStatusReport,
   getQueryForReport,
   requisitionStatus,
   roles,
@@ -876,6 +878,39 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     }).then((results: Array<Record<string, number>>) =>
       results.map((item) => item.requisitionID),
     );
+  }
+
+  async offerStatusReportFromRequisitionAndApplication(businessUnit: string) {
+    try {
+      const results = await sequelize.query(
+        getQueryForOfferStatusReport(businessUnit),
+        {
+          type: QueryTypes.SELECT,
+        },
+      );
+
+      return results;
+    } catch (error) {
+      throw error;
+    }
+  }
+  async getJoinersReportByMonthAndYear(
+    businessUnit: string,
+    month: string,
+    year: string,
+  ) {
+    try {
+      const results = await sequelize.query(
+        getQueryForJoinersReport(businessUnit, month, year),
+        {
+          type: QueryTypes.SELECT,
+        },
+      );
+
+      return results;
+    } catch (error) {
+      throw error;
+    }
   }
 }
 

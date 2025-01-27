@@ -1638,6 +1638,7 @@ class ApplicationService {
     filters: Record<string, string>,
     requisitionFilters: Record<string, string>,
     searchQuery: string,
+    businessUnitFilters: string,
   ) {
     const limit = pageSize;
     const offset = page * pageSize;
@@ -1678,7 +1679,10 @@ class ApplicationService {
         await this.requisitionRepository.getAllBusinessUnits();
       businessUnits = allBusinessUnits.map((bu) => bu.businessUnit as string);
     }
-    // console.log({ businessUnits })
+    if (businessUnitFilters && businessUnits.includes(businessUnitFilters)) {
+      businessUnits = [businessUnitFilters];
+    }
+
     //applications which are offer_discussion,offered,bu reject in requisitions
     if (businessUnits.length === 0)
       throw new Error('User does not have any valid businessUnits');

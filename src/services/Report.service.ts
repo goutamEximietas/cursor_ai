@@ -294,6 +294,35 @@ class ReportService {
     }
   }
 
+  public async getOfferStatusReports(businessUnit: string) {
+    try {
+      const response =
+        await this.requisitionRepository.offerStatusReportFromRequisitionAndApplication(
+          businessUnit,
+        );
+      return response;
+    } catch (err) {
+      throw err;
+    }
+  }
+  public async getJoinersReportByMonthAndYear(
+    businessUnit: string,
+    month: string,
+    year: string,
+  ) {
+    try {
+      const response =
+        await this.requisitionRepository.getJoinersReportByMonthAndYear(
+          businessUnit,
+          month,
+          year,
+        );
+      return response;
+    } catch (err) {
+      throw err;
+    }
+  }
+
   public async getBulkReports(
     requisitionIDs: string[],
     role: string,
