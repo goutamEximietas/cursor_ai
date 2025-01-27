@@ -393,9 +393,7 @@ function requisition() {
         emailDetails = buDetails;
       }
 
-      if (
-        envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
-      ) {
+      if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
         sendEmails(emailDetails, response); //and this too
         const mailTemplateForHeadHR = getEmailTemplateForHeadHrToAddRecruiters(
           HEAD_HRDetails as UserAttributes,
