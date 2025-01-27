@@ -325,6 +325,76 @@ function reports() {
       }
     },
   );
+  router.get(
+    '/offerStatus/:businessUnit',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
+        const businessUnit = req?.params?.businessUnit || '';
+        if (
+          [
+            roles.ADMIN,
+            roles.BU_OWNER,
+            roles.BU_TA_HEAD,
+            roles.FINANCE,
+            roles.HEAD_HR,
+          ].includes(role)
+        ) {
+          const data = await service.getOfferStatusReports(businessUnit);
+          res.send(data);
+        } else {
+          return res.error('Unauthorized user', [], 'RP-OS-01', 401);
+        }
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.get(
+    '/joinersReport/:businessUnit',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
+        const businessUnit = req?.params?.businessUnit || '';
+        const { year, month } = (req.query as {
+          year: string;
+          month: string;
+        }) ?? { year: '', month: '' };
+        if (!year || !month || isNaN(Number(year)) || isNaN(Number(month))) {
+          // return res.error(400).json({ error: "Invalid year or month provided." });
+          return res.error(
+            'Invalid year or month provided',
+            null,
+            'RP-JR-1',
+            400,
+          );
+        }
+        if (
+          [
+            roles.ADMIN,
+            roles.BU_OWNER,
+            roles.BU_TA_HEAD,
+            roles.FINANCE,
+            roles.HEAD_HR,
+          ].includes(role)
+        ) {
+          const data = await service.getJoinersReportByMonthAndYear(
+            businessUnit,
+            month,
+            year,
+          );
+          res.send(data);
+        } else {
+          return res.error('Unauthorized user', [], 'RP-OS-01', 401);
+        }
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   return router;
 }
 

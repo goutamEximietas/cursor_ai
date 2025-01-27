@@ -501,7 +501,7 @@ class ApplicationService {
   ) {
     try {
       // console.log({ recruiterEmail });
-      if (envConfiguration.ENVIRONMENT !== 'development') {
+      if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
         const currentTimestamp = new Date().toLocaleString(undefined, {
           timeZone: 'Asia/Kolkata',
         });
@@ -1605,7 +1605,7 @@ class ApplicationService {
           //send Email to BU for offer letter approval
           const applicantData = { ...offerDetails, applicationID };
           const createdBy = email;
-          if (envConfiguration.ENVIRONMENT !== 'development') {
+          if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
             buOwnerDetails.email.forEach((email: string) => {
               const generateBuApprovalEmailTemplate =
                 getTemplateForBUOfferApproval({
@@ -1638,6 +1638,7 @@ class ApplicationService {
     filters: Record<string, string>,
     requisitionFilters: Record<string, string>,
     searchQuery: string,
+    businessUnitFilters: string,
   ) {
     const limit = pageSize;
     const offset = page * pageSize;
@@ -1678,7 +1679,13 @@ class ApplicationService {
         await this.requisitionRepository.getAllBusinessUnits();
       businessUnits = allBusinessUnits.map((bu) => bu.businessUnit as string);
     }
-    // console.log({ businessUnits })
+
+    if (businessUnitFilters) {
+      if (businessUnits.includes(businessUnitFilters))
+        businessUnits = [businessUnitFilters];
+      else return [];
+    }
+
     //applications which are offer_discussion,offered,bu reject in requisitions
     if (businessUnits.length === 0)
       throw new Error('User does not have any valid businessUnits');

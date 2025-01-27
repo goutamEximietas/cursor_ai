@@ -13,9 +13,7 @@ class SupportService {
 
     const supportEmail = envConfiguration.SUPPORT_EMAIL ?? '';
     if (response) {
-      if (
-        envConfiguration.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME
-      ) {
+      if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
         const data = response?.supportFileKey ?? [];
         const emailSubject = `XceedHire-Support Ticket-#${response?.supportID ?? ''}`;
         const emailBody = getSupportEmailTemplate(response);

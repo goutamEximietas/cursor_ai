@@ -338,7 +338,7 @@ function candidate() {
                   businessUnit,
                 });
               const emailSubject = 'New application screening details';
-              if (envConfiguration.ENVIRONMENT !== 'development') {
+              if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
                 sendEmail(
                   hiringManagerEmail,
                   emailSubject,

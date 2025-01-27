@@ -311,7 +311,7 @@ function application() {
               businessUnit: requisitionDetails?.businessUnit as string,
             });
           const emailSubject = 'New application screening details';
-          if (envConfiguration.ENVIRONMENT !== 'development') {
+          if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
             sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
           }
         }
@@ -543,8 +543,7 @@ function application() {
           );
           //send mail to HR head finance
           if (
-            envConfiguration.ENVIRONMENT !==
-              envConfiguration.DEV_ENVIRONMENT_NAME &&
+            envConfiguration.IS_ALLOWED_TO_SEND_EMAIL &&
             status === applicationStatus.OFFERED
           ) {
             try {
@@ -973,10 +972,7 @@ function application() {
           //send Email to BU for offer letter approval
           const applicantData = { ...offerDetails, applicationID };
           const createdBy = email;
-          if (
-            envConfiguration.ENVIRONMENT !==
-            envConfiguration.DEV_ENVIRONMENT_NAME
-          ) {
+          if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
             buOwnerDetails.email.forEach((email: string) => {
               const generateBuApprovalEmailTemplate =
                 getTemplateForBUOfferApproval({
