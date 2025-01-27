@@ -1679,8 +1679,11 @@ class ApplicationService {
         await this.requisitionRepository.getAllBusinessUnits();
       businessUnits = allBusinessUnits.map((bu) => bu.businessUnit as string);
     }
-    if (businessUnitFilters && businessUnits.includes(businessUnitFilters)) {
-      businessUnits = [businessUnitFilters];
+
+    if (businessUnitFilters) {
+      if (businessUnits.includes(businessUnitFilters))
+        businessUnits = [businessUnitFilters];
+      else return [];
     }
 
     //applications which are offer_discussion,offered,bu reject in requisitions
