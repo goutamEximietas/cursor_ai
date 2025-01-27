@@ -374,7 +374,7 @@ export function sendEmailNotification() {
     staging: '0 */1 * * *', //at every hour
   };
   const environment = envConfiguration?.ENVIRONMENT ?? 'development';
-  if (envConfiguration?.ENVIRONMENT !== 'development') {
+  if (envConfiguration?.IS_ALLOWED_TO_SEND_EMAIL) {
     cron.schedule(
       envToCronTimeMapper[environment],
       () => {
