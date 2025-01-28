@@ -277,10 +277,19 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async insightReportDataFromRequisitionAndApplication(
     businessUnit: string,
     queryType: TypeReportQueryType,
+    joiningLocation: string | null,
+    minExperience: string | null,
+    maxExperience: string | null,
   ) {
     try {
       const results = await sequelize.query(
-        getQueryForReport(queryType, businessUnit),
+        getQueryForReport(
+          queryType,
+          businessUnit,
+          joiningLocation,
+          minExperience,
+          maxExperience,
+        ),
         {
           type: QueryTypes.SELECT,
         },

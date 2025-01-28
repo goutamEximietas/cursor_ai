@@ -1,4 +1,4 @@
-CREATE VIEW ApplicationRequisitionView AS
+CREATE VIEW ApplicationRequisitionViewV2 AS
 SELECT
     a."applicationID",
     a."requisitionID",
@@ -47,7 +47,7 @@ SELECT
     a."updatedAt" AS applicationUpdatedAt, 
 a."offerStatus" AS applicationOfferStatus,
 a."offerStatusMessage" AS applicationOfferStatusMessages,
-a."joiningLocation" AS applicationJoiningLocation,
+a."joiningLocation",
     r."hiringManager",
     r."band",
     r."grade",

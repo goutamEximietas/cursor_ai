@@ -224,12 +224,16 @@ export const REPORT_TYPE: Record<string, string> = {
   NEXT_90_DAYS: 'NEXT_90_DAYS',
   PREVIOUS_QUARTER: 'PREVIOUS_QUARTER',
   CURRENT_STATUS: 'CURRENT_STATUS',
+  VIEW_90_DAYS: 'VIEW_90_DAYS',
 };
 export type TypeReportQueryType = keyof typeof REPORT_TYPE;
 
 export function getQueryForReport(
   queryType: TypeReportQueryType,
   businessUnit: string,
+  joiningLocation: string | null,
+  minExperience: string | null,
+  maxExperience: string | null,
 ) {
   let query = null;
   switch (queryType) {
@@ -268,6 +272,44 @@ ORDER BY
   "requisitiontitle";`;
       break;
 
+    case REPORT_TYPE.VIEW_90_DAYS:
+      query = `SELECT
+  "requisitiontitle",
+  json_agg(
+    json_build_object(
+      'yearWeekOfJoining', "yearWeekOfJoining",
+      'count', "count"
+    )
+  ) AS "weeks"
+FROM (
+  SELECT
+    CONCAT(
+      EXTRACT('isoyear' FROM "source"."dateOfJoining"), '-',
+      EXTRACT('week' FROM "source"."dateOfJoining")
+    ) AS "yearWeekOfJoining",
+    "source"."requisitiontitle" AS "requisitiontitle",
+    COUNT(*) AS "count"
+  FROM
+    "public"."applicationrequisitionview" AS "source"
+  WHERE
+    "source"."dateOfJoining" >= NOW() - INTERVAL '40 days'
+    AND "source"."dateOfJoining" < NOW() + INTERVAL '60 days'
+    AND "source"."requisitionbusinessunit" = 'VLSI'
+    AND "source"."applicationStatus" NOT IN ('F3.ABSCONDED')
+    AND ("source"."joiningLocation" = '${joiningLocation}' OR '${joiningLocation}' IS NULL) -- Dynamic location filter
+    AND (("${minExperience}" IS NULL OR "source"."experience" >= ${minExperience}) -- Min experience filter
+         AND ("${maxExperience}" IS NULL OR "source"."experience" <= ${maxExperience})) -- Max experience filter
+  GROUP BY
+    "source"."requisitiontitle", "yearWeekOfJoining"
+  ORDER BY
+    "source"."requisitiontitle", "yearWeekOfJoining"
+) AS grouped_data
+GROUP BY
+  "requisitiontitle"
+ORDER BY
+  "requisitiontitle";
+`;
+      break;
     case REPORT_TYPE.PREVIOUS_QUARTER:
       query = ` SELECT
   "requisitiontitle",
