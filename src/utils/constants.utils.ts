@@ -290,7 +290,7 @@ FROM (
     "source"."requisitiontitle" AS "requisitiontitle",
     COUNT(*) AS "count"
   FROM
-    "public"."applicationrequisitionview" AS "source"
+    "public"."applicationrequisitionviewv2" AS "source"
   WHERE
     "source"."dateOfJoining" >= NOW() - INTERVAL '40 days'
     AND "source"."dateOfJoining" < NOW() + INTERVAL '60 days'
