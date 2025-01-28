@@ -83,7 +83,7 @@ function candidates() {
         }
 
         if (noticePeriod) {
-          filter.noticePeriod = { [Op.gte]: noticePeriod };
+          filter.noticePeriod = { [Op.lte]: noticePeriod };
         }
 
         if (maxExperience && minExperience) {

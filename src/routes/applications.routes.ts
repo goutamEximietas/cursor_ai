@@ -60,7 +60,7 @@ function applications() {
       };
       const whereClause: FilterInterface = {};
       if (noticePeriod) {
-        whereClause.noticePeriod = { [Op.gte]: noticePeriod };
+        whereClause.noticePeriod = { [Op.lte]: noticePeriod };
       }
       if (owner) {
         whereClause.owner = { [Op.iLike]: `%${owner}%` };

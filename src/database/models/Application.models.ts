@@ -46,7 +46,7 @@ export interface IOfferStatusMessage {
 export interface FilterInterface {
   requisitionID?: number | string;
   noticePeriod?: {
-    [Op.gte]: number | string; // Adjust the type according to your noticePeriod type
+    [Op.lte]: number | string; // Adjust the type according to your noticePeriod type
   };
   experience?: {
     [Op.gte]?: number | string; // Adjust the type according to your minExperience type
