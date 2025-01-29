@@ -236,6 +236,7 @@ export function getQueryForReport(
   maxExperience: string | null,
 ) {
   let query = null;
+  console.log({ joiningLocation });
   switch (queryType) {
     case REPORT_TYPE.NEXT_90_DAYS:
       query = ` SELECT
@@ -296,7 +297,7 @@ FROM (
     AND "source"."dateOfJoining" < NOW() + INTERVAL '60 days'
     AND "source"."requisitionbusinessunit" = '${businessUnit}'
     AND "source"."applicationStatus" NOT IN ('F3.ABSCONDED')
-      AND (${joiningLocation === null ? 'TRUE' : `"source"."joiningLocation" = ${joiningLocation}`})
+      AND (${joiningLocation === null ? 'TRUE' : `"source"."joiningLocation" = '${joiningLocation}'`})
     AND (${minExperience === null ? 'TRUE' : `"source"."candidateexperience" >= ${Number(minExperience)}`})
     AND (${maxExperience === null ? 'TRUE' : `"source"."candidateexperience" <= ${Number(maxExperience)}`})
   GROUP BY
