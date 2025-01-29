@@ -224,14 +224,19 @@ export const REPORT_TYPE: Record<string, string> = {
   NEXT_90_DAYS: 'NEXT_90_DAYS',
   PREVIOUS_QUARTER: 'PREVIOUS_QUARTER',
   CURRENT_STATUS: 'CURRENT_STATUS',
+  VIEW_90_DAYS: 'VIEW_90_DAYS',
 };
 export type TypeReportQueryType = keyof typeof REPORT_TYPE;
 
 export function getQueryForReport(
   queryType: TypeReportQueryType,
   businessUnit: string,
+  joiningLocation: string | null = null,
+  minExperience: string | null,
+  maxExperience: string | null,
 ) {
   let query = null;
+  console.log({ joiningLocation });
   switch (queryType) {
     case REPORT_TYPE.NEXT_90_DAYS:
       query = ` SELECT
@@ -268,6 +273,44 @@ ORDER BY
   "requisitiontitle";`;
       break;
 
+    case REPORT_TYPE.VIEW_90_DAYS:
+      query = `SELECT
+  "requisitiontitle",
+  json_agg(
+    json_build_object(
+      'yearWeekOfJoining', "yearWeekOfJoining",
+      'count', "count"
+    )
+  ) AS "weeks"
+FROM (
+  SELECT
+    CONCAT(
+      EXTRACT('isoyear' FROM "source"."dateOfJoining"), '-',
+      EXTRACT('week' FROM "source"."dateOfJoining")
+    ) AS "yearWeekOfJoining",
+    "source"."requisitiontitle" AS "requisitiontitle",
+    COUNT(*) AS "count"
+  FROM
+    "public"."applicationrequisitionviewv2" AS "source"
+  WHERE
+    "source"."dateOfJoining" >= NOW() - INTERVAL '30 days'
+    AND "source"."dateOfJoining" < NOW() + INTERVAL '60 days'
+    AND "source"."requisitionbusinessunit" = '${businessUnit}'
+    AND "source"."applicationStatus" NOT IN ('F3.ABSCONDED')
+      AND (${joiningLocation === null ? 'TRUE' : `"source"."joiningLocation" = '${joiningLocation}'`})
+    AND (${minExperience === null ? 'TRUE' : `"source"."candidateexperience" >= ${Number(minExperience)}`})
+    AND (${maxExperience === null ? 'TRUE' : `"source"."candidateexperience" <= ${Number(maxExperience)}`})
+  GROUP BY
+    "source"."requisitiontitle", "yearWeekOfJoining"
+  ORDER BY
+    "source"."requisitiontitle", "yearWeekOfJoining"
+) AS grouped_data
+GROUP BY
+  "requisitiontitle"
+ORDER BY
+  "requisitiontitle";
+`;
+      break;
     case REPORT_TYPE.PREVIOUS_QUARTER:
       query = ` SELECT
   "requisitiontitle",

@@ -281,12 +281,18 @@ class ReportService {
   public async getInsightReportData(
     businessUnit: string,
     queryType: TypeReportQueryType,
+    joiningLocation: string | null,
+    minExperience: string | null,
+    maxExperience: string | null,
   ) {
     try {
       const response =
         await this.requisitionRepository.insightReportDataFromRequisitionAndApplication(
           businessUnit,
           queryType,
+          joiningLocation,
+          minExperience,
+          maxExperience,
         );
       return response;
     } catch (err) {

@@ -303,6 +303,9 @@ function reports() {
         const role: string = user?.role ?? '';
         const businessUnit = req?.params?.businessUnit || '';
         const queryType = (req?.query?.queryType as string) ?? '';
+        const joiningLocation = (req?.query?.joiningLocation as string) || null;
+        const minExperience = (req?.query?.minExperience as string) ?? '';
+        const maxExperience = (req?.query?.maxExperience as string) ?? '';
         if (
           [
             roles.ADMIN,
@@ -315,6 +318,9 @@ function reports() {
           const data = await service.getInsightReportData(
             businessUnit,
             queryType,
+            joiningLocation,
+            minExperience,
+            maxExperience,
           );
           res.send(data);
         } else {
