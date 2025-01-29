@@ -17,6 +17,7 @@ import RequisitionRepository from './RequisitionRepository';
 const {
   Candidate: Candidates,
   Application,
+  Requisition,
   Feedback,
 } = require('../modelDefinitions');
 
@@ -613,10 +614,41 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         };
       }
     }
+    Requisition.hasMany(Application, { foreignKey: 'requisitionID' });
+    Application.belongsTo(Requisition, { foreignKey: 'requisitionID' });
+
+    Candidates.hasMany(Application, { foreignKey: 'candidateID' });
+    Application.belongsTo(Candidates, { foreignKey: 'candidateID' });
+
+    const include = [
+      {
+        model: Application, // Include the Applications model
+        as: 'Applications', // Ensure alias matches your Sequelize model association
+        attributes: ['applicationID', 'requisitionID'], // Select relevant columns
+        required: true, // Ensures only candidates with matching applications are fetched
+        where: {
+          applicationID: { [Op.col]: 'Candidates.currentApplicationID' }, // Match with candidate's currentApplicationID
+        },
+        include: [
+          {
+            model: Requisition, // Include the Requisitions model
+            as: 'Requisition', // Ensure alias matches your Sequelize model association
+            attributes: [
+              'screeners',
+              'hiringManager',
+              'requisitionStatus',
+              'isScreeningRequired',
+              'businessUnit',
+            ], // Select relevant columns
+          },
+        ],
+      },
+    ];
     return Candidates.findAll({
       limit: limit,
       offset: offset,
       ...updatedWhereCondition,
+      include,
       order: [[orderKey, order]],
     });
   }
@@ -625,6 +657,30 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     attributes: Array<string> | null,
     role: string,
   ) {
+    Requisition.hasMany(Application, { foreignKey: 'requisitionID' });
+    Application.belongsTo(Requisition, { foreignKey: 'requisitionID' });
+
+    Candidates.hasMany(Application, { foreignKey: 'candidateID' });
+    Application.belongsTo(Candidates, { foreignKey: 'candidateID' });
+
+    const include = [
+      {
+        model: Application, // Include the Applications model
+        as: 'Applications', // Ensure alias matches your Sequelize model association
+        attributes: ['applicationID', 'requisitionID'], // Select relevant columns
+        required: true, // Ensures only candidates with matching applications are fetched
+        where: {
+          applicationID: { [Op.col]: 'Candidates.currentApplicationID' }, // Match with candidate's currentApplicationID
+        },
+        include: [
+          {
+            model: Requisition, // Include the Requisitions model
+            as: 'Requisition', // Ensure alias matches your Sequelize model association
+            attributes: ['screeners', 'hiringManager'], // Select relevant columns
+          },
+        ],
+      },
+    ];
     return Candidates.findAll({
       where: {
         ...where,
@@ -634,6 +690,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         attributes,
         role,
       ),
+      include,
     });
   }
 

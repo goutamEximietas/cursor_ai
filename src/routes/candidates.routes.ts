@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response, Router } from 'express';
-import CandidateService from '../services/Candidate.service';
 import { Op } from 'sequelize';
+import CandidateService from '../services/Candidate.service';
 import { applicationStatus, roles } from '../utils/constants.utils';
 import auth from './middleware/auth.middleware';
 
