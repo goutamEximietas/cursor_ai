@@ -29,5 +29,5 @@ export const envConfiguration = {
   NEW_FRONTEND_VERSION: 2,
   METABASE_SITE_URL: process.env.METABASE_SITE_URL || '',
   METABASE_SECRET_KEY: process.env.METABASE_SECRET_KEY || '',
-  IS_ALLOWED_TO_SEND_EMAIL: process.env.IS_ALLOWED_TO_SEND_EMAIL || false,
+  IS_ALLOWED_TO_SEND_EMAIL: process.env.IS_ALLOWED_TO_SEND_EMAIL === 'true',
 };

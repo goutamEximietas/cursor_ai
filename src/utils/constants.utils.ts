@@ -231,7 +231,7 @@ export type TypeReportQueryType = keyof typeof REPORT_TYPE;
 export function getQueryForReport(
   queryType: TypeReportQueryType,
   businessUnit: string,
-  joiningLocation: string | null,
+  joiningLocation: string | null = null,
   minExperience: string | null,
   maxExperience: string | null,
 ) {
@@ -292,13 +292,13 @@ FROM (
   FROM
     "public"."applicationrequisitionviewv2" AS "source"
   WHERE
-    "source"."dateOfJoining" >= NOW() - INTERVAL '40 days'
+    "source"."dateOfJoining" >= NOW() - INTERVAL '30 days'
     AND "source"."dateOfJoining" < NOW() + INTERVAL '60 days'
-    AND "source"."requisitionbusinessunit" = 'VLSI'
+    AND "source"."requisitionbusinessunit" = '${businessUnit}'
     AND "source"."applicationStatus" NOT IN ('F3.ABSCONDED')
-    AND ("source"."joiningLocation" = '${joiningLocation}' OR '${joiningLocation}' IS NULL) -- Dynamic location filter
-    AND (("${minExperience}" IS NULL OR "source"."experience" >= ${minExperience}) -- Min experience filter
-         AND ("${maxExperience}" IS NULL OR "source"."experience" <= ${maxExperience})) -- Max experience filter
+      AND (${joiningLocation === null ? 'TRUE' : `"source"."joiningLocation" = ${joiningLocation}`})
+    AND (${minExperience === null ? 'TRUE' : `"source"."candidateexperience" >= ${Number(minExperience)}`})
+    AND (${maxExperience === null ? 'TRUE' : `"source"."candidateexperience" <= ${Number(maxExperience)}`})
   GROUP BY
     "source"."requisitiontitle", "yearWeekOfJoining"
   ORDER BY
