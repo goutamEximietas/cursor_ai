@@ -625,7 +625,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         model: Application, // Include the Applications model
         as: 'Applications', // Ensure alias matches your Sequelize model association
         attributes: ['applicationID', 'requisitionID'], // Select relevant columns
-        required: true, // Ensures only candidates with matching applications are fetched
+        required: false, // Ensures only candidates with matching applications are fetched
         where: {
           applicationID: { [Op.col]: 'Candidates.currentApplicationID' }, // Match with candidate's currentApplicationID
         },
