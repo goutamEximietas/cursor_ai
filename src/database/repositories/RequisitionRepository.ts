@@ -2,6 +2,7 @@ import { Op, Sequelize, Transaction, QueryTypes } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
 import {
   getQueryForJoinersReport,
+  getQueryForOfferedReportWithStatus,
   getQueryForOfferStatusReport,
   getQueryForReport,
   requisitionStatus,
@@ -893,6 +894,20 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     try {
       const results = await sequelize.query(
         getQueryForOfferStatusReport(businessUnit),
+        {
+          type: QueryTypes.SELECT,
+        },
+      );
+
+      return results;
+    } catch (error) {
+      throw error;
+    }
+  }
+  async offerStatusReport(businessUnit: string) {
+    try {
+      const results = await sequelize.query(
+        getQueryForOfferedReportWithStatus(businessUnit),
         {
           type: QueryTypes.SELECT,
         },
