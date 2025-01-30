@@ -311,6 +311,16 @@ class ReportService {
       throw err;
     }
   }
+
+  public async offerStatusReport(businessUnit: string) {
+    try {
+      const response =
+        await this.requisitionRepository.offerStatusReport(businessUnit);
+      return response;
+    } catch (err) {
+      throw err;
+    }
+  }
   public async getJoinersReportByMonthAndYear(
     businessUnit: string,
     month: string,

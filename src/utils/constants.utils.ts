@@ -451,8 +451,8 @@ export const APPLICANT_ABSCONDED = 'APPLICANT ABSCONDED';
 export function getQueryForOfferStatusReport(businessUnit: string) {
   return `SELECT
     applicationVertical AS vertical,
-    SUM(CASE WHEN applicationOfferStatus = 3 THEN 1 ELSE 0 END) AS Green,
-    SUM(CASE WHEN applicationOfferStatus = 1 THEN 1 ELSE 0 END) AS Red,
+    SUM(CASE WHEN applicationOfferStatus = 1 THEN 1 ELSE 0 END) AS Green,
+    SUM(CASE WHEN applicationOfferStatus = 3 THEN 1 ELSE 0 END) AS Red,
     SUM(CASE WHEN applicationOfferStatus = 2 THEN 1 ELSE 0 END) AS Yellow,
     COUNT(*) AS GrandTotal
 FROM
@@ -492,4 +492,62 @@ WHERE
     AND "applicationStatus" = '${applicationStatus.JOINED}'
     AND "applicationbusinessunit" = '${businessUnit}'
 ORDER BY "dateOfJoining";`;
+}
+
+export function getQueryForOfferedReportWithStatus(businessUnit: string) {
+  return `WITH candidate_data AS (
+    SELECT
+        "applicationvertical",
+        "applicationbusinessunit",
+        "requisitionStatus",
+        "applicationStatus",
+        CASE 
+            WHEN "candidateexperience" BETWEEN 0 AND 3 THEN '0-3'
+            WHEN "candidateexperience" BETWEEN 3 AND 5 THEN '3-5'
+            WHEN "candidateexperience" BETWEEN 5 AND 7 THEN '5-7'
+            WHEN "candidateexperience" BETWEEN 7 AND 10 THEN '7-10'
+            WHEN "candidateexperience" BETWEEN 10 AND 15 THEN '10-15'
+            WHEN "candidateexperience" BETWEEN 15 AND 20 THEN '15-20'
+            WHEN "candidateexperience" BETWEEN 20 AND 25 THEN '20-25'
+            ELSE 'Other'
+        END AS "band",
+        "candidatename" AS "Candidate Name",
+        "applicationofferstatus",
+        EXTRACT(YEAR FROM "dateOfJoining") || '-' || LPAD(EXTRACT(WEEK FROM "dateOfJoining")::TEXT, 2, '0') AS "dojWeek"
+    FROM public.applicationrequisitionviewv2
+    WHERE 
+        "dateOfJoining" IS NOT NULL
+        AND "dateOfJoining" >= NOW() - INTERVAL '30 days'
+        AND "dateOfJoining" < NOW() + INTERVAL '60 days'
+        AND "applicationbusinessunit" = COALESCE('${businessUnit}', "applicationbusinessunit")
+        AND "requisitionStatus" = COALESCE('ACTIVE', "requisitionStatus")
+        AND "applicationStatus" IN ('${applicationStatus.OFFERED}', '${applicationStatus.JOINED}', '${applicationStatus.OFFER_DECLINED}')
+)
+SELECT JSON_AGG(final_data) AS result
+FROM (
+    SELECT 
+        "applicationvertical" AS "vertical",
+        "band",
+        JSON_OBJECT_AGG(
+            "dojWeek", 
+            "Candidates"
+        ) AS "Weeks"
+    FROM (
+        SELECT 
+            "applicationvertical",
+            "band",
+            "dojWeek",
+            JSON_AGG(
+                JSON_BUILD_OBJECT(
+                    'name', "Candidate Name",
+                    'offerStatus', "applicationofferstatus",
+                    'applicationStatus', "applicationStatus"
+                )
+            ) AS "Candidates"
+        FROM candidate_data  
+        GROUP BY "applicationvertical", "band", "dojWeek"
+    ) AS grouped_data
+    GROUP BY "applicationvertical", "band"
+) AS final_data;
+`;
 }

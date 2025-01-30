@@ -357,6 +357,32 @@ function reports() {
       }
     },
   );
+  router.get(
+    '/offerDetails/:businessUnit',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
+        const businessUnit = req?.params?.businessUnit || '';
+        if (
+          [
+            roles.ADMIN,
+            roles.BU_OWNER,
+            roles.BU_TA_HEAD,
+            roles.FINANCE,
+            roles.HEAD_HR,
+          ].includes(role)
+        ) {
+          const data = await service.offerStatusReport(businessUnit);
+          return res.success('Fetched successfully', data);
+        } else {
+          return res.error('Unauthorized user', [], 'RP-OD-01', 401);
+        }
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
 
   router.get(
     '/joinersReport/:businessUnit',
