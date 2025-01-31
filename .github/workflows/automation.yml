@@ -45,11 +45,37 @@ jobs:
       - name: Set up semantic versioning
         id: versioning
         run: |
+          # Get the latest tag or start from v0.0.0
           LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+         
+          # Extract MAJOR, MINOR, and PATCH components
           MAJOR=$(echo $LATEST_TAG | cut -d. -f1 | tr -d 'v')
           MINOR=$(echo $LATEST_TAG | cut -d. -f2)
           PATCH=$(echo $LATEST_TAG | cut -d. -f3)
-          NEW_TAG="v$MAJOR.$MINOR.$((PATCH+1))"
+
+
+          # Increment PATCH by default
+          PATCH=$((PATCH+1))
+
+
+          # If PATCH exceeds 9, reset it to 0 and increment MINOR
+          if [ $PATCH -ge 10 ]; then
+            PATCH=0
+            MINOR=$((MINOR+1))
+          fi
+
+
+          # If MINOR exceeds 9, reset it to 0 and increment MAJOR
+          if [ $MINOR -ge 10 ]; then
+            MINOR=0
+            MAJOR=$((MAJOR+1))
+          fi
+
+
+          # Construct the new version tag
+          NEW_TAG="v$MAJOR.$MINOR.$PATCH"
+         
+          # Export the new tag
           echo "NEW_TAG=$NEW_TAG" >> $GITHUB_ENV
           echo "new_version=$NEW_TAG" >> $GITHUB_OUTPUT
 
@@ -91,6 +117,21 @@ jobs:
         run: |
           ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ env.SSH_USERNAME }}@${{ env.EC2_HOST }} << 'EOF'
             set -e
+
+
+            # Export environment variables inside the EC2 session
+            export CONTAINER_NAME="${{ env.CONTAINER_NAME }}"
+            export PORT_MAPPING="${{ env.PORT_MAPPING }}"
+            export IMAGE="${{ env.IMAGE }}"
+            export AWS_REGION="${{ env.AWS_REGION }}"
+            export ECR_REGISTRY="${{ env.ECR_REGISTRY }}"
+            export ECR_REPOSITORY="${{ env.ECR_REPOSITORY }}"
+            export EC2_HOST="${{ env.EC2_HOST }}"
+            export SSH_USERNAME="${{ env.SSH_USERNAME }}"
+            export APP_DIR="${{ env.APP_DIR }}"
+            export ENV_PREFIX="${{ env.ENV_PREFIX }}"
+            export CONTAINER_SUFFIX="${{ env.CONTAINER_SUFFIX }}"
+            export NEW_TAG="${{ env.NEW_TAG }}"
 
 
             # Authenticate Docker with ECR
@@ -142,3 +183,12 @@ jobs:
       - name: Cleanup SSH key
         if: always()
         run: rm -f ~/.ssh/id_rsa
+
+
+
+
+
+
+
+
+
