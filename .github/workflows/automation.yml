@@ -20,102 +20,24 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-    - uses: actions/checkout@v3
-      with:
-        fetch-depth: 0
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
 
-    - name: Set environment variables based on branch
-      run: |
-        BRANCH_NAME=${GITHUB_REF#refs/heads/}
-        if [ "$BRANCH_NAME" = "main" ]; then
-          echo "ENV_PREFIX=xceedhire_main" >> $GITHUB_ENV
-          echo "CONTAINER_SUFFIX=main" >> $GITHUB_ENV
-        else
-          echo "ENV_PREFIX=xceedhire_stage" >> $GITHUB_ENV
-          echo "CONTAINER_SUFFIX=stage" >> $GITHUB_ENV
-        fi
-        echo "CONTAINER_NAME=xceedhire-${CONTAINER_SUFFIX}" >> $GITHUB_ENV
-
-    - name: Set up semantic versioning
-      id: versioning
-      run: |
-        LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
-        MAJOR=$(echo $LATEST_TAG | cut -d. -f1 | tr -d 'v')
-        MINOR=$(echo $LATEST_TAG | cut -d. -f2)
-        PATCH=$(echo $LATEST_TAG | cut -d. -f3)
-        NEW_TAG="v$MAJOR.$MINOR.$((PATCH+1))"
-        echo "NEW_TAG=$NEW_TAG" >> $GITHUB_ENV
-        echo "new_version=$NEW_TAG" >> $GITHUB_OUTPUT
-
-    - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v1
-      with:
-        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        aws-region: ${{ env.AWS_REGION }}
-
-    - name: Login to Amazon ECR
-      id: login-ecr
-      uses: aws-actions/amazon-ecr-login@v1
-
-    - name: Build and push Docker image
-      env:
-        ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-      run: |
-        IMAGE_TAG="${{ env.ENV_PREFIX }}-${{ env.NEW_TAG }}"
-        docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
-        docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
-        echo "IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_ENV
-
-    - name: Setup SSH key
-      run: |
-        mkdir -p ~/.ssh
-        echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
-        chmod 600 ~/.ssh/id_rsa
-        ssh-keyscan -H ${{ env.EC2_HOST }} >> ~/.ssh/known_hosts
-
-    - name: Deploy to EC2
-        env:
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+      - name: Set environment variables based on branch
         run: |
-          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ env.SSH_USERNAME }}@${{ env.EC2_HOST }} "
-            cd ${{ env.APP_DIR }}
-            
-            echo 'Stopping all xceedhire containers...'
-            docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker stop
-            docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker rm
-            
-            docker container prune -f --filter 'name=xceedhire-'
-            
-            echo 'Cleaning up old images...'
-            
-            MAIN_IMAGES=\$(docker images ${ECR_REGISTRY}/${{ env.ECR_REPOSITORY }} --format '{{.Repository}}:{{.Tag}} {{.CreatedAt}}' | grep 'xceedhire_main-' | sort -rk2 | awk '{print \$1}')
-            MAIN_LATEST=\$(echo \"\$MAIN_IMAGES\" | head -n 1)
-            
-            STAGE_IMAGES=\$(docker images ${ECR_REGISTRY}/${{ env.ECR_REPOSITORY }} --format '{{.Repository}}:{{.Tag}} {{.CreatedAt}}' | grep 'xceedhire_stage-' | sort -rk2 | awk '{print \$1}')
-            STAGE_LATEST=\$(echo \"\$STAGE_IMAGES\" | head -n 1)
-            
-            if [ -n \"\$MAIN_IMAGES\" ]; then
-              echo \"Keeping latest main image: \$MAIN_LATEST\"
-              echo \"\$MAIN_IMAGES\" | grep -v \"\$MAIN_LATEST\" | xargs -r docker rmi -f || true
-            fi
-            
-            if [ -n \"\$STAGE_IMAGES\" ]; then
-              echo \"Keeping latest stage image: \$STAGE_LATEST\"
-              echo \"\$STAGE_IMAGES\" | grep -v \"\$STAGE_LATEST\" | xargs -r docker rmi -f || true
-            fi
-            
-            docker pull ${{ env.IMAGE }}
-            
-            docker run -d \
-              --name ${{ env.CONTAINER_NAME }} \
-              -p ${{ env.PORT_MAPPING }} \
-              --restart unless-stopped \
-              ${{ env.IMAGE }}
-            
-            docker ps | grep ${{ env.CONTAINER_NAME }}
-          "
-
-    - name: Cleanup SSH key
-      if: always()
-      run: rm -f ~/.ssh/id_rsa
+          BRANCH_NAME=${GITHUB_REF#refs/heads/}
+          if [ "$BRANCH_NAME" = "main" ]; then
+            echo "ENV_PREFIX=xceedhire_main" >> $GITHUB_ENV
+            echo "CONTAINER_SUFFIX=main" >> $GITHUB_ENV
+          else
+            echo "ENV_PREFIX=xceedhire_stage" >> $GITHUB_ENV
+            echo "CONTAINER_SUFFIX=stage" >> $GITHUB_ENV
+          fi
+          # Set and debug container name
+          CONTAINER_NAME="xceedhire-${CONTAINER_SUFFIX}"
+          echo "CONTAINER_NAME=${CONTAINER_NAME}" >> $GITHUB_ENV
+          echo "DEBUG: Branch name is: ${BRANCH_NAME}"
+          echo "DEBUG: Container name set to: ${CONTAINER_NAME}"
+          echo "DEBUG: Full environment:"
+          cat $GITHUB_ENV
