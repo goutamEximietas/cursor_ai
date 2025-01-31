@@ -91,6 +91,11 @@ jobs:
         run: |
           ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ env.SSH_USERNAME }}@${{ env.EC2_HOST }} << 'EOF'
             set -e
+
+
+            # Authenticate Docker with ECR
+            echo "Logging into Amazon ECR..."
+            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
            
             cd ${{ env.APP_DIR }}
            
