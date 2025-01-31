@@ -18,7 +18,7 @@ env:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    
+
     steps:
       - uses: actions/checkout@v3
         with:
@@ -78,35 +78,37 @@ jobs:
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ env.SSH_USERNAME }}@${{ env.EC2_HOST }} "
+          ssh -o StrictHostKeyChecking=no ${{ env.SSH_USERNAME }}@${{ env.EC2_HOST }} << 'EOF'
+            set -e
+            
             cd ${{ env.APP_DIR }}
             
-            echo 'Stopping all xceedhire containers...'
-            docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker stop
-            docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker rm
+            echo "Stopping all xceedhire containers..."
+            docker ps -q --filter "name=xceedhire-" | xargs -r docker stop
+            docker ps -aq --filter "name=xceedhire-" | xargs -r docker rm
             
-            docker container prune -f --filter 'name=xceedhire-'
+            docker container prune -f
             
-            echo 'Cleaning up old images...'
+            echo "Cleaning up old images..."
             
-            MAIN_IMAGES=\$(docker images ${ECR_REGISTRY}/${{ env.ECR_REPOSITORY }} --format '{{.Repository}}:{{.Tag}} {{.CreatedAt}}' | grep 'xceedhire_main-' | sort -rk2 | awk '{print \$1}')
-            MAIN_LATEST=\$(echo \"\$MAIN_IMAGES\" | head -n 1)
-            
-            STAGE_IMAGES=\$(docker images ${ECR_REGISTRY}/${{ env.ECR_REPOSITORY }} --format '{{.Repository}}:{{.Tag}} {{.CreatedAt}}' | grep 'xceedhire_stage-' | sort -rk2 | awk '{print \$1}')
-            STAGE_LATEST=\$(echo \"\$STAGE_IMAGES\" | head -n 1)
-            
-            if [ -n \"\$MAIN_IMAGES\" ]; then
-              echo \"Keeping latest main image: \$MAIN_LATEST\"
-              echo \"\$MAIN_IMAGES\" | grep -v \"\$MAIN_LATEST\" | xargs -r docker rmi -f || true
+            MAIN_IMAGES=$(docker images ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }} --format "{{.Repository}}:{{.Tag}}" | grep "xceedhire_main-" || true)
+            STAGE_IMAGES=$(docker images ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }} --format "{{.Repository}}:{{.Tag}}" | grep "xceedhire_stage-" || true)
+
+            MAIN_LATEST=$(echo "$MAIN_IMAGES" | head -n 1 || true)
+            STAGE_LATEST=$(echo "$STAGE_IMAGES" | head -n 1 || true)
+
+            if [ -n "$MAIN_IMAGES" ]; then
+              echo "Keeping latest main image: $MAIN_LATEST"
+              echo "$MAIN_IMAGES" | grep -v "$MAIN_LATEST" | xargs -r docker rmi -f || true
             fi
-            
-            if [ -n \"\$STAGE_IMAGES\" ]; then
-              echo \"Keeping latest stage image: \$STAGE_LATEST\"
-              echo \"\$STAGE_IMAGES\" | grep -v \"\$STAGE_LATEST\" | xargs -r docker rmi -f || true
+
+            if [ -n "$STAGE_IMAGES" ]; then
+              echo "Keeping latest stage image: $STAGE_LATEST"
+              echo "$STAGE_IMAGES" | grep -v "$STAGE_LATEST" | xargs -r docker rmi -f || true
             fi
             
             docker pull ${{ env.IMAGE }}
-            
+
             docker run -d \
               --name ${{ env.CONTAINER_NAME }} \
               -p ${{ env.PORT_MAPPING }} \
@@ -114,9 +116,8 @@ jobs:
               ${{ env.IMAGE }}
             
             docker ps | grep ${{ env.CONTAINER_NAME }}
-          "
+          EOF
 
       - name: Cleanup SSH key
         if: always()
         run: rm -f ~/.ssh/id_rsa
-
