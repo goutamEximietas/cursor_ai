@@ -217,22 +217,16 @@ class ApplicationService {
       const candidateIDs: Array<number> = data?.map(
         (row: any) => row?.candidateID,
       );
-      const applicationIDsWhichAreNotJoined = data.map(
-        (row: any) => row.applicationID,
-      );
+      // const applicationIDsWhichAreNotJoined = data.map(
+      //   (row: any) => row.applicationID,
+      // );
 
       await this.candidateRepository.updateCandidateStatus({
         candidateIDs,
         email,
       });
-      await this.bulkUpdateDateOfJoiningInApplicationAndCandidate(
-        applicationIDsWhichAreNotJoined,
-        candidateIDs,
-        null,
-        email,
-      );
-      await this.bulkUpdateJoiningLocationInApplicationAndCandidate(
-        applicationIDsWhichAreNotJoined,
+      await this.bulkUpdateDateOfJoiningInCandidate(candidateIDs, null, email);
+      await this.bulkUpdateJoiningLocationInCandidate(
         candidateIDs,
         null,
         email,
@@ -334,7 +328,7 @@ class ApplicationService {
     return false;
   }
 
-  public async updateDateOfJoiningInCandidateForAbscondState(
+  public async updateDateOfJoiningInCandidate(
     candidateID: number,
     dateOfJoining: DateOnlyDataType | null,
     email: string,
@@ -350,7 +344,7 @@ class ApplicationService {
     }
     return false;
   }
-  public async updateJoiningLocationInCandidateForAbscondState(
+  public async updateJoiningLocationInCandidate(
     candidateID: number,
     joiningLocation: string | null,
     email: string,
@@ -406,6 +400,22 @@ class ApplicationService {
     }
     return false;
   }
+  public async bulkUpdateDateOfJoiningInCandidate(
+    candidateIDs: number[],
+    dateOfJoining: DateOnlyDataType | null,
+    email: string,
+  ) {
+    const candidateResponse =
+      await this.candidateRepository.bulkAddDateOfJoiningInCandidate(
+        candidateIDs,
+        dateOfJoining,
+        email,
+      );
+    if (candidateResponse) {
+      return true;
+    }
+    return false;
+  }
   public async bulkUpdateJoiningLocationInApplicationAndCandidate(
     applicationIDs: number[],
     candidateIDs: number[],
@@ -429,7 +439,22 @@ class ApplicationService {
     }
     return false;
   }
-
+  public async bulkUpdateJoiningLocationInCandidate(
+    candidateIDs: number[],
+    joiningLocation: string | null,
+    email: string,
+  ) {
+    const candidateResponse =
+      await this.candidateRepository.bulkAddJoiningLocationInCandidate(
+        candidateIDs,
+        joiningLocation,
+        email,
+      );
+    if (candidateResponse) {
+      return true;
+    }
+    return false;
+  }
   public async bulkUpdateDateOfJoiningInApplicationAndCandidateWithTransaction(
     applicationIDs: number[],
     candidateIDs: number[],
@@ -456,6 +481,24 @@ class ApplicationService {
     }
     return false;
   }
+  public async bulkUpdateDateOfJoiningInCandidateWithTransaction(
+    candidateIDs: number[],
+    dateOfJoining: DateOnlyDataType | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const candidateResponse =
+      await this.candidateRepository.bulkAddDateOfJoiningInCandidateWithTransaction(
+        candidateIDs,
+        dateOfJoining,
+        email,
+        transaction,
+      );
+    if (candidateResponse) {
+      return true;
+    }
+    return false;
+  }
   public async bulkUpdateJoiningLocationInApplicationAndCandidateWithTransaction(
     applicationIDs: number[],
     candidateIDs: number[],
@@ -478,6 +521,24 @@ class ApplicationService {
         transaction,
       );
     if (applicationResponse && candidateResponse) {
+      return true;
+    }
+    return false;
+  }
+  public async bulkUpdateJoiningLocationInCandidateWithTransaction(
+    candidateIDs: number[],
+    joiningLocation: string | null,
+    email: string,
+    transaction: Transaction,
+  ) {
+    const candidateResponse =
+      await this.candidateRepository.bulkAddJoiningLocationInCandidateWithTransaction(
+        candidateIDs,
+        joiningLocation,
+        email,
+        transaction,
+      );
+    if (candidateResponse) {
       return true;
     }
     return false;

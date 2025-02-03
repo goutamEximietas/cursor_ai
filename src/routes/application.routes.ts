@@ -632,8 +632,7 @@ function application() {
             );
           }
           const updateDateOfJoiningToNull =
-            await applicationService.updateDateOfJoiningInApplicationAndCandidate(
-              application.applicationID,
+            await applicationService.updateDateOfJoiningInCandidate(
               application.candidateID,
               null,
               email,
@@ -642,8 +641,7 @@ function application() {
             throw Error('Unable to update date of joining of candidate');
           }
           const updateJoiningLocation =
-            await applicationService.updateJoiningLocationInCandidateAndApplication(
-              application.applicationID,
+            await applicationService.updateJoiningLocationInCandidate(
               application.candidateID,
               null,
               email,
@@ -1030,6 +1028,7 @@ function application() {
               email,
             );
           }
+
           if (!updatedApplication)
             return res.error(
               'Error in updating Application',
@@ -1037,6 +1036,7 @@ function application() {
               'AP-PATCH-18',
               500,
             );
+
           if (status === applicationStatus.JOINED) {
             const requisitionId = application?.requisitionID ?? '';
             if (!requisitionId) {
@@ -1130,8 +1130,7 @@ function application() {
             );
           } else {
             const updateDateOfJoiningToNull =
-              await applicationService.updateDateOfJoiningInApplicationAndCandidate(
-                application.applicationID,
+              await applicationService.updateDateOfJoiningInCandidate(
                 application.candidateID,
                 null,
                 email,
@@ -1140,8 +1139,7 @@ function application() {
               throw Error('Unable to update date of joining of candidate');
             }
 
-            await applicationService.updateJoiningLocationInCandidateAndApplication(
-              application.applicationID,
+            await applicationService.updateJoiningLocationInCandidate(
               application.candidateID,
               null,
               email,
@@ -1380,7 +1378,7 @@ function application() {
             );
 
           const updateDateOfJoiningToNull =
-            await applicationService.updateDateOfJoiningInCandidateForAbscondState(
+            await applicationService.updateDateOfJoiningInCandidate(
               application.candidateID,
               null,
               email,
@@ -1389,7 +1387,7 @@ function application() {
             throw Error('Unable to update date of joining of candidate');
           }
           const updateJoiningLocation =
-            await applicationService.updateJoiningLocationInCandidateForAbscondState(
+            await applicationService.updateJoiningLocationInCandidate(
               application.candidateID,
               null,
               email,
