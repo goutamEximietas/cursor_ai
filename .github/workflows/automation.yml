@@ -2,9 +2,6 @@ name: Build and Deploy Pipeline
 
 on:
   push:
-    branches: 
-      - main
-      - stage
   workflow_dispatch:
 
 env:
