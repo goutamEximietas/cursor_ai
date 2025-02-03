@@ -659,15 +659,13 @@ class RequisitionService {
           transaction,
         );
 
-      await this.applicationService.bulkUpdateDateOfJoiningInApplicationAndCandidateWithTransaction(
-        applicationIDs,
+      await this.applicationService.bulkUpdateDateOfJoiningInCandidateWithTransaction(
         candidateIDs,
         null,
         email,
         transaction,
       );
-      await this.applicationService.bulkUpdateJoiningLocationInApplicationAndCandidateWithTransaction(
-        applicationIDs,
+      await this.applicationService.bulkUpdateJoiningLocationInCandidateWithTransaction(
         candidateIDs,
         null,
         email,
