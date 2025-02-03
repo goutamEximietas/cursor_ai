@@ -1068,49 +1068,54 @@ function application() {
 
             const { joinedApplications, totalToJoin } =
               addApplicantAsJoinedToRequisition;
-            if ((joinedApplications as number[]).length === totalToJoin) {
-              const updateRequisition = await requisitionService.closedStatus(
-                requisitionId as any,
-                requisitionStatus?.CLOSED ?? '',
-                email,
-              );
-              if (!updateRequisition) {
-                return res.error(
-                  'Error in updating Requisition',
-                  null,
-                  'AP-PATCH-21',
-                  500,
-                );
-              }
-              const updateOtherApplicantStatus =
-                await applicationService.updateStatusToCloseForRemainingApplicant(
-                  //change it
-                  requisitionId.toString(),
-                  joinedApplications as number[],
-                  email,
-                );
+            // console.log({ joinedApplications, totalToJoin })
 
-              if (!updateOtherApplicantStatus)
-                return res.error(
-                  'Unable to cancel the remaining applicant',
-                  null,
-                  'AP-PATCH-22',
-                  500,
-                );
-              const cancelOtherRemainingInterview =
-                await interviewService.cancelInterviewWithoutTransaction(
-                  requisitionId,
-                  email,
-                );
-              if (!cancelOtherRemainingInterview) {
-                return res.error(
-                  'Unable to cancel the remaining interview',
-                  null,
-                  'AP-PATCH-23',
-                  500,
-                );
-              }
-            }
+            // the below code is used to close the requisition if all the applicants are joined
+            // remove the commented code if you want to close the requisition if all the applicants are joined
+
+            // if ((joinedApplications as number[]).length === totalToJoin) {
+            //   const updateRequisition = await requisitionService.closedStatus(
+            //     requisitionId as any,
+            //     requisitionStatus?.CLOSED ?? '',
+            //     email,
+            //   );
+            //   if (!updateRequisition) {
+            //     return res.error(
+            //       'Error in updating Requisition',
+            //       null,
+            //       'AP-PATCH-21',
+            //       500,
+            //     );
+            //   }
+            //   const updateOtherApplicantStatus =
+            //     await applicationService.updateStatusToCloseForRemainingApplicant(
+            //       //change it
+            //       requisitionId.toString(),
+            //       joinedApplications as number[],
+            //       email,
+            //     );
+
+            //   if (!updateOtherApplicantStatus)
+            //     return res.error(
+            //       'Unable to cancel the remaining applicant',
+            //       null,
+            //       'AP-PATCH-22',
+            //       500,
+            //     );
+            //   const cancelOtherRemainingInterview =
+            //     await interviewService.cancelInterviewWithoutTransaction(
+            //       requisitionId,
+            //       email,
+            //     );
+            //   if (!cancelOtherRemainingInterview) {
+            //     return res.error(
+            //       'Unable to cancel the remaining interview',
+            //       null,
+            //       'AP-PATCH-23',
+            //       500,
+            //     );
+            //   }
+            // }
 
             const updateDateOfJoining =
               await applicationService.updateDateOfJoiningInApplicationAndCandidate(

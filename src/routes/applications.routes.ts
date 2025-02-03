@@ -194,7 +194,7 @@ function applications() {
           }
           const getNameOfBUAsTaHead =
             await requisitionService.getOnlyBuNamesByEmailForTAHead(email);
-          console.log({ data: JSON.stringify(getNameOfBUAsTaHead) });
+          // console.log({ data: JSON.stringify(getNameOfBUAsTaHead) });
           if (
             !getNameOfBUAsTaHead.includes(
               requisitionDetailsResponse.businessUnit,
