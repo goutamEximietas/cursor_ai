@@ -471,6 +471,32 @@ function masterRoutes() {
   );
 
   router.get(
+    '/clients',
+
+    async (req: Request, res: Response, next: NextFunction) => {
+      //to get all the clients and projects
+      try {
+        const { searchQuery } = req?.query ?? { searchQuery: '' };
+        if (searchQuery) {
+          const response = await clientService.getAllClients(
+            searchQuery as string,
+          );
+
+          return res.success('Client details fetched successfully', response);
+        } else {
+          const clientDetails = await clientService.getAllClientsWihoutSearch();
+          return res.success(
+            'Client details fetched successfully',
+            clientDetails,
+          );
+        }
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.get(
     '/tags',
     async (req: Request, res: Response, next: NextFunction) => {
       //to get all the tags

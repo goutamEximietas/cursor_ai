@@ -80,6 +80,22 @@ class ClientService {
     };
     return this.repository.findAllWithSearchQuery(where);
   }
+
+  public async getAllClients(searchQuery: string) {
+    //to get all the details from Clients table
+    let where = {
+      client: { [Op.iLike]: `%${searchQuery}%` },
+      clientStatus: clientStatus.ACTIVE,
+    };
+    return this.repository.findClients(where, []);
+  }
+  public async getAllClientsWihoutSearch() {
+    //to get all the details from Clients table
+    let where = {
+      clientStatus: clientStatus.ACTIVE,
+    };
+    return this.repository.findClients(where, []);
+  }
 }
 
 export default ClientService;

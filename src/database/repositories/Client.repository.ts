@@ -94,6 +94,18 @@ class ClientRepository implements Repository<IClients, string> {
       order: [['client', 'ASC']],
     });
   }
+
+  async findClients(where: any, attributes: Array<string>) {
+    const clients = await Client.findAll({
+      where: {
+        ...where,
+      },
+      attributes: [...attributes, 'client'],
+      order: [['client', 'ASC']],
+      raw: true,
+    });
+    return clients.map((item: any) => item.client);
+  }
 }
 
 export default ClientRepository;
