@@ -338,7 +338,15 @@ class ReportService {
       throw err;
     }
   }
-
+  public async getTaTeamDashboard(businessUnit: string) {
+    try {
+      const response =
+        await this.requisitionRepository.getTaTeamDashboard(businessUnit);
+      return response;
+    } catch (err) {
+      throw err;
+    }
+  }
   public async getBulkReports(
     requisitionIDs: string[],
     role: string,
