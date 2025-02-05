@@ -494,6 +494,7 @@ WHERE
 ORDER BY "dateOfJoining";`;
 }
 
+//this is a commented out line
 export function getQueryForOfferedReportWithStatus(businessUnit: string) {
   return `WITH candidate_data AS (
     SELECT
