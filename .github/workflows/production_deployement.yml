@@ -1,0 +1,111 @@
+name: Production Deployment
+
+on:
+  workflow_dispatch:
+
+env:
+  ECR_REPOSITORY: testhire
+  AWS_REGION: us-east-1
+  EC2_HOST: ${{ secrets.EC2_HOST }}
+  SSH_PRODUSERNAME: ${{ secrets.SSH_PRODUSERNAME }}
+  APP_DIR: production
+  PORT_MAPPING: "5000:5000"
+  S3_BUCKET: xceedhire-build-versions
+  CONTAINER_NAME: xceedhire-main
+
+jobs:
+  deploy-to-production:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+      # Configure AWS credentials
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Get approved version from S3
+        run: |
+          aws s3 cp s3://$S3_BUCKET/version.txt ./version.txt
+          APPROVED_TAG=$(cat ./version.txt)
+          echo "APPROVED_TAG=$APPROVED_TAG" >> $GITHUB_ENV
+          echo "IMAGE_TAG=xceedhire_stage-${APPROVED_TAG}" >> $GITHUB_ENV
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+
+      - name: Get the image for production
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          echo "IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_ENV
+          echo "Got the image for production: $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"  
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H ${{ env.EC2_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy to production
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ec2-user@${{ env.EC2_HOST }} << EOF
+            set -e
+
+            sudo su - ${{ secrets.SSH_PRODUSERNAME }}
+
+            cd ~/
+
+            echo "Logging into production server"
+            ssh -i XceedHire_production.pem ec2-user@172.31.111.65
+
+            cd ${{ env.APP_DIR }}
+            
+            echo "Autnticating with ecr repository..."
+            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
+
+            echo "Pulling new image: ${{ env.IMAGE }}"
+            docker pull ${{ env.IMAGE }}
+
+            echo "Stopping and cleaning existing containers..."
+            docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker stop
+            docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker rm
+            
+            
+            echo "Cleaning up old images..."
+            MAIN_IMAGES=$(docker images ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }} --format '{{.Repository}}:{{.Tag}}' | grep 'xceedhire_main-' || true)
+
+            if [ -n "\$MAIN_IMAGES" ]; then
+              # Keep the 2 most recent images
+              KEEP_IMAGES=\$(echo "\$MAIN_IMAGES" | head -n 2)
+              echo "Keeping last 2 main images:"
+              echo "\$KEEP_IMAGES"
+
+              # Delete all images except the last 2
+              echo "\$MAIN_IMAGES" | tail -n +3 | xargs -r docker rmi -f || true
+            fi
+
+            echo "Cleaning stopped containers,dangling images,unused build cache and networks not used by at least one container"
+            docker system prune -f
+          
+            echo "Starting new container..."
+            docker run -d \\
+              --name ${{ env.CONTAINER_NAME }} \\
+              --env-file ./.env \\
+              -p ${{ env.PORT_MAPPING }} \\
+              --restart unless-stopped \\
+              ${{ env.IMAGE }}
+            
+            echo "Container status:"
+            docker ps | grep ${{ env.CONTAINER_NAME }} 
+ 
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_rsa 
