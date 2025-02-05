@@ -32,7 +32,7 @@ jobs:
           aws s3 cp s3://$S3_BUCKET/version.txt ./version.txt
           APPROVED_TAG=$(cat ./version.txt)
           echo "APPROVED_TAG=$APPROVED_TAG" >> $GITHUB_ENV
-          echo "IMAGE_TAG=xceedhire_stage-${APPROVED_TAG}" >> $GITHUB_ENV
+          echo "IMAGE_TAG=xceedhire_main-${APPROVED_TAG}" >> $GITHUB_ENV
 
       - name: Login to Amazon ECR
         id: login-ecr
