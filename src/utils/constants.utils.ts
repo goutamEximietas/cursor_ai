@@ -494,6 +494,7 @@ WHERE
 ORDER BY "dateOfJoining";`;
 }
 
+//this is a commented out line
 export function getQueryForOfferedReportWithStatus(businessUnit: string) {
   return `WITH candidate_data AS (
     SELECT
@@ -517,8 +518,8 @@ export function getQueryForOfferedReportWithStatus(businessUnit: string) {
     FROM public.applicationrequisitionviewv2
     WHERE 
         "dateOfJoining" IS NOT NULL
-        AND "dateOfJoining" >= NOW() - INTERVAL '30 days'
-        AND "dateOfJoining" < NOW() + INTERVAL '60 days'
+        AND "dateOfJoining" >= DATE_TRUNC('week', NOW()) - INTERVAL '4 weeks'
+        AND "dateOfJoining" < DATE_TRUNC('week', NOW()) + INTERVAL '8 weeks'
         AND "applicationbusinessunit" = COALESCE('${businessUnit}', "applicationbusinessunit")
         AND "requisitionStatus" = COALESCE('ACTIVE', "requisitionStatus")
         AND "applicationStatus" IN ('${applicationStatus.OFFERED}', '${applicationStatus.JOINED}', '${applicationStatus.OFFER_DECLINED}')
@@ -550,4 +551,33 @@ FROM (
     GROUP BY "applicationvertical", "band"
 ) AS final_data;
 `;
+}
+
+export function getTaTeamDashboard(businessUnit: string) {
+  return `SELECT 
+    COALESCE(a."owner") AS "userEmail",
+    COUNT(a."applicationID") AS "applicationsCreated",
+    COUNT(CASE WHEN a."applicationStatus" = '${applicationStatus.SCREEN_REJECT}' THEN 1 END) AS "${applicationStatus.SCREEN_REJECT}",
+    COUNT(CASE WHEN a."applicationStatus" = '${applicationStatus.ABSCONDED}' THEN 1 END) AS "${applicationStatus.ABSCONDED}",
+    COUNT(CASE WHEN a."applicationStatus" = '${applicationStatus.OFFERED}' THEN 1 END) AS "${applicationStatus.OFFERED}",
+    COUNT(CASE WHEN a."applicationStatus" = '${applicationStatus.OFFER_DECLINED}' THEN 1 END) AS "${applicationStatus.OFFER_DECLINED}",
+    COUNT(CASE WHEN a."applicationStatus" = '${applicationStatus.JOINED}' THEN 1 END) AS "${applicationStatus.JOINED}",
+    
+ COUNT(CASE WHEN a."applicationStatus" = 'B4.L1-SELECT' THEN 1 END) AS "B4.L1-SELECT",
+    COUNT(CASE WHEN a."applicationStatus" = 'B3.L1-REJECT' THEN 1 END) AS "B3.L1-REJECT",
+    COUNT(CASE WHEN a."applicationStatus" = 'B8.L2-SELECT' THEN 1 END) AS "B8.L2-SELECT",
+    COUNT(CASE WHEN a."applicationStatus" = 'B7.L2-REJECT' THEN 1 END) AS "B7.L2-REJECT"
+FROM "Applications" a
+JOIN "Users" u 
+    ON a."owner" = u."email" 
+JOIN "Requisitions" r
+    ON a."requisitionID" = r."requisitionID"  
+WHERE 
+    u."role" = 'HR_RECRUITER'
+    AND u."isUserValid" = TRUE 
+    AND a."businessUnit" = '${businessUnit}'  
+    AND r."requisitionStatus" = 'ACTIVE'  
+
+GROUP BY "userEmail"
+ORDER BY "userEmail";`;
 }

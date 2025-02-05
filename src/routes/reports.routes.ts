@@ -427,6 +427,35 @@ function reports() {
       }
     },
   );
+
+  // TA - Team hiring dashboard
+  router.get(
+    '/taDashboard/:businessUnit',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
+        const businessUnit = req?.params?.businessUnit || '';
+
+        if (
+          [
+            roles.ADMIN,
+            roles.BU_OWNER,
+            roles.BU_TA_HEAD,
+            roles.FINANCE,
+            roles.HEAD_HR,
+          ].includes(role)
+        ) {
+          const data = await service.getTaTeamDashboard(businessUnit);
+          res.send(data);
+        } else {
+          return res.error('Unauthorized user', [], 'RP-TD-01', 401);
+        }
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   return router;
 }
 

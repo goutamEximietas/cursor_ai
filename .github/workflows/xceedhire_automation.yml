@@ -1,0 +1,177 @@
+name: Build and Deploy Pipeline
+
+on:
+  push:
+    branches:
+      - stage
+      - main
+
+env:
+  ECR_REPOSITORY: testhire
+  AWS_REGION: us-east-1
+  EC2_HOST: ${{ secrets.EC2_HOST }}
+  SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+  APP_DIR: xceedhirestaging
+  PORT_MAPPING: "5001:5001"
+  S3_BUCKET: xceedhire-build-versions
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Set environment variables based on branch
+        run: |
+          BRANCH_NAME=${GITHUB_REF#refs/heads/}
+          if [ "$BRANCH_NAME" = "main" ]; then
+            echo "ENV_PREFIX=xceedhire_main" >> $GITHUB_ENV
+            echo "CONTAINER_SUFFIX=main" >> $GITHUB_ENV
+          else
+            echo "ENV_PREFIX=xceedhire_stage" >> $GITHUB_ENV
+            echo "CONTAINER_SUFFIX=stage" >> $GITHUB_ENV
+          fi
+          # First export the CONTAINER_SUFFIX to make it available
+          export CONTAINER_SUFFIX=$(cat $GITHUB_ENV | grep CONTAINER_SUFFIX | cut -d= -f2)
+          # Set and debug container name
+          CONTAINER_NAME="xceedhire-${CONTAINER_SUFFIX}"
+          echo "CONTAINER_NAME=${CONTAINER_NAME}" >> $GITHUB_ENV
+          echo "DEBUG: Branch name is: ${BRANCH_NAME}"
+          echo "DEBUG: Container name set to: ${CONTAINER_NAME}"
+          echo "DEBUG: Full environment:"
+          cat $GITHUB_ENV
+
+      # Configure AWS credentials
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # Step to download the version file from S3
+      - name: Download version file from S3
+        run: |
+          aws s3 cp s3://$S3_BUCKET/version.txt ./version.txt || echo "v0.0.0" > ./version.txt
+
+      # Step to set up and increment the semantic version
+      - name: Set up semantic versioning
+        id: versioning
+        env:
+          VERSION_FILE: ./version.txt
+        run: |
+          # Read the last tag from the version file
+          LATEST_TAG=$(cat $VERSION_FILE)
+          
+          # Extract MAJOR, MINOR, PATCH versions
+          MAJOR=$(echo $LATEST_TAG | cut -d. -f1 | tr -d 'v')
+          MINOR=$(echo $LATEST_TAG | cut -d. -f2)
+          PATCH=$(echo $LATEST_TAG | cut -d. -f3)
+          
+          # Increment PATCH version
+          PATCH=$((PATCH+1))
+          
+          # If PATCH >= 10, increment MINOR
+          if [ $PATCH -ge 10 ]; then
+            PATCH=0
+            MINOR=$((MINOR+1))
+          fi
+          
+          # If MINOR >= 10, increment MAJOR
+          if [ $MINOR -ge 10 ]; then
+            MINOR=0
+            MAJOR=$((MAJOR+1))
+          fi
+          
+          # Construct the new tag
+          NEW_TAG="v$MAJOR.$MINOR.$PATCH"
+          
+          # Save the new tag to the version file
+          echo $NEW_TAG > $VERSION_FILE
+          
+          # Set environment variables for later steps
+          echo "NEW_TAG=$NEW_TAG" >> $GITHUB_ENV
+          echo "new_version=$NEW_TAG" >> $GITHUB_OUTPUT
+          
+          # Display new version
+          echo "New Tag: $NEW_TAG"
+
+      # Step to upload the updated version file back to S3
+      - name: Upload version file to S3
+        run: |
+          aws s3 cp ./version.txt s3://$S3_BUCKET/version.txt
+      
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+
+      - name: Build and push Docker image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          IMAGE_TAG="${{ env.ENV_PREFIX }}-${{ env.NEW_TAG }}"
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          echo "IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_ENV
+          echo "Built and pushed image: $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H ${{ env.EC2_HOST }} >> ~/.ssh/known_hosts  
+
+      - name: Deploy to EC2
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ env.SSH_USERNAME }}@${{ env.EC2_HOST }} << EOF
+            set -e
+            cd ${{ env.APP_DIR }}
+            
+            echo "Stopping and cleaning existing containers..."
+            docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker stop
+            docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker rm
+            
+            echo "Autnticating with ecr repository..."
+            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
+            
+            echo "Cleaning up old images..."
+
+            MAIN_IMAGES=\$(docker images ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }} --format "{{.Repository}}:{{.Tag}}" | grep 'xceedhire_main-' || true)
+            STAGE_IMAGES=\$(docker images ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }} --format "{{.Repository}}:{{.Tag}}" | grep 'xceedhire_stage-' || true)
+            
+            MAIN_LATEST=\$(echo "\$MAIN_IMAGES" | head -n 1)
+            STAGE_LATEST=\$(echo "\$STAGE_IMAGES" | head -n 1)
+
+            if [ -n "\$MAIN_IMAGES" ]; then
+              echo "Keeping latest main image: \$MAIN_LATEST"
+              echo "\$MAIN_IMAGES" | grep -v "\$MAIN_LATEST" | xargs -r docker rmi -f || true
+            fi
+
+            if [ -n "\$STAGE_IMAGES" ]; then
+              echo "Keeping latest stage image: \$STAGE_LATEST"
+              echo "\$STAGE_IMAGES" | grep -v "\$STAGE_LATEST" | xargs -r docker rmi -f || true
+            fi 
+
+            echo "Pulling new image: ${{ env.IMAGE }}"
+            docker pull ${{ env.IMAGE }}
+
+            echo "Starting new container..."
+            docker run -d \\
+              --name ${{ env.CONTAINER_NAME }} \\
+              --env-file ./.env \\
+              -p ${{ env.PORT_MAPPING }} \\
+              --restart unless-stopped \\
+              ${{ env.IMAGE }}
+            
+            echo "Container status:"
+            docker ps | grep ${{ env.CONTAINER_NAME }}
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_rsa

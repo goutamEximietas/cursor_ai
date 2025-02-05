@@ -5,6 +5,7 @@ import {
   getQueryForOfferedReportWithStatus,
   getQueryForOfferStatusReport,
   getQueryForReport,
+  getTaTeamDashboard,
   requisitionStatus,
   roles,
   TypeReportQueryType,
@@ -930,6 +931,17 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           type: QueryTypes.SELECT,
         },
       );
+
+      return results;
+    } catch (error) {
+      throw error;
+    }
+  }
+  async getTaTeamDashboard(businessUnit: string) {
+    try {
+      const results = await sequelize.query(getTaTeamDashboard(businessUnit), {
+        type: QueryTypes.SELECT,
+      });
 
       return results;
     } catch (error) {
