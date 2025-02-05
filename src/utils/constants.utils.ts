@@ -518,8 +518,8 @@ export function getQueryForOfferedReportWithStatus(businessUnit: string) {
     FROM public.applicationrequisitionviewv2
     WHERE 
         "dateOfJoining" IS NOT NULL
-        AND "dateOfJoining" >= NOW() - INTERVAL '30 days'
-        AND "dateOfJoining" < NOW() + INTERVAL '60 days'
+        AND "dateOfJoining" >= DATE_TRUNC('week', NOW()) - INTERVAL '4 weeks'
+        AND "dateOfJoining" < DATE_TRUNC('week', NOW()) + INTERVAL '8 weeks'
         AND "applicationbusinessunit" = COALESCE('${businessUnit}', "applicationbusinessunit")
         AND "requisitionStatus" = COALESCE('ACTIVE', "requisitionStatus")
         AND "applicationStatus" IN ('${applicationStatus.OFFERED}', '${applicationStatus.JOINED}', '${applicationStatus.OFFER_DECLINED}')
