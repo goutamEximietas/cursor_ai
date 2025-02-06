@@ -16,5 +16,3 @@ CMD [ "npm" , "run" , "execute" ]
 
 # Exposing server port
 EXPOSE 5000
-
-CMD ["sh", "-c", "echo 'Starting but will fail soon...'; sleep 1; kill 1"]
