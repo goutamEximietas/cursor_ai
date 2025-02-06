@@ -58,7 +58,7 @@ function adminRoutes() {
         let allUserEmails = await userService.getAllUserEmails();
         allUserEmails = new Set(allUserEmails);
         let hasExistingRole = false;
-        let userDetails = { role: '' };
+        // let userDetails = { role: '' };
         if (allUserEmails.has(email)) {
           hasExistingRole = true;
           const { role } = await userService.getRoleByEmail(email);
