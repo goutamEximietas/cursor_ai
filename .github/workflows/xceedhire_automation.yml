@@ -133,11 +133,18 @@ jobs:
             set -e
             cd ${{ env.APP_DIR }}
 
-            echo "Storing current container info for failsafe..."
-            CURRENT_CONTAINER_IMAGE=$(docker inspect --format='{{.Config.Image}}' ${{ env.CONTAINER_NAME }} 2>/dev/null || echo "")
+            # Print the container name to debug
+            echo "Container name is: ${{ env.CONTAINER_NAME }}"
 
-            # Debugging: Show the stored image
-            echo "Current container image stored: $CURRENT_CONTAINER_IMAGE"
+            # Check if container is running
+            CONTAINER_STATUS=$(docker ps --filter "name=${{ env.CONTAINER_NAME }}" --format "{{.Status}}" || echo "")
+            if [ -n "$CONTAINER_STATUS" ]; then
+                # Store the image from the running container
+                CURRENT_CONTAINER_IMAGE=$(docker inspect --format='{{.Config.Image}}' ${{ env.CONTAINER_NAME }} 2>/dev/null || echo "")
+                echo "Current container image stored: $CURRENT_CONTAINER_IMAGE"
+            else
+                echo "Container is not running or not found."
+            fi
             
             echo "Stopping and cleaning existing containers..."
             docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker stop
