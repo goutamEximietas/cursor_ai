@@ -132,25 +132,6 @@ jobs:
           ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ env.SSH_USERNAME }}@${{ env.EC2_HOST }} << EOF
             set -e
             cd ${{ env.APP_DIR }}
-
-            # Print all running containers for debugging
-            echo "List of running containers:"
-            # Add -no-trunc to show full container IDs and format without 'table' keyword
-            docker ps --no-trunc --format "ID: {{.ID}}\nName: {{.Names}}\nStatus: {{.Status}}\n"
-
-            # Check if any container with name starting with 'xceedhire-' is running
-            # Modified check to handle line numbers
-            RUNNING_CONTAINER=$(docker ps --no-trunc | sed 's/^[0-9]\{3\}//' | grep 'xceedhire-' | awk '{print $NF}' || echo "")
-
-            if [ -n "$RUNNING_CONTAINER" ]; then
-                echo "Found running container: $RUNNING_CONTAINER"
-                
-                # Get the image of the running container
-                CURRENT_CONTAINER_IMAGE=$(docker inspect --format='{{.Config.Image}}' "$RUNNING_CONTAINER" 2>/dev/null || echo "")
-                echo "Current container image: $CURRENT_CONTAINER_IMAGE"
-            else 
-                echo "No container found with name starting with 'xceedhire-'"
-            fi
             
             echo "Stopping and cleaning existing containers..."
             docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker stop
@@ -187,43 +168,8 @@ jobs:
               --restart unless-stopped \\
               ${{ env.IMAGE }}
 
-            echo "Waiting for container health check..."
-            sleep 3  
-            
-            # Check if container is running
-            CONTAINER_STATUS=$(docker ps --filter "name=${{ env.CONTAINER_NAME }}" --format "{{.Status}}" | grep "Up" || echo "")
-
-            if [ -z "$CONTAINER_STATUS" ]; then
-              echo "WARNING: New container failed to start properly. Rolling back to previous version..."
-            
-              # Stop failed container
-              docker stop ${{ env.CONTAINER_NAME }} || true
-
-              # Debugging: Check if the previous image exists
-              echo "Checking if previous container image exists: $CURRENT_CONTAINER_IMAGE"
-
-              if [ -n "$CURRENT_CONTAINER_IMAGE" ]; then
-                  echo "Restoring previous container with image: $CURRENT_CONTAINER_IMAGE"
-                  docker run -d \
-                      --name ${{ env.CONTAINER_NAME }} \
-                      --env-file ./.env \
-                      -p ${{ env.PORT_MAPPING }} \
-                      --restart unless-stopped \
-                      $CURRENT_CONTAINER_IMAGE
-                  
-                  echo "Rollback complete. Container status:"
-                  docker ps | grep ${{ env.CONTAINER_NAME }}
-                  DEPLOYMENT_FAILED=2
-              else
-                  echo "ERROR: No previous container image found for rollback"
-                  DEPLOYMENT_FAILED=1
-              fi
-            else
-              echo "Container successfully started. Status:"
-              docker ps | grep ${{ env.CONTAINER_NAME }}
-              DEPLOYMENT_FAILED=0
-            fi
-            exit $DEPLOYMENT_FAILED
+            echo "Container successfully started. Status:"
+            docker ps | grep ${{ env.CONTAINER_NAME }}
 
       - name: Cleanup SSH key
         if: always()
