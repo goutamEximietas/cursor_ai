@@ -139,8 +139,8 @@ jobs:
             docker ps --no-trunc --format "ID: {{.ID}}\nName: {{.Names}}\nStatus: {{.Status}}\n"
 
             # Check if any container with name starting with 'xceedhire-' is running
-            # Add quotes around the filter value
-            RUNNING_CONTAINER=$(docker ps --filter "name=^xceedhire-" --format "{{.Names}}" | head -n 1 || echo "")
+            # Modified check to handle line numbers
+            RUNNING_CONTAINER=$(docker ps --no-trunc | grep 'xceedhire-' | awk '{print $NF}' || echo "")
 
             if [ -n "$RUNNING_CONTAINER" ]; then
                 echo "Found running container: $RUNNING_CONTAINER"
