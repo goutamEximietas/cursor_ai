@@ -1,6 +1,7 @@
 name: Build and Deploy Pipeline
 
-on:push:
+on:
+  push:
     branches: 
       - stage
       - main
@@ -156,7 +157,7 @@ jobs:
               echo "\$STAGE_IMAGES" | grep -v "\$STAGE_LATEST" | xargs -r docker rmi -f || true
             fi 
             
-            echo "Authenticating with ecr repository..."
+            echo "Autgeticating with ecr repository..."
             aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
 
             echo "Pulling new image: ${{ env.IMAGE }}"
