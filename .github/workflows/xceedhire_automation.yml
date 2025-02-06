@@ -1,8 +1,7 @@
 name: Build and Deploy Pipeline
 
-on:
-  push:
-    branches:
+on:push:
+    branches: 
       - stage
       - main
 
@@ -132,16 +131,15 @@ jobs:
           ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no ${{ env.SSH_USERNAME }}@${{ env.EC2_HOST }} << EOF
             set -e
             cd ${{ env.APP_DIR }}
+
+            echo "Storing current container info for failsafe..."
+            CURRENT_CONTAINER_IMAGE=$(docker inspect --format='{{.Config.Image}}' ${{ env.CONTAINER_NAME }} 2>/dev/null || echo "")
             
             echo "Stopping and cleaning existing containers..."
             docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker stop
             docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker rm
-            
-            echo "Autnticating with ecr repository..."
-            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
-            
-            echo "Cleaning up old images..."
 
+            echo "Cleaning up old images..."
             MAIN_IMAGES=\$(docker images ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }} --format "{{.Repository}}:{{.Tag}}" | grep 'xceedhire_main-' || true)
             STAGE_IMAGES=\$(docker images ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }} --format "{{.Repository}}:{{.Tag}}" | grep 'xceedhire_stage-' || true)
             
@@ -157,6 +155,9 @@ jobs:
               echo "Keeping latest stage image: \$STAGE_LATEST"
               echo "\$STAGE_IMAGES" | grep -v "\$STAGE_LATEST" | xargs -r docker rmi -f || true
             fi 
+            
+            echo "Authenticating with ecr repository..."
+            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
 
             echo "Pulling new image: ${{ env.IMAGE }}"
             docker pull ${{ env.IMAGE }}
@@ -168,9 +169,41 @@ jobs:
               -p ${{ env.PORT_MAPPING }} \\
               --restart unless-stopped \\
               ${{ env.IMAGE }}
+
+            echo "Waiting for container health check..."
+            sleep 3  
             
-            echo "Container status:"
-            docker ps | grep ${{ env.CONTAINER_NAME }}
+            # Check if container is running
+            CONTAINER_STATUS=$(docker ps --filter "name=${{ env.CONTAINER_NAME }}" --format "{{.Status}}" | grep "Up" || echo "")
+
+            if [ -z "$CONTAINER_STATUS" ]; then
+              echo "WARNING: New container failed to start properly. Rolling back to previous version..."
+            
+              # Stop failed container
+              docker stop ${{ env.CONTAINER_NAME }} || true
+
+              if [ -n "$CURRENT_CONTAINER_IMAGE" ]; then
+                  echo "Restoring previous container with image: $CURRENT_CONTAINER_IMAGE"
+                  docker run -d \
+                      --name ${{ env.CONTAINER_NAME }} \
+                      --env-file ./.env \
+                      -p ${{ env.PORT_MAPPING }} \
+                      --restart unless-stopped \
+                      $CURRENT_CONTAINER_IMAGE
+                  
+                  echo "Rollback complete. Container status:"
+                  docker ps | grep ${{ env.CONTAINER_NAME }}
+                  DEPLOYMENT_FAILED=2
+              else
+                  echo "ERROR: No previous container image found for rollback"
+                  DEPLOYMENT_FAILED=1
+              fi
+            else
+              echo "Container successfully started. Status:"
+              docker ps | grep ${{ env.CONTAINER_NAME }}
+              DEPLOYMENT_FAILED=0
+            fi
+            exit $DEPLOYMENT_FAILED
 
       - name: Cleanup SSH key
         if: always()
