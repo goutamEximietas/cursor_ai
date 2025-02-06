@@ -135,18 +135,20 @@ jobs:
 
             # Print all running containers for debugging
             echo "List of running containers:"
-            docker ps --format "table {{.ID}}\t{{.Names}}\t{{.Status}}"
+            # Add -no-trunc to show full container IDs and format without 'table' keyword
+            docker ps --no-trunc --format "ID: {{.ID}}\nName: {{.Names}}\nStatus: {{.Status}}\n"
 
             # Check if any container with name starting with 'xceedhire-' is running
-            RUNNING_CONTAINER=$(docker ps --filter "name=xceedhire-" --format "{{.Names}}" | head -n 1 || echo "")
-            
+            # Add quotes around the filter value
+            RUNNING_CONTAINER=$(docker ps --filter "name=^xceedhire-" --format "{{.Names}}" | head -n 1 || echo "")
+
             if [ -n "$RUNNING_CONTAINER" ]; then
                 echo "Found running container: $RUNNING_CONTAINER"
-
+                
                 # Get the image of the running container
-                CURRENT_CONTAINER_IMAGE=$(docker inspect --format='{{.Config.Image}}' $RUNNING_CONTAINER 2>/dev/null || echo "")
-                echo "Current container image stored: $CURRENT_CONTAINER_IMAGE"
-            else
+                CURRENT_CONTAINER_IMAGE=$(docker inspect --format='{{.Config.Image}}' "$RUNNING_CONTAINER" 2>/dev/null || echo "")
+                echo "Current container image: $CURRENT_CONTAINER_IMAGE"
+            else 
                 echo "No container found with name starting with 'xceedhire-'"
             fi
             
