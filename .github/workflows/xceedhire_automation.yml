@@ -135,6 +135,9 @@ jobs:
 
             echo "Storing current container info for failsafe..."
             CURRENT_CONTAINER_IMAGE=$(docker inspect --format='{{.Config.Image}}' ${{ env.CONTAINER_NAME }} 2>/dev/null || echo "")
+
+            # Debugging: Show the stored image
+            echo "Current container image stored: $CURRENT_CONTAINER_IMAGE"
             
             echo "Stopping and cleaning existing containers..."
             docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker stop
@@ -182,6 +185,9 @@ jobs:
             
               # Stop failed container
               docker stop ${{ env.CONTAINER_NAME }} || true
+
+              # Debugging: Check if the previous image exists
+              echo "Checking if previous container image exists: $CURRENT_CONTAINER_IMAGE"
 
               if [ -n "$CURRENT_CONTAINER_IMAGE" ]; then
                   echo "Restoring previous container with image: $CURRENT_CONTAINER_IMAGE"
