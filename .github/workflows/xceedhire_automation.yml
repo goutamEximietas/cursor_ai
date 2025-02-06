@@ -133,17 +133,21 @@ jobs:
             set -e
             cd ${{ env.APP_DIR }}
 
-            # Print the container name to debug
-            echo "Container name is: ${{ env.CONTAINER_NAME }}"
+            # Print all running containers for debugging
+            echo "List of running containers:"
+            docker ps --format "table {{.ID}}\t{{.Names}}\t{{.Status}}"
 
-            # Check if container is running
-            CONTAINER_STATUS=$(docker ps --filter "name=${{ env.CONTAINER_NAME }}" --format "{{.Status}}" || echo "")
-            if [ -n "$CONTAINER_STATUS" ]; then
-                # Store the image from the running container
-                CURRENT_CONTAINER_IMAGE=$(docker inspect --format='{{.Config.Image}}' ${{ env.CONTAINER_NAME }} 2>/dev/null || echo "")
+            # Check if any container with name starting with 'xceedhire-' is running
+            RUNNING_CONTAINER=$(docker ps --filter "name=xceedhire-" --format "{{.Names}}" | head -n 1 || echo "")
+            
+            if [ -n "$RUNNING_CONTAINER" ]; then
+                echo "Found running container: $RUNNING_CONTAINER"
+
+                # Get the image of the running container
+                CURRENT_CONTAINER_IMAGE=$(docker inspect --format='{{.Config.Image}}' $RUNNING_CONTAINER 2>/dev/null || echo "")
                 echo "Current container image stored: $CURRENT_CONTAINER_IMAGE"
             else
-                echo "Container is not running or not found."
+                echo "No container found with name starting with 'xceedhire-'"
             fi
             
             echo "Stopping and cleaning existing containers..."
