@@ -557,6 +557,7 @@ class ApplicationRepository
         updatedWhereConditionForApplication = {
           where: {
             ...condition,
+            owner: email,
           },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(
@@ -677,16 +678,28 @@ class ApplicationRepository
   async readNumberOfApplicationsByRequisitionIDandFilters(
     requisitionID: string,
     filters: any,
+    role: string,
+    email: string,
     // page: number,
     // pageSize: number,
   ): Promise<any> {
     // const offset = page * pageSize;
     // const limit = pageSize;
-    const numberOfApplications = await ApplicationModel.count({
-      where: {
-        [Op.and]: [{ requisitionID }, { ...filters }],
-      },
-    });
+    let numberOfApplications = 0;
+    if (role === roles.HR_RECRUITER) {
+      numberOfApplications = await ApplicationModel.count({
+        where: {
+          [Op.and]: [{ requisitionID }, { ...filters }],
+          owner: email,
+        },
+      });
+    } else {
+      numberOfApplications = await ApplicationModel.count({
+        where: {
+          [Op.and]: [{ requisitionID }, { ...filters }],
+        },
+      });
+    }
     return numberOfApplications;
   }
 

@@ -88,6 +88,8 @@ function applications() {
           await applicationService.readNumberOfApplicationsByRequisitionIDandFilters(
             requisitionID,
             whereClause,
+            role,
+            email,
             // page,
             // pageSize,
           );

@@ -194,12 +194,16 @@ class ApplicationService {
   public readNumberOfApplicationsByRequisitionIDandFilters(
     requisitionID: string,
     filters: any,
+    role: string,
+    email: string,
     // page: number,
     // pageSize: number,
   ) {
     return this.repository.readNumberOfApplicationsByRequisitionIDandFilters(
       requisitionID,
       filters,
+      role,
+      email,
       // page,
       // pageSize,
     );
