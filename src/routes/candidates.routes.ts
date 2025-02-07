@@ -122,8 +122,13 @@ function candidates() {
         if (name) {
           filter.name = { [Op.iLike]: `%${name}%` };
         }
+
         if (owner) {
-          filter.owner = { [Op.iLike]: `%${owner}%` };
+          if (role !== roles.HR_RECRUITER) {
+            filter.owner = { [Op.iLike]: `%${owner}%` };
+          } else {
+            filter.owner = email;
+          }
         }
         if (currentApplicationStatus) {
           if (currentApplicationStatus === applicationStatus.TECHNICAL_HOLD)

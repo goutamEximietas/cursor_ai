@@ -786,6 +786,7 @@ class CandidateService {
         updatedWhereCondition = {
           where: {
             ...whereClause,
+            owner: email,
           },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(
