@@ -592,6 +592,7 @@ class CandidateService {
       if (role === roles?.HR_RECRUITER) {
         where = {
           isCandidateValid: true,
+          owner: email,
           ...filters,
         };
       } else {

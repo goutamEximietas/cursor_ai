@@ -312,6 +312,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
           where: {
             candidateID,
             isCandidateValid: true,
+            owner: email,
           },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(
@@ -328,6 +329,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         updatedWhereConditionForApplication = {
           where: {
             candidateID: candidateID,
+            owner: email,
           },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(

@@ -1550,7 +1550,11 @@ function application() {
               200,
             );
           }
-        } else if (role === roles?.HR_RECRUITER || role === roles.BU_TA_HEAD) {
+        } else if (
+          (role === roles?.HR_RECRUITER &&
+            (applicationData?.owner ?? '') === email) ||
+          role === roles.BU_TA_HEAD
+        ) {
           return res.success(
             'Application fetched successfully',
             applicationData,
@@ -1751,7 +1755,8 @@ function application() {
           }
         } else if (
           role === roles?.HR_RECRUITER &&
-          (requisitionDetails?.hrRecruiters ?? []).includes(email)
+          (requisitionDetails?.hrRecruiters ?? []).includes(email) &&
+          (applicationDetails?.owner ?? '') === email
         ) {
           data = await applicationService.getOfferDetails(
             applicationID as unknown as number,

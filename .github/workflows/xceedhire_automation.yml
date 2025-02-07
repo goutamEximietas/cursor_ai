@@ -2,7 +2,7 @@ name: Build and Deploy Pipeline
 
 on:
   push:
-    branches:
+    branches: 
       - stage
       - main
 
@@ -136,12 +136,8 @@ jobs:
             echo "Stopping and cleaning existing containers..."
             docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker stop
             docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker rm
-            
-            echo "Autnticating with ecr repository..."
-            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
-            
-            echo "Cleaning up old images..."
 
+            echo "Cleaning up old images..."
             MAIN_IMAGES=\$(docker images ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }} --format "{{.Repository}}:{{.Tag}}" | grep 'xceedhire_main-' || true)
             STAGE_IMAGES=\$(docker images ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }} --format "{{.Repository}}:{{.Tag}}" | grep 'xceedhire_stage-' || true)
             
@@ -157,6 +153,9 @@ jobs:
               echo "Keeping latest stage image: \$STAGE_LATEST"
               echo "\$STAGE_IMAGES" | grep -v "\$STAGE_LATEST" | xargs -r docker rmi -f || true
             fi 
+            
+            echo "Autgeticating with ecr repository..."
+            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
 
             echo "Pulling new image: ${{ env.IMAGE }}"
             docker pull ${{ env.IMAGE }}
@@ -168,8 +167,8 @@ jobs:
               -p ${{ env.PORT_MAPPING }} \\
               --restart unless-stopped \\
               ${{ env.IMAGE }}
-            
-            echo "Container status:"
+
+            echo "Container successfully started. Status:"
             docker ps | grep ${{ env.CONTAINER_NAME }}
 
       - name: Cleanup SSH key
