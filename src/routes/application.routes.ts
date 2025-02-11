@@ -54,6 +54,8 @@ import {
   updateDateOfJoiningSchema,
 } from '../validations/application.validations';
 import { getS3DocumentURL, uploadFileToCloud } from '../utils/aws.utils';
+import { IBusinessUnit } from '../database/models/BusinessUnit.models';
+import RequisitionRepository from '../database/repositories/RequisitionRepository';
 const { sequelize } = require('../../models/index');
 
 function application() {
@@ -63,6 +65,7 @@ function application() {
   const userService = new UserService();
   const interviewService = new InterviewService();
   const requisitionService = new RequisitionService();
+  const requisitionRepository = new RequisitionRepository();
 
   // test done
   router.post('/', async (req: Request, res: Response, next: NextFunction) => {
@@ -1555,6 +1558,21 @@ function application() {
             (applicationData?.owner ?? '') === email) ||
           role === roles.BU_TA_HEAD
         ) {
+          if (role === roles.BU_TA_HEAD) {
+            const businessUnitDataArray: IBusinessUnit[] =
+              await requisitionRepository.getBusinessUnitsForTaHead(email);
+            const assingedBusinessUnitsForTaHead = businessUnitDataArray.map(
+              (item) => item.businessUnit,
+            );
+            if (
+              !assingedBusinessUnitsForTaHead.includes(
+                applicationData?.businessUnit ?? '',
+              )
+            ) {
+              return res.error('Unauthorized', null, 'AP-RO-50', 500);
+            }
+          }
+
           return res.success(
             'Application fetched successfully',
             applicationData,

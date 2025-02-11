@@ -303,9 +303,9 @@ export const candidateAttributes: Record<string, string[]> = {
     ...allowedAttributesForCandidate,
     'currentCTC',
     'expectedCTC',
-    'email',
-    'phone',
-    'resumeFileKey',
+    // 'email',
+    // 'phone',
+    // 'resumeFileKey',
   ],
 };
 
