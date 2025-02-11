@@ -1,22 +1,19 @@
 // import { v4 as uuidv4 } from 'uuid';
 import { Op, Transaction } from 'sequelize';
+import { conversationalRecruiterRemarkAttributes } from '../database/models/Application.models';
 import { ICandidates } from '../database/models/Candidates.models';
 import ApplicationRepository from '../database/repositories/Application.repository';
 import { CandidateRepository } from '../database/repositories/Candidate.repository';
+import RequisitionRepository from '../database/repositories/RequisitionRepository';
 import UserRepository from '../database/repositories/UserRepository';
 import { candidateAttributes } from '../utils/allowedAttributes.utils';
 import {
   BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
   candidateStatus,
-  HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+  HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_IN_GLOBAL_SEARCH,
   roles,
 } from '../utils/constants.utils';
-import {
-  convertJsonArrayToExcel,
-  getResourceProjectionAttributesAccordingToRole,
-} from '../utils/functions.utils';
-import { conversationalRecruiterRemarkAttributes } from '../database/models/Application.models';
-import RequisitionRepository from '../database/repositories/RequisitionRepository';
+import { getResourceProjectionAttributesAccordingToRole } from '../utils/functions.utils';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
@@ -786,7 +783,6 @@ class CandidateService {
         updatedWhereCondition = {
           where: {
             ...whereClause,
-            owner: email,
           },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(
@@ -794,18 +790,19 @@ class CandidateService {
               [
                 'candidateID',
                 'name',
-                'email',
-                'phone',
-                'currentApplicationStatus',
-                'candidateStatus',
+                // 'email',
+                // 'phone',
+                // 'currentApplicationStatus',
+                // 'candidateStatus',
                 'owner',
                 'createdBy',
-                'isTechnicalHold',
-                'offerStatus',
+                // 'isTechnicalHold',
+                // 'offerStatus',
+                'updatedAt',
               ],
               roles.HR_RECRUITER,
             ),
-            ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+            ...HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_IN_GLOBAL_SEARCH,
           ],
           replacements: {
             userEmail: email,
