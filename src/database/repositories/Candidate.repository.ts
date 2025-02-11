@@ -14,6 +14,7 @@ import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
 import { IOfferStatusMessage } from 'database/models/Application.models';
 import RequisitionRepository from './RequisitionRepository';
+import { IBusinessUnit } from 'database/models/BusinessUnit.models';
 const {
   Candidate: Candidates,
   Application,
@@ -344,14 +345,40 @@ export class CandidateRepository implements Repository<ICandidates, string> {
           },
         };
       } else {
+        //for bu_ta head
         const businessUnitAssigned =
           await requisitionRepository.getAssignedBusinessUnitsNameForTaHead(
             email,
           );
+
+        const businessUnitDataArray: IBusinessUnit[] =
+          await requisitionRepository.getBusinessUnitsForTaHead(email);
+        const assingedBusinessUnitsForTaHead = businessUnitDataArray.map(
+          (item) => item.businessUnit,
+        );
+
         updatedWhereCondition = {
           where: {
-            candidateID,
-            isCandidateValid: true,
+            [Op.and]: [
+              { candidateID },
+              { isCandidateValid: true },
+              {
+                [Op.or]: [
+                  { owner: email },
+                  { createdBy: email },
+                  {
+                    [Op.or]: [
+                      {
+                        businessUnit: {
+                          [Op.in]: assingedBusinessUnitsForTaHead,
+                        },
+                      },
+                      { businessUnit: null },
+                    ],
+                  },
+                ],
+              },
+            ],
           },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(

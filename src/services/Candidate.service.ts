@@ -14,6 +14,7 @@ import {
   roles,
 } from '../utils/constants.utils';
 import { getResourceProjectionAttributesAccordingToRole } from '../utils/functions.utils';
+import { IBusinessUnit } from 'database/models/BusinessUnit.models';
 
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
@@ -591,6 +592,35 @@ class CandidateService {
           isCandidateValid: true,
           owner: email,
           ...filters,
+        };
+      } else if (role === roles.BU_TA_HEAD) {
+        const businessUnitDataArray: IBusinessUnit[] =
+          await this.requisitionRepository.getBusinessUnitsForTaHead(email);
+        const assingedBusinessUnitsForTaHead = businessUnitDataArray.map(
+          (item) => item.businessUnit,
+        );
+        const filteredConditions = {
+          isCandidateValid: true,
+          ...filters,
+        };
+        where = {
+          [Op.and]: [
+            filteredConditions,
+            {
+              [Op.or]: [
+                { owner: email },
+                { createdBy: email },
+                {
+                  [Op.or]: [
+                    {
+                      businessUnit: { [Op.in]: assingedBusinessUnitsForTaHead },
+                    },
+                    { businessUnit: null },
+                  ],
+                },
+              ],
+            },
+          ],
         };
       } else {
         where = {
