@@ -9,6 +9,7 @@ import UserRepository from '../database/repositories/UserRepository';
 import { candidateAttributes } from '../utils/allowedAttributes.utils';
 import {
   BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+  BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_IN_GLOBAL_SEARCH,
   candidateStatus,
   HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_IN_GLOBAL_SEARCH,
   roles,
@@ -609,7 +610,6 @@ class CandidateService {
             {
               [Op.or]: [
                 { owner: email },
-                { createdBy: email },
                 {
                   [Op.or]: [
                     {
@@ -854,19 +854,19 @@ class CandidateService {
               [
                 'candidateID',
                 'name',
-                'email',
-                'phone',
-                'currentApplicationStatus',
-                'candidateStatus',
+                // 'email',
+                // 'phone',
+                // 'currentApplicationStatus',
+                // 'candidateStatus',
                 'owner',
                 'createdBy',
-                'isTechnicalHold',
-                'offerStatus',
+                // 'isTechnicalHold',
+                // 'offerStatus',
                 'updatedAt',
               ],
               roles.BU_TA_HEAD,
             ),
-            ...BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION(
+            ...BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_IN_GLOBAL_SEARCH(
               assignedBusinessUnit as string[],
             ),
           ],

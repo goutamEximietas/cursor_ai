@@ -212,7 +212,7 @@ export const BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = (
     [
       sequelize.literal(`
               CASE
-                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
+                  WHEN "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
                   THEN "phone"
                   ELSE NULL
               END
@@ -222,7 +222,7 @@ export const BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = (
     [
       sequelize.literal(`
               CASE
-                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
+                  WHEN "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
                   THEN "email"
                   ELSE NULL
               END
@@ -232,12 +232,55 @@ export const BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = (
     [
       sequelize.literal(`
               CASE
-                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
+                  WHEN "owner" = :userEmail OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[])
                   THEN "resumeFileKey"
                   ELSE NULL
               END
           `),
       'resumeFileKey',
+    ],
+  ];
+};
+
+export const BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_IN_GLOBAL_SEARCH = (
+  businessUnitsInWhichUserIsAssingnedAsBUTaHead: string[],
+) => {
+  return [
+    [
+      sequelize.literal(`
+      CASE WHEN "owner" = :userEmail  OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[]) THEN "phone" ELSE NULL END
+    `),
+      'phone',
+    ],
+    [
+      sequelize.literal(`
+      CASE WHEN "owner" = :userEmail  OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[]) THEN "email" ELSE NULL END
+    `),
+      'email',
+    ],
+    [
+      sequelize.literal(`
+      CASE WHEN "owner" = :userEmail  OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[]) THEN "resumeFileKey" ELSE NULL END
+    `),
+      'resumeFileKey',
+    ],
+    [
+      sequelize.literal(`
+      CASE WHEN "owner" = :userEmail  OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[]) THEN "currentApplicationStatus" ELSE NULL END
+    `),
+      'currentApplicationStatus',
+    ],
+    [
+      sequelize.literal(`
+      CASE WHEN "owner" = :userEmail  OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[]) THEN "offerStatus" ELSE NULL END
+    `),
+      'offerStatus',
+    ],
+    [
+      sequelize.literal(`
+      CASE WHEN "owner" = :userEmail  OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[]) THEN "isTechnicalHold" ELSE NULL END
+    `),
+      'isTechnicalHold',
     ],
   ];
 };

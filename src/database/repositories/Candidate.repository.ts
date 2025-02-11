@@ -365,7 +365,6 @@ export class CandidateRepository implements Repository<ICandidates, string> {
               {
                 [Op.or]: [
                   { owner: email },
-                  { createdBy: email },
                   {
                     [Op.or]: [
                       {
