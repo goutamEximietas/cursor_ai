@@ -136,7 +136,7 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
   [
     sequelize.literal(`
               CASE
-                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail
+                  WHEN "owner" = :userEmail
                   THEN "phone"
                   ELSE NULL
               END
@@ -146,7 +146,7 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
   [
     sequelize.literal(`
               CASE
-                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail
+                  WHEN "owner" = :userEmail
                   THEN "email"
                   ELSE NULL
               END
@@ -156,12 +156,52 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
   [
     sequelize.literal(`
               CASE
-                  WHEN "createdBy" = :userEmail OR "owner" = :userEmail
+                  WHEN "owner" = :userEmail
                   THEN "resumeFileKey"
                   ELSE NULL
               END
           `),
     'resumeFileKey',
+  ],
+];
+
+//donot use the below where clause for application as currentApplicationStatus is not present in application
+export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_IN_GLOBAL_SEARCH = [
+  [
+    sequelize.literal(`
+      CASE WHEN "owner" = :userEmail THEN "phone" ELSE NULL END
+    `),
+    'phone',
+  ],
+  [
+    sequelize.literal(`
+      CASE WHEN "owner" = :userEmail THEN "email" ELSE NULL END
+    `),
+    'email',
+  ],
+  [
+    sequelize.literal(`
+      CASE WHEN "owner" = :userEmail THEN "resumeFileKey" ELSE NULL END
+    `),
+    'resumeFileKey',
+  ],
+  [
+    sequelize.literal(`
+      CASE WHEN "owner" = :userEmail THEN "currentApplicationStatus" ELSE NULL END
+    `),
+    'currentApplicationStatus',
+  ],
+  [
+    sequelize.literal(`
+      CASE WHEN "owner" = :userEmail THEN "offerStatus" ELSE NULL END
+    `),
+    'offerStatus',
+  ],
+  [
+    sequelize.literal(`
+      CASE WHEN "owner" = :userEmail THEN "isTechnicalHold" ELSE NULL END
+    `),
+    'isTechnicalHold',
   ],
 ];
 
