@@ -937,11 +937,24 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       throw error;
     }
   }
-  async getTaTeamDashboard(businessUnit: string) {
+  async getTaTeamDashboard(
+    businessUnit: string | null,
+    emailOfSeachedUser: string | null,
+    startDate: string | null,
+    endDate: string | null,
+  ) {
     try {
-      const results = await sequelize.query(getTaTeamDashboard(businessUnit), {
-        type: QueryTypes.SELECT,
-      });
+      const results = await sequelize.query(
+        getTaTeamDashboard(
+          businessUnit,
+          emailOfSeachedUser,
+          startDate,
+          endDate,
+        ),
+        {
+          type: QueryTypes.SELECT,
+        },
+      );
 
       return results;
     } catch (error) {

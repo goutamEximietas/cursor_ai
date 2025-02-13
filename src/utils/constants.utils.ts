@@ -636,7 +636,12 @@ FROM (
 `;
 }
 
-export function getTaTeamDashboard(businessUnit: string) {
+export function getTaTeamDashboard(
+  businessUnit: string | null,
+  email: string | null,
+  startDate: string | null,
+  endDate: string | null,
+) {
   return `SELECT 
     COALESCE(a."owner") AS "userEmail",
     COUNT(a."applicationID") AS "applicationsCreated",
@@ -658,8 +663,11 @@ JOIN "Requisitions" r
 WHERE 
     u."role" = 'HR_RECRUITER'
     AND u."isUserValid" = TRUE 
-    AND a."businessUnit" = '${businessUnit}'  
-    AND r."requisitionStatus" = 'ACTIVE'  
+        ${businessUnit ? `AND a."businessUnit" = '${businessUnit}'` : ''}
+      AND r."requisitionStatus" = 'ACTIVE'  
+      ${email ? `AND u."email" ILIKE '%${email}%'` : ''}
+       ${startDate ? `AND a."createdAt" >= TIMESTAMP '${startDate} 00:00:00'` : ''}
+      ${endDate ? `AND a."createdAt" <= TIMESTAMP '${endDate} 23:59:59.999'` : ''}
 
 GROUP BY "userEmail"
 ORDER BY "userEmail";`;
