@@ -338,10 +338,19 @@ class ReportService {
       throw err;
     }
   }
-  public async getTaTeamDashboard(businessUnit: string) {
+  public async getTaTeamDashboard(
+    businessUnit: string | null,
+    emailOfSeachedUser: string | null,
+    startDate: string | null,
+    endDate: string | null,
+  ) {
     try {
-      const response =
-        await this.requisitionRepository.getTaTeamDashboard(businessUnit);
+      const response = await this.requisitionRepository.getTaTeamDashboard(
+        businessUnit,
+        emailOfSeachedUser,
+        startDate,
+        endDate,
+      );
       return response;
     } catch (err) {
       throw err;

@@ -958,6 +958,7 @@ class ApplicationService {
                 isFeedbackValid: feedbackOfInterview.isFeedbackValid,
                 createdBy: email,
                 updatedBy: email,
+                submittedBy: feedbackOfInterview.submittedBy,
               },
               transaction,
             ),

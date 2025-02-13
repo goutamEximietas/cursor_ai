@@ -775,6 +775,7 @@ class CandidateService {
       return [];
     }
     const whereClause = {
+      isCandidateValid: true,
       [Op.or]: [
         !isNaN(parseInt(searchQuery)) && {
           candidateID: { [Op.eq]: parseInt(searchQuery) },

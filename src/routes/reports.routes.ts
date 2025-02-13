@@ -430,12 +430,17 @@ function reports() {
 
   // TA - Team hiring dashboard
   router.get(
-    '/taDashboard/:businessUnit',
+    '/taDashboard',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const user: any = req?.user ?? '';
         const role: string = user?.role ?? '';
-        const businessUnit = req?.params?.businessUnit || '';
+        const businessUnit = (req?.query?.businessUnit as string) || null;
+        const emailToSearch: string | null =
+          (req?.query?.email as string) || null;
+        const startDate: string | null =
+          (req?.query?.startDate as string) || null;
+        const endDate: string | null = (req?.query?.endDate as string) || null;
 
         if (
           [
@@ -446,7 +451,12 @@ function reports() {
             roles.HEAD_HR,
           ].includes(role)
         ) {
-          const data = await service.getTaTeamDashboard(businessUnit);
+          const data = await service.getTaTeamDashboard(
+            businessUnit,
+            emailToSearch,
+            startDate,
+            endDate,
+          );
           res.send(data);
         } else {
           return res.error('Unauthorized user', [], 'RP-TD-01', 401);
