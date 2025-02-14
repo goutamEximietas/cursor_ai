@@ -366,9 +366,9 @@ class CandidateService {
   }
 
   //delete
-  async deleteCandidate(candidateID: string, updatedBy: string) {
+  async deleteCandidate(candidateID: string, email: string) {
     try {
-      const userDetails = await this.userRepository.readById(updatedBy);
+      const userDetails = await this.userRepository.readById(email);
       if (
         ![roles.HR_RECRUITER, roles.ADMIN].includes(userDetails?.role ?? '')
       ) {
@@ -377,7 +377,11 @@ class CandidateService {
           message: 'You are not authorized to delete an applicant profile',
         };
       }
-      await this.repository.deleteById(candidateID);
+      await this.repository.deleteById(
+        candidateID,
+        email,
+        userDetails?.role ?? '',
+      );
 
       return 'Candidate deleted successfully';
     } catch (error: any) {
