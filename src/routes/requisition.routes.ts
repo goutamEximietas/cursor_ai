@@ -991,6 +991,16 @@ function requisition() {
         const businessUnit = requisitionDetails?.businessUnit ?? '';
         const businessUnitsOfRequestedUser =
           await service.getBuNamesByEmail(email);
+        let businessUnitDetailsOfBU_TA_HEAD: string[] = [];
+        if (role === roles.BU_TA_HEAD) {
+          const businessUnitDetails =
+            await service.getBuNamesByEmailForTAHead(email);
+          businessUnitDetailsOfBU_TA_HEAD = businessUnitDetails.map(
+            (buObject) => {
+              return buObject?.businessUnit ?? '';
+            },
+          );
+        }
         const joinedApplications = requisitionDetails?.joinedApplications ?? [];
         const businessUnitsOfUser = businessUnitsOfRequestedUser.map(
           (buObject) => {
@@ -1012,7 +1022,9 @@ function requisition() {
           (role === roles.HIRING_MANAGER && hiringManager === email) ||
           ([roles.FINANCE, roles.HEAD_HR, roles.BU_OWNER].includes(role) &&
             businessUnitsOfUser.includes(businessUnit)) ||
-          role === roles.ADMIN
+          role === roles.ADMIN ||
+          (role === roles.BU_TA_HEAD &&
+            businessUnitDetailsOfBU_TA_HEAD.includes(businessUnit))
         ) {
           const { terminationReason } = value ?? { terminationReason: '' };
           const updateRequisition = await service.closedStatus(
