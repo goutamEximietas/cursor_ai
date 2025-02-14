@@ -686,10 +686,10 @@ function candidate() {
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const candidateID: string = req?.params?.candidateID ?? '';
-        const updatedBy = (req as any)?.user?.email ?? '';
+        const email = (req as any)?.user?.email ?? '';
         const result = await candidateService.deleteCandidate(
           candidateID,
-          updatedBy,
+          email,
         );
 
         return res.success(result as any, { candidateID: candidateID }, 200);

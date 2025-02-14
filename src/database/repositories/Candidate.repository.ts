@@ -257,7 +257,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     return updatedCandidate as ICandidates;
   }
 
-  async deleteById(candidateID: any) {
+  async deleteById(candidateID: any, email: string, role: string) {
     const candidate = await Candidates.findOne({
       where: {
         candidateID,
@@ -269,11 +269,20 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     if (!candidate) {
       throw {
         statusCode: 500,
-        message: 'Candidate ID does not exist/Candidate is in a requisition',
+        message:
+          'Candidate ID does not exist/Candidate is assigned in a requisition',
+      };
+    }
+
+    if (candidate?.owner !== email && role === roles.HR_RECRUITER) {
+      throw {
+        statusCode: 500,
+        message: 'Unauthorized',
       };
     }
 
     (candidate as any).isCandidateValid = false;
+    (candidate as any).updatedBy = email;
     await candidate.save();
     // return isDeleted as ICandidates;
   }
