@@ -306,6 +306,12 @@ function reports() {
         const joiningLocation = (req?.query?.joiningLocation as string) || null;
         const minExperience = (req?.query?.minExperience as string) ?? '';
         const maxExperience = (req?.query?.maxExperience as string) ?? '';
+
+        const getBussinessUnitFormatted = (businessUnitName: string) => {
+          if (businessUnitName == 'AIML') return 'AI/ML';
+          return businessUnitName;
+        };
+
         if (
           [
             roles.ADMIN,
@@ -316,7 +322,7 @@ function reports() {
           ].includes(role)
         ) {
           const data = await service.getInsightReportData(
-            businessUnit,
+            getBussinessUnitFormatted(businessUnit),
             queryType,
             joiningLocation,
             minExperience,
