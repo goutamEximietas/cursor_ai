@@ -626,6 +626,19 @@ class RequisitionService {
             throw { statusCode: 403, message: 'Unauthorized' };
           }
         }
+        if (role === roles?.BU_TA_HEAD) {
+          const businessUnit = response?.businessUnit ?? '';
+          const businessUnitsOfRequestedUser =
+            await this.getBuNamesByEmailForTAHead(email);
+          const businessUnitsOfUser = businessUnitsOfRequestedUser.map(
+            (buObject) => {
+              return buObject?.businessUnit ?? '';
+            },
+          );
+          if (!businessUnitsOfUser.includes(businessUnit)) {
+            throw { statusCode: 403, message: 'Unauthorized' };
+          }
+        }
         if (response.requisitionStatus === requisitionStatus.CANCELLED) {
           throw {
             statusCode: 409,
