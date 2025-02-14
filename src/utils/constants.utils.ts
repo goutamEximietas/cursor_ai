@@ -336,7 +336,7 @@ export function getQueryForReport(
   maxExperience: string | null,
 ) {
   let query = null;
-  console.log({ joiningLocation });
+  // console.log({ joiningLocation });
   switch (queryType) {
     case REPORT_TYPE.NEXT_90_DAYS:
       query = ` SELECT
@@ -533,6 +533,33 @@ GROUP BY
 ORDER BY
   "source"."client", "source"."requisitiontitle";
 `;
+      } else {
+        query = ` SELECT
+        "source"."client" AS "Client",
+        "source"."requisitiontitle" AS "Title",
+        COUNT(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 END) AS "A1.SCREENING_PENDING",
+        COUNT(CASE WHEN "source"."applicationStatus" = 'B3.L1-REJECT' THEN 1 END) AS "B3.L1-REJECT",
+        COUNT(CASE WHEN "source"."applicationStatus" = 'B4.L1-SELECT' THEN 1 END) AS "B4.L1-SELECT",
+        COUNT(CASE WHEN "source"."applicationStatus" = 'B5.L2-YTS' THEN 1 END) AS "B5.L2-YTS",
+        COUNT(CASE WHEN "source"."applicationStatus" = 'B7.L2-REJECT' THEN 1 END) AS "B7.L2-REJECT",
+        COUNT(CASE WHEN "source"."applicationStatus" = 'B9.L3-YTS' THEN 1 END) AS "B9.L3-YTS",
+        COUNT(CASE WHEN "source"."applicationStatus" = 'E2.OFFERED' THEN 1 END) AS "E2.OFFERED",
+        COUNT(*) AS "Row_totals"
+      FROM
+        "public"."applicationrequisitionview" AS "source"
+      WHERE
+        "source"."applicationbusinessunit" = '${businessUnit}'
+        AND "source"."applicationStatus" IN (
+          'A1.SCREENING_PENDING', 'B3.L1-REJECT',
+          'B4.L1-SELECT', 'B5.L2-YTS', 'B7.L2-REJECT',
+          'B9.L3-YTS','E2.OFFERED'
+        )
+        AND "source"."requisitionStatus" = 'ACTIVE'
+      GROUP BY
+        "source"."client", "source"."requisitiontitle"
+      ORDER BY
+        "source"."client", "source"."requisitiontitle";
+      `;
       }
       break;
 
