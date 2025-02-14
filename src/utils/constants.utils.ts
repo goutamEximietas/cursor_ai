@@ -187,7 +187,14 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_IN_GLOBAL_SEARCH = [
   ],
   [
     sequelize.literal(`
-      CASE WHEN "owner" = :userEmail THEN "currentApplicationStatus" ELSE NULL END
+  CASE
+    WHEN "owner" = :userEmail THEN "currentApplicationStatus"
+    WHEN "owner" != :userEmail
+      AND "isTechnicalHold" = FALSE
+      AND LEFT("currentApplicationStatus", 1) NOT IN('E', 'G')
+      THEN "currentApplicationStatus"
+    ELSE NULL
+  END
     `),
     'currentApplicationStatus',
   ],
@@ -266,7 +273,17 @@ export const BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_IN_GLOBAL_SEARCH = (
     ],
     [
       sequelize.literal(`
-      CASE WHEN "owner" = :userEmail  OR "businessUnit" =ANY(ARRAY[:businessUnit]::text[]) THEN "currentApplicationStatus" ELSE NULL END
+      CASE
+        WHEN "owner" = :userEmail
+          OR "businessUnit" = ANY(ARRAY[:businessUnit]::text[])
+          THEN "currentApplicationStatus"
+        WHEN "owner" != :userEmail
+          AND "businessUnit" != ALL(ARRAY[:businessUnit]::text[])
+          AND "isTechnicalHold" = FALSE
+          AND LEFT("currentApplicationStatus", 1) NOT IN ('E', 'G')
+          THEN "currentApplicationStatus"
+        ELSE NULL
+      END
     `),
       'currentApplicationStatus',
     ],
