@@ -1259,11 +1259,9 @@ class ApplicationRepository
           [Op.notIn]: [
             applicationStatus.ABSCONDED,
             applicationStatus.BU_REJECT,
-            // applicationStatus.CANCELLED,
             applicationStatus.CANDIDATE_DROP,
             applicationStatus.JOINED,
             applicationStatus.OFFER_DECLINED,
-            // applicationStatus.REJECT,
             applicationStatus.SCREEN_REJECT,
             applicationStatus.MOVED,
           ],

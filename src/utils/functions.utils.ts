@@ -282,7 +282,7 @@ export async function createExcelSheet(
         noticePeriod,
         experience,
         requisitionID,
-        countryCode = '+91',
+        countryCode = '',
       } = application;
       const feedbackValues = getFeedbackValues(application, feedbackHeaders);
       ws.addRow([
@@ -294,7 +294,7 @@ export async function createExcelSheet(
         name,
         email,
         // phone.countryCode + phone.number,
-        (countryCode || '+91') + phone,
+        (countryCode + '-' || '') + phone,
         STATUS_VIEW?.[applicationStatus] ??
           `Round ${applicationStatus.split('-')[0].replace('L', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
         skills.join(', '),
@@ -415,7 +415,7 @@ export async function createExcelSheetForRequisitionIDs(
             createdBy,
             owner,
             createdAt,
-            countryCode = '+91',
+            countryCode = '',
             dateOfJoining,
             joiningLocation,
             relevantExperience,
@@ -455,7 +455,7 @@ export async function createExcelSheetForRequisitionIDs(
             applicationID,
             name,
             email ?? '--',
-            phone ? (countryCode || '+91') + phone : '--',
+            phone ? (countryCode + '-' || '') + phone : '--',
             isTechnicalHold
               ? applicationStatus.TECHNICAL_HOLD
               : applicationStatusToView,
