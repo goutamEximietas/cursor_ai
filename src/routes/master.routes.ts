@@ -623,6 +623,18 @@ function masterRoutes() {
       }
     },
   );
+  //to test if google docs is able to call this api
+  router.post(
+    '/webhook',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const data = req?.body ?? {};
+        return res.success('Successfully fetched data', data, 200);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   return router;
 }
 
