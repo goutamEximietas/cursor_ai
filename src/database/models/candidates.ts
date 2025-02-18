@@ -121,7 +121,7 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       },
       countryCode: {
         type: DataTypes.STRING,
-        allowNull: true,
+        allowNull: false,
       },
       relevantExperience: {
         type: DataTypes.FLOAT,

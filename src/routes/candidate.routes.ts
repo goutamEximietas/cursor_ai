@@ -30,90 +30,90 @@ function candidate() {
   const requisitionService = new RequisitionService();
   const userService = new UserService();
 
-  router.post(
-    '/',
-    auth,
-    async (req: Request, res: Response, next: NextFunction) => {
-      try {
-        const createdBy = (req as any)?.user?.email ?? '';
-        const updatedBy = createdBy;
-        const {
-          name,
-          email,
-          phone,
-          skills,
-          currentCTC,
-          expectedCTC,
-          noticePeriod,
-          currentLocation,
-          preferredLocation,
-          experience,
-          resumeFileKey,
-          source,
-          recruiterRemark = null,
-          countryCode = '+91',
-          relevantExperience,
-          referredBy,
-          currentCompany = null,
-        } = req.body;
-        const errorValidation = candidateSchema?.validate(req.body);
-        if (errorValidation?.error) {
-          const errorData = errorValidation?.error.details.map(
-            (detail) => detail.message,
-          );
-          return res.error(
-            'Invalid Input or missing required fields',
-            errorData,
-            'CR-POST-1-1',
-            400,
-          );
-        }
-        const parsedRecruiterRemark: conversationalRecruiterRemarkAttributes = {
-          message: recruiterRemark,
-          createdBy,
-          timeStamp: new Date().toISOString(),
-        };
-        const data: ICandidates = {
-          name: name,
-          email: email,
-          phone: phone,
-          currentLocation: currentLocation,
-          preferredLocation: preferredLocation,
-          skills: skills,
-          currentCTC: currentCTC ?? null,
-          expectedCTC: expectedCTC ?? null,
-          noticePeriod: noticePeriod,
-          experience: experience,
-          resumeFileKey: resumeFileKey ?? null,
-          createdBy: createdBy,
-          updatedBy: updatedBy,
-          owner: createdBy,
-          currentApplicationStatus: '',
-          source,
-          recruiterRemark: !recruiterRemark ? null : recruiterRemark,
-          conversationalRecruiterRemark: !recruiterRemark
-            ? []
-            : [parsedRecruiterRemark],
-          countryCode: countryCode || '+91',
-          relevantExperience,
-          referredBy: referredBy ?? null,
-          currentCompany,
-        };
-        const response = await candidateService.createCandidate(data);
-        if (!response) {
-          return res.error(
-            'Error while creating Candidate profile',
-            null,
-            'INTERNAL_SERVER_ERROR',
-            500,
-          );
-        }
-        return res.success('Candidate added successfully!', response, 201);
-      } catch (error: any) {
-        next(error);
-      }
-    },
-  );
+  // router.post(
+  //   '/',
+  //   auth,
+  //   async (req: Request, res: Response, next: NextFunction) => {
+  //     try {
+  //       const createdBy = (req as any)?.user?.email ?? '';
+  //       const updatedBy = createdBy;
+  //       const {
+  //         name,
+  //         email,
+  //         phone,
+  //         skills,
+  //         currentCTC,
+  //         expectedCTC,
+  //         noticePeriod,
+  //         currentLocation,
+  //         preferredLocation,
+  //         experience,
+  //         resumeFileKey,
+  //         source,
+  //         recruiterRemark = null,
+  //         countryCode = null,
+  //         relevantExperience,
+  //         referredBy,
+  //         currentCompany = null,
+  //       } = req.body;
+  //       const errorValidation = candidateSchema?.validate(req.body);
+  //       if (errorValidation?.error) {
+  //         const errorData = errorValidation?.error.details.map(
+  //           (detail) => detail.message,
+  //         );
+  //         return res.error(
+  //           'Invalid Input or missing required fields',
+  //           errorData,
+  //           'CR-POST-1-1',
+  //           400,
+  //         );
+  //       }
+  //       const parsedRecruiterRemark: conversationalRecruiterRemarkAttributes = {
+  //         message: recruiterRemark,
+  //         createdBy,
+  //         timeStamp: new Date().toISOString(),
+  //       };
+  //       const data: ICandidates = {
+  //         name: name,
+  //         email: email,
+  //         phone: phone,
+  //         currentLocation: currentLocation,
+  //         preferredLocation: preferredLocation,
+  //         skills: skills,
+  //         currentCTC: currentCTC ?? null,
+  //         expectedCTC: expectedCTC ?? null,
+  //         noticePeriod: noticePeriod,
+  //         experience: experience,
+  //         resumeFileKey: resumeFileKey ?? null,
+  //         createdBy: createdBy,
+  //         updatedBy: updatedBy,
+  //         owner: createdBy,
+  //         currentApplicationStatus: '',
+  //         source,
+  //         recruiterRemark: !recruiterRemark ? null : recruiterRemark,
+  //         conversationalRecruiterRemark: !recruiterRemark
+  //           ? []
+  //           : [parsedRecruiterRemark],
+  //         countryCode: countryCode || null,
+  //         relevantExperience,
+  //         referredBy: referredBy ?? null,
+  //         currentCompany,
+  //       };
+  //       const response = await candidateService.createCandidate(data);
+  //       if (!response) {
+  //         return res.error(
+  //           'Error while creating Candidate profile',
+  //           null,
+  //           'INTERNAL_SERVER_ERROR',
+  //           500,
+  //         );
+  //       }
+  //       return res.success('Candidate added successfully!', response, 201);
+  //     } catch (error: any) {
+  //       next(error);
+  //     }
+  //   },
+  // );
 
   //creating an orchestration layer for candidate and application
   router.post(
@@ -192,7 +192,7 @@ function candidate() {
             conversationalRecruiterRemark: !recruiterRemark
               ? []
               : [parsedRecruiterRemark],
-            countryCode: countryCode || '+91',
+            countryCode: countryCode || '',
             relevantExperience: relevantExperience ?? null,
             referredBy: referredBy ?? null,
             currentCompany,
@@ -279,7 +279,7 @@ function candidate() {
               conversationalRecruiterRemark: !recruiterRemark
                 ? []
                 : [parsedRecruiterRemark],
-              countryCode: countryCode || '+91',
+              countryCode: countryCode || '',
               relevantExperience: relevantExperience ?? null,
               referredBy: referredBy ?? null,
               currentCompany,
@@ -451,7 +451,7 @@ function candidate() {
           name,
           email,
           phone,
-          countryCode: countryCode ?? '+91',
+          countryCode: countryCode ?? '',
           currentLocation,
           preferredLocation,
           skills,

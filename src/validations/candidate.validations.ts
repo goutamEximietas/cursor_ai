@@ -1,6 +1,5 @@
 import Joi from 'joi';
 import { REFERRAL_SOURCE } from '../utils/constants.utils';
-
 const allowedMimeTypes = [
   'application/pdf',
   'application/msword',
@@ -12,10 +11,13 @@ export const candidateSchema = Joi.object({
   requisitionID: Joi.number().optional(),
   email: Joi.string().email().allow(null),
   phone: Joi.string()
-    .pattern(/^[0-9]{10}$/)
+    .pattern(/^\d{4,15}$/) // Ensures phone number contains only digits (4-15 digits as per E.164)
     .allow(null)
     .optional(),
-  countryCode: Joi.string().allow(null),
+  countryCode: Joi.string()
+    .pattern(/^\+?[1-9]\d{0,3}$/)
+    .allow('')
+    .optional(),
   currentLocation: Joi.string().allow(null).optional(),
   preferredLocation: Joi.string().allow(null).optional(),
   skills: Joi.array().items(Joi.string()).required(),
@@ -51,10 +53,13 @@ export const orchestrateUpdateSchema = Joi.object({
   name: Joi.string().required(),
   email: Joi.string().email().allow(null),
   phone: Joi.string()
-    .pattern(/^[0-9]{10}$/)
+    .pattern(/^\d{4,15}$/) // Ensures phone number contains only digits (4-15 digits as per E.164)
     .allow(null)
     .optional(),
-  countryCode: Joi.string().allow(null),
+  countryCode: Joi.string()
+    .pattern(/^\+?[1-9]\d{0,3}$/)
+    .allow('')
+    .optional(),
   currentLocation: Joi.string().allow(null).optional(),
   preferredLocation: Joi.string().allow(null).optional(),
   skills: Joi.array().items(Joi.string()).required(),

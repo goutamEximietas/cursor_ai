@@ -427,7 +427,6 @@ class CandidateService {
           ),
         ),
       );
-      // console.log({ candidateDetails });
       if (!candidateDetails) {
         throw {
           statusCode: 500,
@@ -463,17 +462,21 @@ class CandidateService {
             transaction,
           );
         const applicationID = currentApplication?.applicationID ?? '';
-        const updateApplication =
-          await this.applicationRepository.updateApplicationWithTransaction(
-            applicationID,
-            {
-              ...updatedDetails,
-              conversationalRecruiterRemark: updatedRecruiterRemarks,
-            },
-            transaction,
-          );
-        if (!updateApplication) {
-          throw { statusCode: 500, message: 'Unable to update candidate' };
+        if (applicationID === (candidateDetails?.currentApplicationID ?? '')) {
+          const updateApplication =
+            await this.applicationRepository.updateApplicationWithTransaction(
+              applicationID,
+              {
+                ...updatedDetails,
+                conversationalRecruiterRemark: updatedRecruiterRemarks,
+              },
+              transaction,
+            );
+          if (!updateApplication) {
+            throw { statusCode: 500, message: 'Unable to update candidate' };
+          }
+        } else {
+          throw { statusCode: 500, message: 'Unable to update application' };
         }
       }
     } catch (error: any) {
