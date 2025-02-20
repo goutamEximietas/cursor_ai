@@ -104,4 +104,5 @@ export interface ApplicationAttributes {
   offerStatusMessage?: IOfferStatusMessage[];
   joiningLocation?: string | null;
   previousStatus?: string | null;
+  otp?: string | null;
 }

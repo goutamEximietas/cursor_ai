@@ -22,12 +22,14 @@ import {
 import Repository from '../repository';
 import { InterviewAttributes } from '../../database/models/Interview.models';
 import RequisitionRepository from './RequisitionRepository';
+import { ScreeningQuestionnaireAttributes } from 'database/models/screeningQuestionnaire';
 // const ApplicationModel =  require("../models/application")
 const {
   Application: ApplicationModel,
   Feedback,
   Interview,
   Requisition,
+  ScreeningQuestionnaire,
 } = require('../modelDefinitions');
 const requisitionRepository = new RequisitionRepository();
 class ApplicationRepository
@@ -1459,6 +1461,40 @@ class ApplicationRepository
       data: JSON.parse(JSON.stringify(offersData)),
       totalCount: totalOffersCount,
     };
+  }
+
+  async createScreeningQuestionnaire(
+    applicationID: number,
+    dataObject: Array<Record<string, any>>,
+    transaction: Transaction,
+  ) {
+    try {
+      const response = await ScreeningQuestionnaire.create(
+        { applicationID, dataObject },
+        {
+          transaction: transaction,
+        },
+      );
+      return response.toJSON() as ScreeningQuestionnaireAttributes;
+    } catch (err) {
+      throw err;
+    }
+  }
+
+  async updateOtpToNullInApplication(
+    applicationID: number,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { otp: null },
+      {
+        where: {
+          applicationID,
+        },
+        transaction,
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
 }
 

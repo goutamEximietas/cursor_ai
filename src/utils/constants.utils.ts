@@ -15,6 +15,7 @@ export const roles = {
   HR_OPS: 'HR_OPS',
   BU_TA_HEAD: 'BU_TA_HEAD',
   REPORT_VIEWER: 'REPORT_VIEWER',
+  GOOGLE_USER: 'GOOGLE_USER',
 };
 
 export const approvalStatus = {
@@ -716,3 +717,17 @@ WHERE
 GROUP BY "userEmail"
 ORDER BY "userEmail";`;
 }
+
+export const SCREENING_QUESTION_EMAIL_SUBJECT = 'Screening Questionnaire';
+
+export const VLSI_VERTICALS = {
+  DV: 'DV',
+  RTL: 'RTL',
+  PD: 'PD',
+  DFT: 'DFT',
+  STA: 'STA',
+  Default: 'Default',
+  'PD Layout': 'PD Layout',
+  'Analog Ckt': 'Analog Ckt',
+  'Analog Layout': 'Analog Layout',
+};

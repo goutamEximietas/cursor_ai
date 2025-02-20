@@ -752,3 +752,34 @@ export function getEmailTemplateForHeadHrToAddRecruiters(
    <p>-- XceedHire</p>
 </div>`;
 }
+
+export const generateCandidateScreeningEmailTemplate = (
+  name: string,
+  applicationID: number,
+  otp: string,
+  googleFormLink: string,
+): string => {
+  return `
+  <html>
+  <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+      <p>Dear ${name},</p>
+
+      <p>Thank you for your interest in the position. We are processing your application.</p>
+
+      <p>To proceed further, please verify your identity using the following application ID and OTP in the form:</p>
+      <h2 style="color: #2c3e50;">Otp: ${otp ?? ''}</h2>
+      <h2 style="color: #2c3e50;">ApplicationID: ${applicationID ?? ''}</h2>
+
+      <p>Next, kindly complete the required details in the following form:</p>
+      <p><a href="${googleFormLink}" target="_blank" style="color: #007bff; text-decoration: none;">Complete the Form</a></p>
+
+      <p>If you have any questions, feel free to reach out.</p>
+
+      <p>Best Regards,</p>
+      <p><strong>Recruitment Team</strong></p>
+      <p><strong>Eximietas Design</strong></p>
+
+    </body>
+  </html>
+`;
+};

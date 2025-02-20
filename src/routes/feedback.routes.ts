@@ -104,17 +104,14 @@ function feedback() {
           await service.readFeedbackByInterviewIdForFeedbackReport(
             Number(interviewID),
           );
-        console.log({ feedback });
         if (!feedback) {
           return res.error('Feedback not found', null, 'FB-UR-1', 404);
         }
         const response = generateTextForFeedbackReport(feedback);
-        console.log({ response });
         const uploadFileResponse = await uploadFileToCloud({
           body: response,
           contentType: 'text/plain',
         });
-        console.log({ uploadFileResponse });
         const getDocumentLink = await getS3DocumentURL({
           Key: uploadFileResponse.data.Key,
         });

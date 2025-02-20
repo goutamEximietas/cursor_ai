@@ -1,6 +1,7 @@
 import { ITitles } from 'database/models/title';
-import { NextFunction, Request, Response, Router } from 'express';
+import { application, NextFunction, Request, Response, Router } from 'express';
 import { Op } from 'sequelize';
+import { envConfiguration } from '../configs/env.config';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { ILocation } from '../database/models/Location.models';
 import CandidateService from '../services/Candidate.service';
@@ -11,18 +12,19 @@ import SourceService from '../services/Source.service';
 import TagService from '../services/Tags.service';
 import UserService from '../services/User.service';
 import { userAllowedAttributes } from '../utils/allowedAttributes.utils';
+import { getS3DocumentURL } from '../utils/aws.utils';
+import { roles as allRoles, roles } from '../utils/constants.utils';
 import {
   getResourceProjectionAttributesAccordingToRole,
   restructureSearchQuery,
 } from '../utils/functions.utils';
 import { IUser } from '../utils/interfaces';
+import { jwtSign } from '../utils/jwt.utils';
+import { questionnaireValidations } from '../validations/questionnaire.validations';
 import { skillSchema } from '../validations/skills.validations';
 import { sourceSchema } from '../validations/source.validations';
-import { getS3DocumentURL } from '../utils/aws.utils';
-import { roles as allRoles, envMapper } from '../utils/constants.utils';
-import axios from 'axios';
-import { jwtSign } from '../utils/jwt.utils';
-import { envConfiguration } from '../configs/env.config';
+import ApplicationService from '../services/Application.service';
+const { sequelize } = require('../../models/index');
 
 const {
   Skills,
@@ -42,6 +44,7 @@ function masterRoutes() {
   const sourceService = new SourceService();
   const requisitionService: RequisitionService = new RequisitionService();
   const candidateService: CandidateService = new CandidateService();
+  const applicationService: ApplicationService = new ApplicationService();
 
   router.get(
     '/skills',
@@ -627,10 +630,49 @@ function masterRoutes() {
   router.post(
     '/webhook',
     async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction();
       try {
-        const data = req?.body ?? {};
-        return res.success('Successfully fetched data', data, 200);
+        const { role, email } = req.user as IUser;
+        if (role !== roles.GOOGLE_USER) {
+          await transaction.rollback();
+          return res.error('Unauthorized user', undefined, undefined, 403);
+        }
+        const errorValidation = questionnaireValidations.validate(
+          req?.body ?? {},
+        );
+        if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map(
+            (detail) => detail.message,
+          );
+          await transaction.rollback();
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'MR-WH-02',
+            400,
+          );
+        }
+
+        const {
+          otp,
+          applicationID,
+          dataObject,
+        }: {
+          otp: string;
+          applicationID: number;
+          dataObject: Array<Record<string, any>>;
+        } = errorValidation?.value ?? {};
+
+        const response = await applicationService.createScreeningQuestionnaire(
+          applicationID,
+          otp,
+          dataObject,
+          transaction,
+        );
+        await transaction.commit();
+        return res.success('Record created successfully', response, 200);
       } catch (error) {
+        transaction.rollback();
         next(error);
       }
     },

@@ -896,6 +896,7 @@ class ApplicationService {
         offerStatusMessage: applicationDetails.offerStatusMessage ?? [],
         joiningLocation: applicationDetails.joiningLocation ?? null,
         previousStatus: applicationDetails.previousStatus ?? null,
+        otp: applicationDetails?.otp ?? null,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,
@@ -1853,6 +1854,42 @@ class ApplicationService {
     return this.feedbackRepository.getFeedbacksByApplicationIDForReport(
       applicationID,
     );
+  }
+  async createScreeningQuestionnaire(
+    applicationID: number,
+    otp: string,
+    dataObject: Array<Record<string, any>>,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails) {
+        throw new Error('Application not found');
+      }
+      const otpInApplication = applicationDetails?.otp ?? null;
+      if (!otpInApplication) {
+        throw new Error('OTP not found in application');
+      }
+      // console.log({ applicationDetails, otpInApplication, otp })
+      if (otpInApplication !== otp.trim()) {
+        throw new Error('Invalid OTP');
+      }
+      const response = await this.repository.createScreeningQuestionnaire(
+        applicationID,
+        dataObject,
+        transaction,
+      );
+      await this.repository.updateOtpToNullInApplication(
+        applicationID,
+        transaction,
+      );
+      return response;
+    } catch (err) {
+      throw err;
+    }
   }
 }
 

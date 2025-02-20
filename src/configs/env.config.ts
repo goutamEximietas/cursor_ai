@@ -30,4 +30,5 @@ export const envConfiguration = {
   METABASE_SITE_URL: process.env.METABASE_SITE_URL || '',
   METABASE_SECRET_KEY: process.env.METABASE_SECRET_KEY || '',
   IS_ALLOWED_TO_SEND_EMAIL: process.env.IS_ALLOWED_TO_SEND_EMAIL === 'true',
+  DV_SCREENING_FORM_LINK: process.env.DV_SCREENING_FORM_LINK || '',
 };

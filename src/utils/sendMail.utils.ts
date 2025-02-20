@@ -1,15 +1,16 @@
-import { UserAttributes } from 'database/models/User.models';
 import {
-  SESClient,
   SendEmailCommand,
   SendRawEmailCommand,
+  SESClient,
 } from '@aws-sdk/client-ses';
 import { IRequisition } from 'database/models/Requisition.models';
-import logger from '../logger';
-import { getEmailBodyAndSubject } from './functions.utils';
-import { getS3DocumentURL } from './aws.utils';
+import { UserAttributes } from 'database/models/User.models';
 import { envConfiguration } from '../configs/env.config';
+import logger from '../logger';
+import { getS3DocumentURL } from './aws.utils';
 import { OFFER_APPROVED_SUBJECT } from './constants.utils';
+import { getEmailBodyAndSubject } from './functions.utils';
+
 import {
   getTemplateForHiringManager,
   getTemplateForHRHeadAndFinance,
@@ -124,6 +125,41 @@ export const sendApprovalEmailToStakeHolders = (
         logger.info(`Error sending email to ${email}:`, error);
       });
   });
+};
+export const sendEmailWithCc = async (
+  recipientEmail: string,
+  ccEmail: string,
+  emailSubject: string,
+  emailBody: string,
+) => {
+  try {
+    const params = {
+      Source: process.env.SOURCEEMAIL ?? 'careers@eximietas.design',
+      Destination: {
+        ToAddresses: [recipientEmail],
+        CcAddresses: ccEmail ? [ccEmail] : [],
+      },
+      Message: {
+        Subject: {
+          Data: emailSubject,
+        },
+        Body: {
+          Html: {
+            Data: emailBody,
+          },
+        },
+      },
+    };
+
+    const command = new SendEmailCommand(params);
+    const response = await AWS_SES.send(command);
+
+    logger.info('Email sent successfully. Response:', response);
+    return response;
+  } catch (error) {
+    logger.error('Error sending email:', error);
+    throw error;
+  }
 };
 export const sendEmailWithAttachments = async (
   supportEmail: string,
