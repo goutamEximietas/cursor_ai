@@ -27,6 +27,7 @@ import {
   ROUND_REJECT_REGEX,
   ROUND_SCHEDULED_REGEX,
   UPDATED_OFFER_VERIFICATION_SUBJECT,
+  VLSI_VERTICALS,
 } from '../utils/constants.utils';
 import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
 import {
@@ -742,6 +743,9 @@ class ApplicationService {
           message: 'Application is in technical hold',
         };
       }
+      const checkForScreeningQuestionnaire =
+        await this.checkForScreeningQuestionnaire(applicationID, transaction);
+
       const candidateID = applicationDetails?.candidateID;
       //check for candidate status
       const candidateDetails: ICandidates = JSON.parse(
@@ -909,6 +913,17 @@ class ApplicationService {
           email,
           transaction,
         );
+      if (
+        checkForScreeningQuestionnaire &&
+        [VLSI_VERTICALS.DV].includes(requisitionDetails?.vertical ?? '')
+      ) {
+        const copyScreeningQuestionnaire =
+          await this.repository.createScreeningQuestionnaire(
+            (applicationResponse as ApplicationAttributes).applicationID,
+            checkForScreeningQuestionnaire,
+            transaction,
+          );
+      }
       const interviewsOfApplicant =
         await this.interviewRepository.findByApplicationIDWithTransaction(
           applicationID,
@@ -1890,6 +1905,16 @@ class ApplicationService {
     } catch (err) {
       throw err;
     }
+  }
+  async checkForScreeningQuestionnaire(
+    applicationID: number,
+    transaction: Transaction,
+  ) {
+    const dataExists = await this.repository.getScreeningQuestionnaire(
+      applicationID,
+      transaction,
+    );
+    return dataExists?.dataObject as Record<string, any>[];
   }
 }
 

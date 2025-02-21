@@ -1480,6 +1480,20 @@ class ApplicationRepository
       throw err;
     }
   }
+  async getScreeningQuestionnaire(
+    applicationID: number,
+    transaction: Transaction,
+  ) {
+    try {
+      const response = await ScreeningQuestionnaire.findOne({
+        where: { applicationID },
+        transaction: transaction,
+      });
+      return response.toJSON() as ScreeningQuestionnaireAttributes;
+    } catch (err) {
+      return null;
+    }
+  }
 
   async updateOtpToNullInApplication(
     applicationID: number,
