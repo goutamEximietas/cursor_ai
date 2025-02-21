@@ -11,6 +11,7 @@ const {
   Interview,
   Feedback,
   User,
+  ScreeningQuestionnaire,
 } = require('../modelDefinitions');
 export class InterviewRepository
   implements Repository<InterviewAttributes, string>
@@ -378,6 +379,10 @@ export class InterviewRepository
     Interview.belongsTo(Application, { foreignKey: 'applicationID' });
     Application.hasMany(Interview, { foreignKey: 'applicationID' });
     Interview.hasOne(Feedback, { foreignKey: 'interviewID' });
+    ScreeningQuestionnaire.belongsTo(Application, {
+      foreignKey: 'applicationID',
+    });
+    Application.hasOne(ScreeningQuestionnaire, { foreignKey: 'applicationID' });
 
     let whereClauseForInterview: Record<string, any> = {};
     if (role === roles.ADMIN) {
@@ -409,6 +414,13 @@ export class InterviewRepository
             'offerStatus',
           ],
           required: true,
+          include: [
+            {
+              model: ScreeningQuestionnaire,
+              attributes: ['dataObject', 'applicationID', 'createdAt'],
+              required: false,
+            },
+          ],
         },
         {
           model: Feedback,
