@@ -26,19 +26,24 @@ import {
   ROUND_REJECT_REGEX,
   ROUND_SCHEDULED_REGEX,
   ROUND_SELECTED_REGEX,
+  SCREENING_QUESTION_EMAIL_SUBJECT,
+  VLSI_VERTICALS,
   YTS_REGEX,
 } from '../utils/constants.utils';
 import {
+  generateOtp,
   generateTextForFeedbackReport,
   getStatusNumberFromRoundNumber,
 } from '../utils/functions.utils';
 import {
+  generateCandidateScreeningEmailTemplate,
   getHiringMangerMailTemplateOnApplicationAddition,
   getTemplateForBUOfferApproval,
 } from '../utils/mailTemplates';
 import {
   sendApprovalEmailToStakeHolders,
   sendEmail,
+  sendEmailWithCc,
 } from '../utils/sendMail.utils';
 import {
   applicationMoveSchema,
@@ -218,6 +223,14 @@ function application() {
         }
         const businessUnit = requisitionDetails.businessUnit ?? null;
         const vertical = requisitionDetails?.vertical ?? null;
+        let otp = null;
+        if (
+          ['VLSI'].includes(businessUnit as string) &&
+          [VLSI_VERTICALS.DV].includes(vertical as string)
+        ) {
+          otp = generateOtp();
+        }
+
         const application = {
           requisitionID: requisitionID,
           interviewRounds: requisitionDetails.interviewRounds,
@@ -249,6 +262,7 @@ function application() {
           currentCompany,
           businessUnit,
           vertical,
+          otp,
         };
         const response = await applicationService.createApplication(
           application as any,
@@ -317,6 +331,27 @@ function application() {
           if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
             sendEmail(hiringManagerEmail, emailSubject, emailBodyForManager);
           }
+        }
+
+        if (
+          envConfiguration.IS_ALLOWED_TO_SEND_EMAIL &&
+          response.email &&
+          ['VLSI'].includes(businessUnit as string) &&
+          [VLSI_VERTICALS.DV].includes(vertical as string)
+        ) {
+          const emailTemplateForCandidate =
+            generateCandidateScreeningEmailTemplate(
+              response?.name ?? 'Candidate',
+              response?.applicationID ?? '',
+              otp as string,
+              envConfiguration?.DV_SCREENING_FORM_LINK ?? '--',
+            );
+          sendEmailWithCc(
+            response?.email ?? '',
+            response?.owner ?? '',
+            SCREENING_QUESTION_EMAIL_SUBJECT,
+            emailTemplateForCandidate,
+          );
         }
         return res.success('Application created successfully', response, 200);
       } else {

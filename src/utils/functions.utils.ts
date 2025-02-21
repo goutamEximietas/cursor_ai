@@ -1260,3 +1260,7 @@ Feedback Status: ${FEEDBACK_STATUS_MAPPER_FOR_REPORT?.[feedbackDetails?.feedback
     return '';
   }
 }
+
+export const generateOtp = (): string => {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+};

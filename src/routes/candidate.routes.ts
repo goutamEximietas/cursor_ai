@@ -11,9 +11,14 @@ import {
   candidateStatus,
   requisitionStatus,
   roles,
+  SCREENING_QUESTION_EMAIL_SUBJECT,
+  VLSI_VERTICALS,
 } from '../utils/constants.utils';
-import { getHiringMangerMailTemplateOnApplicationAddition } from '../utils/mailTemplates';
-import { sendEmail } from '../utils/sendMail.utils';
+import {
+  generateCandidateScreeningEmailTemplate,
+  getHiringMangerMailTemplateOnApplicationAddition,
+} from '../utils/mailTemplates';
+import { sendEmail, sendEmailWithCc } from '../utils/sendMail.utils';
 import {
   candidateSchema,
   orchestrateUpdateSchema,
@@ -21,6 +26,7 @@ import {
 import auth from './middleware/auth.middleware';
 import { IUser } from 'utils/interfaces';
 import { conversationalRecruiterRemarkAttributes } from 'database/models/Application.models';
+import { generateOtp } from '../utils/functions.utils';
 const { sequelize } = require('../../models/index');
 
 function candidate() {
@@ -252,6 +258,13 @@ function candidate() {
                   'Unable to update businessUnit and vertical in candidate',
               };
             }
+            let otp = null;
+            if (
+              ['VLSI'].includes(businessUnit as string) &&
+              [VLSI_VERTICALS.DV].includes(vertical as string)
+            ) {
+              otp = generateOtp();
+            }
             const applicationData = {
               requisitionID,
               interviewRounds: interviewRounds,
@@ -285,6 +298,7 @@ function candidate() {
               currentCompany,
               businessUnit,
               vertical,
+              otp: otp,
             };
 
             const applicationResponse =
@@ -345,6 +359,27 @@ function candidate() {
                   emailBodyForManager,
                 );
               }
+            }
+
+            if (
+              envConfiguration.IS_ALLOWED_TO_SEND_EMAIL &&
+              applicationResponse.email &&
+              ['VLSI'].includes(businessUnit as string) &&
+              [VLSI_VERTICALS.DV].includes(vertical as string)
+            ) {
+              const emailTemplateForCandidate =
+                generateCandidateScreeningEmailTemplate(
+                  applicationResponse?.name ?? 'Candidate',
+                  applicationResponse?.applicationID ?? '',
+                  otp as string,
+                  envConfiguration?.DV_SCREENING_FORM_LINK ?? '--',
+                );
+              sendEmailWithCc(
+                applicationResponse?.email ?? '',
+                applicationResponse?.owner ?? '',
+                SCREENING_QUESTION_EMAIL_SUBJECT,
+                emailTemplateForCandidate,
+              );
             }
             return res.success(
               'Candidate and Application created successfully!',

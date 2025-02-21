@@ -27,6 +27,7 @@ import {
   ROUND_REJECT_REGEX,
   ROUND_SCHEDULED_REGEX,
   UPDATED_OFFER_VERIFICATION_SUBJECT,
+  VLSI_VERTICALS,
 } from '../utils/constants.utils';
 import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
 import {
@@ -742,6 +743,9 @@ class ApplicationService {
           message: 'Application is in technical hold',
         };
       }
+      const checkForScreeningQuestionnaire =
+        await this.checkForScreeningQuestionnaire(applicationID, transaction);
+
       const candidateID = applicationDetails?.candidateID;
       //check for candidate status
       const candidateDetails: ICandidates = JSON.parse(
@@ -896,6 +900,7 @@ class ApplicationService {
         offerStatusMessage: applicationDetails.offerStatusMessage ?? [],
         joiningLocation: applicationDetails.joiningLocation ?? null,
         previousStatus: applicationDetails.previousStatus ?? null,
+        otp: applicationDetails?.otp ?? null,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,
@@ -908,6 +913,17 @@ class ApplicationService {
           email,
           transaction,
         );
+      if (
+        checkForScreeningQuestionnaire &&
+        [VLSI_VERTICALS.DV].includes(requisitionDetails?.vertical ?? '')
+      ) {
+        const copyScreeningQuestionnaire =
+          await this.repository.createScreeningQuestionnaire(
+            (applicationResponse as ApplicationAttributes).applicationID,
+            checkForScreeningQuestionnaire,
+            transaction,
+          );
+      }
       const interviewsOfApplicant =
         await this.interviewRepository.findByApplicationIDWithTransaction(
           applicationID,
@@ -1853,6 +1869,52 @@ class ApplicationService {
     return this.feedbackRepository.getFeedbacksByApplicationIDForReport(
       applicationID,
     );
+  }
+  async createScreeningQuestionnaire(
+    applicationID: number,
+    otp: string,
+    dataObject: Array<Record<string, any>>,
+    transaction: Transaction,
+  ) {
+    try {
+      const applicationDetails = await this.repository.readByTransaction(
+        applicationID,
+        transaction,
+      );
+      if (!applicationDetails) {
+        throw new Error('Application not found');
+      }
+      const otpInApplication = applicationDetails?.otp ?? null;
+      if (!otpInApplication) {
+        throw new Error('OTP not found in application');
+      }
+      // console.log({ applicationDetails, otpInApplication, otp })
+      if (otpInApplication !== otp.trim()) {
+        throw new Error('Invalid OTP');
+      }
+      const response = await this.repository.createScreeningQuestionnaire(
+        applicationID,
+        dataObject,
+        transaction,
+      );
+      await this.repository.updateOtpToNullInApplication(
+        applicationID,
+        transaction,
+      );
+      return response;
+    } catch (err) {
+      throw err;
+    }
+  }
+  async checkForScreeningQuestionnaire(
+    applicationID: number,
+    transaction: Transaction,
+  ) {
+    const dataExists = await this.repository.getScreeningQuestionnaire(
+      applicationID,
+      transaction,
+    );
+    return dataExists?.dataObject as Record<string, any>[];
   }
 }
 

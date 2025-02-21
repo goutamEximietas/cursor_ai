@@ -18,6 +18,7 @@ const supportModelDefinition = require('./models/support');
 const TagsModelDefinition = require('./models/tags');
 const SourceModelDefinition = require('./models/source');
 const TitleModelDefinition = require('./models/title');
+const ScreeningQuestionnaireModelDefinition = require('./models/screeningQuestionnaire');
 
 exports.Application = ApplicationModelDefinition(sequelize, DataTypes);
 exports.BusinessUnit = BusinessUnitModelDefinition(sequelize, DataTypes);
@@ -34,3 +35,7 @@ exports.Support = supportModelDefinition(sequelize, DataTypes);
 exports.Tag = TagsModelDefinition(sequelize, DataTypes);
 exports.Source = SourceModelDefinition(sequelize, DataTypes);
 exports.Title = TitleModelDefinition(sequelize, DataTypes);
+exports.ScreeningQuestionnaire = ScreeningQuestionnaireModelDefinition(
+  sequelize,
+  DataTypes,
+);
