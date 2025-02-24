@@ -78,6 +78,8 @@ class ApplicationRepository
         'isTechnicalHold',
         'offerStatus',
         'joiningLocation',
+        'otp',
+        'isQuestionnaireEmailSent',
       ],
     });
     if (application) {
@@ -1509,6 +1511,48 @@ class ApplicationRepository
       },
     );
     return !updatedRows?.[0] ? false : updatedRows[0];
+  }
+  async checkIsQuestionnaireEmailSent(applicationID: number) {
+    return await ApplicationModel.findOne({
+      where: {
+        applicationID,
+        isQuestionnaireEmailSent: true,
+      },
+    });
+  }
+  async updateIsQuestionnaireEmailSentAsTrue(applicationID: number) {
+    return await ApplicationModel.update(
+      { isQuestionnaireEmailSent: true },
+      {
+        where: {
+          applicationID,
+        },
+      },
+    );
+  }
+  async updateIsQuestionnaireEmailSentAsTrueWithTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ) {
+    return await ApplicationModel.update(
+      { isQuestionnaireEmailSent: true },
+      {
+        where: {
+          applicationID,
+        },
+        transaction,
+      },
+    );
+  }
+  async updateOtpInApplication(applicationID: number, otp: string) {
+    return await ApplicationModel.update(
+      { otp },
+      {
+        where: {
+          applicationID,
+        },
+      },
+    );
   }
 }
 

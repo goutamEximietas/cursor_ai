@@ -139,6 +139,7 @@ export const sendEmailWithCc = async (
         ToAddresses: [recipientEmail],
         CcAddresses: ccEmail ? [ccEmail] : [],
       },
+      ReplyToAddresses: ccEmail ? [ccEmail] : [],
       Message: {
         Subject: {
           Data: emailSubject,

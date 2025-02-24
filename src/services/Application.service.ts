@@ -901,6 +901,8 @@ class ApplicationService {
         joiningLocation: applicationDetails.joiningLocation ?? null,
         previousStatus: applicationDetails.previousStatus ?? null,
         otp: applicationDetails?.otp ?? null,
+        isQuestionnaireEmailSent:
+          applicationDetails?.isQuestionnaireEmailSent ?? false,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,
@@ -1915,6 +1917,25 @@ class ApplicationService {
       transaction,
     );
     return dataExists?.dataObject as Record<string, any>[];
+  }
+
+  async checkIsQuestionnaireEmailSent(applicationID: number) {
+    return this.repository.checkIsQuestionnaireEmailSent(applicationID);
+  }
+  async updateIsQuestionnaireEmailSentAsTrue(applicationID: number) {
+    return this.repository.updateIsQuestionnaireEmailSentAsTrue(applicationID);
+  }
+  async updateIsQuestionnaireEmailSentAsTrueWithTransaction(
+    applicationID: number,
+    transaction: Transaction,
+  ) {
+    return this.repository.updateIsQuestionnaireEmailSentAsTrueWithTransaction(
+      applicationID,
+      transaction,
+    );
+  }
+  async updateOtpInApplication(applicationID: number, otp: string) {
+    return this.repository.updateOtpInApplication(applicationID, otp);
   }
 }
 
