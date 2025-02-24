@@ -261,7 +261,8 @@ function candidate() {
             let otp = null;
             if (
               ['VLSI'].includes(businessUnit as string) &&
-              [VLSI_VERTICALS.DV].includes(vertical as string)
+              [VLSI_VERTICALS.DV].includes(vertical as string) &&
+              isScreeningRequired === false
             ) {
               otp = generateOtp();
             }
@@ -365,7 +366,8 @@ function candidate() {
               envConfiguration.IS_ALLOWED_TO_SEND_EMAIL &&
               applicationResponse.email &&
               ['VLSI'].includes(businessUnit as string) &&
-              [VLSI_VERTICALS.DV].includes(vertical as string)
+              [VLSI_VERTICALS.DV].includes(vertical as string) &&
+              isScreeningRequired === false
             ) {
               const emailTemplateForCandidate =
                 generateCandidateScreeningEmailTemplate(
@@ -380,6 +382,11 @@ function candidate() {
                 SCREENING_QUESTION_EMAIL_SUBJECT,
                 emailTemplateForCandidate,
               );
+              const data =
+                await applicationService.updateIsQuestionnaireEmailSentAsTrueWithTransaction(
+                  applicationResponse?.applicationID,
+                  transaction,
+                );
             }
             return res.success(
               'Candidate and Application created successfully!',

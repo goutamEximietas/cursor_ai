@@ -226,7 +226,8 @@ function application() {
         let otp = null;
         if (
           ['VLSI'].includes(businessUnit as string) &&
-          [VLSI_VERTICALS.DV].includes(vertical as string)
+          [VLSI_VERTICALS.DV].includes(vertical as string) &&
+          isScreeningRequired === false
         ) {
           otp = generateOtp();
         }
@@ -337,7 +338,8 @@ function application() {
           envConfiguration.IS_ALLOWED_TO_SEND_EMAIL &&
           response.email &&
           ['VLSI'].includes(businessUnit as string) &&
-          [VLSI_VERTICALS.DV].includes(vertical as string)
+          [VLSI_VERTICALS.DV].includes(vertical as string) &&
+          isScreeningRequired === false
         ) {
           const emailTemplateForCandidate =
             generateCandidateScreeningEmailTemplate(
@@ -352,6 +354,10 @@ function application() {
             SCREENING_QUESTION_EMAIL_SUBJECT,
             emailTemplateForCandidate,
           );
+          const data =
+            await applicationService.updateIsQuestionnaireEmailSentAsTrue(
+              response?.applicationID ?? '',
+            );
         }
         return res.success('Application created successfully', response, 200);
       } else {
@@ -501,6 +507,9 @@ function application() {
       }
       const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? [];
       const businessUnit = requisitionDetails?.businessUnit ?? '';
+      const vertical = requisitionDetails?.vertical ?? '';
+      const isScreeningRequired =
+        requisitionDetails?.isScreeningRequired ?? true;
       const buOwnerDetails =
         await requisitionService.getEmailAndNameOfBU(businessUnit);
       if (!email || !role) {
@@ -813,6 +822,48 @@ function application() {
               screenSelectReason,
               email,
             );
+            //check for vlsi and dv then proceed
+            if (
+              envConfiguration.IS_ALLOWED_TO_SEND_EMAIL &&
+              application.email &&
+              ['VLSI'].includes(businessUnit as string) &&
+              [VLSI_VERTICALS.DV].includes(vertical as string) &&
+              isScreeningRequired === true
+            ) {
+              //check isQuestionnaireEmailSent send emails to candidate for screening questionnaire
+              const isQuestionnaireEmailSent =
+                await applicationService.checkIsQuestionnaireEmailSent(
+                  applicationID,
+                );
+              if (!isQuestionnaireEmailSent) {
+                const otp = generateOtp();
+                //update the otp in application
+                const updateOtpInApplication =
+                  await applicationService.updateOtpInApplication(
+                    applicationID,
+                    otp,
+                  );
+
+                const emailTemplateForCandidate =
+                  generateCandidateScreeningEmailTemplate(
+                    application?.name ?? 'Candidate',
+                    application?.applicationID ?? '',
+                    otp as string,
+                    envConfiguration?.DV_SCREENING_FORM_LINK ?? '--',
+                  );
+                sendEmailWithCc(
+                  application?.email ?? '',
+                  application?.owner ?? '',
+                  SCREENING_QUESTION_EMAIL_SUBJECT,
+                  emailTemplateForCandidate,
+                );
+
+                const updateIsQuestionnaireEmailSentAsTrue =
+                  await applicationService.updateIsQuestionnaireEmailSentAsTrue(
+                    applicationID,
+                  );
+              }
+            }
           }
           if (status === applicationStatus.SCREEN_HOLD) {
             const updatedCurrentApplication =

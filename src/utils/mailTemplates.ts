@@ -767,8 +767,8 @@ export const generateCandidateScreeningEmailTemplate = (
       <p>Thank you for your interest in the position. We are processing your application.</p>
 
       <p>To proceed further, please verify your identity using the following application ID and OTP in the form:</p>
-      <h2 style="color: #2c3e50;">Otp: ${otp ?? ''}</h2>
-      <h2 style="color: #2c3e50;">ApplicationID: ${applicationID ?? ''}</h2>
+      <h2 style="color: #2c3e50;">OTP: ${otp ?? ''}</h2>
+      <h2 style="color: #2c3e50;">Application ID: ${applicationID ?? ''}</h2>
 
       <p>Next, kindly complete the required details in the following form:</p>
       <p><a href="${googleFormLink}" target="_blank" style="color: #007bff; text-decoration: none;">Complete the Form</a></p>

@@ -105,4 +105,5 @@ export interface ApplicationAttributes {
   joiningLocation?: string | null;
   previousStatus?: string | null;
   otp?: string | null;
+  isQuestionnaireEmailSent?: boolean;
 }
