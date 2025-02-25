@@ -1,15 +1,12 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import { Op } from 'sequelize';
-import { FilterInterface } from '../database/models/Application.models';
 import ApplicationService from '../services/Application.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
 import {
   applicationStatus as APPLICATION_STATUS,
-  OFFER_STATUS,
   roles,
 } from '../utils/constants.utils';
-import { stat } from 'fs';
 const { sequelize } = require('../../models/index');
 
 function applications() {
@@ -23,7 +20,6 @@ function applications() {
         role: '',
         email: '',
       };
-      // console.log({email,role})
       if (!role || !email) {
         return res.error('Role and email is not valid', null, 'AP-ROS-1', 500);
       }
@@ -39,6 +35,7 @@ function applications() {
         owner,
         minExperience,
         maxExperience,
+        tags,
       }: {
         status?: string;
         requisitionID?: string;
@@ -48,6 +45,7 @@ function applications() {
         owner?: number;
         minExperience?: string | number;
         maxExperience?: string | number;
+        tags?: string[];
       } = req?.query ?? {
         status: '',
         requisitionID: '',
@@ -57,8 +55,9 @@ function applications() {
         owner: null,
         minExperience: null,
         maxExperience: null,
+        tags: null,
       };
-      const whereClause: FilterInterface = {};
+      const whereClause: Record<string, any> = {};
       if (noticePeriod) {
         whereClause.noticePeriod = { [Op.lte]: noticePeriod };
       }
@@ -81,6 +80,14 @@ function applications() {
         if (maxExperience) {
           whereClause.experience[Op.lte] = Number(maxExperience);
         }
+      }
+      if (tags) {
+        const tagsArray = (tags as unknown as string)
+          .replace(/\[|\]|'/g, '')
+          .split(',')
+          .map((tag) => tag.trim());
+
+        whereClause.tags = { [Op.contains]: tagsArray };
       }
       let totalNumberOfApplications = 0;
       if (requisitionID) {

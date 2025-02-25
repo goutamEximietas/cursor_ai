@@ -903,6 +903,7 @@ class ApplicationService {
         otp: applicationDetails?.otp ?? null,
         isQuestionnaireEmailSent:
           applicationDetails?.isQuestionnaireEmailSent ?? false,
+        tags: applicationDetails?.tags ?? [],
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,

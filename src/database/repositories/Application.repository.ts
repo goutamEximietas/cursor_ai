@@ -740,6 +740,7 @@ class ApplicationRepository
           'preferredLocation',
           'isTechnicalHold',
           'offerStatus',
+          'tags',
         ],
       });
       const applicationIds: any = data.map(
@@ -916,6 +917,7 @@ class ApplicationRepository
           'preferredLocation',
           'isTechnicalHold',
           'offerStatus',
+          'tags',
         ],
       });
       const applicationIds: any = data.map(

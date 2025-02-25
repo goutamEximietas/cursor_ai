@@ -37,6 +37,7 @@ function candidates() {
           orderKey = 'candidateID',
           businessUnit,
           vertical,
+          tags,
         }: {
           page?: number;
           pageSize?: number;
@@ -55,6 +56,7 @@ function candidates() {
           orderKey?: string;
           businessUnit?: string;
           vertical?: string;
+          tags?: string[];
         } = req?.query ?? {
           page: null,
           pageSize: null,
@@ -73,6 +75,7 @@ function candidates() {
           orderKey: null,
           businessUnit: null,
           vertical: null,
+          tags: null,
         };
         const { f = null }: { f?: string[] | null } = req.query;
 
@@ -137,6 +140,14 @@ function candidates() {
             filter.currentApplicationStatus = {
               [Op.iLike]: `${currentApplicationStatus}%`,
             };
+        }
+        if (tags) {
+          const tagsArray = (tags as unknown as string)
+            .replace(/\[|\]|'/g, '')
+            .split(',')
+            .map((tag) => tag.trim());
+
+          filter.tags = { [Op.contains]: tagsArray };
         }
         const data = await candidateService.getAllCandidates(
           page!,

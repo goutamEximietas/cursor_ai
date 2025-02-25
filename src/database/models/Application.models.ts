@@ -55,6 +55,7 @@ export interface FilterInterface {
   applicationStatus?: string | any;
   owner?: any;
   isTechnicalHold?: boolean;
+  tags?: string[];
 }
 export interface ApplicationAttributes {
   applicationID: number;
@@ -106,4 +107,5 @@ export interface ApplicationAttributes {
   previousStatus?: string | null;
   otp?: string | null;
   isQuestionnaireEmailSent?: boolean;
+  tags: string[] | null;
 }

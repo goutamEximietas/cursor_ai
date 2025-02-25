@@ -364,6 +364,7 @@ export async function createExcelSheetForRequisitionIDs(
       'Application Status',
       'Offer Status',
       'Skills',
+      'Tags',
       'Current Company',
       'Current CTC',
       'Expected CTC',
@@ -380,7 +381,7 @@ export async function createExcelSheetForRequisitionIDs(
     allColumns.forEach((col, index) => {
       if (col === 'Name' || 'Phone')
         ws.getColumn(index + 1).width = col.length + 10;
-      else if (col === 'Interview Rounds' || 'Email' || 'Skills')
+      else if (col === 'Interview Rounds' || 'Email' || 'Skills' || 'Tags')
         ws.getColumn(index + 1).width = col.length + 20;
       else ws.getColumn(index + 1).width = col.length;
     });
@@ -405,6 +406,7 @@ export async function createExcelSheetForRequisitionIDs(
             email,
             phone,
             skills,
+            tags,
             currentCTC,
             expectedCTC,
             currentLocation,
@@ -466,6 +468,7 @@ export async function createExcelSheetForRequisitionIDs(
                 : '--'
               : '--',
             skills.join(', '),
+            tags.length > 0 ? tags.join(', ') : '--',
             currentCompany ?? '--',
             currentCTC ?? '--',
             expectedCTC ?? '--',

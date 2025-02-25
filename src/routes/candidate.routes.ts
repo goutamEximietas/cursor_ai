@@ -1,9 +1,12 @@
+import { conversationalRecruiterRemarkAttributes } from 'database/models/Application.models';
 import { NextFunction, Request, Response, Router } from 'express';
+import { IUser } from 'utils/interfaces';
 import { envConfiguration } from '../configs/env.config';
 import { ICandidates } from '../database/models/Candidates.models';
 import ApplicationService from '../services/Application.service';
 import CandidateService from '../services/Candidate.service';
 import RequisitionService from '../services/Requisition.service';
+import TagService from '../services/Tags.service';
 import UserService from '../services/User.service';
 import { createPresignedURL, getS3DocumentURL } from '../utils/aws.utils';
 import {
@@ -14,6 +17,7 @@ import {
   SCREENING_QUESTION_EMAIL_SUBJECT,
   VLSI_VERTICALS,
 } from '../utils/constants.utils';
+import { generateOtp } from '../utils/functions.utils';
 import {
   generateCandidateScreeningEmailTemplate,
   getHiringMangerMailTemplateOnApplicationAddition,
@@ -24,9 +28,6 @@ import {
   orchestrateUpdateSchema,
 } from '../validations/candidate.validations';
 import auth from './middleware/auth.middleware';
-import { IUser } from 'utils/interfaces';
-import { conversationalRecruiterRemarkAttributes } from 'database/models/Application.models';
-import { generateOtp } from '../utils/functions.utils';
 const { sequelize } = require('../../models/index');
 
 function candidate() {
@@ -35,91 +36,7 @@ function candidate() {
   const applicationService = new ApplicationService();
   const requisitionService = new RequisitionService();
   const userService = new UserService();
-
-  // router.post(
-  //   '/',
-  //   auth,
-  //   async (req: Request, res: Response, next: NextFunction) => {
-  //     try {
-  //       const createdBy = (req as any)?.user?.email ?? '';
-  //       const updatedBy = createdBy;
-  //       const {
-  //         name,
-  //         email,
-  //         phone,
-  //         skills,
-  //         currentCTC,
-  //         expectedCTC,
-  //         noticePeriod,
-  //         currentLocation,
-  //         preferredLocation,
-  //         experience,
-  //         resumeFileKey,
-  //         source,
-  //         recruiterRemark = null,
-  //         countryCode = null,
-  //         relevantExperience,
-  //         referredBy,
-  //         currentCompany = null,
-  //       } = req.body;
-  //       const errorValidation = candidateSchema?.validate(req.body);
-  //       if (errorValidation?.error) {
-  //         const errorData = errorValidation?.error.details.map(
-  //           (detail) => detail.message,
-  //         );
-  //         return res.error(
-  //           'Invalid Input or missing required fields',
-  //           errorData,
-  //           'CR-POST-1-1',
-  //           400,
-  //         );
-  //       }
-  //       const parsedRecruiterRemark: conversationalRecruiterRemarkAttributes = {
-  //         message: recruiterRemark,
-  //         createdBy,
-  //         timeStamp: new Date().toISOString(),
-  //       };
-  //       const data: ICandidates = {
-  //         name: name,
-  //         email: email,
-  //         phone: phone,
-  //         currentLocation: currentLocation,
-  //         preferredLocation: preferredLocation,
-  //         skills: skills,
-  //         currentCTC: currentCTC ?? null,
-  //         expectedCTC: expectedCTC ?? null,
-  //         noticePeriod: noticePeriod,
-  //         experience: experience,
-  //         resumeFileKey: resumeFileKey ?? null,
-  //         createdBy: createdBy,
-  //         updatedBy: updatedBy,
-  //         owner: createdBy,
-  //         currentApplicationStatus: '',
-  //         source,
-  //         recruiterRemark: !recruiterRemark ? null : recruiterRemark,
-  //         conversationalRecruiterRemark: !recruiterRemark
-  //           ? []
-  //           : [parsedRecruiterRemark],
-  //         countryCode: countryCode || null,
-  //         relevantExperience,
-  //         referredBy: referredBy ?? null,
-  //         currentCompany,
-  //       };
-  //       const response = await candidateService.createCandidate(data);
-  //       if (!response) {
-  //         return res.error(
-  //           'Error while creating Candidate profile',
-  //           null,
-  //           'INTERNAL_SERVER_ERROR',
-  //           500,
-  //         );
-  //       }
-  //       return res.success('Candidate added successfully!', response, 201);
-  //     } catch (error: any) {
-  //       next(error);
-  //     }
-  //   },
-  // );
+  const tagService = new TagService();
 
   //creating an orchestration layer for candidate and application
   router.post(
@@ -167,6 +84,20 @@ function candidate() {
             currentCompany = null,
           } = errorValidation.value;
 
+          let { tags } = errorValidation.value ?? { tags: null };
+          if (Array.isArray(tags))
+            tags = tags.map((tag: any) => tag.toLowerCase());
+
+          if (tags) {
+            let allTags: any = await tagService.readAllTags();
+            allTags = new Set(allTags);
+            for (const tag of tags) {
+              if (!allTags.has(tag)) {
+                // Add the tag to the Tags table
+                await tagService.createOne(tag, transaction);
+              }
+            }
+          }
           const parsedRecruiterRemark: conversationalRecruiterRemarkAttributes =
             {
               message: recruiterRemark,
@@ -202,6 +133,7 @@ function candidate() {
             relevantExperience: relevantExperience ?? null,
             referredBy: referredBy ?? null,
             currentCompany,
+            tags: !tags ? [] : tags,
           };
           const candidateResponse =
             await candidateService.createCandidateWithTransaction(
@@ -300,6 +232,7 @@ function candidate() {
               businessUnit,
               vertical,
               otp: otp,
+              tags: !tags ? [] : tags,
             };
 
             const applicationResponse =
@@ -455,6 +388,10 @@ function candidate() {
           referredBy,
           currentCompany,
         } = value ?? {};
+        let { tags } = value ?? { tags: null };
+        if (Array.isArray(tags))
+          tags = tags.map((tag: any) => tag.toLowerCase());
+
         if (email) {
           const duplicateCandidateWithEmail =
             await candidateService.checkCandidateExistsByEmailWithTransaction(
@@ -508,6 +445,7 @@ function candidate() {
           updatedBy: emailOfUser,
           referredBy: referredBy ?? null,
           currentCompany: currentCompany ?? null,
+          tags: !tags ? [] : tags,
         };
         const recruiterRemarkToAdd: conversationalRecruiterRemarkAttributes | null =
           recruiterRemark
@@ -530,6 +468,16 @@ function candidate() {
             recruiterRemarkToAdd,
             t,
           );
+        if (tags) {
+          let allTags: any = await tagService.readAllTags();
+          allTags = new Set(allTags);
+          for (const tag of tags) {
+            if (!allTags.has(tag)) {
+              // Add the tag to the Tags table
+              await tagService.createOne(tag, t);
+            }
+          }
+        }
         t.commit(); //commit the transaction on success
         return res.success('Updated successfully', response);
       } catch (error) {
