@@ -32,7 +32,6 @@ export const safeFetchAllowedAttributesForRequisition = {
   screeners: 'screeners',
   vertical: 'vertical',
   createdBy: 'createdBy',
-
   updatedBy: 'updatedBy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
@@ -74,6 +73,7 @@ export const safeFetchAllowedAttributesForCandidate = {
   currentApplicationID: 'currentApplicationID',
   businessUnit: 'businessUnit',
   vertical: 'vertical',
+  tags: 'tags',
 };
 export const safeFetchAllowedAttributesForApplication = {
   applicationID: 'applicationID',
@@ -116,8 +116,8 @@ export const safeFetchAllowedAttributesForApplication = {
   joiningLocation: 'joiningLocation',
   previousStatus: 'previousStatus',
   businessUnit: 'businessUnit',
-
   vertical: 'vertical',
+  tags: 'tags',
 };
 
 export const allowedAttributesForApplication = [
@@ -166,6 +166,7 @@ export const allowedAttributesForApplication = [
   'offerStatusMessage',
   'joiningLocation',
   'previousStatus',
+  'tags',
 ];
 const allowedAttributesForCandidate = [
   'candidateID',
@@ -205,6 +206,7 @@ const allowedAttributesForCandidate = [
   'offerStatusMessage',
   'joiningLocation',
   'currentApplicationID',
+  'tags',
 ];
 const allowedAttributedForRequisition = [
   'requisitionID',

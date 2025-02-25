@@ -220,6 +220,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         allowNull: false,
         defaultValue: false,
       },
+      tags: {
+        type: DataTypes.ARRAY(DataTypes.STRING),
+        allowNull: false,
+        defaultValue: [],
+      },
     },
     {
       sequelize,

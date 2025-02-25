@@ -203,6 +203,7 @@ function application() {
           relevantExperience = null,
           referredBy = null,
           currentCompany = null,
+          tags = [],
         } = candidateDetails as any;
         const candidateEmail = (candidateDetails as any)?.email ?? '';
         const candidateOwner = candidateDetails.owner ?? '';
@@ -264,6 +265,7 @@ function application() {
           businessUnit,
           vertical,
           otp,
+          tags: !tags ? [] : tags,
         };
         const response = await applicationService.createApplication(
           application as any,

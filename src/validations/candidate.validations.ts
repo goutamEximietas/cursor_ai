@@ -45,6 +45,11 @@ export const candidateSchema = Joi.object({
       then: Joi.string().required(),
       otherwise: Joi.string().allow(null),
     }),
+  tags: Joi.array()
+    .items(Joi.string())
+    .optional()
+    .default([])
+    .allow(Joi.array().length(0)),
 }).or('email', 'phone'); // Allows both to be present as well;
 
 export const orchestrateUpdateSchema = Joi.object({
@@ -87,4 +92,9 @@ export const orchestrateUpdateSchema = Joi.object({
       then: Joi.string().allow(null),
       otherwise: Joi.string().allow(null),
     }),
+  tags: Joi.array()
+    .items(Joi.string())
+    .optional()
+    .default([])
+    .allow(Joi.array().length(0)),
 });
