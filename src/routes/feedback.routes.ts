@@ -21,10 +21,11 @@ function feedback() {
           applicationID,
           roundName,
           roundNumber,
-          feedback,
+          feedbacks,
           overallRemarks,
           feedbackStatus,
           feedbackID,
+          skillScores,
         } = req.body;
         const user: any = req?.user ?? {};
         const role = user?.role ?? '';
@@ -48,7 +49,8 @@ function feedback() {
           applicationID,
           roundName,
           roundNumber,
-          feedback,
+          feedbacks,
+          skillScores,
           overallRemarks,
           feedbackStatus,
           feedbackID,

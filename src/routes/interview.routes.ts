@@ -151,11 +151,11 @@ function interview() {
               applicationID,
               roundName,
               roundNumber,
-              feedback: {
-                questionAsked: '',
-                answers: '',
-                skillScores: {},
-              },
+              // feedback: {
+              //   questionAsked: '',
+              //   answers: '',
+              //   skillScores: {},
+              // },
               overallRemarks: '',
               feedbackStatus: 'PENDING',
               createdBy,

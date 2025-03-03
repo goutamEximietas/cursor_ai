@@ -22,6 +22,8 @@ export interface FeedbackAttributes {
   updatedBy?: string | null;
   submittedBy?: string;
   isFeedbackValid?: boolean;
+  feedbacks?: Array<Record<string, any>>;
+  skillScores?: Array<Record<string, any>>;
 }
 
 export const feedbackStatusAttributes = {
