@@ -5,7 +5,16 @@ export const feedbackSchema = Joi.object({
   applicationID: Joi.required(),
   roundName: Joi.string().required(),
   roundNumber: Joi.number(),
-  feedback: Joi.required(),
+  feedbacks: Joi.array()
+    .items(
+      Joi.object({
+        question: Joi.string().required(),
+        answer: Joi.string().required(),
+      }),
+    )
+    .min(1)
+    .required(),
+  skillScores: Joi.object().pattern(Joi.string(), Joi.number()).required(),
   overallRemarks: Joi.string().required(),
   feedbackStatus: Joi.string()
     .valid('PENDING', 'APPROVED', 'REJECTED')

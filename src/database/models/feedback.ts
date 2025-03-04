@@ -5,19 +5,25 @@ import { Sequelize, Model, DataTypes } from 'sequelize';
 // import ApplicationModel from './application';
 // import Interview from './interview';
 
+type IFeedbacks = {
+  question: string;
+  answer: string;
+};
 interface FeedbackAttributes {
   feedbackID: number;
   interviewID: number;
   applicationID: number;
   roundName: string;
   roundNumber: number | null;
-  feedback: Record<string, any>;
+  // feedback?: Record<string, any>;
   overallRemarks: string;
   feedbackStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
   createdBy: string | null;
   updatedBy: string | null;
   isFeedbackValid: boolean;
   submittedBy: string | null;
+  feedbacks: IFeedbacks[] | null;
+  skillScores: Record<string, any> | null;
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -51,23 +57,23 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.INTEGER,
         allowNull: true,
       },
-      feedback: {
-        type: DataTypes.JSONB,
-        allowNull: false,
-        defaultValue: {},
-        get() {
-          const rawValue = this.getDataValue('feedback');
-          try {
-            return JSON.parse(rawValue as unknown as string);
-          } catch (error) {
-            // Handle parsing error or return the raw value as needed
-            return rawValue;
-          }
-        },
-        set(value) {
-          this.setDataValue('feedback', JSON.stringify(value) as any);
-        },
-      },
+      // feedback: {
+      //   type: DataTypes.JSONB,
+      //   allowNull: false,
+      //   defaultValue: {},
+      //   get() {
+      //     const rawValue = this.getDataValue('feedback');
+      //     try {
+      //       return JSON.parse(rawValue as unknown as string);
+      //     } catch (error) {
+      //       // Handle parsing error or return the raw value as needed
+      //       return rawValue;
+      //     }
+      //   },
+      //   set(value) {
+      //     this.setDataValue('feedback', JSON.stringify(value) as any);
+      //   },
+      // },
       overallRemarks: {
         type: DataTypes.TEXT,
         allowNull: false,
@@ -94,6 +100,14 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.STRING,
         allowNull: true,
       },
+      feedbacks: {
+        type: DataTypes.JSONB,
+        allowNull: true,
+      },
+      skillScores: {
+        type: DataTypes.JSONB,
+        allowNull: true,
+      },
     },
     {
       sequelize,
@@ -101,27 +115,6 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       timestamps: true,
     },
   );
-
-  // Feedback.belongsTo(User, {
-  //   foreignKey: 'createdBy',
-  //   targetKey: 'email',
-  //   onDelete: 'CASCADE',
-  // });
-  // User.hasMany(Feedback, { foreignKey: 'createdBy' });
-
-  // Feedback.belongsTo(Interview, {
-  //   foreignKey: 'interviewID',
-  //   targetKey: 'interviewID',
-  //   onDelete: 'CASCADE',
-  // });
-  // Interview.hasOne(Feedback, { foreignKey: 'interviewID' });
-
-  // Feedback.belongsTo(ApplicationModel, {
-  //   foreignKey: 'applicationID',
-  //   targetKey: 'applicationID',
-  //   onDelete: 'CASCADE',
-  // });
-  // ApplicationModel.hasMany(Feedback, { foreignKey: 'applicationID' });
 
   return Feedback;
 };

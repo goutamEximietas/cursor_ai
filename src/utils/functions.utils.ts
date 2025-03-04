@@ -1243,20 +1243,27 @@ export function generateTextForFeedbackReport(feedbackDetails: any) {
 Interview Feedback:
 --------------------
 Interview ID: ${feedbackDetails.interviewID}
-Round Name:${feedbackDetails.roundName}
-Round Number:${feedbackDetails.roundNumber}
+Round Name: ${feedbackDetails.roundName}
+Round Number: ${feedbackDetails.roundNumber}
 Interviewee Name: ${feedbackDetails.Application.name}
 Interviewer Email: ${feedbackDetails.submittedBy}
 
-Question Asked: ${feedbackDetails?.feedback?.questionAsked ?? '-'}
+Questions & Answers:
+${
+  (feedbackDetails?.feedbacks ?? [])
+    .map(
+      (q: { question: string; answer: string }, index: number) =>
+        `${index + 1}. Question: ${q.question}\n   Answer: ${q.answer}`,
+    )
+    .join('\n') || '-'
+}
 
-Answers:${feedbackDetails.feedback?.answers ?? '-'}
-  
-Skills Rating:${Object.entries(feedbackDetails.feedback.skillScores)
-      .map(([skillName, rating]) => `${skillName}: ${rating}`)
-      .join(', ')}
+Skills Rating:
+${Object.entries(feedbackDetails?.skillScores ?? {})
+  .map(([skillName, rating]) => `${skillName}: ${rating}`)
+  .join(', ')}
 
-Overall Remarks:${feedbackDetails.overallRemarks}
+Overall Remarks: ${feedbackDetails.overallRemarks}
 
 Feedback Status: ${FEEDBACK_STATUS_MAPPER_FOR_REPORT?.[feedbackDetails?.feedbackStatus ?? '']}`;
   } catch (err) {
