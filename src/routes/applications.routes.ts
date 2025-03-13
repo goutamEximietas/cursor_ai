@@ -101,7 +101,6 @@ function applications() {
             // pageSize,
           );
       }
-      // console.log(totalNumberOfApplications)
       if (!requisitionID) {
         return res.error('Missing requisition id', null, 'Bad Request', 400);
       } else if (!status && requisitionID) {
@@ -120,13 +119,6 @@ function applications() {
             !requisitionDetails?.hrRecruiters ||
             (requisitionDetails?.hrRecruiters ?? []).length === 0
           ) {
-            // return res.error(
-            //   'Hr recruiter is not assigned yet',
-            //   null,
-            //   'AP-ROS-3',
-            //   500,
-            // );
-
             return res.success('Data fetched successfully', [], 200);
           }
           whereClause.requisitionID = requisitionID;
@@ -166,11 +158,16 @@ function applications() {
                   500,
                 );
               }
+              const screeningQuestionnaire =
+                await applicationService.getScreeningQuestionnaireWithoutTransaction(
+                  applicationID,
+                );
               const applicationObject = {
                 ...application.dataValues,
                 feedbacks: feedbackDetails?.map(
                   (item: any) => item?.dataValues ?? {},
                 ),
+                screeningQuestionnaire,
               };
               allApplications.push(applicationObject);
             }
@@ -203,7 +200,6 @@ function applications() {
           }
           const getNameOfBUAsTaHead =
             await requisitionService.getOnlyBuNamesByEmailForTAHead(email);
-          // console.log({ data: JSON.stringify(getNameOfBUAsTaHead) });
           if (
             !getNameOfBUAsTaHead.includes(
               requisitionDetailsResponse.businessUnit,
@@ -233,7 +229,6 @@ function applications() {
                   email,
                 );
             } catch (error) {
-              // console.log({error})
               throw Error('Unable to find application details');
             }
             if (!applications) {
@@ -255,11 +250,17 @@ function applications() {
                 if (!feedbackDetails) {
                   continue;
                 }
+                const screeningQuestionnaire =
+                  await applicationService.getScreeningQuestionnaireWithoutTransaction(
+                    applicationID,
+                  );
+
                 const applicationObject = {
                   ...application.dataValues,
                   feedbacks: feedbackDetails?.map(
                     (item: any) => item?.dataValues ?? {},
                   ),
+                  screeningQuestionnaire,
                 };
                 allApplications.push(applicationObject);
               } catch (err) {
@@ -336,11 +337,16 @@ function applications() {
                 500,
               );
             }
+            const screeningQuestionnaire =
+              await applicationService.getScreeningQuestionnaireWithoutTransaction(
+                applicationID,
+              );
             const applicationObject = {
               ...application.dataValues,
               feedbacks: feedbackDetails?.map(
                 (item: any) => item?.dataValues ?? {},
               ),
+              screeningQuestionnaire,
             };
             allApplications.push(applicationObject);
           }
