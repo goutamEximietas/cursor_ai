@@ -1498,6 +1498,16 @@ class ApplicationRepository
       return null;
     }
   }
+  async getScreeningQuestionnaireWithoutTransaction(applicationID: number) {
+    try {
+      const response = await ScreeningQuestionnaire.findOne({
+        where: { applicationID },
+      });
+      return response.toJSON() as ScreeningQuestionnaireAttributes;
+    } catch (err) {
+      return null;
+    }
+  }
 
   async updateOtpToNullInApplication(
     applicationID: number,

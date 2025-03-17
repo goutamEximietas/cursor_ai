@@ -1921,6 +1921,15 @@ class ApplicationService {
     );
     return dataExists?.dataObject as Record<string, any>[];
   }
+  async getScreeningQuestionnaireWithoutTransaction(applicationID: number) {
+    const dataExists =
+      await this.repository.getScreeningQuestionnaireWithoutTransaction(
+        applicationID,
+      );
+    return dataExists
+      ? (dataExists?.dataObject as Record<string, any>[])
+      : null;
+  }
 
   async checkIsQuestionnaireEmailSent(applicationID: number) {
     return this.repository.checkIsQuestionnaireEmailSent(applicationID);

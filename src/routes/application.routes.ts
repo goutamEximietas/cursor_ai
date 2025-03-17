@@ -1589,12 +1589,17 @@ function application() {
             500,
           );
         }
+        const screeningQuestionnaire =
+          await applicationService.getScreeningQuestionnaireWithoutTransaction(
+            Number(applicationId),
+          );
         const applicationData = {
           ...JSON.parse(JSON.stringify(application)),
           designation: requisition?.designation ?? '',
           grade: requisition?.grade ?? '',
           businessUnit: requisition?.businessUnit ?? '',
           requisitionStatus: requisition?.requisitionStatus ?? '',
+          screeningQuestionnaire,
         };
         if (role === roles?.BU_OWNER) {
           const businessUnitEmail =
@@ -1719,6 +1724,7 @@ function application() {
               movedTo: application?.movedTo ?? null,
               movedFrom: application?.movedFrom ?? null,
               currentCompany: application?.currentCompany ?? null,
+              screeningQuestionnaire,
             };
             return res.success(
               'Application fetched successfully',
