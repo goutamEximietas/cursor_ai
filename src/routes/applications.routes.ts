@@ -414,6 +414,8 @@ function applications() {
             APPLICATION_STATUS.OFFER_DISCUSSION,
             APPLICATION_STATUS.OFFERED,
             APPLICATION_STATUS.BU_REJECT,
+            APPLICATION_STATUS.TA_OFFER_APPROVED,
+            APPLICATION_STATUS.TA_OFFER_REJECTED,
           ].includes(applicationStatus)
         ) {
           filters.applicationStatus = applicationStatus;

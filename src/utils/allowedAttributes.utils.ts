@@ -146,6 +146,7 @@ export const allowedAttributesForApplication = [
   'isInternalSourcing',
   'screenRejectReason',
   'buRejectReason',
+  'taRejectReason',
   'screenedBy',
   'relevantExperience',
   'referredBy',

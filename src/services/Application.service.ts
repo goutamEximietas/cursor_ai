@@ -33,10 +33,12 @@ import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
 import {
   emailTemplateForRecruiter,
   getTemplateForBUOfferApproval,
+  getTemplateForTaHeadOfferApproval,
 } from '../utils/mailTemplates';
 import { sendEmail } from '../utils/sendMail.utils';
 import CandidateService from './Candidate.service';
 import { IBusinessUnit } from 'database/models/BusinessUnit.models';
+import UserService from './User.service';
 class ApplicationService {
   private repository: ApplicationRepository = new ApplicationRepository();
   private candidateRepository: CandidateRepository = new CandidateRepository();
@@ -45,6 +47,7 @@ class ApplicationService {
     new RequisitionRepository();
   private candidateService: CandidateService = new CandidateService();
   private interviewRepository: InterviewRepository = new InterviewRepository();
+  private userService = new UserService();
   // methods
   public createApplication(
     entity: ApplicationAttributes,
@@ -168,6 +171,17 @@ class ApplicationService {
     return this.repository.updateReasonInBUReject(
       applicationID,
       buRejectReason,
+      email,
+    );
+  }
+  public updateReasonInTaReject(
+    applicationID: number,
+    taRejectReason: string,
+    email: string,
+  ) {
+    return this.repository.updateReasonInTaReject(
+      applicationID,
+      taRejectReason,
       email,
     );
   }
@@ -904,6 +918,7 @@ class ApplicationService {
         isQuestionnaireEmailSent:
           applicationDetails?.isQuestionnaireEmailSent ?? false,
         tags: applicationDetails?.tags ?? [],
+        taRejectReason: applicationDetails?.taRejectReason ?? null,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,
@@ -1633,6 +1648,7 @@ class ApplicationService {
           manager: offerDetails.manager,
           remarks: offerDetails.remarks,
           buRemarks: null,
+          taRemarks: null,
         };
 
         const candidateDetails: ICandidates = JSON.parse(
@@ -1685,17 +1701,23 @@ class ApplicationService {
           );
 
         if (applicationResponse && candidateResponse) {
-          const buOwnerDetails =
-            await this.requisitionRepository.getEmailAndNameOfBU(
-              requisitionDetails.businessUnit as string,
-            );
-          //send Email to BU for offer letter approval
-          const applicantData = { ...offerDetails, applicationID };
-          const createdBy = email;
           if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
-            buOwnerDetails.email.forEach((email: string) => {
-              const generateBuApprovalEmailTemplate =
-                getTemplateForBUOfferApproval({
+            const getHeadHrEmail = await this.userService.getUsersByRoles(
+              [roles.HEAD_HR],
+              ['email'],
+            );
+            const parsedEmail = getHeadHrEmail.map(
+              (userObject: any) => JSON.parse(JSON.stringify(userObject)).email,
+            );
+
+            //send Email to BU for offer letter approval
+            const applicantData = { ...offerDetails, applicationID };
+            const createdBy = email;
+            //send email to head Hr for offer approval
+            const allStakeHolderEmail = [...parsedEmail];
+            allStakeHolderEmail.forEach((email: string) => {
+              const generateTaApprovalEmailTemplate =
+                getTemplateForTaHeadOfferApproval({
                   applicantData,
                   createdBy,
                   requisitionID: applicationDetails.requisitionID,
@@ -1703,10 +1725,28 @@ class ApplicationService {
               sendEmail(
                 email,
                 UPDATED_OFFER_VERIFICATION_SUBJECT,
-                generateBuApprovalEmailTemplate,
+                generateTaApprovalEmailTemplate,
               );
             });
           }
+
+          // if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
+          //   buOwnerDetails.email.forEach((email: string) => {
+
+          //     //change this to TA
+          //     const generateBuApprovalEmailTemplate =
+          //       getTemplateForBUOfferApproval({
+          //         applicantData,
+          //         createdBy,
+          //         requisitionID: applicationDetails.requisitionID,
+          //       });
+          //     sendEmail(
+          //       email,
+          //       UPDATED_OFFER_VERIFICATION_SUBJECT,
+          //       generateBuApprovalEmailTemplate,
+          //     );
+          //   });
+          // }
           return updatedOfferDetails;
         } else {
           throw new Error('Unable to update offer details in application');
@@ -1801,6 +1841,27 @@ class ApplicationService {
     const updatedOfferObj: offerDetailsAttributes = {
       ...offerDetails.offerDetails,
       buRemarks,
+    };
+    return await this.repository.updateOfferDetails(
+      applicationID,
+      updatedOfferObj,
+      email,
+    );
+  }
+
+  async updateTaRemarksInOffer(
+    applicationID: number,
+    taRemarks: string,
+    email: string,
+  ) {
+    const offerDetails = JSON.parse(
+      JSON.stringify(
+        await this.repository.getOfferForApplication(applicationID),
+      ),
+    );
+    const updatedOfferObj: offerDetailsAttributes = {
+      ...offerDetails.offerDetails,
+      taRemarks,
     };
     return await this.repository.updateOfferDetails(
       applicationID,

@@ -435,6 +435,21 @@ class ApplicationRepository
       return undefined;
     }
   }
+  async updateReasonInTaReject(
+    applicationID: number,
+    taRejectReason: string,
+    email: string,
+  ): Promise<ApplicationAttributes | undefined> {
+    const updateApplication = await ApplicationModel.update(
+      { taRejectReason, updatedBy: email },
+      { where: { applicationID } },
+    );
+    if (updateApplication) {
+      return updateApplication as any;
+    } else {
+      return undefined;
+    }
+  }
   async updateStatusWithTransaction(
     id: string,
     status: string,
@@ -456,7 +471,7 @@ class ApplicationRepository
     status: string,
     email: string,
     transaction: Transaction,
-  ): Promise<ApplicationAttributes | undefined> {
+  ): Promise<ApplicationAttributes | undefined | boolean> {
     const [updatedRowCount, updatedRows] = await ApplicationModel.update(
       { applicationStatus: status, updatedBy: email },
       {
@@ -502,7 +517,7 @@ class ApplicationRepository
     email: string,
     movedTo: number,
     transaction: Transaction,
-  ): Promise<ApplicationAttributes | undefined> {
+  ): Promise<ApplicationAttributes | undefined | boolean> {
     const [updatedRowCount, updatedRows] = await ApplicationModel.update(
       { movedTo, updatedBy: email },
       {
@@ -1401,6 +1416,8 @@ class ApplicationRepository
             applicationStatus.OFFER_DISCUSSION,
             applicationStatus.OFFERED,
             applicationStatus.BU_REJECT,
+            applicationStatus.TA_OFFER_APPROVED,
+            applicationStatus.TA_OFFER_REJECTED,
           ],
         },
         ...filters,

@@ -14,6 +14,17 @@ export const applicationScreenSelectSchema = Joi.object({
   applicationID: Joi.number().required(),
   status: Joi.string().valid(applicationStatus.SCREEN_SELECT).required(),
 });
+export const taRejectSchema = Joi.object({
+  applicationID: Joi.number().required(),
+  status: Joi.string().valid(applicationStatus.TA_OFFER_REJECTED).required(),
+  taRejectReason: Joi.string().required(),
+});
+export const taSelectSchema = Joi.object({
+  applicationID: Joi.number().required(),
+  status: Joi.string().valid(applicationStatus.TA_OFFER_APPROVED).required(),
+  taRemarks: Joi.string().required().allow(null),
+});
+
 export const buRejectSchema = Joi.object({
   applicationID: Joi.number().required(),
   status: Joi.string().valid(applicationStatus.BU_REJECT).required(),

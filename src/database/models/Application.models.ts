@@ -33,6 +33,7 @@ export interface offerDetailsAttributes {
   manager: string;
   remarks: string;
   buRemarks: string | null;
+  taRemarks: string | null;
   joiningLocation: string;
   // status: string;
 }
@@ -108,4 +109,5 @@ export interface ApplicationAttributes {
   otp?: string | null;
   isQuestionnaireEmailSent?: boolean;
   tags: string[] | null;
+  taRejectReason?: string | null;
 }
