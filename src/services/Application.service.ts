@@ -2010,6 +2010,10 @@ class ApplicationService {
   async updateOtpInApplication(applicationID: number, otp: string) {
     return this.repository.updateOtpInApplication(applicationID, otp);
   }
+
+  async getDateOfJoining(applicationID: number) {
+    return this.repository.getDateOfJoining(applicationID);
+  }
 }
 
 export default ApplicationService;

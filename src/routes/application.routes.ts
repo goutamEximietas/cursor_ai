@@ -909,7 +909,13 @@ function application() {
             ////send the email to the bu owners for offer approval
             const { offerDetails } =
               await applicationService.getOfferForApplication(applicationID);
-            const applicantData = { ...offerDetails, applicationID };
+            const dateOfJoining =
+              await applicationService.getDateOfJoining(applicationID);
+            const applicantData = {
+              ...offerDetails,
+              applicationID,
+              dateOfJoining: dateOfJoining,
+            };
             const createdBy = email;
             if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
               buOwnerDetails.email.forEach((email: string) => {
@@ -1363,7 +1369,13 @@ function application() {
           if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
             const { offerDetails } =
               await applicationService.getOfferForApplication(applicationID);
-            const applicantData = { ...offerDetails, applicationID };
+            const dateOfJoining =
+              await applicationService.getDateOfJoining(applicationID);
+            const applicantData = {
+              ...offerDetails,
+              applicationID,
+              dateOfJoining: dateOfJoining,
+            };
             const createdBy = email;
             const getHeadHrEmail = await userService.getUsersByRoles(
               [roles.HEAD_HR],

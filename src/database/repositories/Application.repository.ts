@@ -1583,6 +1583,18 @@ class ApplicationRepository
       },
     );
   }
+  async getDateOfJoining(applicationID: number) {
+    const response = JSON.parse(
+      JSON.stringify(
+        await ApplicationModel.findOne({
+          where: {
+            applicationID,
+          },
+        }),
+      ),
+    );
+    return response?.dateOfJoining ?? null;
+  }
 }
 
 export default ApplicationRepository;
