@@ -225,6 +225,10 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         allowNull: false,
         defaultValue: [],
       },
+      taRejectReason: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
     },
     {
       sequelize,

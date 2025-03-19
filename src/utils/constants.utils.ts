@@ -42,13 +42,13 @@ export const applicationStatus = {
   OFFER_DISCUSSION: 'E1.OFFER_DISCUSSION',
   OFFERED: 'E2.OFFERED',
   BU_REJECT: 'E3.BU_REJECT',
+  TA_OFFER_APPROVED: 'E4.TA_OFFER_APPROVED',
+  TA_OFFER_REJECTED: 'E5.TA_OFFER_REJECTED',
   OFFER_DECLINED: 'F1.OFFER_DECLINE',
   CANDIDATE_DROP: 'F2.CANDIDATE_DROP',
   ABSCONDED: 'F3.ABSCONDED',
   JOINED: 'G1.JOINED',
-  // CANCELLED: 'CANCELLED',
   YTS: 'YTS', //only used as an input for API
-  // REJECT: 'REJECT',
   MOVED: 'H1.MOVED',
 };
 export const feedbackStatus = {
@@ -105,12 +105,9 @@ export const STATUS_VIEW: Record<string, string> = {
   SCREEN_SELECT: 'Screening Selected',
   SCREEN_REJECT: 'Screening Rejected',
   OFFERED: 'Offered',
-  // DID_NOT_JOIN: 'Did not join',
   JOINED: 'Joined',
   CANCELLED: 'Cancelled',
   OFFER_DECLINED: 'Offer Declined',
-  // REJECTED: 'Rejected',
-  // REJECT: 'Interview Rejected',
   OFFER_DISCUSSION: 'Offer discussion',
   PENDING: 'Pending',
   APPROVED: 'Approved',

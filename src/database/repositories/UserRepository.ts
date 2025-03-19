@@ -104,7 +104,7 @@ class UserRepository implements Repository<UserAttributes, string> {
   async updateUserDisabilityWithTransaction(
     entity: UserAttributes,
     transaction: Transaction,
-  ): Promise<UserAttributes | undefined> {
+  ): Promise<UserAttributes | undefined | boolean> {
     const [updateUserCount, updatedUsers] = await User.update(
       { isUserValid: false },
       {

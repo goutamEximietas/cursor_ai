@@ -201,7 +201,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   async deleteById(
     requisitionID: string,
     email: string,
-  ): Promise<IRequisition> {
+  ): Promise<IRequisition | boolean> {
     const [affectedRowCount, affectedRows] = await Requisition.update(
       { isRequisitionDeleted: true, updatedBy: email },
       {
@@ -377,7 +377,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     requisitionObject: IRequisition,
     email: string,
     transaction: Transaction,
-  ): Promise<IRequisition | string> {
+  ): Promise<IRequisition | string | boolean> {
     const [updatedRowCount, updatedRows] = await Requisition.update(
       { ...requisitionObject, updatedBy: email },
       {

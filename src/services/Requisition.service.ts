@@ -364,7 +364,7 @@ class RequisitionService {
     requisitionID: string,
     email: string,
     role: string,
-  ): Promise<IRequisition> {
+  ): Promise<IRequisition | boolean> {
     const requisitionDetails = await this.repository.readById(requisitionID);
     if (!requisitionDetails) {
       throw new Error('Unable to find this requisition');
@@ -401,7 +401,7 @@ class RequisitionService {
     role: string,
     email: string,
     transaction: any,
-  ): Promise<IRequisition | string> {
+  ): Promise<IRequisition | string | boolean> {
     const response = await this.repository.readOneWithTransaction(
       requisitionID,
       transaction,

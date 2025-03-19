@@ -281,7 +281,99 @@ export function getTemplateForBUOfferApproval({
 </html>
   `;
 }
-
+export function getTemplateForTaHeadOfferApproval({
+  applicantData,
+  requisitionID,
+  createdBy,
+}: IBuOfferApprovalMailTemplate) {
+  return `
+    <html>
+    <style>
+        table {
+            width: 100%;
+            table-layout: auto;
+            border-collapse: collapse;
+        }
+        td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        .row {
+            display: flex;
+            align-items:center;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+    <p>Hi There,</p>
+    <p>A new offer has been generated for requisition RQ-${requisitionID ?? '--'}. Below are the high level details for your reference.</p>
+    <table>
+        <tr>
+            <td><strong>Offer Number</strong></td>
+            <td>${getOfferNumber(requisitionID, applicantData.applicationID)}</td>
+        </tr> 
+        <tr>
+            <td><strong>Name</strong></td>
+            <td>${applicantData?.name ?? 'Applicant Name'}</td>
+        </tr>
+        <tr>
+            <td><strong>Designation</strong></td>
+            <td>${applicantData?.designation ?? '--'}</td>
+        </tr>
+        <tr>
+            <td><strong>Grade</strong></td>
+            <td>${applicantData?.grade ?? '--'}</td>
+        </tr>
+        <tr>
+            <td><strong>Date of joining</strong></td>
+            <td>${getFormattedDate(applicantData?.dateOfJoining as unknown as string) ?? '--'}</td>
+        </tr>
+        <tr>
+            <td><strong>Joining Location</strong></td>
+            <td>${applicantData?.joiningLocation ?? '--'}</td>
+        </tr>
+         <tr>
+            <td><strong>CTC</strong></td>
+            <td>${applicantData?.ctc ?? ''} LPA</td>
+        </tr>
+         <tr>
+            <td><strong>Fixed</strong></td>
+            <td>${applicantData?.fixedCTC ?? ''} LPA</td>
+        </tr>
+          <tr>
+            <td><strong>Variable</strong></td>
+            <td>${applicantData?.variableCTC ?? ''} LPA</td>
+        </tr>
+          </tr>
+          <tr>
+            <td><strong>Joining Bonus</strong></td>
+            <td>${applicantData?.joiningBonus ?? '--'} in Lakhs</td>
+        </tr>
+      ${
+        applicantData.joiningBonus
+          ? `<tr class="row">
+      <td><strong>Joining Bonus Clause </strong></td >
+        <td>${applicantData?.joiningBonusClauses ?? '--'} </td>
+          </tr>`
+          : ''
+      }
+       <tr class="row">
+            <td><strong>Stock Options</strong></td>
+            <td>${applicantData?.stocks ?? '--'}</td>
+        </tr>
+         <tr>
+            <td><strong>Reporting Manager</strong></td>
+            <td>${getNameFromEmail(applicantData?.manager ?? '--')}</td>
+        </tr>
+         <tr>
+            <td><strong>Created By</strong></td>
+            <td>${getNameFromEmail(createdBy ?? '--')}</td>
+        </tr>
+</table>
+ <div><p>Please click <a href='https://${frontendURL[envConfiguration.ENVIRONMENT]}/applicationProfile/${applicantData.applicationID}'>here</a> to approve/reject the generated offer.</p><p>-- XceedHire</p></div>
+</html>
+  `;
+}
 export function getTemplateForHRHeadAndFinance({
   applicantData,
   requisitionID,

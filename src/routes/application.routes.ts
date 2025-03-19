@@ -39,6 +39,7 @@ import {
   generateCandidateScreeningEmailTemplate,
   getHiringMangerMailTemplateOnApplicationAddition,
   getTemplateForBUOfferApproval,
+  getTemplateForTaHeadOfferApproval,
 } from '../utils/mailTemplates';
 import {
   sendApprovalEmailToStakeHolders,
@@ -56,6 +57,8 @@ import {
   buOfferedSchema,
   buRejectSchema,
   offerStatusUpdateSchema,
+  taRejectSchema,
+  taSelectSchema,
   updateDateOfJoiningSchema,
 } from '../validations/application.validations';
 import { getS3DocumentURL, uploadFileToCloud } from '../utils/aws.utils';
@@ -391,6 +394,8 @@ function application() {
         buRejectReason,
         buRemarks,
         screenSelectReason,
+        taRemarks,
+        taRejectReason,
       } = req?.body ?? {
         applicationID: '',
         status: '',
@@ -401,6 +406,8 @@ function application() {
         abscondReason: '',
         buRemarks: '',
         screenSelectReason: null,
+        taRejectReason: '',
+        taRemarks: '',
       };
       if (!applicationID || !status) {
         const missingFields: Record<string, string> = {};
@@ -435,6 +442,34 @@ function application() {
             'Invalid Input or missing required fields',
             errorData,
             'AP-PATCH-35',
+            400,
+          );
+        }
+      }
+      if ([applicationStatus?.TA_OFFER_APPROVED].includes(status)) {
+        const errorValidation = taSelectSchema.validate(req?.body);
+        if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map(
+            (detail) => detail.message,
+          );
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'AP-PATCH-38',
+            400,
+          );
+        }
+      }
+      if ([applicationStatus?.TA_OFFER_REJECTED].includes(status)) {
+        const errorValidation = taRejectSchema.validate(req?.body);
+        if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map(
+            (detail) => detail.message,
+          );
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'AP-PATCH-39',
             400,
           );
         }
@@ -507,6 +542,7 @@ function application() {
           500,
         );
       }
+
       const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? [];
       const businessUnit = requisitionDetails?.businessUnit ?? '';
       const vertical = requisitionDetails?.vertical ?? '';
@@ -541,7 +577,7 @@ function application() {
       ) {
         if (
           status === applicationStatus.OFFERED &&
-          application?.applicationStatus === applicationStatus.OFFER_DISCUSSION
+          application?.applicationStatus === applicationStatus.TA_OFFER_APPROVED
         ) {
           const updatedApplication = await applicationService.updateApplication(
             applicationID,
@@ -571,7 +607,6 @@ function application() {
               'Unable to update current application status of candidate',
             );
           }
-
           const updatedOfferRemarks =
             await applicationService.updateOfferRemarksInOffer(
               applicationID,
@@ -641,7 +676,8 @@ function application() {
           res.success('Updated successfully', null, 200);
         } else if (
           status === applicationStatus?.BU_REJECT &&
-          application?.applicationStatus === applicationStatus?.OFFER_DISCUSSION
+          application?.applicationStatus ===
+            applicationStatus?.TA_OFFER_APPROVED
         ) {
           const updatedApplication = await applicationService.updateApplication(
             applicationID,
@@ -714,6 +750,274 @@ function application() {
           res.success('Updated successfully', null, 200);
         } else {
           return res.error('Invalid Status', null, 'AP-PATCH-10', 400);
+        }
+      }
+
+      if (
+        [
+          applicationStatus.TA_OFFER_APPROVED,
+          applicationStatus.TA_OFFER_REJECTED,
+        ].includes(status) &&
+        application?.applicationStatus === applicationStatus.OFFER_DISCUSSION &&
+        [roles.HEAD_HR, roles.ADMIN].includes(role)
+      ) {
+        //update application status and current application status
+        //update the TA reason for select/reject in application
+        if (status === applicationStatus.TA_OFFER_APPROVED) {
+          //check for head hr email to be in bu owner email. if yes then update the status directly to offered and donot send email to bu owners.
+          // buOwnerDetails.email
+          if (buOwnerDetails.email.includes(email)) {
+            //change the status to offered
+            const updatedApplication =
+              await applicationService.updateApplication(
+                applicationID,
+                applicationStatus.OFFERED,
+                email,
+              );
+            await applicationService.updateOfferStatusToOne(
+              applicationID,
+              email,
+            );
+            await candidateService.updateOfferStatusToOne(
+              application.candidateID,
+              email,
+            );
+            if (!updatedApplication)
+              return res.error(
+                'Error in updating Application',
+                null,
+                'AP-PATCH-7',
+                500,
+              );
+            const updatedCurrentApplication =
+              await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+                application.candidateID,
+                applicationStatus.OFFERED,
+                email,
+              );
+            if (!updatedCurrentApplication) {
+              throw Error(
+                'Unable to update current application status of candidate',
+              );
+            }
+            // const updatedOfferRemarks =
+            //   await applicationService.updateOfferRemarksInOffer(
+            //     applicationID,
+            //     buRemarks,
+            //     email,
+            //   );
+            // if (!updatedOfferRemarks) {
+            //   throw Error('Unable to update remarks in offer of application');
+            // }
+            applicationService.sendEmailOnStatusChange(
+              applicationOwner,
+              candidateID,
+              applicationID,
+              name,
+              requisitionID,
+              previousState,
+              applicationStatus.OFFERED,
+            );
+            //send mail to HR head finance
+            if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
+              try {
+                const getHRAndFinanceEmail = await userService.getUsersByRoles(
+                  [roles.HEAD_HR],
+                  ['email'],
+                );
+                const parsedEmail = getHRAndFinanceEmail.map(
+                  (userObject: any) =>
+                    JSON.parse(JSON.stringify(userObject)).email,
+                );
+                const userEmail = email;
+                const allStakeHolderEmail = [
+                  ...parsedEmail,
+                  hiringManagerEmail,
+                ];
+                const finalEmailListForMailing = allStakeHolderEmail.filter(
+                  (email) => email !== userEmail,
+                );
+                const businessUnit = requisitionDetails?.businessUnit ?? '';
+                const applicationDetails = {
+                  ...JSON.parse(JSON.stringify(application)),
+                };
+                const { offerDetails } = JSON.parse(
+                  JSON.stringify(
+                    await applicationService.getOfferDetails(applicationID),
+                  ),
+                );
+                const applicantData = {
+                  ...applicationDetails,
+                  ...(offerDetails ?? {}),
+                  businessUnit,
+                };
+                sendApprovalEmailToStakeHolders(
+                  finalEmailListForMailing,
+                  applicantData,
+                  applicantData.requisitionID,
+                  userEmail,
+                  hiringManagerEmail,
+                );
+              } catch (error) {
+                return res.success(
+                  'Updated successfully. Automatic mail trigger failed',
+                  null,
+                  200,
+                );
+              }
+            }
+          } else {
+            const updatedApplication =
+              await applicationService.updateApplication(
+                applicationID,
+                status,
+                email,
+              );
+
+            if (!updatedApplication)
+              return res.error(
+                'Error in updating Application',
+                null,
+                'AP-PATCH-40',
+                500,
+              );
+
+            const updatedCurrentApplication =
+              await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+                application.candidateID,
+                status,
+                email,
+              );
+
+            if (!updatedCurrentApplication) {
+              throw Error(
+                'Unable to update current application status of candidate',
+              );
+            }
+            //add taRemarks in offerDetails
+
+            const updateTaSelectReason =
+              await applicationService.updateTaRemarksInOffer(
+                applicationID,
+                taRemarks,
+                email,
+              );
+            if (!updateTaSelectReason) {
+              throw Error('Unable to update remarks in offer of application');
+            }
+
+            ////send the email to the bu owners for offer approval
+            const { offerDetails } =
+              await applicationService.getOfferForApplication(applicationID);
+            const dateOfJoining =
+              await applicationService.getDateOfJoining(applicationID);
+            const applicantData = {
+              ...offerDetails,
+              applicationID,
+              dateOfJoining: dateOfJoining,
+            };
+            const createdBy = email;
+            if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
+              buOwnerDetails.email.forEach((email: string) => {
+                const generateBuApprovalEmailTemplate =
+                  getTemplateForBUOfferApproval({
+                    applicantData,
+                    createdBy,
+                    requisitionID,
+                  });
+                sendEmail(
+                  email,
+                  BU_OFFER_VERIFICATION_SUBJECT,
+                  generateBuApprovalEmailTemplate,
+                );
+              });
+            }
+            applicationService.sendEmailOnStatusChange(
+              applicationOwner,
+              candidateID,
+              applicationID,
+              name,
+              requisitionID,
+              previousState,
+              status,
+            );
+          }
+          return res.success('Updated successfully', null, 200);
+        } else if (status === applicationStatus.TA_OFFER_REJECTED) {
+          const updatedApplication = await applicationService.updateApplication(
+            applicationID,
+            status,
+            email,
+          );
+          if (!updatedApplication)
+            return res.error(
+              'Error in updating Application',
+              null,
+              'AP-PATCH-41',
+              500,
+            );
+
+          const updatedCurrentApplication =
+            await candidateService.updateCurrentApplicationStatusOfCandidateWithoutTransaction(
+              application.candidateID,
+              status,
+              email,
+            );
+
+          if (!updatedCurrentApplication) {
+            throw Error(
+              'Unable to update current application status of candidate',
+            );
+          }
+
+          const updateTaRejectReason =
+            await applicationService.updateReasonInTaReject(
+              applicationID,
+              taRejectReason,
+              email,
+            );
+          if (!updateTaRejectReason)
+            return res.error(
+              'Error in updating Application',
+              null,
+              'AP-PATCH-42',
+              500,
+            );
+          const updateDateOfJoiningToNull =
+            await applicationService.updateDateOfJoiningInCandidate(
+              application.candidateID,
+              null,
+              email,
+            );
+          if (!updateDateOfJoiningToNull) {
+            throw Error('Unable to update date of joining of candidate');
+          }
+          const updateJoiningLocation =
+            await applicationService.updateJoiningLocationInCandidate(
+              application.candidateID,
+              null,
+              email,
+            );
+          if (!updateJoiningLocation) {
+            throw Error('Unable to update joining location of candidate');
+          }
+          await candidateService.updateRequisitionStatusOfCandidateAsPending(
+            application.candidateID,
+            email,
+          );
+          applicationService.sendEmailOnStatusChange(
+            applicationOwner,
+            candidateID,
+            applicationID,
+            name,
+            requisitionID,
+            previousState,
+            status,
+          );
+
+          return res.success('Updated successfully', null, 200);
+        } else {
+          return res.error('Invalid Status', null, 'AP-PATCH-43', 400);
         }
       }
 
@@ -993,6 +1297,7 @@ function application() {
               'Unable to update current application status of candidate',
             );
           }
+
           if (
             [applicationStatus.OFFERED].includes(
               application?.applicationStatus ?? '',
@@ -1006,6 +1311,7 @@ function application() {
               application.candidateID,
               email,
             );
+            // TODO:remove bu and ta reject reasons here
             const { offerDetails: currentOfferDetails } =
               await applicationService.getOfferForApplication(applicationID);
             if (currentOfferDetails.buRemarks) {
@@ -1058,13 +1364,30 @@ function application() {
               500,
             );
           }
-          //send Email to BU for offer letter approval
-          const applicantData = { ...offerDetails, applicationID };
-          const createdBy = email;
+
+          //send email to head Hr for offer approval
           if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
-            buOwnerDetails.email.forEach((email: string) => {
-              const generateBuApprovalEmailTemplate =
-                getTemplateForBUOfferApproval({
+            const { offerDetails } =
+              await applicationService.getOfferForApplication(applicationID);
+            const dateOfJoining =
+              await applicationService.getDateOfJoining(applicationID);
+            const applicantData = {
+              ...offerDetails,
+              applicationID,
+              dateOfJoining: dateOfJoining,
+            };
+            const createdBy = email;
+            const getHeadHrEmail = await userService.getUsersByRoles(
+              [roles.HEAD_HR],
+              ['email'],
+            );
+            const parsedEmail = getHeadHrEmail.map(
+              (userObject: any) => JSON.parse(JSON.stringify(userObject)).email,
+            );
+            const allStakeHolderEmail = [...parsedEmail];
+            allStakeHolderEmail.forEach((email: string) => {
+              const generateTaApprovalEmailTemplate =
+                getTemplateForTaHeadOfferApproval({
                   applicantData,
                   createdBy,
                   requisitionID,
@@ -1072,10 +1395,29 @@ function application() {
               sendEmail(
                 email,
                 BU_OFFER_VERIFICATION_SUBJECT,
-                generateBuApprovalEmailTemplate,
+                generateTaApprovalEmailTemplate,
               );
             });
           }
+
+          // const applicantData = { ...offerDetails, applicationID };
+          // const createdBy = email;
+          // if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
+          //   ////send the email to the head HR/ta heads for approval rather than sending it to bu owners
+          //   buOwnerDetails.email.forEach((email: string) => {
+          //     const generateBuApprovalEmailTemplate =
+          //       getTemplateForBUOfferApproval({
+          //         applicantData,
+          //         createdBy,
+          //         requisitionID,
+          //       });
+          //     sendEmail(
+          //       email,
+          //       BU_OFFER_VERIFICATION_SUBJECT,
+          //       generateBuApprovalEmailTemplate,
+          //     );
+          //   });
+          // }
           applicationService.sendEmailOnStatusChange(
             applicationOwner,
             candidateID,
@@ -1095,7 +1437,6 @@ function application() {
           (status === applicationStatus.OFFER_DECLINED &&
             application?.applicationStatus === applicationStatus.OFFERED)
         ) {
-          // console.log({ offerStatus: application?.offerStatus, green: OFFER_STATUS.GREEN })
           if (
             status === applicationStatus.JOINED &&
             application.offerStatus !== OFFER_STATUS.GREEN
@@ -1159,7 +1500,6 @@ function application() {
 
             const { joinedApplications, totalToJoin } =
               addApplicantAsJoinedToRequisition;
-            // console.log({ joinedApplications, totalToJoin })
 
             // the below code is used to close the requisition if all the applicants are joined
             // remove the commented code if you want to close the requisition if all the applicants are joined
@@ -1725,6 +2065,7 @@ function application() {
               movedFrom: application?.movedFrom ?? null,
               currentCompany: application?.currentCompany ?? null,
               screeningQuestionnaire,
+              taRejectReason: application?.taRejectReason ?? null,
             };
             return res.success(
               'Application fetched successfully',
@@ -2040,6 +2381,9 @@ function application() {
             applicationStatus.OFFER_DECLINED,
             applicationStatus.SCREENING,
             applicationStatus.SCREEN_REJECT,
+            applicationStatus.BU_REJECT,
+            applicationStatus.TA_OFFER_APPROVED,
+            applicationStatus.TA_OFFER_REJECTED,
           ].includes(application?.applicationStatus) ||
           ROUND_REJECT_REGEX.test(application.applicationStatus) ||
           application.isTechnicalHold
@@ -2392,6 +2736,7 @@ function application() {
           remarks: value.remarks,
           dateOfJoining: value.dateOfJoining,
           buRemarks: null,
+          taRemarks: null,
           joiningLocation: value.joiningLocation,
         };
         const applicationID: number = value.applicationID;

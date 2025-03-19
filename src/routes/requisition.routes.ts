@@ -435,7 +435,7 @@ function requisition() {
             403,
           );
         }
-        const response: IRequisition = await service.deleteByID(
+        const response: IRequisition | boolean = await service.deleteByID(
           requisitionID,
           email,
           role,
@@ -804,13 +804,14 @@ function requisition() {
           vertical,
         };
 
-        const response: IRequisition | string = await service.updateAllByID(
-          requisitionID as unknown as number,
-          requisitionObject,
-          role,
-          email,
-          transaction,
-        );
+        const response: IRequisition | string | boolean =
+          await service.updateAllByID(
+            requisitionID as unknown as number,
+            requisitionObject,
+            role,
+            email,
+            transaction,
+          );
         if (response) {
         }
         await transaction.commit(); // Commit the transaction if everything is successful
