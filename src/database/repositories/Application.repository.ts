@@ -1461,6 +1461,8 @@ class ApplicationRepository
             applicationStatus.OFFER_DISCUSSION,
             applicationStatus.OFFERED,
             applicationStatus.BU_REJECT,
+            applicationStatus.TA_OFFER_APPROVED,
+            applicationStatus.TA_OFFER_REJECTED,
           ],
         },
         ...filters,
