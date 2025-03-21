@@ -15,6 +15,7 @@ import {
   getTemplateForHiringManager,
   getTemplateForHRHeadAndFinance,
 } from './mailTemplates';
+import { globalDetails } from './globalDetails.utils';
 
 require('dotenv').config();
 
@@ -30,35 +31,40 @@ const SES_CONFIG: {
 };
 
 const AWS_SES = new SESClient(SES_CONFIG);
-
 export const sendEmail = async (
   recipientEmail: string,
   subject: string,
   body: string,
 ) => {
   try {
-    const params = {
-      Source: process.env.SOURCEEMAIL ?? 'careers@eximietas.design',
-      Destination: {
-        ToAddresses: [recipientEmail],
-      },
-      Message: {
-        Subject: {
-          Data: subject,
+    //to check of the recipient has allowed email notifications
+    if (
+      recipientEmail &&
+      (globalDetails?.activeEmails ?? []).includes(recipientEmail)
+    ) {
+      const params = {
+        Source: process.env.SOURCEEMAIL ?? 'careers@eximietas.design',
+        Destination: {
+          ToAddresses: [recipientEmail],
         },
-        Body: {
-          Html: {
-            Data: body,
+        Message: {
+          Subject: {
+            Data: subject,
+          },
+          Body: {
+            Html: {
+              Data: body,
+            },
           },
         },
-      },
-    };
+      };
 
-    const command = new SendEmailCommand(params);
-    const response = await AWS_SES.send(command);
+      const command = new SendEmailCommand(params);
+      const response = await AWS_SES.send(command);
 
-    logger.info('Email sent successfully. Response:', response);
-    return response;
+      logger.info('Email sent successfully. Response:', response);
+      return response;
+    }
   } catch (error) {
     logger.error('Error sending email:', error);
     throw error; //TODO: Re-throw the error to handle it at the calling site if needed.
@@ -93,7 +99,6 @@ export const sendEmails = (
     },
   );
 };
-
 export const sendApprovalEmailToStakeHolders = (
   recipients: string[],
   applicantData: any,
@@ -126,6 +131,8 @@ export const sendApprovalEmailToStakeHolders = (
       });
   });
 };
+
+//sent to candidate and recruiter's email is in cc
 export const sendEmailWithCc = async (
   recipientEmail: string,
   ccEmail: string,
@@ -162,6 +169,7 @@ export const sendEmailWithCc = async (
     throw error;
   }
 };
+//to send support tickets in email to support email ID
 export const sendEmailWithAttachments = async (
   supportEmail: string,
   emailSubject: string,

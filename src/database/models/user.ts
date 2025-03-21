@@ -13,6 +13,7 @@ interface UserAttributes {
   updatedAt?: Date;
   createdBy: string;
   updatedBy: string;
+  isEmailNotificationRequired: boolean;
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -61,6 +62,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
       updatedBy: {
         type: DataTypes.STRING,
         allowNull: true,
+      },
+      isEmailNotificationRequired: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
       },
     },
     {

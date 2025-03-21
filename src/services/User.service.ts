@@ -132,15 +132,23 @@ class UserService {
       return [];
     }
     const whereClause = {
-      [Op.or]: [
-        { email: { [Op.iLike]: `%${searchQuery}%` } },
-        { name: { [Op.iLike]: `%${searchQuery}%` } },
+      [Op.and]: [
+        { isUserValid: true },
+        {
+          [Op.or]: [
+            { email: { [Op.iLike]: `%${searchQuery}%` } },
+            { name: { [Op.iLike]: `%${searchQuery}%` } },
+          ],
+        },
       ],
     };
 
     return JSON.parse(
       JSON.stringify(await this.repository.getUserGlobalSearch(whereClause)),
     );
+  }
+  public async getAllActiveUsersForEmailNotifications() {
+    return await this.repository.getAllActiveUsersForEmailNotifications();
   }
 }
 

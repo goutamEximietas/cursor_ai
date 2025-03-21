@@ -180,6 +180,7 @@ class UserRepository implements Repository<UserAttributes, string> {
   async getUsersAttributesByRole(roles: string[], attributes: string[]) {
     return User.findAll({
       where: {
+        isUserValid: true,
         role: {
           [Op.in]: roles,
         },
@@ -243,6 +244,14 @@ class UserRepository implements Repository<UserAttributes, string> {
       where: { ...where },
       attributes: ['email', 'name'],
     });
+  }
+  async getAllActiveUsersForEmailNotifications() {
+    const response = await User.findAll({
+      where: { isUserValid: true, isEmailNotificationRequired: true },
+      attributes: ['email'],
+      order: [['email', 'ASC']],
+    });
+    return response.map((user: UserAttributes) => user.email);
   }
 }
 

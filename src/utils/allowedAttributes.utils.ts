@@ -400,6 +400,7 @@ export const allowedAttributesForUsers = {
   updatedAt: 'updatedAt',
   updatedBy: 'updatedBy',
   isUserValid: 'isUserValid',
+  isEmailNotificationRequired: 'isEmailNotificationRequired',
 };
 
 export const userAllowedAttributes: Record<string, string[]> = {

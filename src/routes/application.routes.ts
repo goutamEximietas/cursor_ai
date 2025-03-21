@@ -75,7 +75,6 @@ function application() {
   const requisitionService = new RequisitionService();
   const requisitionRepository = new RequisitionRepository();
 
-  // test done
   router.post('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { email, role } = (req as any)?.user ?? {
@@ -112,7 +111,6 @@ function application() {
       const applicationStatusForCandidate = isScreeningRequired
         ? applicationStatus.SCREENING
         : applicationStatus.SCREEN_SELECT;
-      // && [...requisitionDetails?.hrRecruiters ?? []].includes(email)
       if (
         [
           roles.HR_RECRUITER,
