@@ -7,13 +7,13 @@ on:
       - main
 
 env:
-  ECR_REPOSITORY: testhire
+  ECR_REPOSITORY: xceedhire
   AWS_REGION: us-east-1
   EC2_HOST: ${{ secrets.EC2_HOST }}
   SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
-  APP_DIR: xceedhirestaging
+  APP_DIR: xceedhire-dev
   PORT_MAPPING: "5001:5001"
-  S3_BUCKET: xceedhire-build-versions
+  S3_BUCKET: xceedhire-dev-prod-build-versions
 
 jobs:
   build-and-deploy:
