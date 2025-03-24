@@ -42,8 +42,6 @@ export const sendEmail = async (
       recipientEmail &&
       (globalDetails?.activeEmails ?? []).includes(recipientEmail)
     ) {
-      console.log({ recipientEmail, activeEmail: globalDetails?.activeEmails });
-      logger.info({ recipientEmail, activeEmail: globalDetails?.activeEmails });
       const params = {
         Source: process.env.SOURCEEMAIL ?? 'careers@eximietas.design',
         Destination: {
