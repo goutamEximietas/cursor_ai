@@ -39,6 +39,7 @@ import { sendEmail } from '../utils/sendMail.utils';
 import CandidateService from './Candidate.service';
 import { IBusinessUnit } from 'database/models/BusinessUnit.models';
 import UserService from './User.service';
+import { globalDetails } from '../utils/globalDetails.utils';
 class ApplicationService {
   private repository: ApplicationRepository = new ApplicationRepository();
   private candidateRepository: CandidateRepository = new CandidateRepository();
@@ -580,7 +581,6 @@ class ApplicationService {
     screenRejectReason?: string,
   ) {
     try {
-      // console.log({ recruiterEmail });
       if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
         const currentTimestamp = new Date().toLocaleString(undefined, {
           timeZone: 'Asia/Kolkata',

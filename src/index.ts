@@ -4,6 +4,7 @@ import App from './app';
 import { envConfiguration } from './configs/env.config';
 import {
   clearExpiredToken,
+  getAllActiveUsersForEmailNotifications,
   sendEmailNotification,
   uploadBackUpReportForApplicationsInRequisitions,
 } from './services/cronJobs.service';
@@ -38,3 +39,4 @@ app.listen(port, () => {
 clearExpiredToken();
 // sendEmailNotification();
 uploadBackUpReportForApplicationsInRequisitions();
+getAllActiveUsersForEmailNotifications();

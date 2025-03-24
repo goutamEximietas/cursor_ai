@@ -10,6 +10,7 @@ export interface UserAttributes {
   createdAt?: Date;
   updatedAt?: Date | null;
   updatedBy?: string | null;
+  isEmailNotificationRequired?: boolean;
 }
 export interface UserToken {
   accessToken: string;

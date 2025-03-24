@@ -26,6 +26,7 @@ import UserService from './User.service';
 import ReportService from './Report.service';
 import { createPresignedUrlForActiveReqsBackup } from '../utils/aws.utils';
 import axios from 'axios';
+import { globalDetails } from '../utils/globalDetails.utils';
 
 export function removeExpiredTokens() {
   try {
@@ -402,6 +403,35 @@ export function uploadBackUpReportForApplicationsInRequisitions() {
       () => {
         getAllActiveRequisitionReports();
         logger.info('Uploaded a backup report to S3!');
+      },
+      {
+        scheduled: true,
+        timezone: 'Asia/Kolkata',
+      },
+    );
+  }
+}
+
+export async function getAllActiveUsersForEmailNotifications() {
+  const envToCronTimeMapper: Record<string, string> = {
+    development: '*/10 * * * * *', //every 10th second
+    production: '*/30 * * * *', //every 30th minute
+    staging: '*/30 * * * *', //every 30th minute
+  };
+
+  const environment = envConfiguration?.ENVIRONMENT ?? 'development';
+  if (envConfiguration?.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
+    let response = await userService.getAllActiveUsersForEmailNotifications();
+    globalDetails.activeEmails = response;
+
+    cron.schedule(
+      envToCronTimeMapper[environment],
+      async () => {
+        let response =
+          await userService.getAllActiveUsersForEmailNotifications();
+        globalDetails.activeEmails = response;
+
+        logger.info('Fetched all the active users for email notification');
       },
       {
         scheduled: true,
