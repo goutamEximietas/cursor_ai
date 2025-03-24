@@ -423,6 +423,8 @@ export async function getAllActiveUsersForEmailNotifications() {
   if (envConfiguration?.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
     let response = await userService.getAllActiveUsersForEmailNotifications();
     globalDetails.activeEmails = response;
+    console.log({ globalDetails });
+    logger.info({ globalDetails });
     cron.schedule(
       envToCronTimeMapper[environment],
       async () => {
@@ -430,6 +432,8 @@ export async function getAllActiveUsersForEmailNotifications() {
           await userService.getAllActiveUsersForEmailNotifications();
         globalDetails.activeEmails = response;
         console.log({ globalDetails });
+        logger.info({ globalDetails });
+
         logger.info('Fetched all the active users for email notification');
       },
       {
