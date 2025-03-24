@@ -416,11 +416,11 @@ export async function getAllActiveUsersForEmailNotifications() {
   const envToCronTimeMapper: Record<string, string> = {
     development: '*/10 * * * * *', //every 10th second
     production: '0/30 * * * *', //every 30th minute
-    staging: '0/30 * * * *', //every 30th minute
+    staging: '0/1 * * * *', //every 1th minute
   };
 
   const environment = envConfiguration?.ENVIRONMENT ?? 'development';
-  if (envConfiguration?.ENVIRONMENT === envConfiguration.DEV_ENVIRONMENT_NAME) {
+  if (envConfiguration?.ENVIRONMENT !== envConfiguration.DEV_ENVIRONMENT_NAME) {
     let response = await userService.getAllActiveUsersForEmailNotifications();
     globalDetails.activeEmails = response;
     cron.schedule(
@@ -429,6 +429,7 @@ export async function getAllActiveUsersForEmailNotifications() {
         let response =
           await userService.getAllActiveUsersForEmailNotifications();
         globalDetails.activeEmails = response;
+        console.log({ globalDetails });
         logger.info('Fetched all the active users for email notification');
       },
       {
