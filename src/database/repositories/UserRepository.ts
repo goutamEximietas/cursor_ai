@@ -106,7 +106,7 @@ class UserRepository implements Repository<UserAttributes, string> {
     transaction: Transaction,
   ): Promise<UserAttributes | undefined | boolean> {
     const [updateUserCount, updatedUsers] = await User.update(
-      { isUserValid: false },
+      { isUserValid: false, isEmailNotificationRequired: false },
       {
         where: {
           email: entity.email,
@@ -252,6 +252,64 @@ class UserRepository implements Repository<UserAttributes, string> {
       order: [['email', 'ASC']],
     });
     return response.map((user: UserAttributes) => user.email);
+  }
+  async removeBuOwnerFromBusinessUnits(
+    businessUnits: string[],
+    email: string,
+    transaction: Transaction,
+    emailOfRequestedUser: string,
+  ) {
+    const bu = await BusinessUnit.findAll({
+      where: { businessUnit: { [Op.in]: businessUnits } },
+      transaction,
+    });
+    if (bu.length === 0) {
+      return false;
+    }
+
+    bu.forEach(async (bu: any) => {
+      const buOwners = bu?.email ?? [];
+      buOwners.splice(buOwners.indexOf(email), 1);
+      await BusinessUnit.update(
+        { email: buOwners },
+        { where: { businessUnit: bu.businessUnit }, transaction },
+      );
+    });
+    return true;
+  }
+
+  async removeTaHeadFromBusinessUnits(
+    businessUnits: string[],
+    email: string,
+    transaction: Transaction,
+    emailOfRequestedUser: string,
+  ) {
+    const bu = await BusinessUnit.findAll({
+      where: { businessUnit: { [Op.in]: businessUnits } },
+      transaction,
+    });
+    if (bu.length === 0) {
+      return false;
+    }
+
+    bu.forEach(async (bu: any) => {
+      const allTaHeads = bu?.taHeads ?? [];
+      allTaHeads.splice(allTaHeads.indexOf(email), 1);
+      await BusinessUnit.update(
+        { taHeads: allTaHeads },
+        { where: { businessUnit: bu.businessUnit }, transaction },
+      );
+    });
+    return true;
+  }
+  async removeUser(email: string, transaction: Transaction) {
+    const user = await User.findOne({ where: { email, isUserValid: true } });
+    if (!user) {
+      return false;
+    }
+    user.isUserValid = false;
+    user.isEmailNotificationRequired = false;
+    await user.save({ transaction });
   }
 }
 

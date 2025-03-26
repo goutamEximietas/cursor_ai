@@ -431,6 +431,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
   ): Promise<any> {
     const previousOwner = (await BusinessUnit.findOne({
       where: { businessUnit: businessUnitName },
+      transaction,
     })) as IBusinessUnit;
     const updatedOwnerEmails = [
       ...(previousOwner?.email ?? []),
@@ -439,7 +440,26 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     const uniqueEmails = Array.from(new Set(updatedOwnerEmails));
     const updatedDetails = await BusinessUnit.update(
       { email: uniqueEmails },
-      { where: { businessUnit: businessUnitName } },
+      { where: { businessUnit: businessUnitName }, transaction },
+    );
+  }
+  async updateTaHeads(
+    businessUnitName: string,
+    additionalTaHead: string,
+    transaction: Transaction,
+  ): Promise<any> {
+    const previousOwner = (await BusinessUnit.findOne({
+      where: { businessUnit: businessUnitName },
+      transaction,
+    })) as IBusinessUnit;
+    const updatedTaHeadEmails = [
+      ...(previousOwner?.taHeads ?? []),
+      additionalTaHead,
+    ];
+    const uniqueEmails = Array.from(new Set(updatedTaHeadEmails));
+    const updatedDetails = await BusinessUnit.update(
+      { taHeads: uniqueEmails },
+      { where: { businessUnit: businessUnitName }, transaction },
     );
   }
 
@@ -542,7 +562,13 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       return [] as string[];
     }
   }
+  async getBusinessUnitByTaHeads(businessUnit: string): Promise<Array<string>> {
+    const businessUnitDetails = await BusinessUnit.findOne({
+      where: { businessUnit: businessUnit },
+    });
 
+    return JSON.parse(JSON.stringify(businessUnitDetails));
+  }
   async getBusinessUnits(email: string) {
     let data = (await BusinessUnit.findAll({
       where: { email: { [Op.contains]: [email] } },
@@ -960,6 +986,39 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     } catch (error) {
       throw error;
     }
+  }
+  async getAllRequisitionsByHiringManager(email: string) {
+    return await Requisition.findAll({
+      where: {
+        hiringManager: email,
+        isRequisitionDeleted: false,
+      },
+      attributes: ['requisitionID'],
+    });
+  }
+  async replaceHiringManagerInRequisitions({
+    requisitions,
+    email,
+    replacementEmail,
+    transaction,
+  }: {
+    requisitions: IRequisition[];
+    email: string;
+    replacementEmail: string;
+    transaction: any;
+  }) {
+    const requisitionIDs = requisitions.map(
+      (requisition) => requisition.requisitionID,
+    );
+    return await Requisition.update(
+      { hiringManager: replacementEmail, updatedBy: email },
+      {
+        where: {
+          requisitionID: { [Op.in]: requisitionIDs },
+        },
+        transaction,
+      },
+    );
   }
 }
 

@@ -148,7 +148,7 @@ function user() {
             secret: envConfiguration?.JWT_SECRET ?? '',
             type: 'access',
           });
-          if (!accessTokenResponse?.success ?? '') {
+          if (!(accessTokenResponse?.success ?? '')) {
             return res.error(
               'Unable to generate access token',
               null,
@@ -161,7 +161,7 @@ function user() {
             secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? '',
             type: 'refresh',
           });
-          if (!refreshTokenResponse?.success ?? '') {
+          if (!(refreshTokenResponse?.success ?? '')) {
             return res.error(
               'Unable to generate refresh token',
               null,
@@ -299,7 +299,7 @@ function user() {
           secret: envConfiguration?.JWT_SECRET ?? '',
           type: 'access',
         });
-        if (!accessTokenResponse?.success ?? '') {
+        if (!(accessTokenResponse?.success ?? '')) {
           return res.error(
             'Unable to generate access token',
             null,
@@ -312,7 +312,7 @@ function user() {
           secret: envConfiguration?.REFRESH_TOKEN_SECRET ?? '',
           type: 'refresh',
         });
-        if (!refreshTokenResponse?.success ?? '') {
+        if (!(refreshTokenResponse?.success ?? '')) {
           return res.error(
             'Unable to generate refresh token',
             null,
@@ -413,7 +413,7 @@ function user() {
         const { role = '' } = req.user as IUser;
         if (![roles.HEAD_HR, roles.ADMIN].includes(role)) {
           await transaction.rollback();
-          return res.error('Invalid User', null, 'US-PA-1', 500);
+          return res.error('Unauthorized Access', null, 'US-PA-1', 500);
         }
         const disableUserUpdateResponse =
           await service.updateUserValidityStatus(

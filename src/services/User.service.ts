@@ -150,6 +150,35 @@ class UserService {
   public async getAllActiveUsersForEmailNotifications() {
     return await this.repository.getAllActiveUsersForEmailNotifications();
   }
+  public async removeBuOwnerFromBusinessUnits(
+    businessUnits: string[],
+    email: string,
+    transaction: Transaction,
+    emailOfRequestedUser: string,
+  ) {
+    return await this.repository.removeBuOwnerFromBusinessUnits(
+      businessUnits,
+      email,
+      transaction,
+      emailOfRequestedUser,
+    );
+  }
+  public async removeTaHeadFromBusinessUnits(
+    businessUnits: string[],
+    email: string,
+    transaction: Transaction,
+    emailOfRequestedUser: string,
+  ) {
+    return await this.repository.removeTaHeadFromBusinessUnits(
+      businessUnits,
+      email,
+      transaction,
+      emailOfRequestedUser,
+    );
+  }
+  public async removeUser(email: string, transaction: Transaction) {
+    return await this.repository.removeUser(email, transaction);
+  }
 }
 
 export default UserService;
