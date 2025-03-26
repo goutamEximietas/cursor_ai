@@ -531,7 +531,11 @@ class RequisitionService {
   public async getBusinessUnitEmail(businessUnit: string): Promise<string[]> {
     return this.repository.getBusinessUnitEmail(businessUnit);
   }
-
+  public async getBusinessUnitByTaHeads(
+    businessUnit: string,
+  ): Promise<string[]> {
+    return this.repository.getBusinessUnitByTaHeads(businessUnit);
+  }
   public async addNewOwnerToExistingBusinessUnit(
     businessUnit: string,
     additionalBUOwner: string,
@@ -540,6 +544,17 @@ class RequisitionService {
     return this.repository.updateBUOwners(
       businessUnit,
       additionalBUOwner,
+      transaction,
+    );
+  }
+  public async addNewTaHeadToExistingBusinessUnit(
+    businessUnit: string,
+    additionalTaHead: string,
+    transaction: Transaction,
+  ) {
+    return this.repository.updateTaHeads(
+      businessUnit,
+      additionalTaHead,
       transaction,
     );
   }
@@ -874,6 +889,34 @@ class RequisitionService {
     return JSON.parse(
       JSON.stringify(await this.repository.getAllActiveRequisitions()),
     );
+  }
+  public async getBusinessUnits(email: string) {
+    return this.repository.getBusinessUnits(email);
+  }
+  public async getBusinessUnitsForTaHead(email: string) {
+    return this.repository.getBusinessUnitsForTaHead(email);
+  }
+
+  public async getAllRequisitionsByHiringManager(email: string) {
+    return this.repository.getAllRequisitionsByHiringManager(email);
+  }
+  public async replaceHiringManagerInRequisitions({
+    requisitions,
+    email,
+    replacementEmail,
+    transaction,
+  }: {
+    requisitions: IRequisition[];
+    email: string;
+    replacementEmail: string;
+    transaction: any;
+  }) {
+    return this.repository.replaceHiringManagerInRequisitions({
+      requisitions,
+      email,
+      replacementEmail,
+      transaction,
+    });
   }
 }
 

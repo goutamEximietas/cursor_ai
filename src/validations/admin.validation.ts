@@ -16,6 +16,9 @@ const validRoles = [
   'PANELIST',
   'FINANCE',
   'BU_OWNER',
+  'HR_OPS',
+  'REPORT_VIEWER',
+  'BU_TA_HEAD',
 ];
 export const newUserSchema = Joi.object({
   email: emailWithDomain,
@@ -36,4 +39,16 @@ export const newUserSchema = Joi.object({
 export const newBusinessUnitSchema = Joi.object({
   businessUnit: Joi.string().required(),
   email: emailWithDomain,
+});
+
+export const removeUserSchema = Joi.object({
+  email: emailWithDomain,
+  replacementEmail: Joi.string()
+    .email()
+    .regex(/^[a-zA-Z0-9._%+-]+@eximietas\.design$/)
+    .optional()
+    .messages({
+      'string.pattern.base':
+        'Email must be a valid email with @eximietas.design domain',
+    }),
 });

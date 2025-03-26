@@ -59,6 +59,34 @@ class adminService {
       throw error;
     }
   }
+  public async createNewBusinessUnitForTaHeads(
+    entity: IBusinessUnit,
+    transaction: Transaction,
+  ): Promise<IBusinessUnit | undefined> {
+    try {
+      const newBU: IBusinessUnit = {
+        businessUnit: entity.businessUnit,
+        taHeads: entity.taHeads,
+      };
+      if (newBU.businessUnit === '') {
+        throw {
+          statusCode: 400,
+          message: 'Business unit can not be empty',
+        };
+      }
+      const newBusinessUnit = await this.repository.createNewBusinessUnit(
+        newBU,
+        transaction,
+      );
+      if (newBusinessUnit) {
+        return newBusinessUnit;
+      } else {
+        return undefined;
+      }
+    } catch (error) {
+      throw error;
+    }
+  }
 }
 
 export default adminService;
