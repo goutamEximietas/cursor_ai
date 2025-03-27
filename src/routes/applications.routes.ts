@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response, Router } from 'express';
-import { Op } from 'sequelize';
+import { Op, WhereOptions } from 'sequelize';
 import ApplicationService from '../services/Application.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
@@ -27,7 +27,7 @@ function applications() {
       //   return res.error('Forbidden', null, 'AP-GA-1', 403);
       // }
       const {
-        status = '',
+        // status = [],
         requisitionID,
         page = 0,
         pageSize = 10,
@@ -37,7 +37,7 @@ function applications() {
         maxExperience,
         tags,
       }: {
-        status?: string;
+        // status?: string[];
         requisitionID?: string;
         page?: number;
         pageSize?: number;
@@ -47,7 +47,7 @@ function applications() {
         maxExperience?: string | number;
         tags?: string[];
       } = req?.query ?? {
-        status: '',
+        // status: [],
         requisitionID: '',
         page: 1,
         pageSize: 10,
@@ -57,17 +57,29 @@ function applications() {
         maxExperience: null,
         tags: null,
       };
-      const whereClause: Record<string, any> = {};
+      let status = null;
+      let statusFilter: string = (req?.query?.status ?? null) as string;
+      if (statusFilter) {
+        status = statusFilter.split(',');
+      }
+      const whereClause: WhereOptions = {}; // Use Sequelize's WhereOptions type
       if (noticePeriod) {
         whereClause.noticePeriod = { [Op.lte]: noticePeriod };
       }
       if (owner) {
         whereClause.owner = { [Op.iLike]: `%${owner}%` };
       }
-      if (status) {
-        if (status === APPLICATION_STATUS.TECHNICAL_HOLD)
-          whereClause.isTechnicalHold = true;
-        else whereClause.applicationStatus = { [Op.iLike]: `${status}%` };
+      if (status && status.length > 0) {
+        if (status.includes(APPLICATION_STATUS.TECHNICAL_HOLD)) {
+          status.splice(status.indexOf(APPLICATION_STATUS.TECHNICAL_HOLD), 1); //to delete the technical hold status from the array
+          // Use Op.or to handle both technical hold and application status
+          whereClause[Op.or as unknown as keyof typeof Op] = [
+            { applicationStatus: { [Op.in]: status } },
+            { isTechnicalHold: true },
+          ];
+        } else {
+          whereClause.applicationStatus = { [Op.in]: status };
+        }
       }
 
       if (minExperience || maxExperience) {
@@ -292,77 +304,58 @@ function applications() {
             500,
           );
         }
-        if (
-          // (role === roles?.HR_RECRUITER &&
-          //   email === requisitionDetails?.hrRecruiter) ||
-          // (role === roles?.HIRING_MANAGER &&
-          //   email === requisitionDetails?.createdBy)
-          true
-        ) {
-          whereClause.requisitionID = requisitionID;
-          // whereClause.applicationStatus = { [Op.iLike]: `%${status}%` };
-          if (status === APPLICATION_STATUS.TECHNICAL_HOLD)
-            whereClause.isTechnicalHold = true;
-          else whereClause.applicationStatus = { [Op.iLike]: `${status}%` };
+        whereClause.requisitionID = requisitionID;
 
-          // applicationStatus?.[status ?? ''] ?? ('' as string);
-          const applications: any[] | undefined =
-            await applicationService.readApplicationByRequisitionIdAndFilter(
-              page,
-              pageSize,
-              whereClause,
-              role,
-              email,
+        // applicationStatus?.[status ?? ''] ?? ('' as string);
+        const applications: any[] | undefined =
+          await applicationService.readApplicationByRequisitionIdAndFilter(
+            page,
+            pageSize,
+            whereClause,
+            role,
+            email,
+          );
+        if (!applications) {
+          return res.error(
+            'Unable to find applications',
+            null,
+            'AP-ROS-4',
+            500,
+          );
+        }
+        let allApplications: any = [];
+        for (let application of applications as any[]) {
+          const applicationID = application.dataValues.applicationID;
+          const feedbackDetails =
+            await interviewService.getFeedbackForApplicationId(
+              applicationID as any,
             );
-          if (!applications) {
-            return res.error(
-              'Unable to find applications',
+          if (!feedbackDetails) {
+            res.error(
+              'Unable to fetch feedback details',
               null,
-              'AP-ROS-4',
+              'AP-ROS-5',
               500,
             );
           }
-          let allApplications: any = [];
-          for (let application of applications as any[]) {
-            const applicationID = application.dataValues.applicationID;
-            const feedbackDetails =
-              await interviewService.getFeedbackForApplicationId(
-                applicationID as any,
-              );
-            if (!feedbackDetails) {
-              res.error(
-                'Unable to fetch feedback details',
-                null,
-                'AP-ROS-5',
-                500,
-              );
-            }
-            const screeningQuestionnaire =
-              await applicationService.getScreeningQuestionnaireWithoutTransaction(
-                applicationID,
-              );
-            const applicationObject = {
-              ...application.dataValues,
-              feedbacks: feedbackDetails?.map(
-                (item: any) => item?.dataValues ?? {},
-              ),
-              screeningQuestionnaire,
-            };
-            allApplications.push(applicationObject);
-          }
-          return res.success(
-            'Applications fetched successfully',
-            { data: allApplications, totalNumberOfApplications },
-            200,
-          );
-        } else {
-          return res.error(
-            'unauthorized to access this route',
-            null,
-            'AP-ROS-11',
-            401,
-          );
+          const screeningQuestionnaire =
+            await applicationService.getScreeningQuestionnaireWithoutTransaction(
+              applicationID,
+            );
+          const applicationObject = {
+            ...application.dataValues,
+            feedbacks: feedbackDetails?.map(
+              (item: any) => item?.dataValues ?? {},
+            ),
+            screeningQuestionnaire,
+          };
+          allApplications.push(applicationObject);
         }
+        return res.success(
+          'Applications fetched successfully',
+          { data: allApplications, totalNumberOfApplications },
+          200,
+        );
       } else {
         return res.error(
           'Unauthorized to access this route',
