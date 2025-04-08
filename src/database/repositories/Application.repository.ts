@@ -580,8 +580,9 @@ class ApplicationRepository
         const allReportees = await userRepository.getAllReportees(email);
         const hasReportees = allReportees.length > 0;
 
-        const userEmailsArray = hasReportees ? [allReportees, email] : [email];
-
+        const userEmailsArray = hasReportees
+          ? [...allReportees, email]
+          : [email];
         updatedWhereConditionForApplication = {
           where: {
             owner: { [Op.in]: userEmailsArray },
