@@ -576,13 +576,16 @@ class ApplicationRepository
         ),
       };
     } else {
-      if ([roles.HR_RECRUITER].includes(role)) {
-        const reportees = await userRepository.getAllReportees(email);
-        const userEmailsArray = [...reportees, email];
+      if (role === roles.HR_RECRUITER) {
+        const allReportees = await userRepository.getAllReportees(email);
+        const hasReportees = allReportees.length > 0;
+
+        const userEmailsArray = hasReportees ? [allReportees, email] : [email];
+
         updatedWhereConditionForApplication = {
           where: {
-            ...condition,
             owner: { [Op.in]: userEmailsArray },
+            ...condition,
           },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(

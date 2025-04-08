@@ -69,7 +69,15 @@ function applications() {
         whereClause.noticePeriod = { [Op.lte]: noticePeriod };
       }
       if (owner) {
-        whereClause.owner = { [Op.iLike]: `%${owner}%` };
+        if (role !== roles.HR_RECRUITER) {
+          whereClause.owner = { [Op.iLike]: `%${owner}%` };
+        } else {
+          const allReportees: string[] =
+            await userService.getAllReportees(email);
+          if (allReportees.includes(owner))
+            whereClause.owner = { [Op.iLike]: `%${owner}%` };
+          else whereClause.owner = email;
+        }
       }
       if (status && status.length > 0) {
         if (status.includes(APPLICATION_STATUS.TECHNICAL_HOLD)) {
