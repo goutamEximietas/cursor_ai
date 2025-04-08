@@ -598,11 +598,21 @@ class CandidateService {
       let where: Record<string, any> = {};
 
       if (role === roles?.HR_RECRUITER) {
-        where = {
-          isCandidateValid: true,
-          owner: email,
-          ...filters,
-        };
+        const allReportees: string[] =
+          await this.userRepository.getAllReportees(email);
+        if (allReportees.length > 0) {
+          where = {
+            isCandidateValid: true,
+            owner: { [Op.in]: [...allReportees, email] },
+            ...filters,
+          };
+        } else {
+          where = {
+            isCandidateValid: true,
+            owner: email,
+            ...filters,
+          };
+        }
       } else if (role === roles.BU_TA_HEAD) {
         const businessUnitDataArray: IBusinessUnit[] =
           await this.requisitionRepository.getBusinessUnitsForTaHead(email);

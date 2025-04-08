@@ -134,7 +134,7 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
   [
     sequelize.literal(`
               CASE
-                  WHEN "owner" = :userEmail
+                WHEN "owner" = ANY(ARRAY[:allAllowedReportees])
                   THEN "phone"
                   ELSE NULL
               END
@@ -144,7 +144,7 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
   [
     sequelize.literal(`
               CASE
-                  WHEN "owner" = :userEmail
+                WHEN "owner" = ANY(ARRAY[:allAllowedReportees])
                   THEN "email"
                   ELSE NULL
               END
@@ -154,7 +154,7 @@ export const HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION = [
   [
     sequelize.literal(`
               CASE
-                  WHEN "owner" = :userEmail
+                WHEN "owner" = ANY(ARRAY[:allAllowedReportees])
                   THEN "resumeFileKey"
                   ELSE NULL
               END
@@ -334,7 +334,6 @@ export function getQueryForReport(
   maxExperience: string | null,
 ) {
   let query = null;
-  // console.log({ joiningLocation });
   switch (queryType) {
     case REPORT_TYPE.NEXT_90_DAYS:
       query = ` SELECT

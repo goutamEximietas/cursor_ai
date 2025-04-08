@@ -17,7 +17,6 @@ class SupportRepository implements Repository<ISupportAttributes, string> {
     entity: ISupportAttributes,
   ): Promise<ISupportAttributes | undefined> {
     // throw new Error('Method not implemented.');
-    // console.log({entity})
     return await Support.create(entity);
   }
 

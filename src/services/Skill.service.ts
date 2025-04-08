@@ -11,7 +11,6 @@ class SkillService {
 
   public async create(skill: string, aliases: string[]) {
     try {
-      // console.log({ skill, aliases });
       const allSkills = await this.repository.read();
       const skillsArray = allSkills?.map((skillIndex) =>
         skillIndex?.skill.toLowerCase(),
@@ -27,7 +26,6 @@ class SkillService {
         }
 
         const response = await this.repository.createOne(skill, aliases);
-        // console.log({response})
         return response;
       } else {
         throw {
@@ -43,11 +41,9 @@ class SkillService {
   public async bulkCreate(skills: string[]) {
     try {
       const allSkills = await this.repository.read();
-      // console.log(allSkills)
       const skillsArray = allSkills?.map((skillIndex) =>
         skillIndex?.skill.toLowerCase(),
       );
-      // console.log({skillsArray})
 
       // Array of skills that need to be inserted
       const skillsToInsert = [];
@@ -65,7 +61,6 @@ class SkillService {
       }
 
       if (skillsToInsert.length > 0) {
-        // console.log({ skillsToInsert });
         const response = await this.repository.bulkCreate(
           skillsToInsert as any,
         );

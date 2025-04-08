@@ -46,7 +46,7 @@ export function removeExpiredTokens() {
     });
     replaceDetailsAfterCronJob(tokens);
   } catch (err) {
-    console.log('Error while running corn job', err);
+    logger.log('Error while running corn job', err);
   }
 }
 
@@ -59,7 +59,7 @@ export function clearExpiredToken() {
   const environment = envConfiguration?.ENVIRONMENT ?? 'development';
   cron
     .schedule(envToCronTimeMapper[environment], () => {
-      console.log(
+      logger.info(
         `Remove expired access token cronjob executed in ${environment} server`,
       );
       removeExpiredTokens();

@@ -11,6 +11,8 @@ export interface UserAttributes {
   updatedAt?: Date | null;
   updatedBy?: string | null;
   isEmailNotificationRequired?: boolean;
+  manager?: string | null;
+  reportees?: string[];
 }
 export interface UserToken {
   accessToken: string;

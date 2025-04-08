@@ -34,6 +34,10 @@ import {
 } from '../../utils/functions.utils';
 import { IRequisition } from '../models/Requisition.models';
 import Repository from '../repository';
+import UserService from 'services/User.service';
+import UserRepository from './UserRepository';
+const userRepository = new UserRepository();
+
 class RequisitionRepository implements Repository<IRequisition, string> {
   read(): Promise<IRequisition[] | undefined> {
     throw new Error('Method not implemented.');
@@ -148,16 +152,19 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         ],
       };
     } else if ([roles.HR_RECRUITER].includes(role)) {
+      //get the reportees of the recruiter
+      const reportees = await userRepository.getAllReportees(userEmail);
+      const userEmailsArray = [...reportees, userEmail];
       //for hr recruiter
       whereClause = {
         requisitionID: Number(requisitionID),
         isRequisitionDeleted: false,
         [Op.or]: [
-          { hiringManager: userEmail },
-          { createdBy: userEmail },
-          { hrRecruiters: { [Op.contains]: [userEmail] } },
+          { hiringManager: { [Op.in]: userEmailsArray } },
+          { createdBy: { [Op.in]: userEmailsArray } },
+          { hrRecruiters: { [Op.overlap]: userEmailsArray } },
           // { panelists: { [Op.contains]: [userEmail] } },
-          { screeners: { [Op.contains]: [userEmail] } },
+          { screeners: { [Op.overlap]: userEmailsArray } },
         ],
       };
     } else {
@@ -168,7 +175,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
         screeners: { [Op.contains]: [userEmail] },
       };
     }
-    // console.log({ userEmail, role, requisitionID, whereClause });
     // const responseData = await Requisition.findByPk(requisitionID);
     const responseData = await Requisition.findOne({
       where: { ...whereClause },
@@ -224,7 +230,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     order: string,
     orderKey: string,
   ) {
-    // console.log({order,orderKey})
     return Requisition.findAll({
       limit: pageSize,
       offset: offset,
@@ -245,7 +250,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     attributes: Array<string> | null,
     userRole: string,
   ) {
-    // console.log({ where, attributes })
     return Requisition.findAll({
       where: {
         ...where,
@@ -339,7 +343,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       if (!existingRequisition) {
         return Promise.resolve('Requisition with this ID not found');
       }
-      // console.log({ requisitionObject, email, existingRequisition });
 
       Object.keys(requisitionObject).forEach(
         (keys: any) => (existingRequisition[keys] = requisitionObject[keys]),
@@ -366,7 +369,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
 
       return existingRequisition as IRequisition;
     } catch (error) {
-      // console.log({ error })
       throw { statusCode: 500, message: 'Error updating requisition' };
       // return Promise.resolve('Error updating requisition');
     }
@@ -524,7 +526,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       },
       attributes: ['name', 'email'],
     });
-    // console.log({buOwnerEmails,users:JSON.parse(JSON.stringify(users))})
     // const userDetails = {
     //   email: buOwnerEmails ?? [],
     // };
@@ -665,7 +666,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     requisitionIDs: string[],
     filter: string[],
   ) {
-    // console.log({filter})
     const requisitionDetailsOfBu = await Requisition.findAll({
       where: { requisitionID: requisitionIDs, isRequisitionDeleted: false },
       attributes: [...filter],
@@ -692,7 +692,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     email: string,
     transaction: any,
   ): Promise<IRequisition | undefined | string> {
-    // console.log({requisitionID,reason})
     const [affectedRowCount, affectedRows] = await Requisition.update(
       {
         requisitionStatus: 'CANCELLED',
@@ -746,7 +745,6 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       },
       attributes: ['requisitionID'],
     });
-    // console.log({requisitions})
     const requisitionIDs = JSON.parse(JSON.stringify(requisitions));
     return requisitionIDs.map((data: any) => data.requisitionID);
   }

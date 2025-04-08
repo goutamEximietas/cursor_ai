@@ -1,12 +1,14 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import { Op } from 'sequelize';
 import CandidateService from '../services/Candidate.service';
+import UserService from '../services/User.service';
 import { applicationStatus, roles } from '../utils/constants.utils';
 import auth from './middleware/auth.middleware';
 
 function candidates() {
   const router = Router();
   const candidateService = new CandidateService();
+  const userService = new UserService();
 
   router.get(
     '/',
@@ -130,7 +132,11 @@ function candidates() {
           if (role !== roles.HR_RECRUITER) {
             filter.owner = { [Op.iLike]: `%${owner}%` };
           } else {
-            filter.owner = email;
+            const allReportees: string[] =
+              await userService.getAllReportees(email);
+            if (allReportees.includes(owner))
+              filter.owner = { [Op.iLike]: `%${owner}%` };
+            else filter.owner = email;
           }
         }
         if (currentApplicationStatus) {

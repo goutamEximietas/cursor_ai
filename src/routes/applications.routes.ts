@@ -7,6 +7,7 @@ import {
   applicationStatus as APPLICATION_STATUS,
   roles,
 } from '../utils/constants.utils';
+import UserService from '../services/User.service';
 const { sequelize } = require('../../models/index');
 
 function applications() {
@@ -14,6 +15,7 @@ function applications() {
   const applicationService = new ApplicationService();
   const requisitionService = new RequisitionService();
   const interviewService = new InterviewService();
+  const userService = new UserService();
   router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { role, email } = (req as any)?.user ?? {
@@ -42,7 +44,7 @@ function applications() {
         page?: number;
         pageSize?: number;
         noticePeriod?: string | number;
-        owner?: number;
+        owner?: string;
         minExperience?: string | number;
         maxExperience?: string | number;
         tags?: string[];
@@ -135,8 +137,17 @@ function applications() {
           }
           whereClause.requisitionID = requisitionID;
 
+          const assignedHrRecruiters = requisitionDetails?.hrRecruiters ?? [];
+
+          const allAllowedRecruiters: string[] = [...assignedHrRecruiters];
+          for (const hrRecruiter of assignedHrRecruiters) {
+            //get managers of the recruiter
+            const manager = await userService.findManagerOfUser(hrRecruiter);
+            if (manager) allAllowedRecruiters.push(manager);
+          }
+
           if (
-            [...(requisitionDetails?.hrRecruiters ?? [])].includes(email) ||
+            [...(allAllowedRecruiters ?? [])].includes(email) ||
             [...(requisitionDetails?.screeners ?? [])].includes(email)
           ) {
             const applications: any[] | undefined =

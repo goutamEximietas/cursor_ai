@@ -638,7 +638,6 @@ class ApplicationService {
       const businessUnit = requisitionDetails.businessUnit ?? '';
       const buOwnerDetails =
         await this.requisitionRepository.getEmailAndNameOfBU(businessUnit);
-      // console.log({ buOwnerDetails })
       let updatedApplication = null;
       if (
         requisitionDetails.screeners?.includes(emailOfRequestedUser) ||
@@ -783,7 +782,6 @@ class ApplicationService {
           candidateID as number,
           transaction,
         );
-      // console.log({ requisitionID, candidateID, duplicateApplication });
       if (duplicateApplication.length !== 0) {
         throw {
           statusCode: 500,
@@ -831,19 +829,41 @@ class ApplicationService {
           message: 'BusinessUnit is different in both requisitions',
         };
       }
+      //get the manager of the applicationOwner
+      const applicationOwner = applicationDetails?.owner ?? '';
+      const managerEmail =
+        await this.userService.findManagerOfUser(applicationOwner);
+
+      if (
+        !(
+          role === roles.HR_RECRUITER &&
+          [applicationOwner, managerEmail].includes(email)
+        )
+      ) {
+        throw {
+          statusCode: 403,
+          message: 'HR recruiter is not the owner of the application',
+        };
+      }
       if (
         !(
           //TODO check for bu ta head business unit currently it is working in UI as check has been added there
           (
             [roles.ADMIN, roles.HEAD_HR, roles.BU_TA_HEAD].includes(role) ||
             (role === roles.HR_RECRUITER &&
-              (requisitionDetails?.hrRecruiters ?? []).includes(email) &&
-              (currentRequisitionDetails?.hrRecruiters ?? []).includes(email))
-          )
+              [
+                ...(requisitionDetails?.hrRecruiters ?? []),
+                managerEmail,
+              ].includes(email) && //new requisition to move the candidate
+              [
+                ...(currentRequisitionDetails?.hrRecruiters ?? []),
+                managerEmail,
+              ].includes(email))
+          ) //old requisition
         )
       ) {
         throw {
-          statusCode: 500,
+          statusCode: 403,
           message: 'HR recruiter is not assigned in both requisitions',
         };
       }
@@ -1111,8 +1131,12 @@ class ApplicationService {
         throw new Error(`Requisition is not active`);
       }
       let updatedApplication = null;
+      //get the manager of the applicationOwner
+      const applicationOwner = applicationDetails?.owner ?? '';
+      const managerEmail =
+        await this.userService.findManagerOfUser(applicationOwner);
       if (
-        (requisitionDetails.hrRecruiters?.includes(emailOfRequestedUser) ||
+        ([applicationOwner, managerEmail].includes(emailOfRequestedUser) ||
           [roles.ADMIN, roles.HEAD_HR, roles.BU_TA_HEAD].includes(
             roleOfRequestedUser,
           )) &&
@@ -1147,12 +1171,12 @@ class ApplicationService {
     roleOfRequestedUser: string,
     transaction: Transaction,
   ) {
-    //if it is after offer discussion state then get the joining date and location from application and add it in candidate  -----done
-    //if it is in any interview scheduled state then change the interviewStatus and remove the feedbacks of the candidate     ---------done
-    // use the previous state in the application and add it in the applicationStatus and currentApplicationStatus of candidate -------done
-    // change candidate status to active     ------------done
-    // if candidateStatus is already active then restrict revert also if the applicationStatus is not in absconded --------------done
-    //check all feedbacks . if feedback remarks is 'APPLICANT ABSCONDED' then remove the feedback and submittedBy  ----------------done
+    //if it is after offer discussion state then get the joining date and location from application and add it in candidate
+    //if it is in any interview scheduled state then change the interviewStatus and remove the feedbacks of the candidate
+    // use the previous state in the application and add it in the applicationStatus and currentApplicationStatus of candidate
+    // change candidate status to active
+    // if candidateStatus is already active then restrict revert also if the applicationStatus is not in absconded
+    //check all feedbacks . if feedback remarks is 'APPLICANT ABSCONDED' then remove the feedback and submittedBy
 
     try {
       const applicationDetails = await this.repository.readByTransaction(
@@ -1383,9 +1407,14 @@ class ApplicationService {
       if (requisitionDetails.requisitionStatus !== requisitionStatus.ACTIVE) {
         throw new Error(`Requisition is not active`);
       }
+      //get the manager of the applicationOwner
+      const applicationOwner = applicationDetails?.owner ?? '';
+      const managerEmail =
+        await this.userService.findManagerOfUser(applicationOwner);
+
       let updatedApplication = null;
       if (
-        (requisitionDetails.hrRecruiters?.includes(emailOfRequestedUser) ||
+        ([applicationOwner, managerEmail].includes(emailOfRequestedUser) ||
           (roleOfRequestedUser === roles.BU_TA_HEAD &&
             getTaHeadsEmail.email.includes(emailOfRequestedUser)) ||
           [roles.ADMIN, roles.HEAD_HR].includes(roleOfRequestedUser)) &&
@@ -1453,9 +1482,15 @@ class ApplicationService {
       if (!requisitionDetails)
         throw new Error('Unable to fetch requisition details');
 
+      const applicationOwner = applicationDetails?.owner ?? '';
+      let managerEmail = null;
+      if (roles.HR_RECRUITER === role) {
+        managerEmail =
+          await this.userService.findManagerOfUser(applicationOwner);
+      }
       if (
         (role === roles.HR_RECRUITER &&
-          requisitionDetails.hrRecruiters?.includes(email)) ||
+          [applicationOwner, managerEmail].includes(email)) ||
         role === roles.ADMIN ||
         role === roles.HEAD_HR ||
         (role == roles.BU_TA_HEAD && getTaHeadsEmail.email.includes(email))
@@ -1542,9 +1577,15 @@ class ApplicationService {
       if (!requisitionDetails)
         throw new Error('Unable to fetch requisition details');
 
+      const applicationOwner = applicationDetails?.owner ?? '';
+      let managerEmail = null;
+      if (roles.HR_RECRUITER === role) {
+        managerEmail =
+          await this.userService.findManagerOfUser(applicationOwner);
+      }
       if (
         (role === roles.HR_RECRUITER &&
-          requisitionDetails.hrRecruiters?.includes(email)) ||
+          [applicationOwner, managerEmail].includes(email)) ||
         role === roles.ADMIN ||
         role === roles.HEAD_HR ||
         (role === roles.BU_TA_HEAD && getTaHeadsEmail.email.includes(email))
@@ -1625,9 +1666,15 @@ class ApplicationService {
       if (!requisitionDetails)
         throw new Error('Unable to fetch requisition details');
 
+      const applicationOwner = applicationDetails?.owner ?? '';
+      let managerEmail = null;
+      if (roles.HR_RECRUITER === role) {
+        managerEmail =
+          await this.userService.findManagerOfUser(applicationOwner);
+      }
       if (
         (role === roles.HR_RECRUITER &&
-          requisitionDetails.hrRecruiters?.includes(email)) ||
+          [applicationOwner, managerEmail].includes(email)) ||
         role === roles.ADMIN ||
         role === roles.HEAD_HR ||
         (role === roles.BU_TA_HEAD && getTaHeadsEmail.email.includes(email))
@@ -1770,7 +1817,6 @@ class ApplicationService {
     const limit = pageSize;
     const offset = page * pageSize;
     let whereClause: Record<string, string> = { ...filters };
-    // console.log({ filters, searchQuery, whereClause })
     if (searchQuery) {
       const searchConditions = {
         [Op.or]: [
@@ -1795,7 +1841,6 @@ class ApplicationService {
       businessUnitDetailsOfUser =
         await this.requisitionRepository.getBusinessUnits(email);
     }
-    // console.log({ businessUnitDetailsOfUser })
     let businessUnits = businessUnitDetailsOfUser.map(
       (bu) => bu.businessUnit as string,
     );
@@ -1954,7 +1999,6 @@ class ApplicationService {
       if (!otpInApplication) {
         throw new Error('OTP not found in application');
       }
-      // console.log({ applicationDetails, otpInApplication, otp })
       if (otpInApplication !== otp.trim()) {
         throw new Error('Invalid OTP');
       }

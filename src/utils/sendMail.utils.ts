@@ -106,7 +106,6 @@ export const sendApprovalEmailToStakeHolders = (
   approvedBy: string,
   hiringManagerEmail: string,
 ) => {
-  // console.log({recipients,hiringManagerEmail})
   recipients.forEach((email: any) => {
     const subject = OFFER_APPROVED_SUBJECT;
     let body = getTemplateForHRHeadAndFinance({
