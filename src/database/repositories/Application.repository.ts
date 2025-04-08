@@ -150,7 +150,7 @@ class ApplicationRepository
         const reportees = await userRepository.getAllReportees(email);
         const userEmailsArray = [...reportees, email];
         updatedWhereConditionForApplication = {
-          where: { applicationID: id },
+          where: { applicationID: id, owner: { [Op.in]: userEmailsArray } },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(
               applicationAttributes,
