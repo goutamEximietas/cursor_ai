@@ -66,7 +66,7 @@ export const sendEmail = async (
       return response;
     }
   } catch (error) {
-    logger.error('Error sending email:', error);
+    logger.error(`Error sending email: to email ${recipientEmail}`, error);
     throw error; //TODO: Re-throw the error to handle it at the calling site if needed.
   }
 };
@@ -94,7 +94,7 @@ export const sendEmails = (
           );
         })
         .catch((error: Error) => {
-          logger.info(`Error sending email to ${email}:`, error);
+          logger.error(`Error sending email to ${email}:`, error);
         });
     },
   );
@@ -127,7 +127,7 @@ export const sendApprovalEmailToStakeHolders = (
         logger.info(`Email sent successfully to ${email}. Response:`, response);
       })
       .catch((error: Error) => {
-        logger.info(`Error sending email to ${email}:`, error);
+        logger.error(`Error sending email to ${email}:`, error);
       });
   });
 };
@@ -165,7 +165,10 @@ export const sendEmailWithCc = async (
     logger.info('Email sent successfully. Response:', response);
     return response;
   } catch (error) {
-    logger.error('Error sending email:', error);
+    logger.error(
+      `Error sending email to ${recipientEmail} and ${ccEmail}`,
+      error,
+    );
     throw error;
   }
 };
@@ -252,7 +255,7 @@ ${emailBodyWithAttachments}`,
     );
     return response;
   } catch (err) {
-    logger.error('Error sending email with attachments: ', err);
+    logger.error('Error sending email with attachments :', err);
     throw err;
   }
 };
