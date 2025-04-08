@@ -125,9 +125,17 @@ function application() {
           requisitionStatus?.APPROVED &&
         requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED
       ) {
+        const assignedHrRecruiters = requisitionDetails?.hrRecruiters ?? [];
+
+        const allAllowedRecruiters: string[] = [...assignedHrRecruiters];
+        for (const hrRecruiter of assignedHrRecruiters) {
+          //get managers of the recruiter
+          const manager = await userService.findManagerOfUser(hrRecruiter);
+          if (manager) allAllowedRecruiters.push(manager);
+        }
         if (
           role === roles.HR_RECRUITER &&
-          !(requisitionDetails?.hrRecruiters ?? []).includes(email)
+          !allAllowedRecruiters.includes(email)
         ) {
           return res.error(
             'Recruiter is not assigned in the requisition',
