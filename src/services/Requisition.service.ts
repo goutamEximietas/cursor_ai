@@ -51,7 +51,6 @@ class RequisitionService {
     const buDetails = await this.getEmailAndNameOfBU(businessUnit);
     const { email: buEmails } = buDetails as UserAttributes;
 
-    // console.log({requisitionToUpdate})
     if (requisitionToUpdate.requisitionStatus === requisitionStatus.CANCELLED) {
       return Promise.resolve('Requisition is already cancelled');
     }
@@ -165,7 +164,6 @@ class RequisitionService {
     orderKey: string,
   ): Promise<{ data: IRequisition[]; totalNumberOfRequisitions: number }> {
     try {
-      // console.log({ role, email, page, pageSize, filter, searchQuery, attributes })
       let paginatedData: IRequisition[] = [];
       let totalCount: number = 0;
 
@@ -276,14 +274,16 @@ class RequisitionService {
             break;
 
           case roles.HR_RECRUITER:
+            const reportees = await this.userRepository.getAllReportees(email);
+            const userEmailsArray = [...reportees, email];
             where = {
               [Op.and]: [
                 where,
                 {
                   [Op.or]: [
-                    { createdBy: email },
-                    { hrRecruiters: { [Op.contains]: [email] } },
-                    { screeners: { [Op.contains]: [email] } },
+                    { createdBy: { [Op.in]: userEmailsArray } },
+                    { hrRecruiters: { [Op.overlap]: userEmailsArray } },
+                    { screeners: { [Op.overlap]: userEmailsArray } },
                   ],
                 },
               ],
@@ -470,9 +470,7 @@ class RequisitionService {
     if (requisitionToUpdate?.hrApprovalStatus !== approvalStatus.APPROVED) {
       return 'Requisition is not yet approved by Head HR';
     }
-    // console.log(requisitionToUpdate.dataValues)
     // if (requisitionToUpdate?.hrRecruiters) {
-    //   // console.log(requisitionToUpdate.hrRecruiters)
     //   return "HR Recruiters already assigned"
     // }
     return this.repository.assignHrRecruiter(
@@ -493,7 +491,6 @@ class RequisitionService {
       return undefined;
     }
     if (requisitionToUpdate?.hrRecruiters) {
-      // console.log(requisitionToUpdate.hrRecruiters)
       return 'HR Recruiters already assigned';
     }
     return this.repository.assignHrRecruiterOnApprovingRequisition(
@@ -627,9 +624,19 @@ class RequisitionService {
         ) {
           throw { statusCode: 403, message: 'Unauthorized' };
         }
+        const allAllowedRecruiters: string[] = [
+          ...(response?.hrRecruiters ?? []),
+        ];
+        for (const hrRecruiter of response?.hrRecruiters ?? []) {
+          //get managers of the recruiter
+          const manager =
+            await this.userRepository.findManagerOfUser(hrRecruiter);
+          if (manager) allAllowedRecruiters.push(manager);
+        }
+
         if (
           role === roles?.HR_RECRUITER &&
-          ![...(response?.hrRecruiters ?? [])].includes(email)
+          !allAllowedRecruiters.includes(email)
         ) {
           throw { statusCode: 403, message: 'Unauthorized' };
         }
@@ -745,7 +752,6 @@ class RequisitionService {
       ...(requisitionDetails?.joinedApplications ?? ([] as number[])),
       applicationID,
     ];
-    // console.log(totalJoinedApplications)
     return this.repository.updateJoinedApplicationsInRequisition(
       requisitionID,
       totalJoinedApplications,
@@ -880,7 +886,6 @@ class RequisitionService {
         break;
     }
 
-    // console.log({ whereClause });
     return JSON.parse(
       JSON.stringify(await this.repository.getRequisitionGlobalSearch(where)),
     );

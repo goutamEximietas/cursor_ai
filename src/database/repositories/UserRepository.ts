@@ -311,6 +311,63 @@ class UserRepository implements Repository<UserAttributes, string> {
     user.isEmailNotificationRequired = false;
     await user.save({ transaction });
   }
+  //to get all the reportees of a TA manager
+  async getAllReportees(managerEmail: string): Promise<string[]> {
+    const response = await User.findOne({
+      where: { email: managerEmail, role: roles.HR_RECRUITER },
+      attributes: ['reportees'],
+    });
+    return JSON.parse(JSON.stringify(response)).reportees ?? [];
+  }
+  async findManagerOfUser(email: string) {
+    const response = await User.findOne({
+      where: { email },
+      attributes: ['manager'],
+    });
+    return JSON.parse(JSON.stringify(response)).manager ?? null;
+  }
+  async updateReporteesForManager(
+    managerEmail: string,
+    reporteeEmails: string[],
+    transaction: Transaction,
+  ) {
+    const response = await User.update(
+      { reportees: reporteeEmails },
+      { where: { email: managerEmail } },
+      transaction,
+    );
+    if (response[0] === 0) {
+      throw new Error('Manager not found');
+    }
+    return response[0];
+  }
+  async updateManagerForUser(
+    email: string,
+    managerEmail: string | null,
+    transaction: Transaction,
+  ) {
+    const response = await User.update(
+      { manager: managerEmail },
+      { where: { email } },
+      transaction,
+    );
+    if (response[0] === 0) {
+      throw new Error('User not found');
+    }
+    return response[0];
+  }
+  async readByIdForRecruiter(
+    email: string,
+  ): Promise<UserAttributes | undefined> {
+    const user = await User.findOne({
+      where: { email, role: roles.HR_RECRUITER },
+    });
+    // If user is found, return it
+    if (user) {
+      return user.toJSON() as UserAttributes;
+    } else {
+      return undefined;
+    }
+  }
 }
-
 export default UserRepository;

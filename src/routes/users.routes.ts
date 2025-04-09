@@ -18,6 +18,7 @@ import {
 import { getTokenFromHeader } from '../utils/functions.utils';
 import { generateJWTToken, verifyJWTToken } from '../utils/jwt.utils';
 import { addToken, getAllTokens } from '../utils/revokedTokens.utils';
+import { updateReporteeSchema } from '../validations/admin.validation';
 import auth from './middleware/auth.middleware';
 const OAuth2Strategy = require('passport-google-oauth2').Strategy;
 const { sequelize } = require('../../models/index');
@@ -437,6 +438,47 @@ function user() {
           disableUserUpdateResponse,
           200,
         );
+      } catch (error) {
+        await transaction.rollback();
+        next(error);
+      }
+    },
+  );
+  //to update the manager of a recruiter
+  router.patch(
+    '/user/manager',
+    auth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      const transaction = await sequelize.transaction();
+      try {
+        const { role = '' } = req.user as IUser;
+        if (![roles.HEAD_HR, roles.ADMIN].includes(role)) {
+          await transaction.rollback();
+          return res.error('Unauthorized Access', null, 'UR-M-01', 500);
+        }
+        const errorValidation = updateReporteeSchema.validate(req?.body ?? {});
+        if (errorValidation?.error) {
+          const errorData = errorValidation?.error.details.map(
+            (detail) => detail.message,
+          );
+          await transaction.rollback();
+          return res.error(
+            'Invalid Input or missing required fields',
+            errorData,
+            'UR-M-02',
+            400,
+          );
+        }
+        const { managerEmail = null, reporteeEmails = [] } =
+          errorValidation?.value ?? {};
+
+        const response = await userService.updateReporteesForManager(
+          managerEmail,
+          Array.from(new Set(reporteeEmails)),
+          transaction,
+        );
+        await transaction.commit();
+        return res.success('Updated Successfully', { managerEmail, response });
       } catch (error) {
         await transaction.rollback();
         next(error);

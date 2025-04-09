@@ -21,7 +21,6 @@ class TagService {
 
   public async createOne(tag: string, transaction: any) {
     const response = await this.repository.createOne({ tag }, transaction);
-    // console.log(response)
   }
 }
 

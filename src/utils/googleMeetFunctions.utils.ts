@@ -39,7 +39,6 @@
 //   ) as any;
 //   const interviewEndTime = convertToLocalTimeStamp(interviewEndTimeA) as any;
 //   const interviewDate = getFormattedDateForMail(date);
-//   // console.log({ interviewEndTime, interviewStartTime })
 //   const event = {
 //     summary: `${designation}-${title}-Round${roundNumber}`,
 //     location: 'Online',

@@ -1,9 +1,10 @@
 import { ITitles } from 'database/models/title';
-import { application, NextFunction, Request, Response, Router } from 'express';
+import { NextFunction, Request, Response, Router } from 'express';
 import { Op } from 'sequelize';
 import { envConfiguration } from '../configs/env.config';
 import { IBusinessUnit } from '../database/models/BusinessUnit.models';
 import { ILocation } from '../database/models/Location.models';
+import ApplicationService from '../services/Application.service';
 import CandidateService from '../services/Candidate.service';
 import ClientService from '../services/Client.service';
 import RequisitionService from '../services/Requisition.service';
@@ -23,7 +24,6 @@ import { jwtSign } from '../utils/jwt.utils';
 import { questionnaireValidations } from '../validations/questionnaire.validations';
 import { skillSchema } from '../validations/skills.validations';
 import { sourceSchema } from '../validations/source.validations';
-import ApplicationService from '../services/Application.service';
 const { sequelize } = require('../../models/index');
 
 const {
@@ -125,7 +125,6 @@ function masterRoutes() {
             400,
           );
         }
-        // console.log(value)
         const { skill, aliases } = value ?? { skill: '', aliases: [] };
         const response = await skillService.create(skill, aliases);
         return res.success('Skill added successfully', response);
@@ -394,7 +393,6 @@ function masterRoutes() {
           order: [['email', 'ASC']],
           attributes: ['name', 'email'],
         });
-        // console.log({response})
         return res.status(200).json({
           success: true,
           message: 'Users fetched successfully',
@@ -626,7 +624,25 @@ function masterRoutes() {
       }
     },
   );
-  //to test if google docs is able to call this api
+
+  router.get(
+    '/reportees',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        // const { role, email } = req.user as IUser;
+        const email: string = String(req?.query?.email) ?? '';
+
+        const response = await userService.getAllReportees(email);
+        res.success(
+          'Reportees fetched successfully',
+          [...response, email],
+          200,
+        );
+      } catch (error) {
+        res.success('Reportees fetched successfully', [], 200);
+      }
+    },
+  );
   router.post(
     '/webhook',
     async (req: Request, res: Response, next: NextFunction) => {

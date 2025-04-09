@@ -34,7 +34,6 @@ class ClientRepository implements Repository<IClients, string> {
     const response = await Client.create(entity, {
       transaction: transaction,
     }); //to create client and project
-    // console.log(response)
     return response;
   }
   async updateOne(

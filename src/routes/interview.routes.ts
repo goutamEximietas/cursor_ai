@@ -91,6 +91,21 @@ function interview() {
             500,
           );
         }
+        const applicationOwner = getApplicationDetails?.owner ?? '';
+        let managerEmail = null;
+        if (roles.HR_RECRUITER === role) {
+          managerEmail = await userService.findManagerOfUser(applicationOwner);
+          if (![managerEmail, applicationOwner].includes(createdBy)) {
+            await transaction.rollback();
+            return res.error(
+              'You are not authorized to schedule Interview',
+              null,
+              'Unauthorized',
+              401,
+            );
+          }
+        }
+
         if (
           [
             applicationStatus.ABSCONDED,

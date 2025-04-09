@@ -86,7 +86,6 @@ function requisition() {
         if (!response) {
           return res.error('No such requisition found', null, 'RR-GRID-1', 400);
         } else {
-          // console.log(response.requisitionID)
           const numberOfApplications =
             await applicationService.readNumberOfApplicationsByRequisitionID(
               response?.requisitionID ?? ('' as string),
@@ -95,7 +94,6 @@ function requisition() {
         }
         return res.success('Job requisition fetched successfully', response);
       } catch (err: any) {
-        // console.log({err})
         next(err);
       }
     },
@@ -153,7 +151,6 @@ function requisition() {
               hrRecruiters,
               requisitionUpdatedBy,
             );
-          // console.log(assignHrRecruiterResponse)
           if (typeof assignHrRecruiterResponse === 'string') {
             return res.error(
               assignHrRecruiterResponse,
@@ -521,13 +518,8 @@ function requisition() {
 
         client = client.toLowerCase();
         project = project.toLowerCase();
-        // console.log({client,project})
-        // tags = tags.map((tag:any)=>tag.toLowerCase())
-        //console.log({tags})
         if (Array.isArray(tags))
           tags = tags.map((tag: any) => tag.toLowerCase());
-
-        //console.log({tags})
 
         if (!title) {
           title = designation ?? '';
@@ -547,7 +539,6 @@ function requisition() {
             client,
             projects: [project],
           };
-          // console.log({clientInput})
           await clientService.create(clientInput, transaction);
         }
         const requisitionObject = {
@@ -579,14 +570,11 @@ function requisition() {
         if (role === roles.HIRING_MANAGER)
           requisitionObject.hiringManager = email;
 
-        // console.log({panelists})
         let emailsOfAllUsers = await userService.getAllUserEmails();
-        // console.log(emailsOfAllUsers)
         emailsOfAllUsers = new Set(emailsOfAllUsers);
         const uniquePanelistAndScreeners = [
           ...new Set([...panelists, ...screeners]),
         ];
-        // console.log({uniquePanelistAndScreeners})
         for (const userEmail of uniquePanelistAndScreeners) {
           if (!emailsOfAllUsers.has(userEmail)) {
             const loggedInUser = email;
@@ -598,14 +586,11 @@ function requisition() {
             );
           }
         }
-        // console.log({title})
         if (title.trim() !== '') {
           service.addTitleFromRequisition(title?.trim());
         }
         if (tags) {
           let allTags: any = await tagService.readAllTags();
-          // console.log(allTags)
-          // console.log({tagsInput:tags})
           allTags = new Set(allTags);
           for (const tag of tags) {
             if (!allTags.has(tag)) {
@@ -832,12 +817,10 @@ function requisition() {
     '/:requisitionID/jobDescription',
     async (req: Request, res: Response, next: NextFunction) => {
       try {
-        // console.log({ key: req?.body?.key ?? '' });
         const requisitionID: string = req?.params?.requisitionID ?? '';
         const getRequisitionDetails =
           await service.getRequisitionDetails(requisitionID);
         let key = req?.body?.key ?? '';
-        // console.log(getRequisitionDetails)
         if (
           getRequisitionDetails &&
           'jobDescriptionFileKey' in getRequisitionDetails
@@ -945,7 +928,6 @@ function requisition() {
           role,
           transaction,
         );
-        // console.log(response);
         await transaction.commit();
         return res.success('Requisition cancelled Successfully', response);
       } catch (error) {
@@ -988,6 +970,12 @@ function requisition() {
           return res.error('No such requisition found', null, 'RQ-CL-2', 400);
         }
         const assignedHrRecruiters = requisitionDetails?.hrRecruiters ?? [];
+        const allAllowedRecruiters: string[] = [...assignedHrRecruiters];
+        for (const hrRecruiter of assignedHrRecruiters) {
+          //get managers of the recruiter
+          const manager = await userService.findManagerOfUser(hrRecruiter);
+          if (manager) allAllowedRecruiters.push(manager);
+        }
         const hiringManager = requisitionDetails?.hiringManager ?? '';
         const businessUnit = requisitionDetails?.businessUnit ?? '';
         const businessUnitsOfRequestedUser =
@@ -1019,7 +1007,7 @@ function requisition() {
         }
         if (
           (role === roles.HR_RECRUITER &&
-            assignedHrRecruiters.includes(email)) ||
+            allAllowedRecruiters.includes(email)) ||
           (role === roles.HIRING_MANAGER && hiringManager === email) ||
           ([roles.FINANCE, roles.HEAD_HR, roles.BU_OWNER].includes(role) &&
             businessUnitsOfUser.includes(businessUnit)) ||

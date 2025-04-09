@@ -125,9 +125,17 @@ function application() {
           requisitionStatus?.APPROVED &&
         requisitionDetails?.hrApprovalStatus === requisitionStatus?.APPROVED
       ) {
+        const assignedHrRecruiters = requisitionDetails?.hrRecruiters ?? [];
+
+        const allAllowedRecruiters: string[] = [...assignedHrRecruiters];
+        for (const hrRecruiter of assignedHrRecruiters) {
+          //get managers of the recruiter
+          const manager = await userService.findManagerOfUser(hrRecruiter);
+          if (manager) allAllowedRecruiters.push(manager);
+        }
         if (
           role === roles.HR_RECRUITER &&
-          !(requisitionDetails?.hrRecruiters ?? []).includes(email)
+          !allAllowedRecruiters.includes(email)
         ) {
           return res.error(
             'Recruiter is not assigned in the requisition',
@@ -542,6 +550,22 @@ function application() {
       }
 
       const hrRecruiterEmailArray = requisitionDetails?.hrRecruiters ?? [];
+
+      // const allAllowedRecruiters: string[] = [...hrRecruiterEmailArray];
+      // for (const hrRecruiter of hrRecruiterEmailArray) {
+      //   //get managers of the recruiter
+      //   const manager = await userService.findManagerOfUser(hrRecruiter);
+      //   if (manager)
+      //     allAllowedRecruiters.push(manager);
+      // }
+
+      const allowedRecruiters: string[] = [applicationOwner];
+      const managerOfApplicationOwner =
+        await userService.findManagerOfUser(applicationOwner);
+      if (managerOfApplicationOwner) {
+        allowedRecruiters.push(managerOfApplicationOwner);
+      }
+
       const businessUnit = requisitionDetails?.businessUnit ?? '';
       const vertical = requisitionDetails?.vertical ?? '';
       const isScreeningRequired =
@@ -1199,8 +1223,7 @@ function application() {
           return res.error('Invalid Status', null, 'AP-PATCH-13', 400);
         }
       } else if (
-        ((role === roles?.HR_RECRUITER &&
-          hrRecruiterEmailArray?.includes(email)) ||
+        ((role === roles?.HR_RECRUITER && allowedRecruiters?.includes(email)) ||
           role === roles.ADMIN ||
           buTaHeadDetails.email.includes(email) ||
           role === roles.HEAD_HR) &&
@@ -1939,6 +1962,11 @@ function application() {
           requisitionStatus: requisition?.requisitionStatus ?? '',
           screeningQuestionnaire,
         };
+        let allowedRecruiters: string[] = [];
+        if (role === roles?.HR_RECRUITER) {
+          const reportees = await userService.getAllReportees(email);
+          allowedRecruiters = [...reportees, email];
+        }
         if (role === roles?.BU_OWNER) {
           const businessUnitEmail =
             await requisitionService.getBusinessUnitEmail(
@@ -1985,8 +2013,7 @@ function application() {
             );
           }
         } else if (
-          (role === roles?.HR_RECRUITER &&
-            (applicationData?.owner ?? '') === email) ||
+          (role === roles?.HR_RECRUITER && allowedRecruiters.includes(email)) ||
           role === roles.BU_TA_HEAD
         ) {
           if (role === roles.BU_TA_HEAD) {
@@ -2116,7 +2143,7 @@ function application() {
           }
         } else {
           return res.error(
-            'You are a unauthorized Person to access this route',
+            'You are an unauthorized Person to access this route',
             null,
             'AP-RO-27',
             401,
@@ -2163,6 +2190,11 @@ function application() {
             500,
           );
         }
+        let allowedRecruiters: string[] = [];
+        if (role === roles?.HR_RECRUITER) {
+          const reportees = await userService.getAllReportees(email);
+          allowedRecruiters = [...reportees, email];
+        }
         if (role === roles?.BU_OWNER) {
           const businessUnitEmail =
             await requisitionService.getBusinessUnitEmail(
@@ -2206,8 +2238,7 @@ function application() {
           }
         } else if (
           role === roles?.HR_RECRUITER &&
-          (requisitionDetails?.hrRecruiters ?? []).includes(email) &&
-          (applicationDetails?.owner ?? '') === email
+          allowedRecruiters.includes(email)
         ) {
           data = await applicationService.getOfferDetails(
             applicationID as unknown as number,

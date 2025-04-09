@@ -23,6 +23,7 @@ import Repository from '../repository';
 import { InterviewAttributes } from '../../database/models/Interview.models';
 import RequisitionRepository from './RequisitionRepository';
 import { ScreeningQuestionnaireAttributes } from 'database/models/screeningQuestionnaire';
+import UserRepository from './UserRepository';
 // const ApplicationModel =  require("../models/application")
 const {
   Application: ApplicationModel,
@@ -32,6 +33,7 @@ const {
   ScreeningQuestionnaire,
 } = require('../modelDefinitions');
 const requisitionRepository = new RequisitionRepository();
+const userRepository = new UserRepository();
 class ApplicationRepository
   implements Repository<ApplicationAttributes, string>
 {
@@ -145,8 +147,10 @@ class ApplicationRepository
       };
     } else {
       if (role === roles.HR_RECRUITER) {
+        const reportees = await userRepository.getAllReportees(email);
+        const userEmailsArray = [...reportees, email];
         updatedWhereConditionForApplication = {
-          where: { applicationID: id },
+          where: { applicationID: id, owner: { [Op.in]: userEmailsArray } },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(
               applicationAttributes,
@@ -157,6 +161,7 @@ class ApplicationRepository
           ],
           replacements: {
             userEmail: email,
+            allAllowedReportees: [...userEmailsArray],
           },
         };
       } else {
@@ -556,7 +561,6 @@ class ApplicationRepository
     role: string,
     email: string,
   ): Promise<ApplicationAttributes[] | undefined> {
-    // console.log({role})
     let paginatedData = [];
     const offset = page * pageSize;
     let updatedWhereConditionForApplication = {};
@@ -572,11 +576,17 @@ class ApplicationRepository
         ),
       };
     } else {
-      if ([roles.HR_RECRUITER].includes(role)) {
+      if (role === roles.HR_RECRUITER) {
+        const allReportees = await userRepository.getAllReportees(email);
+        const hasReportees = allReportees.length > 0;
+
+        const userEmailsArray = hasReportees
+          ? [...allReportees, email]
+          : [email];
         updatedWhereConditionForApplication = {
           where: {
+            owner: { [Op.in]: userEmailsArray },
             ...condition,
-            owner: email,
           },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(
@@ -588,6 +598,7 @@ class ApplicationRepository
           ],
           replacements: {
             userEmail: email,
+            allAllowedReportees: [...userEmailsArray],
           },
         };
       } else {
@@ -706,10 +717,13 @@ class ApplicationRepository
     // const limit = pageSize;
     let numberOfApplications = 0;
     if (role === roles.HR_RECRUITER) {
+      const reportees = await userRepository.getAllReportees(email);
+      const userEmailsArray = [...reportees, email];
+
       numberOfApplications = await ApplicationModel.count({
         where: {
           [Op.and]: [{ requisitionID }, { ...filters }],
-          owner: email,
+          owner: { [Op.in]: userEmailsArray },
         },
       });
     } else {
@@ -819,6 +833,8 @@ class ApplicationRepository
         };
       } else {
         if (role === roles.HR_RECRUITER) {
+          const reportees = await userRepository.getAllReportees(email);
+          const userEmailsArray = [...reportees, email];
           updatedWhereConditionForApplication = {
             where: { requisitionID: Number(requisitionID) },
             attributes: [
@@ -831,6 +847,7 @@ class ApplicationRepository
             ],
             replacements: {
               userEmail: email,
+              allAllowedReportees: [...userEmailsArray],
             },
           };
         } else {
@@ -988,7 +1005,6 @@ class ApplicationRepository
         candidateID: Number(candidateID),
       },
     });
-    // console.log(data)
     return data;
   }
   async readApplicationsByRequisitionIDAndCandidateIdWithTransaction(
@@ -1003,7 +1019,6 @@ class ApplicationRepository
       },
       transaction,
     });
-    // console.log(data)
     return data;
   }
 
@@ -1300,7 +1315,6 @@ class ApplicationRepository
     applicationDetails: Partial<ApplicationAttributes>,
     transaction: Transaction,
   ) {
-    // console.log({ applicationDetails });
     const [updatedRowCount, updatedRows] = await ApplicationModel.update(
       { ...applicationDetails },
       {

@@ -1,4 +1,4 @@
-import Joi from 'joi';
+import Joi, { array } from 'joi';
 
 const emailWithDomain = Joi.string()
   .email()
@@ -51,4 +51,20 @@ export const removeUserSchema = Joi.object({
       'string.pattern.base':
         'Email must be a valid email with @eximietas.design domain',
     }),
+});
+
+export const updateReporteeSchema = Joi.object({
+  managerEmail: emailWithDomain,
+  reporteeEmails: Joi.array()
+    .items(
+      Joi.string()
+        .email()
+        .regex(/^[a-zA-Z0-9._%+-]+@eximietas\.design$/)
+        .optional()
+        .messages({
+          'string.pattern.base':
+            'Email must be a valid email with @eximietas.design domain',
+        }),
+    )
+    .required(),
 });

@@ -401,6 +401,8 @@ export const allowedAttributesForUsers = {
   updatedBy: 'updatedBy',
   isUserValid: 'isUserValid',
   isEmailNotificationRequired: 'isEmailNotificationRequired',
+  reportees: 'reportees',
+  manager: 'manager',
 };
 
 export const userAllowedAttributes: Record<string, string[]> = {

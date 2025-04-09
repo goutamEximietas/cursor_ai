@@ -15,6 +15,7 @@ import Repository from '../repository';
 import { IOfferStatusMessage } from 'database/models/Application.models';
 import RequisitionRepository from './RequisitionRepository';
 import { IBusinessUnit } from 'database/models/BusinessUnit.models';
+import UserRepository from './UserRepository';
 const {
   Candidate: Candidates,
   Application,
@@ -23,6 +24,7 @@ const {
 } = require('../modelDefinitions');
 
 const requisitionRepository = new RequisitionRepository();
+const userRepository = new UserRepository();
 export class CandidateRepository implements Repository<ICandidates, string> {
   async read(): Promise<ICandidates[]> {
     const allCandidates = await Candidates.findAll({
@@ -318,11 +320,15 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       };
     } else {
       if (role === roles.HR_RECRUITER) {
+        //get all the reportees of the recruiter
+        const allReportees: string[] =
+          await userRepository.getAllReportees(email);
         updatedWhereCondition = {
           where: {
             candidateID,
             isCandidateValid: true,
-            owner: email,
+            // owner: email, //here the owner should be the recruiter or the manager of the recruiter
+            owner: { [Op.in]: [...allReportees, email] },
           },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(
@@ -334,12 +340,14 @@ export class CandidateRepository implements Repository<ICandidates, string> {
           ],
           replacements: {
             userEmail: email,
+            allAllowedReportees: [...allReportees, email],
           },
         };
         updatedWhereConditionForApplication = {
           where: {
             candidateID: candidateID,
-            owner: email,
+            // owner: email,
+            owner: { [Op.in]: [...allReportees, email] },
           },
           attributes: [
             ...getResourceProjectionAttributesAccordingToRole(
@@ -351,6 +359,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
           ],
           replacements: {
             userEmail: email,
+            allAllowedReportees: [...allReportees, email],
           },
         };
       } else {
@@ -609,6 +618,8 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       };
     } else {
       if (role === roles.HR_RECRUITER) {
+        const allReportees: string[] =
+          await userRepository.getAllReportees(email);
         updatedWhereCondition = {
           where: {
             ...where,
@@ -623,6 +634,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
           ],
           replacements: {
             userEmail: email,
+            allAllowedReportees: [...allReportees, email],
           },
         };
       } else {

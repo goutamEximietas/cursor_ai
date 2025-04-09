@@ -139,7 +139,6 @@ class InterviewService {
             createdBy as string,
             transaction,
           );
-        // console.log({updatedCurrentApplication})
         if (!updatedCurrentApplication) {
           throw Error(
             'Unable to update current application status of candidate',
@@ -392,7 +391,6 @@ class InterviewService {
             updatedApplicationStatus,
             createdBy as string,
           );
-        // console.log({updatedCurrentApplication})
         if (!updatedCurrentApplication) {
           throw Error(
             'Unable to update current application status of candidate',

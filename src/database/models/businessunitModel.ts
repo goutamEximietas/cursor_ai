@@ -4,7 +4,6 @@ import { Sequelize } from 'sequelize';
 
 const { Model } = require('sequelize');
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
-  // console.log(DataTypes)
   class BusinessUnit extends Model {
     /**
      * Helper method for defining associations.

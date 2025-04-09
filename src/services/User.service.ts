@@ -4,6 +4,7 @@ import { roles } from '../utils/constants.utils';
 import { getPanelistName } from '../utils/functions.utils';
 import { Op, Transaction } from 'sequelize';
 import CandidateService from '../services/Candidate.service';
+import e from 'express';
 class UserService {
   private repository: UserRepository = new UserRepository();
   private candidateService = new CandidateService();
@@ -108,7 +109,7 @@ class UserService {
       throw Error(
         'Unable to update the ownership of the candidates for the user',
       );
-
+    //TODO: remove the email from reportees/manager
     const updateUserResponse = await this.updateUserWithTransaction(
       readUserResponse,
       transaction,
@@ -178,6 +179,120 @@ class UserService {
   }
   public async removeUser(email: string, transaction: Transaction) {
     return await this.repository.removeUser(email, transaction);
+  }
+  public async getAllReportees(email: string) {
+    return await this.repository.getAllReportees(email);
+  }
+  public async findManagerOfUser(email: string) {
+    return await this.repository.findManagerOfUser(email);
+  }
+  public async updateReporteesForManager(
+    managerEmail: string,
+    reporteeEmails: string[],
+    transaction: Transaction,
+  ) {
+    try {
+      if (!managerEmail) {
+        throw new Error('Manager email is required.');
+      }
+
+      const managerDetails =
+        await this.repository.readByIdForRecruiter(managerEmail);
+      if (!managerDetails || !managerDetails.isUserValid) {
+        throw new Error('Invalid manager email.');
+      }
+      if (managerDetails.manager) {
+        throw new Error(
+          `Manager ${managerEmail} already reports to ${managerDetails.manager}`,
+        );
+      }
+
+      const existingReportees = managerDetails.reportees ?? [];
+      const newReportees: string[] = [];
+
+      //first remove all the reportees of the manager
+      // if (existingReportees.length > 0) {
+      await this.repository.updateReporteesForManager(
+        managerEmail,
+        [],
+        transaction,
+      );
+      // }
+      // then remove the manager from the reportees
+      existingReportees.forEach(async (reporteeEmail: string) => {
+        //remove the manager from the reportees
+        await this.repository.updateManagerForUser(
+          reporteeEmail,
+          null,
+          transaction,
+        );
+      });
+
+      for (const reporteeEmail of reporteeEmails) {
+        if (reporteeEmail === managerEmail) {
+          throw new Error(
+            `Reportee ${reporteeEmail} cannot be the same as the manager.`,
+          );
+        }
+
+        const reporteeDetails =
+          await this.repository.readByIdForRecruiter(reporteeEmail);
+        if (!reporteeDetails || !reporteeDetails.isUserValid) {
+          throw new Error(`Invalid reportee email: ${reporteeEmail}`);
+        }
+
+        // if (existingReportees.includes(reporteeEmail)) {
+        //   throw new Error(`Reportee ${reporteeEmail} is already a reportee of manager ${managerEmail}.`);
+        // }
+
+        const reporteeHasReportees =
+          (reporteeDetails.reportees ?? []).length > 0;
+        if (reporteeHasReportees) {
+          throw new Error(
+            `Reportee ${reporteeEmail} is already a manager and cannot be assigned as a reportee.`,
+          );
+        }
+
+        const currentManager =
+          await this.repository.findManagerOfUser(reporteeEmail);
+        if (currentManager && currentManager !== managerEmail) {
+          // get allReportees of the hiring manager
+          const reporteesOfManager =
+            await this.repository.getAllReportees(currentManager);
+          // remove the reportee from the current manager
+          const updatedReportees = reporteesOfManager.filter(
+            (email: string) => email !== reporteeEmail,
+          );
+          await this.repository.updateReporteesForManager(
+            currentManager,
+            updatedReportees,
+            transaction,
+          );
+        }
+
+        newReportees.push(reporteeEmail);
+      }
+
+      const updatedReportees = [...newReportees];
+      await this.repository.updateReporteesForManager(
+        managerEmail,
+        Array.from(new Set(updatedReportees)),
+        transaction,
+      );
+
+      for (const reporteeEmail of newReportees) {
+        await this.repository.updateManagerForUser(
+          reporteeEmail,
+          managerEmail,
+          transaction,
+        );
+      }
+
+      return newReportees;
+    } catch (error: any) {
+      console.error('Error in updateReporteesForManager:', error.message);
+      throw error;
+    }
   }
 }
 

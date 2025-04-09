@@ -45,13 +45,11 @@ class ClientService {
     // return this.repository.addProjectToClient(project,client)
     try {
       let clientRecord = await this.repository.getAllProjectsOfClient(client);
-      // console.log({clientRecord})
       if (!clientRecord) {
         throw new Error('Client not found');
       }
 
       let projectsOfClient: string[] = clientRecord.projects || [];
-      // console.log({ projectsOfClient });
       let updatedResponse;
       if (!projectsOfClient.includes(project)) {
         projectsOfClient.push(project);
