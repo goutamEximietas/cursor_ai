@@ -201,6 +201,11 @@ class UserService {
       if (!managerDetails || !managerDetails.isUserValid) {
         throw new Error('Invalid manager email.');
       }
+      if (managerDetails.manager) {
+        throw new Error(
+          `Manager ${managerEmail} already reports to ${managerDetails.manager}`,
+        );
+      }
 
       const existingReportees = managerDetails.reportees ?? [];
       const newReportees: string[] = [];
