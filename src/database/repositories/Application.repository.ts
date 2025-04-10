@@ -1418,6 +1418,8 @@ class ApplicationRepository
     role: string,
     filters: Record<string, string>,
     requisitionFilters: Record<string, string>,
+    order: string,
+    orderKey: string,
   ) {
     Requisition.hasMany(ApplicationModel, { foreignKey: 'requisitionID' });
     ApplicationModel.belongsTo(Requisition, { foreignKey: 'requisitionID' });
@@ -1464,7 +1466,7 @@ class ApplicationRepository
       raw: false,
       limit: limit,
       offset: offset,
-      order: [['applicationID', 'DESC']],
+      order: [[orderKey, order]],
     });
 
     const totalOffersCount = await ApplicationModel.count({

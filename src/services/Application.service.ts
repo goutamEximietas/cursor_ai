@@ -1813,6 +1813,8 @@ class ApplicationService {
     requisitionFilters: Record<string, string>,
     searchQuery: string,
     businessUnitFilters: string,
+    order: string,
+    orderKey: string,
   ) {
     const limit = pageSize;
     const offset = page * pageSize;
@@ -1870,6 +1872,8 @@ class ApplicationService {
         role,
         whereClause,
         requisitionFilters,
+        order,
+        orderKey,
       );
     return applicationDetailsWithOffer;
   }
