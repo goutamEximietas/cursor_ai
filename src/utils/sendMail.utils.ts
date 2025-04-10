@@ -273,6 +273,11 @@ ${emailBodyWithAttachments}`,
       'Email with attachments sent successfully. Response:',
       response,
     );
+    mailLogger.info({
+      topic: 'Suppport Ticket',
+      recipientEmail: ccEmail,
+      code: 'ES-SEWA-1',
+    });
     return response;
   } catch (err) {
     logger.error('Error sending email with attachments :', err);
