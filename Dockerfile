@@ -13,7 +13,7 @@ RUN npm install
 COPY . .
 
 # Ensure logs directory exists with proper permissions
-RUN mkdir -p /app/logs && chmod -R 777 /app/logs
+RUN mkdir -p /logs && chmod -R 777 /logs
 
 RUN npm run build
 
