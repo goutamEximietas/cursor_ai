@@ -7,7 +7,7 @@ services:
       context: .
       dockerfile: Dockerfile
     volumes:
-      - ./logs:/app/logs
+      - /home/ubuntu/xceedhire_logs:/app/logs
     ports:
       - '5000:5000'
     expose: [5000]
