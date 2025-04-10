@@ -405,6 +405,8 @@ function applications() {
           searchQuery = '',
           requisitionStatus,
           businessUnit = '',
+          order = 'DESC',
+          orderKey = 'applicationID',
         }: {
           page?: number;
           pageSize?: number;
@@ -413,6 +415,8 @@ function applications() {
           searchQuery?: string;
           requisitionStatus?: string;
           businessUnit?: string;
+          order?: string;
+          orderKey?: string;
         } = req?.query ?? {};
 
         const filters: Record<string, any> = {};
@@ -443,6 +447,8 @@ function applications() {
           requisitionFilters,
           searchQuery!,
           businessUnit,
+          order,
+          orderKey,
         );
         return res.success('Offers fetched successfully', offers, 200);
       } catch (error) {
