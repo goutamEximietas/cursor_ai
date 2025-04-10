@@ -7,6 +7,7 @@ import { IRequisition } from 'database/models/Requisition.models';
 import { UserAttributes } from 'database/models/User.models';
 import { envConfiguration } from '../configs/env.config';
 import logger from '../logger';
+import mailLogger from '../mailLogger';
 import { getS3DocumentURL } from './aws.utils';
 import { OFFER_APPROVED_SUBJECT } from './constants.utils';
 import { getEmailBodyAndSubject } from './functions.utils';
@@ -63,6 +64,11 @@ export const sendEmail = async (
       const response = await AWS_SES.send(command);
 
       logger.info('Email sent successfully. Response:', response);
+      mailLogger.info({
+        topic: subject,
+        recipientEmail,
+        code: 'ES-SE-1',
+      });
       return response;
     }
   } catch (error) {
@@ -92,6 +98,11 @@ export const sendEmails = (
             `Email sent successfully to ${email}. Response:`,
             response,
           );
+          mailLogger.info({
+            topic: subject,
+            recipientEmail: email,
+            code: 'ES-SES-1',
+          });
         })
         .catch((error: Error) => {
           logger.error(`Error sending email to ${email}:`, error);
@@ -124,6 +135,11 @@ export const sendApprovalEmailToStakeHolders = (
     sendEmail(email, subject, body)
       .then((response: any) => {
         logger.info(`Email sent successfully to ${email}. Response:`, response);
+        mailLogger.info({
+          topic: subject,
+          recipientEmail: email,
+          code: 'ES-SAETS-1',
+        });
       })
       .catch((error: Error) => {
         logger.error(`Error sending email to ${email}:`, error);
@@ -162,6 +178,11 @@ export const sendEmailWithCc = async (
     const response = await AWS_SES.send(command);
 
     logger.info('Email sent successfully. Response:', response);
+    mailLogger.info({
+      topic: 'Support Ticket',
+      recipientEmail,
+      code: 'ES-STE-1',
+    });
     return response;
   } catch (error) {
     logger.error(
@@ -252,6 +273,11 @@ ${emailBodyWithAttachments}`,
       'Email with attachments sent successfully. Response:',
       response,
     );
+    mailLogger.info({
+      topic: 'Suppport Ticket',
+      recipientEmail: ccEmail,
+      code: 'ES-SEWA-1',
+    });
     return response;
   } catch (err) {
     logger.error('Error sending email with attachments :', err);
