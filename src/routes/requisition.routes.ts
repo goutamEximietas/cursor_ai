@@ -1009,9 +1009,9 @@ function requisition() {
           (role === roles.HR_RECRUITER &&
             allAllowedRecruiters.includes(email)) ||
           (role === roles.HIRING_MANAGER && hiringManager === email) ||
-          ([roles.FINANCE, roles.HEAD_HR, roles.BU_OWNER].includes(role) &&
+          ([roles.FINANCE, roles.BU_OWNER].includes(role) &&
             businessUnitsOfUser.includes(businessUnit)) ||
-          role === roles.ADMIN ||
+          [roles.ADMIN, roles.HEAD_HR].includes(role) ||
           (role === roles.BU_TA_HEAD &&
             businessUnitDetailsOfBU_TA_HEAD.includes(businessUnit))
         ) {
