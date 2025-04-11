@@ -594,7 +594,7 @@ class CandidateService {
   ): Promise<any> {
     try {
       let paginatedData: ICandidates[] = [];
-
+      let totalNumberOfCandidates = 0;
       let where: Record<string, any> = {};
 
       if (role === roles?.HR_RECRUITER) {
@@ -677,18 +677,12 @@ class CandidateService {
           role,
           email,
         );
+        totalNumberOfCandidates =
+          await this.repository.countCandidatesWithWhereClause(where);
       } else {
-        paginatedData =
-          await this.repository.findAllCandidatesWithoutPagination(
-            where,
-            attributes,
-            role,
-            email,
-          );
+        paginatedData = [];
+        totalNumberOfCandidates = 0;
       }
-
-      const totalNumberOfCandidates =
-        await this.repository.countCandidatesWithWhereClause(where);
 
       return { data: paginatedData, totalNumberOfCandidates };
     } catch (error: any) {

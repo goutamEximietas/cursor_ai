@@ -660,7 +660,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
             ...getResourceProjectionAttributesAccordingToRole(
               candidateAttributes,
               attributes,
-              roles.HR_RECRUITER,
+              roles.BU_TA_HEAD,
             ),
             ...BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION(
               businessUnitAssigned as string[],
