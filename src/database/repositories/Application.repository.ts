@@ -1439,6 +1439,7 @@ class ApplicationRepository
     role: string,
     filters: Record<string, string>,
     requisitionFilters: Record<string, string>,
+    applicationFilters: Record<string, string>,
     order: string,
     orderKey: string,
   ) {
@@ -1458,6 +1459,7 @@ class ApplicationRepository
           ],
         },
         ...filters,
+        ...applicationFilters,
       },
       attributes: [
         ...getResourceProjectionAttributesAccordingToRole(
@@ -1503,6 +1505,7 @@ class ApplicationRepository
           ],
         },
         ...filters,
+        ...applicationFilters,
       },
       include: [
         {

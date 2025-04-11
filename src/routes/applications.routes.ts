@@ -3,11 +3,11 @@ import { Op, WhereOptions } from 'sequelize';
 import ApplicationService from '../services/Application.service';
 import InterviewService from '../services/Interview.service';
 import RequisitionService from '../services/Requisition.service';
+import UserService from '../services/User.service';
 import {
   applicationStatus as APPLICATION_STATUS,
   roles,
 } from '../utils/constants.utils';
-import UserService from '../services/User.service';
 const { sequelize } = require('../../models/index');
 
 function applications() {
@@ -403,7 +403,9 @@ function applications() {
           f = null,
           applicationStatus,
           searchQuery = '',
-          requisitionStatus,
+          requisitionStatus = 'ACTIVE',
+          vertical = '',
+          offerStatus = '',
           businessUnit = '',
           order = 'DESC',
           orderKey = 'applicationID',
@@ -415,14 +417,24 @@ function applications() {
           searchQuery?: string;
           requisitionStatus?: string;
           businessUnit?: string;
+          vertical?: string;
+          offerStatus?: string;
           order?: string;
           orderKey?: string;
         } = req?.query ?? {};
 
         const filters: Record<string, any> = {};
         const requisitionFilters: Record<string, any> = {};
+        const applicationFilters: Record<string, any> = {};
         if (requisitionStatus) {
           requisitionFilters.requisitionStatus = requisitionStatus;
+        }
+        if (vertical) {
+          applicationFilters.vertical = vertical;
+        }
+        if (offerStatus) {
+          applicationFilters.offerStatus = offerStatus;
+          applicationFilters.applicationStatus = APPLICATION_STATUS.OFFERED;
         }
         if (
           applicationStatus &&
@@ -445,6 +457,7 @@ function applications() {
           f,
           filters,
           requisitionFilters,
+          applicationFilters,
           searchQuery!,
           businessUnit,
           order,

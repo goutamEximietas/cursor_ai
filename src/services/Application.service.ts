@@ -1811,6 +1811,7 @@ class ApplicationService {
     attributes: string[] | null,
     filters: Record<string, string>,
     requisitionFilters: Record<string, string>,
+    applicationFilters: Record<string, string>,
     searchQuery: string,
     businessUnitFilters: string,
     order: string,
@@ -1872,6 +1873,7 @@ class ApplicationService {
         role,
         whereClause,
         requisitionFilters,
+        applicationFilters,
         order,
         orderKey,
       );
