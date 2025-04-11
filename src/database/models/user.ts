@@ -16,6 +16,7 @@ interface UserAttributes {
   isEmailNotificationRequired: boolean;
   manager?: string | null;
   reportees?: string[];
+  permissions?: string[];
 }
 
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -75,6 +76,11 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         allowNull: true,
       },
       reportees: {
+        type: DataTypes.ARRAY(DataTypes.STRING),
+        allowNull: false,
+        defaultValue: [],
+      },
+      permissions: {
         type: DataTypes.ARRAY(DataTypes.STRING),
         allowNull: false,
         defaultValue: [],

@@ -1,14 +1,13 @@
-import { userInfo } from 'os';
-import { roles } from '../../utils/constants.utils';
+import { roles, VIEW_CTC } from '../../utils/constants.utils';
 import { UserAttributes } from '../models/User.models';
 // const  User = require('../models/user')
 const { User } = require('../modelDefinitions');
 
 const { BusinessUnit } = require('../modelDefinitions');
 
-import Repository from '../repository';
-import { IBusinessUnit } from '../models/BusinessUnit.models';
 import { Op, Transaction } from 'sequelize';
+import { IBusinessUnit } from '../models/BusinessUnit.models';
+import Repository from '../repository';
 
 class UserRepository implements Repository<UserAttributes, string> {
   read(): Promise<UserAttributes[] | undefined> {
@@ -367,6 +366,25 @@ class UserRepository implements Repository<UserAttributes, string> {
       return user.toJSON() as UserAttributes;
     } else {
       return undefined;
+    }
+  }
+  async getHiringManagerViewCtcAccess(email: string): Promise<string[]> {
+    try {
+      const user = await User.findOne({
+        where: { email, role: roles.HIRING_MANAGER, isUserValid: true },
+        attributes: ['permissions'],
+      });
+      // If user is found, return it
+      if (user) {
+        const permissions = user.toJSON().permissions;
+        if (permissions && permissions.includes(VIEW_CTC)) {
+          return ['currentCTC', 'expectedCTC'];
+        }
+        return [];
+      }
+      return [];
+    } catch {
+      return [];
     }
   }
 }

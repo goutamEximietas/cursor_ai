@@ -13,6 +13,7 @@ export interface UserAttributes {
   isEmailNotificationRequired?: boolean;
   manager?: string | null;
   reportees?: string[];
+  permissions?: string[];
 }
 export interface UserToken {
   accessToken: string;
