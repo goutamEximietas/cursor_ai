@@ -683,6 +683,7 @@ class CandidateService {
             where,
             attributes,
             role,
+            email,
           );
       }
 
@@ -811,23 +812,43 @@ class CandidateService {
         where: {
           ...whereClause,
         },
-        attributes: getResourceProjectionAttributesAccordingToRole(
-          candidateAttributes,
-          [
-            'candidateID',
-            'name',
-            'email',
-            'phone',
-            'currentApplicationStatus',
-            'candidateStatus',
-            'owner',
-            'createdBy',
-            'isTechnicalHold',
-            'offerStatus',
-            'updatedAt',
-          ],
-          role,
-        ),
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            candidateAttributes,
+            [
+              'candidateID',
+              'name',
+              'email',
+              'phone',
+              'currentApplicationStatus',
+              'candidateStatus',
+              'owner',
+              'createdBy',
+              'isTechnicalHold',
+              'offerStatus',
+              'updatedAt',
+            ],
+            role,
+          ),
+          ...(await this.userRepository.getHiringManagerViewCtcAccess(email)),
+        ],
+        // attributes: getResourceProjectionAttributesAccordingToRole(
+        //   candidateAttributes,
+        //   [
+        //     'candidateID',
+        //     'name',
+        //     'email',
+        //     'phone',
+        //     'currentApplicationStatus',
+        //     'candidateStatus',
+        //     'owner',
+        //     'createdBy',
+        //     'isTechnicalHold',
+        //     'offerStatus',
+        //     'updatedAt',
+        //   ],
+        //   role,
+        // ),
       };
     } else {
       if (role === roles.HR_RECRUITER) {

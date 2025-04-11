@@ -57,6 +57,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         role,
       ),
     });
+    //not required here for HM
     return JSON.parse(JSON.stringify(application)) as ICandidates;
   }
   async readByIdWithTransaction(
@@ -302,21 +303,27 @@ export class CandidateRepository implements Repository<ICandidates, string> {
           candidateID,
           isCandidateValid: true,
         },
-        attributes: getResourceProjectionAttributesAccordingToRole(
-          candidateAttributes,
-          null,
-          role,
-        ),
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            candidateAttributes,
+            null,
+            role,
+          ),
+          ...(await userRepository.getHiringManagerViewCtcAccess(email)),
+        ],
       };
       updatedWhereConditionForApplication = {
         where: {
           candidateID: candidateID,
         },
-        attributes: getResourceProjectionAttributesAccordingToRole(
-          applicationAttributes,
-          null,
-          role,
-        ),
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            applicationAttributes,
+            null,
+            role,
+          ),
+          ...(await userRepository.getHiringManagerViewCtcAccess(email)),
+        ],
       };
     } else {
       if (role === roles.HR_RECRUITER) {
@@ -610,11 +617,14 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         where: {
           ...where,
         },
-        attributes: getResourceProjectionAttributesAccordingToRole(
-          candidateAttributes,
-          attributes,
-          role,
-        ),
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            candidateAttributes,
+            attributes,
+            role,
+          ),
+          ...(await userRepository.getHiringManagerViewCtcAccess(email)),
+        ],
       };
     } else {
       if (role === roles.HR_RECRUITER) {
@@ -705,6 +715,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     where: any,
     attributes: Array<string> | null,
     role: string,
+    email: string,
   ) {
     Requisition.hasMany(Application, { foreignKey: 'requisitionID' });
     Application.belongsTo(Requisition, { foreignKey: 'requisitionID' });
@@ -734,11 +745,14 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       where: {
         ...where,
       },
-      attributes: getResourceProjectionAttributesAccordingToRole(
-        candidateAttributes,
-        attributes,
-        role,
-      ),
+      attributes: [
+        ...getResourceProjectionAttributesAccordingToRole(
+          candidateAttributes,
+          attributes,
+          role,
+        ),
+        ...(await userRepository.getHiringManagerViewCtcAccess(email)),
+      ],
       include,
     });
   }

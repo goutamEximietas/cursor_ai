@@ -727,3 +727,5 @@ export const VLSI_VERTICALS = {
   'Analog Ckt': 'Analog Ckt',
   'Analog Layout': 'Analog Layout',
 };
+
+export const VIEW_CTC = 'VIEW_CTC';

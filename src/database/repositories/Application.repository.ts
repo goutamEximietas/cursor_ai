@@ -139,11 +139,14 @@ class ApplicationRepository
     if (![roles.HR_RECRUITER, roles.BU_TA_HEAD].includes(role)) {
       updatedWhereConditionForApplication = {
         where: { applicationID: id },
-        attributes: getResourceProjectionAttributesAccordingToRole(
-          applicationAttributes,
-          null,
-          role,
-        ),
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            applicationAttributes,
+            null,
+            role,
+          ),
+          ...(await userRepository.getHiringManagerViewCtcAccess(email)),
+        ],
       };
     } else {
       if (role === roles.HR_RECRUITER) {
@@ -569,11 +572,19 @@ class ApplicationRepository
         where: {
           ...condition,
         },
-        attributes: getResourceProjectionAttributesAccordingToRole(
-          applicationAttributes,
-          null,
-          role,
-        ),
+        // attributes: getResourceProjectionAttributesAccordingToRole(
+        //   applicationAttributes,
+        //   null,
+        //   role,
+        // ),
+        attributes: [
+          ...getResourceProjectionAttributesAccordingToRole(
+            applicationAttributes,
+            null,
+            role,
+          ),
+          ...(await userRepository.getHiringManagerViewCtcAccess(email)),
+        ],
       };
     } else {
       if (role === roles.HR_RECRUITER) {
@@ -822,14 +833,22 @@ class ApplicationRepository
   ): Promise<any> {
     try {
       let updatedWhereConditionForApplication = {};
-      if (role !== roles.HR_RECRUITER) {
+      if (![roles.HR_RECRUITER, roles.BU_TA_HEAD].includes(role)) {
         updatedWhereConditionForApplication = {
           where: { requisitionID: Number(requisitionID) },
-          attributes: getResourceProjectionAttributesAccordingToRole(
-            applicationAttributes,
-            null,
-            role,
-          ),
+          // attributes: getResourceProjectionAttributesAccordingToRole(
+          //   applicationAttributes,
+          //   null,
+          //   role,
+          // ),
+          attributes: [
+            ...getResourceProjectionAttributesAccordingToRole(
+              applicationAttributes,
+              null,
+              role,
+            ),
+            ...(await userRepository.getHiringManagerViewCtcAccess(email)),
+          ],
         };
       } else {
         if (role === roles.HR_RECRUITER) {
@@ -921,6 +940,7 @@ class ApplicationRepository
   }
   async readAllApplicationsAndFeedbacksByRequisitionIdForHiringManager(
     requisitionID: string,
+    email: string,
   ): Promise<any> {
     try {
       const data = await ApplicationModel.findAll({
@@ -950,6 +970,7 @@ class ApplicationRepository
           'isTechnicalHold',
           'offerStatus',
           'tags',
+          ...(await userRepository.getHiringManagerViewCtcAccess(email)),
         ],
       });
       const applicationIds: any = data.map(

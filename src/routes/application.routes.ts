@@ -2091,6 +2091,8 @@ function application() {
               currentCompany: application?.currentCompany ?? null,
               screeningQuestionnaire,
               taRejectReason: application?.taRejectReason ?? null,
+              currentCTC: application?.currentCTC ?? null,
+              expectedCTC: application?.expectedCTC ?? null,
             };
             return res.success(
               'Application fetched successfully',

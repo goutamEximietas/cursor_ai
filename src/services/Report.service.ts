@@ -442,6 +442,7 @@ class ReportService {
               const application =
                 await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionIdForHiringManager(
                   requisitionID,
+                  email,
                 );
               if (application) applicationsOfRequisitions.push(application);
             }
