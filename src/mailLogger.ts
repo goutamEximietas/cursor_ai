@@ -10,7 +10,7 @@ const mailLogger = createLogger({
       format: format.combine(format.timestamp(), format.simple()),
     }),
     new transports.File({
-      filename: './logs/mailLogs.json',
+      filename: '/logs/mailLogs.json',
       level: 'info',
       format: customFormat,
     }),
