@@ -194,6 +194,22 @@ jobs:
             docker-compose stop ${{ env.COMPOSE_SERVICE }} || true
             docker-compose rm -f ${{ env.COMPOSE_SERVICE }} || true
             
+            # Get the port number from the compose service
+            if [ "${{ env.COMPOSE_SERVICE }}" = "main" ]; then
+              PORT_TO_CHECK=5000
+            else
+              PORT_TO_CHECK=5001
+            fi
+            
+            echo "Checking if port \$PORT_TO_CHECK is in use..."
+            if sudo lsof -i :\$PORT_TO_CHECK >/dev/null 2>&1; then
+              echo "Port \$PORT_TO_CHECK is already in use. Stopping processes..."
+              sudo fuser -k \$PORT_TO_CHECK/tcp || true
+              # Additional cleanup to make sure docker properly releases the port
+              sudo systemctl restart docker || true
+              sleep 5
+            fi
+            
             echo "Pulling latest image..."
             docker-compose pull ${{ env.COMPOSE_SERVICE }}
             
