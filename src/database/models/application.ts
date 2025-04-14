@@ -229,6 +229,14 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         type: DataTypes.TEXT,
         allowNull: true,
       },
+      degree: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      specialization: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
     },
     {
       sequelize,

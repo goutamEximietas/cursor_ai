@@ -142,6 +142,8 @@ class CandidateService {
       referredBy,
       currentCompany,
       tags,
+      degree,
+      specialization,
     }: ICandidates,
     transaction: any,
   ) {
@@ -172,6 +174,8 @@ class CandidateService {
         referredBy,
         currentCompany,
         tags,
+        degree,
+        specialization,
       };
       const userDetails = await this.userRepository.readById(
         (newCandidate as any).createdBy,

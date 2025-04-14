@@ -213,6 +213,8 @@ function application() {
           referredBy = null,
           currentCompany = null,
           tags = [],
+          degree = null,
+          specialization = null,
         } = candidateDetails as any;
         const candidateEmail = (candidateDetails as any)?.email ?? '';
         const candidateOwner = candidateDetails.owner ?? '';
@@ -275,6 +277,8 @@ function application() {
           vertical,
           otp,
           tags: !tags ? [] : tags,
+          degree,
+          specialization,
         };
         const response = await applicationService.createApplication(
           application as any,
@@ -2093,6 +2097,8 @@ function application() {
               taRejectReason: application?.taRejectReason ?? null,
               currentCTC: application?.currentCTC ?? null,
               expectedCTC: application?.expectedCTC ?? null,
+              degree: application?.degree ?? null,
+              specialization: application?.specialization ?? null,
             };
             return res.success(
               'Application fetched successfully',

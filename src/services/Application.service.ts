@@ -835,10 +835,8 @@ class ApplicationService {
         await this.userService.findManagerOfUser(applicationOwner);
 
       if (
-        !(
-          role === roles.HR_RECRUITER &&
-          [applicationOwner, managerEmail].includes(email)
-        )
+        role === roles.HR_RECRUITER &&
+        ![applicationOwner, managerEmail].includes(email)
       ) {
         throw {
           statusCode: 403,
@@ -939,6 +937,8 @@ class ApplicationService {
           applicationDetails?.isQuestionnaireEmailSent ?? false,
         tags: applicationDetails?.tags ?? [],
         taRejectReason: applicationDetails?.taRejectReason ?? null,
+        degree: applicationDetails?.degree ?? null,
+        specialization: applicationDetails?.specialization ?? null,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,

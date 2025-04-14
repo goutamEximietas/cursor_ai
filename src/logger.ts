@@ -1,19 +1,26 @@
 import { createLogger, transports, format } from 'winston';
-
+import path from 'path';
+import DailyRotateFile from 'winston-daily-rotate-file';
+const logDir = '/logs';
 const customFormat = format.combine(format.timestamp(), format.json());
+
+const dailyRotateErrorTransport = new DailyRotateFile({
+  filename: path.join(logDir, 'log-%DATE%.json'),
+  datePattern: 'YYYY-MM-DD',
+  level: 'error',
+  zippedArchive: true,
+  maxFiles: '10d',
+  format: customFormat,
+});
 
 const logger = createLogger({
   format: customFormat,
   transports: [
     new transports.Console({
       level: 'info',
-      format: format.combine(format.timestamp(), format.simple()),
+      format: format.combine(format.colorize(), format.simple()),
     }),
-    new transports.File({
-      filename: './logs/log.json',
-      level: 'error',
-      format: customFormat,
-    }),
+    dailyRotateErrorTransport,
   ],
 });
 
