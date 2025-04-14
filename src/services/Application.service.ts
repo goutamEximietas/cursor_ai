@@ -835,10 +835,8 @@ class ApplicationService {
         await this.userService.findManagerOfUser(applicationOwner);
 
       if (
-        !(
-          role === roles.HR_RECRUITER &&
-          [applicationOwner, managerEmail].includes(email)
-        )
+        role === roles.HR_RECRUITER &&
+        ![applicationOwner, managerEmail].includes(email)
       ) {
         throw {
           statusCode: 403,
