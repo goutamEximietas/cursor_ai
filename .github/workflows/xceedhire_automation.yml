@@ -170,6 +170,23 @@ jobs:
             mkdir -p /home/ubuntu/${{ env.APP_DIR }}/appLogs
             chmod 777 /home/ubuntu/${{ env.APP_DIR }}/appLogs
 
+            # Check if Docker Compose is installed and install if necessary
+            echo "Checking if Docker Compose is installed..."
+            if ! command -v docker-compose &> /dev/null; then
+                echo "Docker Compose not found. Installing..."
+                # Install Docker Compose V2
+                DOCKER_CONFIG=\${DOCKER_CONFIG:-\$HOME/.docker}
+                mkdir -p \$DOCKER_CONFIG/cli-plugins
+                sudo curl -SL https://github.com/docker/compose/releases/download/v2.18.1/docker-compose-linux-x86_64 -o \$DOCKER_CONFIG/cli-plugins/docker-compose
+                sudo chmod +x \$DOCKER_CONFIG/cli-plugins/docker-compose
+                
+                # Create symlink for backward compatibility with docker-compose command
+                sudo ln -sf \$DOCKER_CONFIG/cli-plugins/docker-compose /usr/local/bin/docker-compose
+                
+                # Verify installation
+                docker-compose version
+            fi
+
             echo "Setting environment variables for Docker Compose..."
             export IMAGE="${{ env.IMAGE }}"
             
