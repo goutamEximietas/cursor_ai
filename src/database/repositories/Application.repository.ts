@@ -82,6 +82,8 @@ class ApplicationRepository
         'joiningLocation',
         'otp',
         'isQuestionnaireEmailSent',
+        'degree',
+        'specialization',
       ],
     });
     if (application) {
@@ -781,6 +783,8 @@ class ApplicationRepository
           'isTechnicalHold',
           'offerStatus',
           'tags',
+          'degree',
+          'specialization',
         ],
       });
       const applicationIds: any = data.map(
@@ -970,6 +974,8 @@ class ApplicationRepository
           'isTechnicalHold',
           'offerStatus',
           'tags',
+          'degree',
+          'specialization',
           ...(await userRepository.getHiringManagerViewCtcAccess(email)),
         ],
       });

@@ -82,6 +82,8 @@ function candidate() {
             relevantExperience,
             referredBy,
             currentCompany = null,
+            degree = null,
+            specialization = null,
           } = errorValidation.value;
 
           let { tags } = errorValidation.value ?? { tags: null };
@@ -134,6 +136,8 @@ function candidate() {
             referredBy: referredBy ?? null,
             currentCompany,
             tags: !tags ? [] : tags,
+            degree,
+            specialization,
           };
           const candidateResponse =
             await candidateService.createCandidateWithTransaction(
@@ -233,6 +237,8 @@ function candidate() {
               vertical,
               otp: otp,
               tags: !tags ? [] : tags,
+              degree,
+              specialization,
             };
 
             const applicationResponse =
@@ -339,15 +345,12 @@ function candidate() {
   );
 
   //api to update both candidate and current application of the candidate
-
-  //todo:update the role and permissions to access this
   router.put(
     '/orchestrate',
     auth,
     async (req: Request, res: Response, next: NextFunction) => {
       const t = await sequelize.transaction();
       try {
-        // const candidateID:number|null = (req?.query?.candidateID as unknown as  number)?? null;
         const user: any = req?.user ?? '';
         const role: string = user?.role ?? '';
         const emailOfUser: string = user?.email ?? '';
@@ -387,6 +390,8 @@ function candidate() {
           relevantExperience,
           referredBy,
           currentCompany,
+          degree,
+          specialization,
         } = value ?? {};
         let { tags } = value ?? { tags: null };
         if (Array.isArray(tags))
@@ -446,6 +451,8 @@ function candidate() {
           referredBy: referredBy ?? null,
           currentCompany: currentCompany ?? null,
           tags: !tags ? [] : tags,
+          degree,
+          specialization,
         };
         const recruiterRemarkToAdd: conversationalRecruiterRemarkAttributes | null =
           recruiterRemark
@@ -561,83 +568,83 @@ function candidate() {
   );
 
   //put api for individual candidates
-  router.put(
-    '/:candidateID',
-    auth,
-    async (req: Request, res: Response, next: NextFunction) => {
-      try {
-        const updatedBy = (req as any)?.user?.email ?? '';
-        const candidateID: string = req?.params?.candidateID ?? '';
-        const {
-          name,
-          email,
-          phone,
-          preferredLocation,
-          currentLocation,
-          skills,
-          currentCTC,
-          expectedCTC,
-          noticePeriod,
-          experience,
-          resumeFileKey,
-          source,
-          recruiterRemark = null,
-          referredBy,
-          currentCompany = null,
-        } = req.body;
-        const errorValidation = candidateSchema?.validate(req.body);
-        if (errorValidation?.error) {
-          const errorData = errorValidation?.error.details.map(
-            (detail) => detail.message,
-          );
-          return res.error(
-            'Invalid Input or missing required fields',
-            errorData,
-            'CR-PUT-1-2',
-            400,
-          );
-        }
-        const data = {
-          name,
-          email,
-          phone,
-          preferredLocation,
-          currentLocation,
-          skills,
-          currentCTC,
-          expectedCTC,
-          noticePeriod,
-          experience,
-          resumeFileKey,
-          updatedBy,
-          source,
-          recruiterRemark: !recruiterRemark ? null : recruiterRemark,
-          referredBy: referredBy ?? null,
-          currentCompany,
-        };
-        const recruiterRemarkToAdd: conversationalRecruiterRemarkAttributes | null =
-          recruiterRemark
-            ? {
-                message: recruiterRemark,
-                createdBy: updatedBy,
-                timeStamp: new Date().toISOString(),
-              }
-            : null;
-        const updatedCandidateDetails = await candidateService.updateCandidate(
-          candidateID,
-          data,
-          recruiterRemarkToAdd,
-        );
-        return res.success(
-          'Candidate details updated successfully',
-          updatedCandidateDetails,
-          200,
-        );
-      } catch (error: any) {
-        next(error);
-      }
-    },
-  );
+  // router.put(
+  //   '/:candidateID',
+  //   auth,
+  //   async (req: Request, res: Response, next: NextFunction) => {
+  //     try {
+  //       const updatedBy = (req as any)?.user?.email ?? '';
+  //       const candidateID: string = req?.params?.candidateID ?? '';
+  //       const {
+  //         name,
+  //         email,
+  //         phone,
+  //         preferredLocation,
+  //         currentLocation,
+  //         skills,
+  //         currentCTC,
+  //         expectedCTC,
+  //         noticePeriod,
+  //         experience,
+  //         resumeFileKey,
+  //         source,
+  //         recruiterRemark = null,
+  //         referredBy,
+  //         currentCompany = null,
+  //       } = req.body;
+  //       const errorValidation = candidateSchema?.validate(req.body);
+  //       if (errorValidation?.error) {
+  //         const errorData = errorValidation?.error.details.map(
+  //           (detail) => detail.message,
+  //         );
+  //         return res.error(
+  //           'Invalid Input or missing required fields',
+  //           errorData,
+  //           'CR-PUT-1-2',
+  //           400,
+  //         );
+  //       }
+  //       const data = {
+  //         name,
+  //         email,
+  //         phone,
+  //         preferredLocation,
+  //         currentLocation,
+  //         skills,
+  //         currentCTC,
+  //         expectedCTC,
+  //         noticePeriod,
+  //         experience,
+  //         resumeFileKey,
+  //         updatedBy,
+  //         source,
+  //         recruiterRemark: !recruiterRemark ? null : recruiterRemark,
+  //         referredBy: referredBy ?? null,
+  //         currentCompany,
+  //       };
+  //       const recruiterRemarkToAdd: conversationalRecruiterRemarkAttributes | null =
+  //         recruiterRemark
+  //           ? {
+  //               message: recruiterRemark,
+  //               createdBy: updatedBy,
+  //               timeStamp: new Date().toISOString(),
+  //             }
+  //           : null;
+  //       const updatedCandidateDetails = await candidateService.updateCandidate(
+  //         candidateID,
+  //         data,
+  //         recruiterRemarkToAdd,
+  //       );
+  //       return res.success(
+  //         'Candidate details updated successfully',
+  //         updatedCandidateDetails,
+  //         200,
+  //       );
+  //     } catch (error: any) {
+  //       next(error);
+  //     }
+  //   },
+  // );
 
   //This is for getting the downloadable link
   router.get(

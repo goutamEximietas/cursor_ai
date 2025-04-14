@@ -50,6 +50,8 @@ export const candidateSchema = Joi.object({
     .optional()
     .default([])
     .allow(Joi.array().length(0)),
+  degree: Joi.string().required().allow(null),
+  specialization: Joi.string().required().allow(null),
 }).or('email', 'phone'); // Allows both to be present as well;
 
 export const orchestrateUpdateSchema = Joi.object({
@@ -97,4 +99,6 @@ export const orchestrateUpdateSchema = Joi.object({
     .optional()
     .default([])
     .allow(Joi.array().length(0)),
+  degree: Joi.string().required().allow(null),
+  specialization: Joi.string().required().allow(null),
 });

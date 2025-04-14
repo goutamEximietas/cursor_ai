@@ -48,4 +48,6 @@ export interface ICandidates {
   joiningLocation?: string | null;
   currentApplicationID?: number | null;
   tags?: string[] | null;
+  degree?: string | null;
+  specialization?: string | null;
 }

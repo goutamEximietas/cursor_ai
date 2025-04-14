@@ -110,4 +110,6 @@ export interface ApplicationAttributes {
   isQuestionnaireEmailSent?: boolean;
   tags: string[] | null;
   taRejectReason?: string | null;
+  degree?: string | null;
+  specialization?: string | null;
 }

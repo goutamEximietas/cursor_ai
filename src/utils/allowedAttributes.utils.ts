@@ -74,6 +74,8 @@ export const safeFetchAllowedAttributesForCandidate = {
   businessUnit: 'businessUnit',
   vertical: 'vertical',
   tags: 'tags',
+  degree: 'degree',
+  specialization: 'specialization',
 };
 export const safeFetchAllowedAttributesForApplication = {
   applicationID: 'applicationID',
@@ -118,6 +120,8 @@ export const safeFetchAllowedAttributesForApplication = {
   businessUnit: 'businessUnit',
   vertical: 'vertical',
   tags: 'tags',
+  degree: 'degree',
+  specialization: 'specialization',
 };
 
 export const allowedAttributesForApplication = [
@@ -168,6 +172,8 @@ export const allowedAttributesForApplication = [
   'joiningLocation',
   'previousStatus',
   'tags',
+  'degree',
+  'specialization',
 ];
 const allowedAttributesForCandidate = [
   'candidateID',
@@ -208,6 +214,8 @@ const allowedAttributesForCandidate = [
   'joiningLocation',
   'currentApplicationID',
   'tags',
+  'degree',
+  'specialization',
 ];
 const allowedAttributedForRequisition = [
   'requisitionID',

@@ -939,6 +939,8 @@ class ApplicationService {
           applicationDetails?.isQuestionnaireEmailSent ?? false,
         tags: applicationDetails?.tags ?? [],
         taRejectReason: applicationDetails?.taRejectReason ?? null,
+        degree: applicationDetails?.degree ?? null,
+        specialization: applicationDetails?.specialization ?? null,
       };
       const applicationResponse = await this.createApplicationWithTransaction(
         newApplication,
