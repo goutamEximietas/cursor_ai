@@ -12,6 +12,7 @@ env:
   EC2_HOST: ${{ secrets.EC2_HOST }}
   SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
   APP_DIR: xceedhire-dev
+  PORT_MAPPING: "5001:5001"
   S3_BUCKET: xceedhire-dev-prod-build-versions
 
 jobs:
@@ -28,17 +29,18 @@ jobs:
           BRANCH_NAME=${GITHUB_REF#refs/heads/}
           if [ "$BRANCH_NAME" = "main" ]; then
             echo "ENV_PREFIX=xceedhire_main" >> $GITHUB_ENV
-            echo "COMPOSE_SERVICE=main" >> $GITHUB_ENV
-            echo "PORT_MAPPING=5000:5000" >> $GITHUB_ENV
+            echo "CONTAINER_SUFFIX=main" >> $GITHUB_ENV
           else
             echo "ENV_PREFIX=xceedhire_stage" >> $GITHUB_ENV
-            echo "COMPOSE_SERVICE=staging" >> $GITHUB_ENV
-            echo "PORT_MAPPING=5001:5001" >> $GITHUB_ENV
+            echo "CONTAINER_SUFFIX=stage" >> $GITHUB_ENV
           fi
-          # Set and debug service name
+          # First export the CONTAINER_SUFFIX to make it available
+          export CONTAINER_SUFFIX=$(cat $GITHUB_ENV | grep CONTAINER_SUFFIX | cut -d= -f2)
+          # Set and debug container name
+          CONTAINER_NAME="xceedhire-${CONTAINER_SUFFIX}"
+          echo "CONTAINER_NAME=${CONTAINER_NAME}" >> $GITHUB_ENV
           echo "DEBUG: Branch name is: ${BRANCH_NAME}"
-          echo "DEBUG: Service set to: $(cat $GITHUB_ENV | grep COMPOSE_SERVICE | cut -d= -f2)"
-          echo "DEBUG: Port mapping: $(cat $GITHUB_ENV | grep PORT_MAPPING | cut -d= -f2)"
+          echo "DEBUG: Container name set to: ${CONTAINER_NAME}"
           echo "DEBUG: Full environment:"
           cat $GITHUB_ENV
 
@@ -55,7 +57,7 @@ jobs:
         run: |
           aws s3 cp s3://$S3_BUCKET/version.txt ./version.txt || echo "v0.0.0" > ./version.txt
 
-      # Step to set up and increment the semantic version - KEEPING ORIGINAL FORMULA
+      # Step to set up and increment the semantic version
       - name: Set up semantic versioning
         id: versioning
         env:
@@ -114,7 +116,6 @@ jobs:
           docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           echo "IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_ENV
-          echo "IMAGE_TAG=$IMAGE_TAG" >> $GITHUB_ENV
           echo "Built and pushed image: $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
 
       - name: Setup SSH key
@@ -124,38 +125,7 @@ jobs:
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H ${{ env.EC2_HOST }} >> ~/.ssh/known_hosts  
 
-      - name: Copy Docker Compose file to EC2
-        run: |
-          cat > docker-compose.yml << 'EOF'
-          version: '3.9'
-
-          services:
-            staging:
-              image: ${IMAGE}
-              volumes:
-                - ./appLogs:/logs
-              ports:
-                - '5001:5001'
-              env_file:
-                - .env
-              restart: unless-stopped
-
-            main:
-              image: ${IMAGE}
-              volumes:
-                - ./appLogs:/logs
-              ports:
-                - '5000:5000'
-              env_file:
-                - .env
-              restart: unless-stopped
-          volumes:
-            appLogs:
-          EOF
-          
-          scp -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no docker-compose.yml ${{ env.SSH_USERNAME }}@${{ env.EC2_HOST }}:${{ env.APP_DIR }}/
-
-      - name: Deploy to EC2 using Docker Compose
+      - name: Deploy to EC2
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
@@ -163,64 +133,11 @@ jobs:
             set -e
             cd ${{ env.APP_DIR }}
             
-            echo "Authenticating with ECR repository..."
-            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
+            echo "Stopping and cleaning existing containers..."
+            docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker stop
+            docker ps -a | grep 'xceedhire-' | awk '{print \$1}' | xargs -r docker rm
 
-            echo "Ensuring log directory exists..."
-            mkdir -p /home/ubuntu/${{ env.APP_DIR }}/appLogs
-            chmod 777 /home/ubuntu/${{ env.APP_DIR }}/appLogs
-
-            # Check if Docker Compose is installed and install if necessary
-            echo "Checking if Docker Compose is installed..."
-            if ! command -v docker-compose &> /dev/null; then
-                echo "Docker Compose not found. Installing..."
-                # Install Docker Compose V2
-                DOCKER_CONFIG=\${DOCKER_CONFIG:-\$HOME/.docker}
-                mkdir -p \$DOCKER_CONFIG/cli-plugins
-                sudo curl -SL https://github.com/docker/compose/releases/download/v2.18.1/docker-compose-linux-x86_64 -o \$DOCKER_CONFIG/cli-plugins/docker-compose
-                sudo chmod +x \$DOCKER_CONFIG/cli-plugins/docker-compose
-                
-                # Create symlink for backward compatibility with docker-compose command
-                sudo ln -sf \$DOCKER_CONFIG/cli-plugins/docker-compose /usr/local/bin/docker-compose
-                
-                # Verify installation
-                docker-compose version
-            fi
-
-            echo "Setting environment variables for Docker Compose..."
-            export IMAGE="${{ env.IMAGE }}"
-            
-            echo "Stopping and removing previous service..."
-            docker-compose stop ${{ env.COMPOSE_SERVICE }} || true
-            docker-compose rm -f ${{ env.COMPOSE_SERVICE }} || true
-            
-            # Get the port number from the compose service
-            if [ "${{ env.COMPOSE_SERVICE }}" = "main" ]; then
-              PORT_TO_CHECK=5000
-            else
-              PORT_TO_CHECK=5001
-            fi
-            
-            echo "Checking if port \$PORT_TO_CHECK is in use..."
-            if sudo lsof -i :\$PORT_TO_CHECK >/dev/null 2>&1; then
-              echo "Port \$PORT_TO_CHECK is already in use. Stopping processes..."
-              sudo fuser -k \$PORT_TO_CHECK/tcp || true
-              # Additional cleanup to make sure docker properly releases the port
-              sudo systemctl restart docker || true
-              sleep 5
-            fi
-            
-            echo "Pulling latest image..."
-            docker-compose pull ${{ env.COMPOSE_SERVICE }}
-            
-            echo "Starting service with Docker Compose..."
-            docker-compose up -d ${{ env.COMPOSE_SERVICE }}
-            
-            echo "Service successfully started. Status:"
-            docker-compose ps ${{ env.COMPOSE_SERVICE }}
-            
             echo "Cleaning up old images..."
-            # Using the same image cleanup logic as in the original workflow
             MAIN_IMAGES=\$(docker images ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }} --format "{{.Repository}}:{{.Tag}}" | grep 'xceedhire_main-' || true)
             STAGE_IMAGES=\$(docker images ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }} --format "{{.Repository}}:{{.Tag}}" | grep 'xceedhire_stage-' || true)
             
@@ -235,8 +152,29 @@ jobs:
             if [ -n "\$STAGE_IMAGES" ]; then
               echo "Keeping latest stage image: \$STAGE_LATEST"
               echo "\$STAGE_IMAGES" | grep -v "\$STAGE_LATEST" | xargs -r docker rmi -f || true
-            fi
-          EOF
+            fi 
+            
+            echo "Autgeticating with ecr repository..."
+            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
+
+            echo "Pulling new image: ${{ env.IMAGE }}"
+            docker pull ${{ env.IMAGE }}
+
+            echo "Ensuring log directory and files exist on host..."
+            mkdir -p /home/ubuntu/${{ env.APP_DIR }}/appLogs
+            chmod 777 /home/ubuntu/${{ env.APP_DIR }}/appLogs
+
+            echo "Starting new container..."
+            docker run -d \\
+              --name ${{ env.CONTAINER_NAME }} \\
+              --env-file ./.env \\
+              -v /home/ubuntu/${{ env.APP_DIR }}/appLogs:/logs \\
+              -p ${{ env.PORT_MAPPING }} \\
+              --restart unless-stopped \\
+              ${{ env.IMAGE }}
+
+            echo "Container successfully started. Status:"
+            docker ps | grep ${{ env.CONTAINER_NAME }}
 
       - name: Cleanup SSH key
         if: always()
