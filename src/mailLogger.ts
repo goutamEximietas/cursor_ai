@@ -5,7 +5,7 @@ const logDir = '/logs';
 const customFormat = format.combine(format.timestamp(), format.json());
 
 const dailyRotateMailLogsTransport = new DailyRotateFile({
-  filename: path.join(logDir, 'log-%DATE%.json'),
+  filename: path.join(logDir, 'maillog-%DATE%.json'),
   datePattern: 'YYYY-MM-DD',
   level: 'info',
   zippedArchive: true,
