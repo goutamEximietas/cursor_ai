@@ -160,6 +160,13 @@ jobs:
             echo "Pulling new image: ${{ env.IMAGE }}"
             docker pull ${{ env.IMAGE }}
 
+            echo "Ensuring log directory and files exist on host..."
+            mkdir -p /home/ubuntu/${{ env.APP_DIR }}/appLogs
+            touch /home/ubuntu/${{ env.APP_DIR }}/appLogs/log.json
+            touch /home/ubuntu/${{ env.APP_DIR }}/appLogs/mailLogs.json
+            chmod 666 /home/ubuntu/${{ env.APP_DIR }}/appLogs/log.json
+            chmod 666 /home/ubuntu/${{ env.APP_DIR }}/appLogs/mailLogs.json
+
             echo "Starting new container..."
             docker run -d \\
               --name ${{ env.CONTAINER_NAME }} \\
