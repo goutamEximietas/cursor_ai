@@ -10,7 +10,7 @@ const logger = createLogger({
       format: format.combine(format.timestamp(), format.simple()),
     }),
     new transports.File({
-      filename: './logs/log.json',
+      filename: '/logs/log.json',
       level: 'error',
       format: customFormat,
     }),
