@@ -164,6 +164,7 @@ jobs:
             docker run -d \\
               --name ${{ env.CONTAINER_NAME }} \\
               --env-file ./.env \\
+              -v $(pwd)/appLogs:/logs \\
               -p ${{ env.PORT_MAPPING }} \\
               --restart unless-stopped \\
               ${{ env.IMAGE }}
