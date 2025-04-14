@@ -171,6 +171,7 @@ jobs:
               --name ${{ env.CONTAINER_NAME }} \\
               --env-file ./.env \\
               -v /home/ubuntu/${{ env.APP_DIR }}/appLogs:/logs \\
+              -v /home/ubuntu/${{ env.APP_DIR }}/containerLogs:/var/lib/docker/containers/${{ env.CONTAINER_NAME }}/ \\
               -p ${{ env.PORT_MAPPING }} \\
               --restart unless-stopped \\
               ${{ env.IMAGE }}
