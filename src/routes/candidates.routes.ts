@@ -32,7 +32,7 @@ function candidates() {
           preferredLocation,
           skills,
           searchQuery,
-          currentApplicationStatus,
+          // currentApplicationStatus,
           name,
           owner,
           order = 'DESC',
@@ -51,7 +51,7 @@ function candidates() {
           preferredLocation?: string;
           skills?: [];
           searchQuery?: string;
-          currentApplicationStatus?: string;
+          // currentApplicationStatus?: string[];
           name?: string;
           owner?: string;
           order?: string;
@@ -72,7 +72,7 @@ function candidates() {
           searchQuery: '',
           name: null,
           owner: null,
-          currentApplicationStatus: null,
+          // currentApplicationStatus: [],
           order: null,
           orderKey: null,
           businessUnit: null,
@@ -80,6 +80,9 @@ function candidates() {
           tags: null,
         };
         const { f = null }: { f?: string[] | null } = req.query;
+        let {
+          currentApplicationStatus = '',
+        }: { currentApplicationStatus?: string } = req?.query ?? {};
 
         const filter: Record<string, any> = {};
 
@@ -139,14 +142,28 @@ function candidates() {
             else filter.owner = email;
           }
         }
+
+        let statusFilter: string[] = [];
         if (currentApplicationStatus) {
-          if (currentApplicationStatus === applicationStatus.TECHNICAL_HOLD)
-            filter.isTechnicalHold = true;
-          else
-            filter.currentApplicationStatus = {
-              [Op.iLike]: `${currentApplicationStatus}%`,
-            };
+          statusFilter = currentApplicationStatus.split(',');
         }
+
+        if (statusFilter && statusFilter.length > 0) {
+          if (statusFilter.includes(applicationStatus.TECHNICAL_HOLD)) {
+            statusFilter.splice(
+              statusFilter.indexOf(applicationStatus.TECHNICAL_HOLD),
+              1,
+            ); //to delete the technical hold status from the array
+            // Use Op.or to handle both technical hold and application status
+            filter[Op.or as unknown as keyof typeof Op] = [
+              { currentApplicationStatus: { [Op.in]: statusFilter } },
+              { isTechnicalHold: true },
+            ];
+          } else {
+            filter.currentApplicationStatus = { [Op.in]: statusFilter };
+          }
+        }
+
         if (tags) {
           const tagsArray = (tags as unknown as string)
             .replace(/\[|\]|'/g, '')
