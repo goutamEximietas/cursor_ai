@@ -284,6 +284,9 @@ class ReportService {
     joiningLocation: string | null,
     minExperience: string | null,
     maxExperience: string | null,
+    statuses: string[],
+    vertical: string | null,
+    isTechnicalHold: boolean,
   ) {
     try {
       const response =
@@ -293,6 +296,9 @@ class ReportService {
           joiningLocation,
           minExperience,
           maxExperience,
+          statuses,
+          vertical,
+          isTechnicalHold,
         );
       return response;
     } catch (err) {
