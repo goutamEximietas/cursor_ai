@@ -163,12 +163,15 @@ jobs:
             echo "Ensuring log directory and files exist on host..."
             mkdir -p /home/ubuntu/${{ env.APP_DIR }}/appLogs
             chmod 777 /home/ubuntu/${{ env.APP_DIR }}/appLogs
+            mkdir -p /home/ubuntu/${{ env.APP_DIR }}/containerLogs
+            chmod 777 /home/ubuntu/${{ env.APP_DIR }}/containerLogs
 
             echo "Starting new container..."
             docker run -d \\
               --name ${{ env.CONTAINER_NAME }} \\
               --env-file ./.env \\
               -v /home/ubuntu/${{ env.APP_DIR }}/appLogs:/logs \\
+              -v /home/ubuntu/${{ env.APP_DIR }}/containerLogs:/var/lib/docker/containers/${{ env.CONTAINER_NAME }}/ \\
               -p ${{ env.PORT_MAPPING }} \\
               --restart unless-stopped \\
               ${{ env.IMAGE }}

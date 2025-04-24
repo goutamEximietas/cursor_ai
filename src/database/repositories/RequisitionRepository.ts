@@ -1,11 +1,14 @@
 import { Op, Sequelize, Transaction, QueryTypes } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
 import {
+  getQuertyforTechnicalHoldApplications,
   getQueryForJoinersReport,
   getQueryForOfferedReportWithStatus,
   getQueryForOfferStatusReport,
   getQueryForReport,
   getTaTeamDashboard,
+  mergeResults,
+  REPORT_TYPE,
   requisitionStatus,
   roles,
   TypeReportQueryType,
@@ -286,6 +289,9 @@ class RequisitionRepository implements Repository<IRequisition, string> {
     joiningLocation: string | null,
     minExperience: string | null,
     maxExperience: string | null,
+    statuses: string[],
+    vertical: string | null,
+    isTechnicalHold: boolean,
   ) {
     try {
       const results = await sequelize.query(
@@ -295,11 +301,28 @@ class RequisitionRepository implements Repository<IRequisition, string> {
           joiningLocation,
           minExperience,
           maxExperience,
+          statuses,
+          vertical,
+          isTechnicalHold,
         ),
         {
           type: QueryTypes.SELECT,
         },
       );
+      let technicalHoldResults = [];
+      if (isTechnicalHold && queryType === REPORT_TYPE.CURRENT_STATUS) {
+        technicalHoldResults = await sequelize.query(
+          getQuertyforTechnicalHoldApplications(
+            businessUnit,
+            vertical,
+            isTechnicalHold,
+          ),
+          {
+            type: QueryTypes.SELECT,
+          },
+        );
+        return mergeResults(results, technicalHoldResults, businessUnit);
+      }
 
       return results;
     } catch (error) {

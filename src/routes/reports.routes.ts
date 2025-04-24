@@ -1,6 +1,10 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import ReportService from '../services/Report.service';
-import { ADMIN_USER_EMAIL, roles } from '../utils/constants.utils';
+import {
+  ADMIN_USER_EMAIL,
+  applicationStatus,
+  roles,
+} from '../utils/constants.utils';
 import { errorResponse, successResponse } from '../utils/response.utils';
 import {
   convertToArray,
@@ -302,11 +306,22 @@ function reports() {
         const user: any = req?.user ?? '';
         const role: string = user?.role ?? '';
         const businessUnit = req?.params?.businessUnit || '';
+        const vertical = (req?.query?.vertical as string) || null;
         const queryType = (req?.query?.queryType as string) ?? '';
         const joiningLocation = (req?.query?.joiningLocation as string) || null;
         const minExperience = (req?.query?.minExperience as string) ?? '';
         const maxExperience = (req?.query?.maxExperience as string) ?? '';
-
+        const statusFilter = (req?.query?.statuses as string) ?? '';
+        const statuses = statusFilter.split(',');
+        let isTechnicalHold = false;
+        //remove technical hold status from its array if it exists
+        if (statuses.includes(applicationStatus.TECHNICAL_HOLD)) {
+          statuses.splice(
+            statuses.indexOf(applicationStatus.TECHNICAL_HOLD),
+            1,
+          );
+          isTechnicalHold = true;
+        }
         const getBussinessUnitFormatted = (businessUnitName: string) => {
           if (businessUnitName == 'AIML') return 'AI/ML';
           return businessUnitName;
@@ -327,6 +342,9 @@ function reports() {
             joiningLocation,
             minExperience,
             maxExperience,
+            statuses,
+            vertical,
+            isTechnicalHold,
           );
           res.send(data);
         } else {

@@ -27,6 +27,7 @@ const auth = (req: Request, res: Response, next: NextFunction) => {
         'Invalid Token, Already Revoked',
         null,
         'INVALID TOKEN',
+
         401,
       );
     }

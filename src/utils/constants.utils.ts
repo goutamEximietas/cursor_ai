@@ -332,6 +332,9 @@ export function getQueryForReport(
   joiningLocation: string | null = null,
   minExperience: string | null,
   maxExperience: string | null,
+  statuses: string[],
+  vertical: string | null,
+  isTechnicalHold: boolean,
 ) {
   let query = null;
   switch (queryType) {
@@ -443,122 +446,47 @@ GROUP BY
 ORDER BY
   "requisitiontitle";`;
       break;
-    case REPORT_TYPE.CURRENT_STATUS:
-      if (businessUnit === 'VLSI') {
-        query = `SELECT 
-      "source"."requisitiontitle" AS "Title",
-      SUM(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 ELSE 0 END) AS "A1.SCREENING_PENDING",
-      SUM(CASE WHEN "source"."applicationStatus" = 'B1.L1-YTS' THEN 1 ELSE 0 END) AS "B1.L1-YTS",
-      SUM(CASE WHEN "source"."applicationStatus" = 'B5.L2-YTS' THEN 1 ELSE 0 END) AS "B5.L2-YTS",
-      SUM(CASE WHEN "source"."applicationStatus" = 'E2.OFFERED' THEN 1 ELSE 0 END) AS "E2.OFFERED",
-      SUM(CASE WHEN "source"."applicationStatus" = 'G1.JOINED' THEN 1 ELSE 0 END) AS "G1.JOINED",
-      COUNT(*) AS "Row_totals"
-    FROM (
-      SELECT
-        "applicationrequisitionview"."requisitiontitle",
-        "applicationrequisitionview"."applicationStatus"
-      FROM
-        "public"."applicationrequisitionview"
-      WHERE
-        "applicationbusinessunit" = '${businessUnit}'
-        AND "applicationStatus" IN (
-          'A1.SCREENING_PENDING',
-          'B1.L1-YTS',
-          'B5.L2-YTS',
-          'E2.OFFERED',
-          'G1.JOINED'
+    case REPORT_TYPE.CURRENT_STATUS: {
+      // constructing dynamic count fields
+      const dynamicCounts = statuses
+        .map(
+          (status) =>
+            `COUNT(CASE WHEN "source"."applicationStatus" = '${status}' THEN 1 END) AS "${status}"`,
         )
-        AND "requisitionStatus" ='ACTIVE'
-    ) AS "source"
-    GROUP BY 
-      "source"."requisitiontitle"
-    ORDER BY 
-      "source"."requisitiontitle" ASC`;
-      } else if (businessUnit === 'Embedded Software') {
-        query = ` SELECT
-  "source"."client" AS "Client",
-  "source"."requisitiontitle" AS "Title",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 END) AS "A1.SCREENING_PENDING",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B1.L1-YTS' THEN 1 END) AS "B1.L1-YTS",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B3.L1-REJECT' THEN 1 END) AS "B3.L1-REJECT",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B4.L1-SELECT' THEN 1 END) AS "B4.L1-SELECT",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B7.L2-REJECT' THEN 1 END) AS "B7.L2-REJECT",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B8.L2-SELECT' THEN 1 END) AS "B8.L2-SELECT",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'E1.OFFER_DISCUSSION' THEN 1 END) AS "E1.OFFER_DISCUSSION",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'E2.OFFERED' THEN 1 END) AS "E2.OFFERED",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'G1.JOINED' THEN 1 END) AS "G1.JOINED",
-  COUNT(*) AS "Row_totals"
-FROM
-  "public"."applicationrequisitionview" AS "source"
-WHERE
-  "source"."applicationbusinessunit" = '${businessUnit}'
-  AND "source"."applicationStatus" IN (
-    'A1.SCREENING_PENDING', 'B1.L1-YTS', 'B3.L1-REJECT',
-    'B4.L1-SELECT', 'B7.L2-REJECT','B8.L2-SELECT',
-    'E1.OFFER_DISCUSSION','E2.OFFERED','G1.JOINED' 
-  )
-  AND "source"."requisitionStatus" = 'ACTIVE'
-GROUP BY
-  "source"."client", "source"."requisitiontitle"
-ORDER BY
-  "source"."client", "source"."requisitiontitle";
-`;
-      } else if (businessUnit === 'Cloud') {
-        query = ` SELECT
-  "source"."client" AS "Client",
-  "source"."requisitiontitle" AS "Title",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 END) AS "A1.SCREENING_PENDING",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B3.L1-REJECT' THEN 1 END) AS "B3.L1-REJECT",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B4.L1-SELECT' THEN 1 END) AS "B4.L1-SELECT",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B5.L2-YTS' THEN 1 END) AS "B5.L2-YTS",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B7.L2-REJECT' THEN 1 END) AS "B7.L2-REJECT",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'B9.L3-YTS' THEN 1 END) AS "B9.L3-YTS",
-  COUNT(CASE WHEN "source"."applicationStatus" = 'E2.OFFERED' THEN 1 END) AS "E2.OFFERED",
-  COUNT(*) AS "Row_totals"
-FROM
-  "public"."applicationrequisitionview" AS "source"
-WHERE
-  "source"."applicationbusinessunit" = '${businessUnit}'
-  AND "source"."applicationStatus" IN (
-    'A1.SCREENING_PENDING', 'B3.L1-REJECT',
-    'B4.L1-SELECT', 'B5.L2-YTS', 'B7.L2-REJECT',
-    'B9.L3-YTS','E2.OFFERED'
-  )
-  AND "source"."requisitionStatus" = 'ACTIVE'
-GROUP BY
-  "source"."client", "source"."requisitiontitle"
-ORDER BY
-  "source"."client", "source"."requisitiontitle";
-`;
-      } else {
-        query = ` SELECT
-        "source"."client" AS "Client",
-        "source"."requisitiontitle" AS "Title",
-        COUNT(CASE WHEN "source"."applicationStatus" = 'A1.SCREENING_PENDING' THEN 1 END) AS "A1.SCREENING_PENDING",
-        COUNT(CASE WHEN "source"."applicationStatus" = 'B3.L1-REJECT' THEN 1 END) AS "B3.L1-REJECT",
-        COUNT(CASE WHEN "source"."applicationStatus" = 'B4.L1-SELECT' THEN 1 END) AS "B4.L1-SELECT",
-        COUNT(CASE WHEN "source"."applicationStatus" = 'B5.L2-YTS' THEN 1 END) AS "B5.L2-YTS",
-        COUNT(CASE WHEN "source"."applicationStatus" = 'B7.L2-REJECT' THEN 1 END) AS "B7.L2-REJECT",
-        COUNT(CASE WHEN "source"."applicationStatus" = 'B9.L3-YTS' THEN 1 END) AS "B9.L3-YTS",
-        COUNT(CASE WHEN "source"."applicationStatus" = 'E2.OFFERED' THEN 1 END) AS "E2.OFFERED",
+        .join(',\n  ');
+
+      // grouping fields based on business unit
+      // and selecting fields accordingly
+      const groupByFields =
+        businessUnit === 'VLSI'
+          ? `"source"."requisitiontitle"`
+          : `"source"."client", "source"."requisitiontitle"`;
+
+      const selectFields =
+        businessUnit === 'VLSI'
+          ? `"source"."requisitiontitle" AS "Title"`
+          : `"source"."client" AS "Client", "source"."requisitiontitle" AS "Title"`;
+
+      // final query
+      query = `
+      SELECT
+        ${selectFields},
+        ${dynamicCounts},
         COUNT(*) AS "Row_totals"
       FROM
         "public"."applicationrequisitionview" AS "source"
       WHERE
-        "source"."applicationbusinessunit" = '${businessUnit}'
-        AND "source"."applicationStatus" IN (
-          'A1.SCREENING_PENDING', 'B3.L1-REJECT',
-          'B4.L1-SELECT', 'B5.L2-YTS', 'B7.L2-REJECT',
-          'B9.L3-YTS','E2.OFFERED'
-        )
+        "source"."applicationbusinessunit" = '${businessUnit}' ${vertical ? `AND "source"."applicationvertical" = '${vertical}'` : ''}
+        AND "source"."applicationStatus" IN (${statuses.map((s) => `'${s}'`).join(', ')})
         AND "source"."requisitionStatus" = 'ACTIVE'
+        AND "source"."isTechnicalHold" = false
       GROUP BY
-        "source"."client", "source"."requisitiontitle"
+        ${groupByFields}
       ORDER BY
-        "source"."client", "source"."requisitiontitle";
-      `;
-      }
+        ${groupByFields};`;
+
       break;
+    }
 
     default:
       query = null;
@@ -729,3 +657,100 @@ export const VLSI_VERTICALS = {
 };
 
 export const VIEW_CTC = 'VIEW_CTC';
+
+export const getQuertyforTechnicalHoldApplications = (
+  businessUnit: string,
+  vertical: string | null,
+  isTechnicalHold: boolean,
+) => {
+  // grouping fields based on business unit
+  // and selecting fields accordingly
+  const groupByFields =
+    businessUnit === 'VLSI'
+      ? `"source"."requisitiontitle"`
+      : `"source"."client", "source"."requisitiontitle"`;
+
+  const selectFields =
+    businessUnit === 'VLSI'
+      ? `"source"."requisitiontitle" AS "Title"`
+      : `"source"."client" AS "Client", "source"."requisitiontitle" AS "Title"`;
+  //get the count of applications in technical hold state and merge the data to the response of query and return it.the format should be maintained and grouped accordingly
+
+  return `
+      SELECT
+        ${selectFields},
+        COUNT(*) AS "C1.TECHNICAL_HOLD"
+      FROM
+        "public"."applicationrequisitionview" AS "source"
+      WHERE
+        "source"."applicationbusinessunit" = '${businessUnit}'
+        ${vertical ? `AND "source"."applicationvertical" = '${vertical}'` : ''}
+        AND "source"."isTechnicalHold" = ${isTechnicalHold}
+        AND "source"."requisitionStatus" = 'ACTIVE'
+      GROUP BY
+        ${groupByFields}
+      ORDER BY
+        ${groupByFields};
+    `;
+};
+
+export function mergeResults(
+  results: any[],
+  technicalHoldResults: any[],
+  businessUnit: string,
+) {
+  const useClientInKey = businessUnit === 'VLSI'; // condition check
+  const mergedMap = new Map();
+
+  const getKey = (row: Record<string, any>) =>
+    useClientInKey ? `${row.Client}||${row.Title}` : row.Title;
+
+  // Step 1: Add all results
+  results.forEach((result) => {
+    const key = getKey(result);
+    mergedMap.set(key, {
+      ...result,
+      // 'C1.TECHNICAL_HOLD': '0'
+    });
+  });
+
+  // Step 2: Merge technicalHoldResults
+  technicalHoldResults.forEach((th) => {
+    const key = getKey(th);
+    const techHoldCount = parseInt(th['C1.TECHNICAL_HOLD'], 10);
+
+    if (mergedMap.has(key)) {
+      const existing = mergedMap.get(key);
+      const updated = {
+        ...existing,
+        'C1.TECHNICAL_HOLD': techHoldCount.toString(),
+        Row_totals: (
+          parseInt(existing.Row_totals, 10) + techHoldCount
+        ).toString(),
+      };
+      mergedMap.set(key, updated);
+    } else {
+      // Create a new row
+      const newRow: Record<string, any> = {
+        Title: th.Title,
+        'C1.TECHNICAL_HOLD': techHoldCount.toString(),
+        Row_totals: techHoldCount.toString(),
+      };
+
+      if (useClientInKey) newRow.Client = th.Client;
+
+      // Fill other known statuses with '0' to keep consistent
+      if (results.length > 0) {
+        Object.keys(results[0]).forEach((key) => {
+          if (!['Client', 'Title', 'Row_totals'].includes(key)) {
+            newRow[key] = newRow[key] || '0';
+          }
+        });
+      }
+
+      mergedMap.set(key, newRow);
+    }
+  });
+
+  return Array.from(mergedMap.values());
+}
