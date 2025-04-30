@@ -12,7 +12,10 @@ import {
 import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
 import { ICandidates } from '../models/Candidates.models';
 import Repository from '../repository';
-import { IOfferStatusMessage } from 'database/models/Application.models';
+import {
+  conversationalRecruiterRemarkAttributes,
+  IOfferStatusMessage,
+} from 'database/models/Application.models';
 import RequisitionRepository from './RequisitionRepository';
 import { IBusinessUnit } from 'database/models/BusinessUnit.models';
 import UserRepository from './UserRepository';
@@ -1188,6 +1191,26 @@ export class CandidateRepository implements Repository<ICandidates, string> {
           isCandidateValid: true,
         },
         returning: true, // This ensures that the updated rows are returned
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
+  }
+  async updateRecruiterRemarks(
+    candidateID: number,
+    recruiterRemark: string,
+    conversationalRecruiterRemark: conversationalRecruiterRemarkAttributes[],
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await Candidates.update(
+      { recruiterRemark, conversationalRecruiterRemark, updatedBy: email },
+      {
+        where: {
+          candidateID,
+          isCandidateValid: true,
+        },
+        transaction,
+        returning: true,
       },
     );
     return !updatedRows?.[0] ? false : updatedRows[0];
