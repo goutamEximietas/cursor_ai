@@ -1495,7 +1495,10 @@ class ApplicationRepository
       raw: false,
       limit: limit,
       offset: offset,
-      order: [[orderKey, order]],
+      order: [
+        [orderKey, order],
+        ['candidateID', 'DESC'],
+      ],
     });
 
     const totalOffersCount = await ApplicationModel.count({
