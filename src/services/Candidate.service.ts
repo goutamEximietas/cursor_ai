@@ -789,7 +789,7 @@ class CandidateService {
     }
   }
   public async globalSearch(searchQuery: string, email: string, role: string) {
-    if (role === roles.PANELIST) {
+    if ([roles.PANELIST, roles.REPORT_VIEWER].includes(role)) {
       return [];
     }
     const whereClause = {
@@ -1012,6 +1012,81 @@ class CandidateService {
       email,
       transaction,
     );
+  }
+  async updateCandidateAndApplicationRemarks(
+    candidateID: number,
+    recruiterRemark: string,
+    email: string,
+    role: string,
+    transaction: Transaction,
+  ) {
+    if (
+      ![
+        roles.ADMIN,
+        roles.BU_TA_HEAD,
+        roles.HEAD_HR,
+        roles.HR_RECRUITER,
+        roles.BU_OWNER,
+        roles.FINANCE,
+        roles.HIRING_MANAGER,
+      ].includes(role)
+    ) {
+      throw {
+        statusCode: 401,
+        message: 'You are not authorized to update an applicant profile',
+      };
+    }
+    const candidateDetails = await this.repository.readById(candidateID);
+    if (!candidateDetails)
+      throw new Error('Candidate with this ID does not exist');
+
+    let updatedRecruiterRemarks = [
+      ...(candidateDetails?.conversationalRecruiterRemark ?? []),
+    ];
+
+    updatedRecruiterRemarks.unshift({
+      message: recruiterRemark,
+      createdBy: email,
+      timeStamp: new Date().toISOString(),
+    });
+
+    let updatedCandidate = null;
+    if (candidateDetails?.candidateStatus === candidateStatus?.ACTIVE) {
+      const currentApplicationID =
+        candidateDetails?.currentApplicationID ?? null;
+      if (!currentApplicationID) {
+        throw {
+          statusCode: 500,
+          message: 'Current application ID is not available',
+        };
+      }
+      //update the data in candidate
+      updatedCandidate = await this.repository.updateRecruiterRemarks(
+        candidateID,
+        recruiterRemark,
+        updatedRecruiterRemarks,
+        email,
+        transaction,
+      );
+      //update the remarks in current application
+      await this.applicationRepository.updateRecruiterRemarks(
+        currentApplicationID,
+        recruiterRemark,
+        updatedRecruiterRemarks,
+        email,
+        transaction,
+      );
+    } else {
+      //update the recruiter remarks and conversational recruiterRemarks in candidate only
+      updatedCandidate = await this.repository.updateRecruiterRemarks(
+        candidateID,
+        recruiterRemark,
+        updatedRecruiterRemarks,
+        email,
+        transaction,
+      );
+    }
+    return updatedCandidate;
   }
 }
 

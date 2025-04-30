@@ -15,6 +15,7 @@ import {
 import { getResourceProjectionAttributesAccordingToRole } from '../../utils/functions.utils';
 import {
   ApplicationAttributes,
+  conversationalRecruiterRemarkAttributes,
   FilterInterface,
   IOfferStatusMessage,
   offerDetailsAttributes,
@@ -1645,6 +1646,25 @@ class ApplicationRepository
       ),
     );
     return response?.dateOfJoining ?? null;
+  }
+  async updateRecruiterRemarks(
+    applicationID: number,
+    recruiterRemark: string,
+    conversationalRecruiterRemark: conversationalRecruiterRemarkAttributes[],
+    email: string,
+    transaction: Transaction,
+  ) {
+    const [updatedRowCount, updatedRows] = await ApplicationModel.update(
+      { recruiterRemark, conversationalRecruiterRemark, updatedBy: email },
+      {
+        where: {
+          applicationID,
+        },
+        transaction,
+        returning: true,
+      },
+    );
+    return !updatedRows?.[0] ? false : updatedRows[0];
   }
 }
 

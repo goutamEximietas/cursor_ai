@@ -734,6 +734,35 @@ function candidate() {
       }
     },
   );
+
+  router.patch('/:candidateID/remarks', auth, async (req, res, next) => {
+    const transaction = await sequelize.transaction();
+    try {
+      const { role, email } = req.user as IUser;
+      const { candidateID } = req.params;
+      const { recruiterRemark } = req.body;
+
+      //update the recruiterRemark and conversationalRecruiterRemark in candidate and application
+      if (!recruiterRemark) {
+        await transaction.rollback();
+        return res.error('Recruiter remark is required', null, 'CA-RR-1', 400);
+      }
+      const response =
+        await candidateService.updateCandidateAndApplicationRemarks(
+          Number(candidateID),
+          recruiterRemark,
+          email,
+          role,
+          transaction,
+        );
+      await transaction.commit();
+      return res.success('Successfully updated remarks', response);
+    } catch (error) {
+      await transaction.rollback();
+      next(error);
+    }
+  });
+
   router.patch(
     '/:candidateID/:newOwnerEmail',
     auth,
