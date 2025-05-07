@@ -1,5 +1,5 @@
 # Fetching the minified node image on alpine linux
-FROM node:slim
+FROM node:20.10.0-slim
 
 # Setting up the work directory
 WORKDIR /app
