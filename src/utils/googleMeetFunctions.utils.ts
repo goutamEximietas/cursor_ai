@@ -68,6 +68,9 @@
 //       },
 //     ],
 //   };
+
+//   // const event = {
+//   //   summary: `${designation}-${title}-Round${roundNumber}`,
 //   try {
 //     const response = await calendar.events.insert({
 //       calendarId: 'primary',
