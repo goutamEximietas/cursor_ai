@@ -409,6 +409,7 @@ function applications() {
           businessUnit = '',
           order = 'DESC',
           orderKey = 'applicationID',
+          joiningMonth = null,
         }: {
           page?: number;
           pageSize?: number;
@@ -421,11 +422,27 @@ function applications() {
           offerStatus?: string;
           order?: string;
           orderKey?: string;
+          joiningMonth?: string | null;
         } = req?.query ?? {};
 
         const filters: Record<string, any> = {};
         const requisitionFilters: Record<string, any> = {};
         const applicationFilters: Record<string, any> = {};
+        if (joiningMonth) {
+          const selectedYear = Number(joiningMonth.split('-')[0]);
+          const selectedMonth = Number(joiningMonth.split('-')[1]);
+          const startOfMonth = new Date(
+            Date.UTC(selectedYear, selectedMonth, 1),
+          );
+          const endOfMonth = new Date(
+            Date.UTC(selectedYear, selectedMonth + 1, 0),
+          );
+          const formatDate = (date: string | Date) =>
+            new Date(date).toISOString().slice(0, 10);
+          applicationFilters.dateOfJoining = {
+            [Op.between]: [formatDate(startOfMonth), formatDate(endOfMonth)],
+          };
+        }
         if (requisitionStatus) {
           requisitionFilters.requisitionStatus = requisitionStatus;
         }
