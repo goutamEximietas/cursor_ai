@@ -459,12 +459,12 @@ ORDER BY
       // and selecting fields accordingly
       const groupByFields =
         businessUnit === 'VLSI'
-          ? `"source"."requisitiontitle"`
+          ? `"source"."requisitionvertical"`
           : `"source"."client", "source"."requisitiontitle"`;
 
       const selectFields =
         businessUnit === 'VLSI'
-          ? `"source"."requisitiontitle" AS "Title"`
+          ? `"source"."requisitionvertical" AS "Vertical"`
           : `"source"."client" AS "Client", "source"."requisitiontitle" AS "Title"`;
 
       // final query
