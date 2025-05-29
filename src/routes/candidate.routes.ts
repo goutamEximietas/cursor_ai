@@ -770,7 +770,14 @@ function candidate() {
       const transaction = await sequelize.transaction(); // Assuming you are using Sequelize and have a sequelize instance
       try {
         const { role } = req.user as IUser;
-        if (![roles.ADMIN, roles.HEAD_HR, roles.BU_TA_HEAD].includes(role)) {
+        if (
+          ![
+            roles.ADMIN,
+            roles.HEAD_HR,
+            roles.BU_TA_HEAD,
+            roles.FINANCE,
+          ].includes(role)
+        ) {
           await transaction.rollback();
           return res.error('Insufficient access', null, 'CA-PACO-1', 400);
         }
