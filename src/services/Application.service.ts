@@ -1177,7 +1177,7 @@ class ApplicationService {
     // change candidate status to active
     // if candidateStatus is already active then restrict revert also if the applicationStatus is not in absconded
     //check all feedbacks . if feedback remarks is 'APPLICANT ABSCONDED' then remove the feedback and submittedBy
-
+    // if the currentApplicationID is not the same as applicationID then restrict revert
     try {
       const applicationDetails = await this.repository.readByTransaction(
         applicationID,
@@ -1210,6 +1210,11 @@ class ApplicationService {
       }
       if (candidateDetails?.isCandidateValid === false) {
         throw new Error(`Candidate has already been deleted`);
+      }
+      if (candidateDetails?.currentApplicationID !== applicationID) {
+        throw new Error(
+          `Unable to revert the application as it is not the current application`,
+        );
       }
       const requisitionDetails =
         await this.requisitionRepository.readByIdWithTransaction(
