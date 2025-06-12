@@ -447,47 +447,68 @@ ORDER BY
   "requisitiontitle";`;
       break;
     case REPORT_TYPE.CURRENT_STATUS: {
-      // constructing dynamic count fields
-      const dynamicCounts = statuses
-        .map(
-          (status) =>
-            `COUNT(CASE WHEN "source"."applicationStatus" = '${status}' THEN 1 END) AS "${status}"`,
-        )
-        .join(',\n  ');
+      const dynamicStatuses = statuses.map((s) => `'${s}'`).join(', ');
 
-      // grouping fields based on business unit
-      // and selecting fields accordingly
       const groupByFields =
         businessUnit === 'VLSI'
-          ? `"source"."requisitionvertical"`
-          : `"source"."client", "source"."requisitiontitle"`;
+          ? `"requisitionvertical"`
+          : `"client", "requisitiontitle"`;
 
       const selectFields =
         businessUnit === 'VLSI'
-          ? `"source"."requisitionvertical" AS "Vertical"`
-          : `"source"."client" AS "Client", "source"."requisitiontitle" AS "Title"`;
+          ? `"requisitionvertical" AS "Vertical"`
+          : `"client" AS "Client", "requisitiontitle" AS "Title"`;
 
-      // final query
+      const whereConditions = [
+        `"applicationbusinessunit" = '${businessUnit}'`,
+        vertical ? `"applicationvertical" = '${vertical}'` : null,
+        `"applicationStatus" IN (${dynamicStatuses})`,
+        `"requisitionStatus" = 'ACTIVE'`,
+        `"isTechnicalHold" = false`,
+      ].filter(Boolean);
+
       query = `
-      SELECT
-        ${selectFields},
-        ${dynamicCounts},
-        COUNT(*) AS "Row_totals"
-      FROM
-        "public"."applicationrequisitionview" AS "source"
-      WHERE
-        "source"."applicationbusinessunit" = '${businessUnit}' ${vertical ? `AND "source"."applicationvertical" = '${vertical}'` : ''}
-        AND "source"."applicationStatus" IN (${statuses.map((s) => `'${s}'`).join(', ')})
-        AND "source"."requisitionStatus" = 'ACTIVE'
-        AND "source"."isTechnicalHold" = false
-      GROUP BY
-        ${groupByFields}
-      ORDER BY
-        ${groupByFields};`;
+          WITH candidate_details AS (
+            SELECT
+              ${groupByFields},
+              "applicationStatus",
+              json_build_object(
+                'name', "candidatename",
+                'email', "candidateemail",
+                'phone', "candidatephone",
+                'feedbacks', "feedbacks",
+                'roundNames', COALESCE("interviews"::jsonb, '[]'::jsonb)
+              ) AS candidate_json
+            FROM "public"."applicationrequisitionviewv3"
+            WHERE ${whereConditions.join(' AND ')}
+          ),
+          status_counts AS (
+            SELECT
+              ${groupByFields},
+              "applicationStatus",
+              COUNT(*) AS status_count,
+              json_agg(candidate_json) AS candidate_details
+            FROM candidate_details
+            GROUP BY ${groupByFields}, "applicationStatus"
+          )
+      
+          SELECT
+            ${selectFields},
+            json_object_agg(
+              "applicationStatus",
+              json_build_object(
+                'count', status_count,
+                'details', candidate_details
+              )
+            ) AS "StatusSummary",
+            SUM(status_count) AS "Row_totals"
+          FROM status_counts
+          GROUP BY ${groupByFields}
+          ORDER BY ${groupByFields};
+        `;
 
       break;
     }
-
     default:
       query = null;
   }
