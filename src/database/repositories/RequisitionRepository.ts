@@ -1,11 +1,11 @@
-import { Op, Sequelize, Transaction, QueryTypes } from 'sequelize';
+import { Op, QueryTypes, Sequelize, Transaction } from 'sequelize';
 import { UserAttributes } from '../../database/models/User.models';
 import {
-  getQuertyforTechnicalHoldApplications,
   getQueryForJoinersReport,
   getQueryForOfferedReportWithStatus,
   getQueryForOfferStatusReport,
   getQueryForReport,
+  getQueryForTechnicalHoldApplications,
   getTaTeamDashboard,
   mergeResults,
   REPORT_TYPE,
@@ -37,7 +37,6 @@ import {
 } from '../../utils/functions.utils';
 import { IRequisition } from '../models/Requisition.models';
 import Repository from '../repository';
-import UserService from 'services/User.service';
 import UserRepository from './UserRepository';
 const userRepository = new UserRepository();
 
@@ -312,7 +311,7 @@ class RequisitionRepository implements Repository<IRequisition, string> {
       let technicalHoldResults = [];
       if (isTechnicalHold && queryType === REPORT_TYPE.CURRENT_STATUS) {
         technicalHoldResults = await sequelize.query(
-          getQuertyforTechnicalHoldApplications(
+          getQueryForTechnicalHoldApplications(
             businessUnit,
             vertical,
             isTechnicalHold,

@@ -468,20 +468,32 @@ ORDER BY
       ].filter(Boolean);
 
       query = `
-          WITH candidate_details AS (
-            SELECT
-              ${groupByFields},
-              "applicationStatus",
-              json_build_object(
-                'name', "candidatename",
-                'email', "candidateemail",
-                'phone', "candidatephone",
-                'feedbacks', "feedbacks",
-                'roundNames', COALESCE("interviews"::jsonb, '[]'::jsonb)
-              ) AS candidate_json
-            FROM "public"."applicationrequisitionviewv3"
-            WHERE ${whereConditions.join(' AND ')}
-          ),
+     WITH candidate_details AS (
+  SELECT
+    ${groupByFields},
+    "applicationStatus",
+    json_build_object(
+      'applicationID', "applicationID",
+      'name', "candidatename",
+      'experience', "candidateexperience",
+      'noticePeriod', "noticePeriod",
+      'currentCompany', "currentCompany",
+      'resume', "resumeFileKey",
+      'interviews', (
+        SELECT json_agg(
+          json_build_object(
+          'interviewID', i.value->>'interviewID',
+            'date', i.value->>'date',
+            'interviewers', i.value->'interviewers'
+          )
+        )
+        FROM jsonb_array_elements("interviews"::jsonb) AS i
+      )
+    ) AS candidate_json
+  FROM "public"."applicationrequisitionviewv3"
+  WHERE ${whereConditions.join(' AND ')}
+),
+
           status_counts AS (
             SELECT
               ${groupByFields},
@@ -514,6 +526,78 @@ ORDER BY
   }
   return query;
 }
+export const getQueryForTechnicalHoldApplications = (
+  businessUnit: string,
+  vertical: string | null,
+  isTechnicalHold: boolean,
+) => {
+  const groupByFields =
+    businessUnit === 'VLSI'
+      ? `"requisitionvertical"`
+      : `"client", "requisitiontitle"`;
+
+  const selectFields =
+    businessUnit === 'VLSI'
+      ? `"requisitionvertical" AS "Vertical"`
+      : `"client" AS "Client", "requisitiontitle" AS "Title"`;
+
+  const whereConditions = [
+    `"applicationbusinessunit" = '${businessUnit}'`,
+    vertical ? `"applicationvertical" = '${vertical}'` : null,
+    `"isTechnicalHold" = ${isTechnicalHold}`,
+    `"requisitionStatus" = 'ACTIVE'`,
+  ].filter(Boolean);
+
+  return `
+    WITH candidate_details AS (
+      SELECT
+        ${groupByFields},
+        json_build_object(
+          'applicationID', "applicationID",
+          'name', "candidatename",
+          'experience', "candidateexperience",
+          'noticePeriod', "noticePeriod",
+          'currentCompany', "currentCompany",
+          'resume', "resumeFileKey",
+          'interviews', (
+            SELECT json_agg(
+              json_build_object(
+                'interviewID', i.value->>'interviewID',
+                'date', i.value->>'date',
+                'interviewers', i.value->'interviewers'
+              )
+            )
+            FROM jsonb_array_elements("interviews"::jsonb) AS i
+          )
+        ) AS candidate_json
+      FROM "public"."applicationrequisitionviewv3"
+      WHERE ${whereConditions.join(' AND ')}
+    ),
+
+    grouped_hold AS (
+      SELECT
+        ${groupByFields},
+        COUNT(*) AS status_count,
+        json_agg(candidate_json) AS candidate_details
+      FROM candidate_details
+      GROUP BY ${groupByFields}
+    )
+
+    SELECT
+      ${selectFields},
+      json_build_object(
+        'C1.TECHNICAL_HOLD',
+        json_build_object(
+          'count', status_count,
+          'details', candidate_details
+        )
+      ) AS "StatusSummary",
+      status_count AS "Row_totals"
+    FROM grouped_hold
+    ORDER BY ${groupByFields};
+  `;
+};
+
 export const AUTOMATICALLY_SUBMITTED = 'AUTOMATICALLY SUBMITTED';
 
 export const FEEDBACK_STATUS_MAPPER_FOR_REPORT: Record<string, string> = {
@@ -679,94 +763,85 @@ export const VLSI_VERTICALS = {
 
 export const VIEW_CTC = 'VIEW_CTC';
 
-export const getQuertyforTechnicalHoldApplications = (
-  businessUnit: string,
-  vertical: string | null,
-  isTechnicalHold: boolean,
-) => {
-  // grouping fields based on business unit
-  // and selecting fields accordingly
-  const groupByFields =
-    businessUnit === 'VLSI'
-      ? `"source"."requisitiontitle"`
-      : `"source"."client", "source"."requisitiontitle"`;
-
-  const selectFields =
-    businessUnit === 'VLSI'
-      ? `"source"."requisitiontitle" AS "Title"`
-      : `"source"."client" AS "Client", "source"."requisitiontitle" AS "Title"`;
-  //get the count of applications in technical hold state and merge the data to the response of query and return it.the format should be maintained and grouped accordingly
-
-  return `
-      SELECT
-        ${selectFields},
-        COUNT(*) AS "C1.TECHNICAL_HOLD"
-      FROM
-        "public"."applicationrequisitionview" AS "source"
-      WHERE
-        "source"."applicationbusinessunit" = '${businessUnit}'
-        ${vertical ? `AND "source"."applicationvertical" = '${vertical}'` : ''}
-        AND "source"."isTechnicalHold" = ${isTechnicalHold}
-        AND "source"."requisitionStatus" = 'ACTIVE'
-      GROUP BY
-        ${groupByFields}
-      ORDER BY
-        ${groupByFields};
-    `;
-};
-
+/**
+ * Merges two sets of results: regular results and technical hold results.
+ * The merging is done based on a key derived from the business unit and the row data.
+ * @param {any[]} results - The regular results to merge.
+ * @param {any[]} technicalHoldResults - The technical hold results to merge.
+ * @param {string} businessUnit - The business unit to determine the key structure.
+ * @returns {any[]} - The merged results.
+ */
 export function mergeResults(
   results: any[],
   technicalHoldResults: any[],
   businessUnit: string,
 ) {
-  const useClientInKey = businessUnit === 'VLSI'; // condition check
-  const mergedMap = new Map();
+  const useClientInKey = businessUnit !== 'VLSI';
 
   const getKey = (row: Record<string, any>) =>
     useClientInKey ? `${row.Client}||${row.Title}` : row.Title;
 
-  // Step 1: Add all results
+  const mergedMap = new Map<string, any>();
+
+  // Step 1: Add all regular results
   results.forEach((result) => {
     const key = getKey(result);
+
+    const statusSummary = result.StatusSummary || {};
+    const rowTotal = Object.values(statusSummary).reduce(
+      (sum: number, val: any) => {
+        return sum + (parseInt(val.count, 10) || 0);
+      },
+      0,
+    );
+
     mergedMap.set(key, {
       ...result,
-      // 'C1.TECHNICAL_HOLD': '0'
+      StatusSummary: { ...statusSummary },
+      Row_totals: rowTotal,
     });
   });
 
-  // Step 2: Merge technicalHoldResults
+  // Step 2: Merge technical hold results
   technicalHoldResults.forEach((th) => {
     const key = getKey(th);
-    const techHoldCount = parseInt(th['C1.TECHNICAL_HOLD'], 10);
+    const thStatusSummary = th.StatusSummary?.['C1.TECHNICAL_HOLD'] || {
+      count: 0,
+      details: [],
+    };
+    const thCount = parseInt(thStatusSummary.count, 10) || 0;
 
     if (mergedMap.has(key)) {
       const existing = mergedMap.get(key);
-      const updated = {
-        ...existing,
-        'C1.TECHNICAL_HOLD': techHoldCount.toString(),
-        Row_totals: (
-          parseInt(existing.Row_totals, 10) + techHoldCount
-        ).toString(),
+
+      // Add to StatusSummary
+      existing.StatusSummary['C1.TECHNICAL_HOLD'] = {
+        count: thCount,
+        details: thStatusSummary.details,
       };
-      mergedMap.set(key, updated);
+
+      // Add separate field (optional, for backward compatibility)
+      existing['C1.TECHNICAL_HOLD'] = thCount.toString();
+
+      // Update Row_totals
+      existing.Row_totals = parseInt(existing.Row_totals, 10) + thCount;
+
+      mergedMap.set(key, existing);
     } else {
-      // Create a new row
       const newRow: Record<string, any> = {
         Title: th.Title,
-        'C1.TECHNICAL_HOLD': techHoldCount.toString(),
-        Row_totals: techHoldCount.toString(),
+        StatusSummary: {
+          'C1.TECHNICAL_HOLD': {
+            count: thCount,
+            details: thStatusSummary.details,
+          },
+        },
+        'C1.TECHNICAL_HOLD': thCount.toString(),
+        Row_totals: thCount,
       };
 
-      if (useClientInKey) newRow.Client = th.Client;
-
-      // Fill other known statuses with '0' to keep consistent
-      if (results.length > 0) {
-        Object.keys(results[0]).forEach((key) => {
-          if (!['Client', 'Title', 'Row_totals'].includes(key)) {
-            newRow[key] = newRow[key] || '0';
-          }
-        });
+      if (useClientInKey) {
+        newRow.Client = th.Client;
       }
 
       mergedMap.set(key, newRow);

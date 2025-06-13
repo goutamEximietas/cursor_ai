@@ -397,6 +397,7 @@ SELECT
     a."applicationID",
     a."requisitionID",
     a."candidateID",
+    a."resumeFileKey",
     a."name" AS candidateName,
     a."email" AS candidateEmail,
     a."phone" AS candidatePhone,
