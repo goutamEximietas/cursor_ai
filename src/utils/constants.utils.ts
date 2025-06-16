@@ -484,7 +484,11 @@ ORDER BY
           json_build_object(
           'interviewID', i.value->>'interviewID',
             'date', i.value->>'date',
-            'interviewers', i.value->'interviewers'
+            'interviewers', i.value->'interviewers',
+            'interviewStartTime', i.value->>'interviewStartTime',
+            'interviewEndTime', i.value->>'interviewEndTime',
+            'roundName',i.value->>'roundName',
+            'roundNumber',i.value->>'roundNumber'
           )
         )
         FROM jsonb_array_elements("interviews"::jsonb) AS i
@@ -564,7 +568,11 @@ export const getQueryForTechnicalHoldApplications = (
               json_build_object(
                 'interviewID', i.value->>'interviewID',
                 'date', i.value->>'date',
-                'interviewers', i.value->'interviewers'
+                'interviewers', i.value->'interviewers',
+            'interviewStartTime', i.value->>'interviewStartTime',
+            'interviewEndTime', i.value->>'interviewEndTime',
+            'roundName',i.value->>'roundName',
+            'roundNumber',i.value->>'roundNumber'
               )
             )
             FROM jsonb_array_elements("interviews"::jsonb) AS i
