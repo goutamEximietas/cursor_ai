@@ -468,42 +468,44 @@ ORDER BY
       ].filter(Boolean);
 
       query = `
-     WITH candidate_details AS (
-  SELECT
-    ${groupByFields},
-    "applicationStatus",
-    json_build_object(
-      'applicationID', "applicationID",
-      'name', "candidatename",
-      'experience', "candidateexperience",
-      'noticePeriod', "noticePeriod",
-      'currentCompany', "currentCompany",
-      'resume', "resumeFileKey",
-      'interviews', (
-        SELECT json_agg(
-          json_build_object(
-          'interviewID', i.value->>'interviewID',
-            'date', i.value->>'date',
-            'interviewers', i.value->'interviewers',
-            'interviewStartTime', i.value->>'interviewStartTime',
-            'interviewEndTime', i.value->>'interviewEndTime',
-            'roundName',i.value->>'roundName',
-            'roundNumber',i.value->>'roundNumber'
-          )
-        )
-        FROM jsonb_array_elements("interviews"::jsonb) AS i
-      )
-    ) AS candidate_json
-  FROM "public"."applicationrequisitionviewv3"
-  WHERE ${whereConditions.join(' AND ')}
-),
-
+          WITH candidate_details AS (
+            SELECT
+              ${groupByFields},
+              "applicationStatus",
+              "applicationID", 
+              json_build_object(
+                'applicationID', "applicationID",
+                'name', "candidatename",
+                'experience', "candidateexperience",
+                'noticePeriod', "noticePeriod",
+                'currentCompany', "currentCompany",
+                'resume', "resumeFileKey",
+                'interviews', (
+                  SELECT json_agg(
+                    json_build_object(
+                      'interviewID', i.value->>'interviewID',
+                      'date', i.value->>'date',
+                      'interviewers', i.value->'interviewers',
+                      'interviewStartTime', i.value->>'interviewStartTime',
+                      'interviewEndTime', i.value->>'interviewEndTime',
+                      'roundName', i.value->>'roundName',
+                      'roundNumber', i.value->>'roundNumber'
+                    )
+                    ORDER BY (i.value->>'interviewID')::int
+                  )
+                  FROM jsonb_array_elements("interviews"::jsonb) AS i
+                )
+              ) AS candidate_json
+            FROM "public"."applicationrequisitionviewv3"
+            WHERE ${whereConditions.join(' AND ')}
+          ),
+      
           status_counts AS (
             SELECT
               ${groupByFields},
               "applicationStatus",
               COUNT(*) AS status_count,
-              json_agg(candidate_json) AS candidate_details
+              json_agg(candidate_json ORDER BY "applicationID" DESC) AS candidate_details
             FROM candidate_details
             GROUP BY ${groupByFields}, "applicationStatus"
           )
@@ -556,6 +558,7 @@ export const getQueryForTechnicalHoldApplications = (
     WITH candidate_details AS (
       SELECT
         ${groupByFields},
+        "applicationID", 
         json_build_object(
           'applicationID', "applicationID",
           'name', "candidatename",
@@ -569,11 +572,12 @@ export const getQueryForTechnicalHoldApplications = (
                 'interviewID', i.value->>'interviewID',
                 'date', i.value->>'date',
                 'interviewers', i.value->'interviewers',
-            'interviewStartTime', i.value->>'interviewStartTime',
-            'interviewEndTime', i.value->>'interviewEndTime',
-            'roundName',i.value->>'roundName',
-            'roundNumber',i.value->>'roundNumber'
+                'interviewStartTime', i.value->>'interviewStartTime',
+                'interviewEndTime', i.value->>'interviewEndTime',
+                'roundName', i.value->>'roundName',
+                'roundNumber', i.value->>'roundNumber'
               )
+              ORDER BY (i.value->>'interviewID')::int
             )
             FROM jsonb_array_elements("interviews"::jsonb) AS i
           )
@@ -586,7 +590,7 @@ export const getQueryForTechnicalHoldApplications = (
       SELECT
         ${groupByFields},
         COUNT(*) AS status_count,
-        json_agg(candidate_json) AS candidate_details
+        json_agg(candidate_json ORDER BY "applicationID" DESC) AS candidate_details
       FROM candidate_details
       GROUP BY ${groupByFields}
     )
@@ -829,7 +833,7 @@ export function mergeResults(
       };
 
       // Add separate field (optional, for backward compatibility)
-      existing['C1.TECHNICAL_HOLD'] = thCount.toString();
+      // existing['C1.TECHNICAL_HOLD'] = thCount.toString();
 
       // Update Row_totals
       existing.Row_totals = parseInt(existing.Row_totals, 10) + thCount;
