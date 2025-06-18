@@ -791,7 +791,7 @@ export function mergeResults(
   const useClientInKey = businessUnit !== 'VLSI';
 
   const getKey = (row: Record<string, any>) =>
-    useClientInKey ? `${row.Client}||${row.Title}` : row.Title;
+    useClientInKey ? `${row.Client}||${row.Title}` : row.Vertical;
 
   const mergedMap = new Map<string, any>();
 
@@ -801,9 +801,7 @@ export function mergeResults(
 
     const statusSummary = result.StatusSummary || {};
     const rowTotal = Object.values(statusSummary).reduce(
-      (sum: number, val: any) => {
-        return sum + (parseInt(val.count, 10) || 0);
-      },
+      (sum: number, val: any) => sum + (parseInt(val.count, 10) || 0),
       0,
     );
 
@@ -817,6 +815,7 @@ export function mergeResults(
   // Step 2: Merge technical hold results
   technicalHoldResults.forEach((th) => {
     const key = getKey(th);
+
     const thStatusSummary = th.StatusSummary?.['C1.TECHNICAL_HOLD'] || {
       count: 0,
       details: [],
@@ -826,34 +825,33 @@ export function mergeResults(
     if (mergedMap.has(key)) {
       const existing = mergedMap.get(key);
 
-      // Add to StatusSummary
+      // Add or update technical hold entry in StatusSummary
       existing.StatusSummary['C1.TECHNICAL_HOLD'] = {
         count: thCount,
         details: thStatusSummary.details,
       };
 
-      // Add separate field (optional, for backward compatibility)
-      // existing['C1.TECHNICAL_HOLD'] = thCount.toString();
-
-      // Update Row_totals
       existing.Row_totals = parseInt(existing.Row_totals, 10) + thCount;
 
       mergedMap.set(key, existing);
     } else {
+      // New group (no normal status data exists)
       const newRow: Record<string, any> = {
-        Title: th.Title,
         StatusSummary: {
           'C1.TECHNICAL_HOLD': {
             count: thCount,
             details: thStatusSummary.details,
           },
         },
-        'C1.TECHNICAL_HOLD': thCount.toString(),
         Row_totals: thCount,
       };
 
+      // Assign appropriate grouping fields
       if (useClientInKey) {
         newRow.Client = th.Client;
+        newRow.Title = th.Title;
+      } else {
+        newRow.Vertical = th.Vertical;
       }
 
       mergedMap.set(key, newRow);
