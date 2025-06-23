@@ -1,7 +1,8 @@
 // import { Feedback } from '../models/Feedback.models';
-import { DateOnlyDataType, Op, Sequelize, Transaction } from 'sequelize';
+import { ScreeningQuestionnaireAttributes } from 'database/models/screeningQuestionnaire';
+import { DateOnlyDataType, Op, Transaction } from 'sequelize';
+import { InterviewAttributes } from '../../database/models/Interview.models';
 import {
-  allowedAttributesForApplication,
   applicationAttributes,
   requisitionAttributes,
   safeFetchAllowedAttributesForApplication,
@@ -21,9 +22,7 @@ import {
   offerDetailsAttributes,
 } from '../models/Application.models';
 import Repository from '../repository';
-import { InterviewAttributes } from '../../database/models/Interview.models';
 import RequisitionRepository from './RequisitionRepository';
-import { ScreeningQuestionnaireAttributes } from 'database/models/screeningQuestionnaire';
 import UserRepository from './UserRepository';
 // const ApplicationModel =  require("../models/application")
 const {
@@ -750,7 +749,7 @@ class ApplicationRepository
     return numberOfApplications;
   }
 
-  //for reports
+  // for reports
   async readAllApplicationsAndFeedbacksByRequisitionID(
     requisitionID: string,
   ): Promise<any> {
@@ -1019,6 +1018,199 @@ class ApplicationRepository
       });
       return applicationsWithFeedbacks;
     } catch (err) {
+      return [];
+    }
+  }
+  async readAllApplicationsAndFeedbacksByRequisitionIDs(
+    requisitionIDs: string[],
+  ): Promise<any[]> {
+    try {
+      ApplicationModel.hasMany(Feedback, { foreignKey: 'applicationID' });
+      Feedback.belongsTo(ApplicationModel, { foreignKey: 'applicationID' });
+
+      ApplicationModel.hasMany(Interview, { foreignKey: 'applicationID' });
+      Interview.belongsTo(ApplicationModel, { foreignKey: 'applicationID' });
+
+      const applications = await ApplicationModel.findAll({
+        where: {
+          requisitionID: {
+            [Op.in]: requisitionIDs.map(Number),
+          },
+        },
+        attributes: [
+          'applicationID',
+          'name',
+          'applicationStatus',
+          'candidateID',
+          'email',
+          'phone',
+          'skills',
+          'currentCTC',
+          'expectedCTC',
+          'noticePeriod',
+          'experience',
+          'requisitionID',
+          'interviewRounds',
+          'createdBy',
+          'createdAt',
+          'countryCode',
+          'dateOfJoining',
+          'joiningLocation',
+          'relevantExperience',
+          'currentCompany',
+          'owner',
+          'currentLocation',
+          'preferredLocation',
+          'isTechnicalHold',
+          'offerStatus',
+          'tags',
+          'degree',
+          'specialization',
+        ],
+        include: [
+          {
+            model: Feedback,
+            as: 'Feedbacks',
+            attributes: [
+              'applicationID',
+              'roundName',
+              'overallRemarks',
+              'feedbackStatus',
+              'roundNumber',
+            ],
+          },
+          {
+            model: Interview,
+            as: 'Interviews',
+            attributes: [
+              'applicationID',
+              'date',
+              'interviewers',
+              'roundNumber',
+            ],
+          },
+        ],
+        order: [['requisitionID', 'DESC']],
+      });
+
+      // Structure it as: [{...applicationFields, Feedbacks: [...], Interviews: [...]}]
+      const formattedApplications = applications.map((app: any) => {
+        const {
+          Feedbacks = [],
+          Interviews = [],
+          ...rest
+        } = app.get({ plain: true });
+        return {
+          ...rest,
+          Feedbacks,
+          Interviews,
+        };
+      });
+
+      return formattedApplications;
+    } catch (err) {
+      console.error(
+        'Error in readAllApplicationsAndFeedbacksByRequisitionIDs:',
+        err,
+      );
+      return [];
+    }
+  }
+
+  async readAllApplicationsAndFeedbacksByRequisitionIDsForHiringManager(
+    requisitionIDs: string[],
+    email: string,
+  ): Promise<any[]> {
+    try {
+      // Dynamically get visible CTC fields for this hiring manager
+      const ctcFields =
+        await userRepository.getHiringManagerViewCtcAccess(email);
+      ApplicationModel.hasMany(Feedback, { foreignKey: 'applicationID' });
+      ApplicationModel.hasMany(Interview, { foreignKey: 'applicationID' });
+      Feedback.belongsTo(ApplicationModel, { foreignKey: 'applicationID' });
+      Interview.belongsTo(ApplicationModel, { foreignKey: 'applicationID' });
+
+      const applications = await ApplicationModel.findAll({
+        where: {
+          requisitionID: {
+            [Op.in]: requisitionIDs.map(Number),
+          },
+        },
+        attributes: [
+          'applicationID',
+          'name',
+          'applicationStatus',
+          'candidateID',
+          'email',
+          'phone',
+          'skills',
+          'noticePeriod',
+          'experience',
+          'requisitionID',
+          'interviewRounds',
+          'countryCode',
+          'createdAt',
+          'dateOfJoining',
+          'joiningLocation',
+          'createdBy',
+          'relevantExperience',
+          'currentCompany',
+          'owner',
+          'currentLocation',
+          'preferredLocation',
+          'isTechnicalHold',
+          'offerStatus',
+          'tags',
+          'degree',
+          'specialization',
+          ...ctcFields,
+        ],
+        include: [
+          {
+            model: Feedback,
+            as: 'Feedbacks',
+            attributes: [
+              'applicationID',
+              'roundName',
+              'overallRemarks',
+              'feedbackStatus',
+              'roundNumber',
+            ],
+          },
+          {
+            model: Interview,
+            as: 'Interviews',
+            attributes: [
+              'applicationID',
+              'date',
+              'interviewers',
+              'roundNumber',
+            ],
+          },
+        ],
+        order: [['requisitionID', 'DESC']],
+      });
+
+      //Convert to plain JSON structure
+      const applicationsWithFeedbacks = applications.map((app: any) => {
+        const {
+          Feedbacks = [],
+          Interviews = [],
+          ...rest
+        } = app.get({ plain: true });
+        return {
+          ...rest,
+          Feedbacks,
+          Interviews,
+        };
+      });
+
+      return applicationsWithFeedbacks;
+    } catch (err) {
+      console.error(
+        'Error in readAllApplicationsAndFeedbacksByRequisitionIDsForHiringManager:',
+        err,
+      );
       return [];
     }
   }
