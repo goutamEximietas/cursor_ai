@@ -1,19 +1,18 @@
 import { NextFunction, Request, Response, Router } from 'express';
+import { Op } from 'sequelize';
+import { IRequisition } from '../database/models/Requisition.models';
 import ReportService from '../services/Report.service';
+import RequisitionService from '../services/Requisition.service';
+import { safeFetchAllowedAttributesForRequisition } from '../utils/allowedAttributes.utils';
 import {
   ADMIN_USER_EMAIL,
   applicationStatus,
   roles,
 } from '../utils/constants.utils';
-import { errorResponse, successResponse } from '../utils/response.utils';
 import {
   convertToArray,
   getRequisitionProjectionAttributes,
 } from '../utils/functions.utils';
-import RequisitionService from '../services/Requisition.service';
-import { Op } from 'sequelize';
-import { IRequisition } from '../database/models/Requisition.models';
-import { safeFetchAllowedAttributesForRequisition } from '../utils/allowedAttributes.utils';
 function reports() {
   const router = Router();
   const service = new ReportService();
@@ -209,7 +208,6 @@ function reports() {
     },
   );
 
-  //for fetching all details of requisition for finance and head_hr and for bu_owner using query
   router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const user: any = req?.user ?? '';
@@ -254,7 +252,50 @@ function reports() {
       next(error);
     }
   });
+  router.get('/v2', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const user: any = req?.user ?? '';
+      const role: string = user?.role ?? '';
+      const email: string = user?.email ?? '';
+      const requisitionID: any = req.query?.requisitionID ?? null;
+      const isSummaryReport =
+        req?.query?.isSummaryReport === 'true' ? true : false;
+      let requisitionIDs = convertToArray(requisitionID);
+      requisitionIDs = requisitionIDs?.sort(
+        (a, b) => parseInt(b) - parseInt(a),
+      );
+      let excelBuffer;
 
+      if (requisitionIDs) {
+        if (isSummaryReport) {
+          excelBuffer =
+            await service.getSummaryReportsForRequisitionIDs(requisitionIDs);
+          res.set({
+            'Content-Type':
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition': 'attachment; filename="summary-report.xlsx"',
+          });
+        } else {
+          excelBuffer = await service.getBulkReportsV2(
+            requisitionIDs,
+            role,
+            email,
+          );
+          res.set({
+            'Content-Type':
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition': 'attachment; filename="BulkReport.xlsx"',
+          });
+        }
+      } else {
+        return res.error('Unable to generate report', null, 'RP-GET-1');
+      }
+
+      res.send(excelBuffer);
+    } catch (error) {
+      next(error);
+    }
+  });
   router.get(
     '/backupReports',
     async (req: Request, res: Response, next: NextFunction) => {

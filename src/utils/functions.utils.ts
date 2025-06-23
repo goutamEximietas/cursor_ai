@@ -1,6 +1,6 @@
 //functions
 import * as crypto from 'crypto';
-import ExcelJS, { Worksheet } from 'exceljs';
+import ExcelJS from 'exceljs';
 import { envConfiguration } from '../configs/env.config';
 import { IRequisition } from '../database/models/Requisition.models';
 import {
@@ -11,8 +11,6 @@ import {
   SECTIONS,
   STATUS_VIEW,
 } from './constants.utils';
-import { DateOnlyDataType } from 'sequelize';
-import { error } from 'console';
 
 const User = require('../database/models/User.models');
 
@@ -182,139 +180,6 @@ export function compareTimes(time1: string, time2: string) {
     return minutes1 < minutes2;
   } else {
     return seconds1 < seconds2;
-  }
-}
-
-export async function convertJsonArrayToExcel(jsonArray: any): Promise<any> {
-  // Create a new Excel workbook
-  const wb = new ExcelJS.Workbook();
-  const ws: Worksheet = wb.addWorksheet('Sheet 1'); // Explicitly cast to Worksheet type
-
-  // Write headers
-  const headers = Object.keys(jsonArray[0]);
-  headers.forEach((header, index) => {
-    ws.getCell(1, index + 1).value = header; // Using getCell instead of cell
-  });
-
-  // Write data
-  jsonArray.forEach((obj: any, rowIndex: any) => {
-    headers.forEach((header, colIndex) => {
-      const value = obj[header];
-      ws.getCell(rowIndex + 2, colIndex + 1).value =
-        value !== null && value !== undefined ? String(value) : ''; // Using getCell instead of cell
-    });
-  });
-
-  // Create a buffer to store the Excel file
-  const buffer = await wb.xlsx.writeBuffer();
-  return buffer;
-}
-
-export async function createExcelSheet(
-  applications: any[],
-  requisitionDetails: Partial<IRequisition>,
-) {
-  try {
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet('Applications');
-
-    // Define headers for application data
-    const feedbackHeaders = getFeedbackHeaders(applications);
-    const updatedFeedbackHeaders = feedbackHeaders.map(
-      (str) => str + ' Status',
-    );
-    const feedbackRemarkHeaders = getFeedbackRemarkHeaders(applications);
-    const row1Values = [
-      'Requisition ID',
-      'Client',
-      'Project',
-      'Candidate ID',
-      'ApplicationID',
-      'Name',
-      'Email',
-      'Phone',
-      'Application Status',
-      'Skills',
-      'Current CTC',
-      'Expected CTC',
-      'Notice Period',
-      'Experience',
-      ...updatedFeedbackHeaders,
-      // ...feedbackRemarkHeaders,
-    ];
-    ws.getRow(1).values = row1Values;
-
-    // TODO: Set background color of all headers to purple
-    ws.getRow(1).fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: 'D3D3D3' }, // Light Grey color
-    };
-    const allColumns = row1Values;
-    allColumns.forEach((col, index) => {
-      if (col === 'Name' || 'Phone')
-        ws.getColumn(index + 1).width = col.length + 10;
-      else if (col === 'Interview Rounds' || 'Email' || 'Skills')
-        ws.getColumn(index + 1).width = col.length + 20;
-      else ws.getColumn(index + 1).width = col.length;
-    });
-    ws.views = [
-      {
-        state: 'frozen',
-        xSplit: 0,
-        ySplit: 1, // Freeze the first row
-        topLeftCell: 'A2', // Cell below the frozen row
-      },
-    ];
-
-    // Iterate through each application
-    applications.forEach((application, rowIndex) => {
-      const {
-        applicationID,
-        name,
-        applicationStatus,
-        candidateID,
-        email,
-        phone,
-        skills,
-        currentCTC,
-        expectedCTC,
-        noticePeriod,
-        experience,
-        requisitionID,
-        countryCode = '',
-      } = application;
-      const feedbackValues = getFeedbackValues(application, feedbackHeaders);
-      ws.addRow([
-        requisitionID,
-        requisitionDetails?.client ?? '--',
-        requisitionDetails?.project ?? '--',
-        candidateID,
-        applicationID,
-        name,
-        email,
-        // phone.countryCode + phone.number,
-        (countryCode + '-' || '') + phone,
-        STATUS_VIEW?.[applicationStatus] ??
-          `Round ${applicationStatus.split('-')[0].replace('L', '')}-${applicationStatus.split('-')[1].toLowerCase()}`,
-        skills.join(', '),
-        currentCTC,
-        expectedCTC,
-        Number(noticePeriod),
-        experience,
-        ...feedbackValues,
-      ]);
-    });
-
-    // Save the workbook to a buffer
-    const buffer = await wb.xlsx.writeBuffer();
-    return buffer;
-  } catch (err) {
-    return {
-      success: false,
-      data: null,
-      message: 'Error while generating report',
-    };
   }
 }
 
@@ -507,81 +372,229 @@ export async function createExcelSheetForRequisitionIDs(
   }
 }
 
+export async function createExcelSheetForRequisitionIDsV2(
+  applications: any[],
+  requisitionDetails: any[],
+) {
+  try {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Applications');
+
+    const feedbackHeadersToShow = [
+      'L1',
+      'L2',
+      'L3',
+      'L4',
+      'L5',
+      'L6',
+      'L7',
+      'L8',
+    ];
+    const updatedFeedbackHeaders = feedbackHeadersToShow.flatMap((str) => [
+      `${str} Status`,
+      `${str} Scheduled date`,
+      `${str} Panelists`,
+    ]);
+
+    const row1Values = [
+      'Requisition ID',
+      'Requisition Status',
+      'Business Unit',
+      'Vertical',
+      'Title',
+      'Requisition Location',
+      'Created By',
+      'Owned By',
+      'Added On',
+      'Client',
+      'Project',
+      'Candidate ID',
+      'ApplicationID',
+      'Name',
+      'Email',
+      'Phone',
+      'Application Status',
+      'Offer Status',
+      'Skills',
+      'Tags',
+      'Current Company',
+      'Current CTC',
+      'Expected CTC',
+      'Current Location',
+      'Preferred Location',
+      'Notice Period',
+      'Experience',
+      'Relevant Experience',
+      'Date of joining',
+      'Joining Location',
+      ...updatedFeedbackHeaders,
+    ];
+
+    row1Values.forEach((col, index) => {
+      if (['Name', 'Phone'].includes(col)) {
+        ws.getColumn(index + 1).width = col.length + 10;
+      } else if (
+        ['Interview Rounds', 'Email', 'Skills', 'Tags'].includes(col)
+      ) {
+        ws.getColumn(index + 1).width = col.length + 20;
+      } else {
+        ws.getColumn(index + 1).width = col.length;
+      }
+    });
+
+    const headerRow = ws.addRow(row1Values);
+    headerRow.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'D3D3D3' }, // Light Grey
+    };
+
+    const feedbackHeaders = getFeedbackHeadersByRoundNumber(applications);
+
+    applications.forEach((application: any) => {
+      const {
+        applicationID,
+        name,
+        applicationStatus: applicationStatusToView,
+        offerStatus,
+        candidateID,
+        email,
+        phone,
+        skills,
+        tags,
+        currentCTC,
+        expectedCTC,
+        currentLocation,
+        preferredLocation,
+        noticePeriod,
+        experience,
+        requisitionID,
+        createdBy,
+        owner,
+        createdAt,
+        countryCode = '',
+        dateOfJoining,
+        joiningLocation,
+        relevantExperience,
+        currentCompany,
+        isTechnicalHold,
+      } = application;
+      // Sort feedbacks by roundNumber
+      if (Array.isArray(application.Feedbacks)) {
+        application.Feedbacks.sort(
+          (a: any, b: any) => (a.roundNumber ?? 0) - (b.roundNumber ?? 0),
+        );
+      }
+      const feedbackValues = getFeedbackValuesByRoundNumberV2(
+        application,
+        feedbackHeaders,
+      );
+
+      const {
+        designation,
+        requisitionStatus,
+        client,
+        businessUnit,
+        title,
+        vertical,
+        project,
+        location,
+      } = findRequisitionDetailsByID(requisitionDetails, requisitionID);
+
+      const stringifiedLocation = Array.isArray(location)
+        ? location.join(', ')
+        : 'N/A';
+
+      ws.addRow([
+        designation,
+        requisitionStatusMapper[requisitionStatus] ?? '--',
+        businessUnit,
+        vertical,
+        title,
+        stringifiedLocation,
+        createdBy,
+        owner ?? '--',
+        new Date(createdAt),
+        client,
+        project,
+        candidateID,
+        applicationID,
+        name,
+        email ?? '--',
+        phone ? (countryCode + '-' || '') + phone : '--',
+        isTechnicalHold
+          ? applicationStatus.TECHNICAL_HOLD
+          : applicationStatusToView,
+        offerStatus
+          ? applicationStatusToView === applicationStatus.OFFERED &&
+            !isTechnicalHold
+            ? OFFER_STATUS_CLASS[offerStatus]
+            : '--'
+          : '--',
+        skills?.join(', ') ?? '--',
+        tags?.length > 0 ? tags.join(', ') : '--',
+        currentCompany ?? '--',
+        currentCTC ?? '--',
+        expectedCTC ?? '--',
+        currentLocation ?? '--',
+        preferredLocation ?? '--',
+        noticePeriod === null || noticePeriod === ''
+          ? '--'
+          : Number(noticePeriod),
+        experience ?? '--',
+        relevantExperience ?? '--',
+        dateOfJoining && applicationStatusToView !== applicationStatus.ABSCONDED
+          ? new Date(dateOfJoining)
+          : '--',
+        joiningLocation &&
+        applicationStatusToView !== applicationStatus.ABSCONDED
+          ? joiningLocation
+          : '--',
+        ...feedbackValues,
+      ]);
+    });
+
+    const buffer = await wb.xlsx.writeBuffer();
+    return buffer;
+  } catch (err) {
+    console.error('Excel generation error:', err);
+    return {
+      success: false,
+      data: null,
+      message: 'Error while generating report',
+    };
+  }
+}
+
 const OFFER_STATUS_CLASS: Record<number, string> = {
   1: 'Green',
   2: 'Yellow',
   3: 'Red',
 };
 
-// Function to get feedback headers
-function getFeedbackHeaders(applications: any[]): string[] {
-  const feedbackHeaders = new Set<string>();
+function getFeedbackHeadersByRoundNumber(applications: any[]): number[] {
+  const feedbackHeaders = new Set<number>();
   applications.forEach((application) => {
     application.Feedbacks.forEach((feedback: any) => {
-      feedbackHeaders.add(feedback.dataValues.roundName);
+      feedbackHeaders.add(feedback.roundNumber);
     });
   });
   return [...feedbackHeaders];
-}
-function getFeedbackHeadersByRoundNumber(applications: any[]): string[] {
-  const feedbackHeaders = new Set<string>();
-  applications.forEach((application) => {
-    application.Feedbacks.forEach((feedback: any) => {
-      feedbackHeaders.add(feedback.dataValues.roundNumber);
-    });
-  });
-  return [...feedbackHeaders];
-}
-//Function to get the Feedback Remark Headers
-function getFeedbackRemarkHeaders(applications: any[]): string[] {
-  const feedbackRemarkHeaders = new Set<string>();
-  applications.forEach((application) => {
-    application.Feedbacks.forEach((feedback: any) => {
-      feedbackRemarkHeaders.add(feedback.dataValues.roundName + ' Remark');
-    });
-  });
-  return [...feedbackRemarkHeaders];
-}
-
-// Helper function to get feedback values for an application
-function getFeedbackValues(application: any, feedbackHeaders: string[]): any[] {
-  const feedbackValues: any[] = [];
-  const feedbacks = application.Feedbacks;
-  const feedbackMap = new Map<string, any>();
-
-  // Map feedbacks by roundName
-  feedbacks.forEach((feedback: any) => {
-    feedbackMap.set(feedback.dataValues.roundName, feedback.dataValues);
-  });
-
-  // Populate feedback values array with undefined if feedback is not present for a round
-  feedbackHeaders.forEach((header) => {
-    const feedback = feedbackMap.get(header);
-    if (feedback) {
-      feedbackValues.push(STATUS_VIEW[feedback.feedbackStatus]); // Put feedbackStatus under roundName
-    } else {
-      feedbackValues.push(undefined);
-    }
-  });
-
-  // Add overallRemarks after all feedbackStatus values
-
-  return feedbackValues;
 }
 
 function getFeedbackValuesByRoundNumber(
   application: any,
-  feedbackHeaders: string[],
+  feedbackHeaders: number[],
 ): any[] {
   const feedbackValues: any[] = [];
   const feedbacks = application.Feedbacks;
   const interviews = application.Interviews;
 
-  const feedbackMap = new Map<string, any>();
-  const interviewMap = new Map<string, any>();
+  const feedbackMap = new Map<number, any>();
+  const interviewMap = new Map<number, any>();
 
   feedbacks.forEach((feedback: any) => {
-    feedbackMap.set(feedback.dataValues.roundNumber, feedback.dataValues);
+    feedbackMap.set(feedback.roundNumber, feedback.dataValues);
   });
 
   interviews.forEach((interview: any, index: number) => {
@@ -606,120 +619,49 @@ function getFeedbackValuesByRoundNumber(
 
   return feedbackValues;
 }
+function getFeedbackValuesByRoundNumberV2(
+  application: any,
+  feedbackHeaders: number[],
+): any[] {
+  const feedbackValues: any[] = [];
 
-export async function createRequisitionExcelSheet(requisitions: any[]) {
-  try {
-    requisitions.sort(
-      (a, b) => a.dataValues.requisitionID - b.dataValues.requisitionID,
+  const feedbacks = application.Feedbacks ?? [];
+  const interviews = application.Interviews ?? [];
+
+  const feedbackMap = new Map<number, any>();
+  const interviewMap = new Map<number, any>();
+
+  // Map feedbacks by round number
+  feedbacks.forEach((feedback: any) => {
+    const rn = Number(feedback.roundNumber);
+    if (!isNaN(rn)) feedbackMap.set(rn, feedback);
+  });
+
+  // Sort and map interviews by round number
+  interviews
+    .filter((interview: any) => !isNaN(Number(interview.roundNumber)))
+    .sort((a: any, b: any) => Number(a.roundNumber) - Number(b.roundNumber))
+    .forEach((interview: any) => {
+      const rn = Number(interview.roundNumber);
+      interviewMap.set(rn, interview);
+    });
+
+  feedbackHeaders.forEach((roundNumber) => {
+    const feedback = feedbackMap.get(roundNumber);
+    const interview = interviewMap.get(roundNumber);
+
+    feedbackValues.push(
+      feedback?.feedbackStatus
+        ? STATUS_VIEW[feedback.feedbackStatus]
+        : undefined,
+      interview?.date ? new Date(interview.date) : undefined,
+      Array.isArray(interview?.interviewers)
+        ? interview.interviewers.join(', ')
+        : undefined,
     );
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet('Requisitions');
-    let maxRounds = 0;
-    requisitions.forEach((requisition) => {
-      if (requisition.dataValues.interviewRounds.length > maxRounds) {
-        maxRounds = requisition.dataValues.interviewRounds.length;
-      }
-    });
+  });
 
-    // Define headers for requisition data
-    const row1Values = [
-      'RequisitionID',
-      'Designation',
-      'Requisition Status',
-      'Creation date',
-      'Active days',
-      'No of applications',
-      'Number of screen-selected',
-      'No of interview rounds',
-    ];
-    for (let i = 1; i <= maxRounds; i++) {
-      row1Values.push(`Round ${i} cleared`);
-    }
-    row1Values.push('Offered', 'Join status');
-    ws.getRow(1).values = row1Values;
-
-    ws.getRow(1).fill = {
-      type: 'pattern',
-      pattern: 'solid',
-      fgColor: { argb: 'D3D3D3' },
-    };
-
-    // Adjust column widths
-    const allColumns = row1Values;
-    allColumns.forEach((col, index) => {
-      if (col === 'Designation') {
-        ws.getColumn(index + 1).width = 40;
-      } else {
-        ws.getColumn(index + 1).width = col.length + 5;
-      }
-    });
-    ws.views = [
-      {
-        state: 'frozen',
-        xSplit: 0,
-        ySplit: 1,
-        topLeftCell: 'A2',
-      },
-    ];
-    // Iterate through each requisition
-    requisitions.forEach(async (requisition, rowIndex) => {
-      const {
-        requisitionID,
-        designation,
-        requisitionStatus,
-        createdAt,
-        numberOfApplications,
-        noOfSelected,
-        interviewRounds,
-        applicationData,
-        offered,
-      } = requisition.dataValues;
-      const days = getDaysDifference(createdAt);
-      const roundNumber = interviewRounds.length;
-      const lowerRequisitionStatus = requisitionStatus.toLowerCase();
-      const rowData = [
-        requisitionID,
-        designation,
-        lowerRequisitionStatus,
-        createdAt,
-        days,
-        numberOfApplications,
-        noOfSelected,
-        roundNumber,
-      ];
-
-      // Fill in interview round data dynamically
-      for (let i = 1; i <= maxRounds; i++) {
-        if (i <= roundNumber) {
-          let selectedApplicationsCount = 0;
-          applicationData.forEach((application: any) => {
-            if (application.applicationStatus === `L${i}-SELECTED`) {
-              selectedApplicationsCount++;
-            }
-          });
-          rowData.push(selectedApplicationsCount);
-        } else rowData.push('N/A');
-      }
-      let joinStatus = 'No';
-      applicationData.forEach((application: any) => {
-        if (application.applicationStatus === applicationStatus.JOINED)
-          joinStatus = 'yes';
-      });
-      rowData.push(offered, joinStatus);
-
-      ws.addRow(rowData);
-    });
-
-    // Save the workbook to a buffer
-    const buffer = await wb.xlsx.writeBuffer();
-    return buffer;
-  } catch (err) {
-    return {
-      success: false,
-      data: null,
-      message: 'Error while generating requisition report',
-    };
-  }
+  return feedbackValues;
 }
 
 export async function createExcelSheetForSummaryReport(
