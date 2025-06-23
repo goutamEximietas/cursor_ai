@@ -304,7 +304,7 @@ export async function createExcelSheetForRequisitionIDs(
             location,
           } = findRequisitionDetailsByID(requisitionDetails, requisitionID);
           const stringifiedLocation = Array.isArray(location)
-            ? location.join(',')
+            ? location.join(', ')
             : 'N/A';
           ws.addRow([
             designation,

@@ -1090,7 +1090,10 @@ class ApplicationRepository
             ],
           },
         ],
-        order: [['requisitionID', 'DESC']],
+        order: [
+          ['requisitionID', 'DESC'],
+          ['applicationID', 'DESC'],
+        ],
       });
 
       // Structure it as: [{...applicationFields, Feedbacks: [...], Interviews: [...]}]
@@ -1188,7 +1191,10 @@ class ApplicationRepository
             ],
           },
         ],
-        order: [['requisitionID', 'DESC']],
+        order: [
+          ['requisitionID', 'DESC'],
+          ['applicationID', 'DESC'],
+        ],
       });
 
       //Convert to plain JSON structure
