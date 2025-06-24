@@ -495,15 +495,11 @@ class ReportService {
           : await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionIDs(
               allowedRequisitionIDs,
             );
-
       if (applicationsOfRequisitions.length === 0) {
         throw { statusCode: 500, message: 'Unable to generate report' };
       }
 
-      return createExcelSheetForRequisitionIDsV2(
-        applicationsOfRequisitions,
-        requisitionDetails,
-      );
+      return createExcelSheetForRequisitionIDsV2(applicationsOfRequisitions);
     } catch (error: any) {
       throw error;
     }
