@@ -408,6 +408,7 @@ class ReportService {
     email: string,
   ) {
     try {
+      let timeOriginStart = performance.now();
       const requisitionDetails =
         await this.requisitionRepository.getNameAndRequisitionID(
           requisitionIDs,
@@ -500,6 +501,12 @@ class ReportService {
         throw { statusCode: 500, message: 'Unable to generate report' };
       }
 
+      let timeOriginEnd = performance.now();
+      console.log(
+        'Bulk report Db time:',
+        timeOriginEnd - timeOriginStart,
+        'ms',
+      );
       return createExcelSheetForRequisitionIDsV2(
         applicationsOfRequisitions,
         requisitionDetails,
