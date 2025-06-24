@@ -372,10 +372,7 @@ export async function createExcelSheetForRequisitionIDs(
   }
 }
 
-export async function createExcelSheetForRequisitionIDsV2(
-  applications: any[],
-  requisitionDetails: any[],
-) {
+export async function createExcelSheetForRequisitionIDsV2(applications: any[]) {
   try {
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Applications');
@@ -478,7 +475,9 @@ export async function createExcelSheetForRequisitionIDsV2(
         relevantExperience,
         currentCompany,
         isTechnicalHold,
+        Requisition: requisitionDetails,
       } = application;
+
       // Sort feedbacks by roundNumber
       if (Array.isArray(application.Feedbacks)) {
         application.Feedbacks.sort(
@@ -499,7 +498,7 @@ export async function createExcelSheetForRequisitionIDsV2(
         vertical,
         project,
         location,
-      } = findRequisitionDetailsByID(requisitionDetails, requisitionID);
+      } = getRequisitionDetailsByID(requisitionDetails);
 
       const stringifiedLocation = Array.isArray(location)
         ? location.join(', ')
@@ -984,6 +983,19 @@ const findRequisitionDetailsByID = (
     };
   }
 
+  return {
+    designation: `${requisition.requisitionID}-${requisition.designation} (${requisition.minExperience}-${requisition.maxExperience} years)`,
+    requisitionStatus: requisition.requisitionStatus ?? '--',
+    client: requisition.client ?? '--',
+    businessUnit: requisition.businessUnit ?? '--',
+    title: requisition.title ?? '--',
+    vertical: requisition.vertical ?? '--',
+    project: requisition.project ?? '--',
+    location: requisition.location ?? '--',
+  };
+};
+
+const getRequisitionDetailsByID = (requisition: Record<string, any>) => {
   return {
     designation: `${requisition.requisitionID}-${requisition.designation} (${requisition.minExperience}-${requisition.maxExperience} years)`,
     requisitionStatus: requisition.requisitionStatus ?? '--',

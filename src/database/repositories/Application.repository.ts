@@ -1031,6 +1031,9 @@ class ApplicationRepository
       ApplicationModel.hasMany(Interview, { foreignKey: 'applicationID' });
       Interview.belongsTo(ApplicationModel, { foreignKey: 'applicationID' });
 
+      Requisition.hasMany(ApplicationModel, { foreignKey: 'requisitionID' });
+      ApplicationModel.belongsTo(Requisition, { foreignKey: 'requisitionID' });
+
       const applications = await ApplicationModel.findAll({
         where: {
           requisitionID: {
@@ -1089,6 +1092,23 @@ class ApplicationRepository
               'roundNumber',
             ],
           },
+          {
+            model: Requisition,
+
+            attributes: [
+              'requisitionID',
+              'designation',
+              'minExperience',
+              'maxExperience',
+              'client',
+              'project',
+              'businessUnit',
+              'title',
+              'vertical',
+              'requisitionStatus',
+              'location',
+            ],
+          },
         ],
         order: [
           ['requisitionID', 'DESC'],
@@ -1128,10 +1148,15 @@ class ApplicationRepository
       // Dynamically get visible CTC fields for this hiring manager
       const ctcFields =
         await userRepository.getHiringManagerViewCtcAccess(email);
+
       ApplicationModel.hasMany(Feedback, { foreignKey: 'applicationID' });
       ApplicationModel.hasMany(Interview, { foreignKey: 'applicationID' });
+
       Feedback.belongsTo(ApplicationModel, { foreignKey: 'applicationID' });
       Interview.belongsTo(ApplicationModel, { foreignKey: 'applicationID' });
+
+      Requisition.hasMany(ApplicationModel, { foreignKey: 'requisitionID' });
+      ApplicationModel.belongsTo(Requisition, { foreignKey: 'requisitionID' });
 
       const applications = await ApplicationModel.findAll({
         where: {
@@ -1188,6 +1213,22 @@ class ApplicationRepository
               'date',
               'interviewers',
               'roundNumber',
+            ],
+          },
+          {
+            model: Requisition,
+            attributes: [
+              'requisitionID',
+              'designation',
+              'minExperience',
+              'maxExperience',
+              'client',
+              'project',
+              'businessUnit',
+              'title',
+              'vertical',
+              'requisitionStatus',
+              'location',
             ],
           },
         ],

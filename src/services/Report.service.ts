@@ -408,7 +408,6 @@ class ReportService {
     email: string,
   ) {
     try {
-      let timeOriginStart = performance.now();
       const requisitionDetails =
         await this.requisitionRepository.getNameAndRequisitionID(
           requisitionIDs,
@@ -496,21 +495,11 @@ class ReportService {
           : await this.applicationRepository.readAllApplicationsAndFeedbacksByRequisitionIDs(
               allowedRequisitionIDs,
             );
-
       if (applicationsOfRequisitions.length === 0) {
         throw { statusCode: 500, message: 'Unable to generate report' };
       }
 
-      let timeOriginEnd = performance.now();
-      console.log(
-        'Bulk report Db time:',
-        timeOriginEnd - timeOriginStart,
-        'ms',
-      );
-      return createExcelSheetForRequisitionIDsV2(
-        applicationsOfRequisitions,
-        requisitionDetails,
-      );
+      return createExcelSheetForRequisitionIDsV2(applicationsOfRequisitions);
     } catch (error: any) {
       throw error;
     }
