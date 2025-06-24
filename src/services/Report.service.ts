@@ -282,6 +282,7 @@ class ReportService {
     email: string,
   ) {
     try {
+      const start = performance.now();
       let applicationsOfRequisitions: any = [];
       const requisitionDetails =
         await this.requisitionRepository.getNameAndRequisitionID(
@@ -393,7 +394,8 @@ class ReportService {
       if (applicationsOfRequisitions.length == 0) {
         throw { statusCode: 500, message: 'Unable to generate report' };
       }
-
+      const end = performance.now();
+      console.log(`Performance bulk reports db v1 ${end - start} ms `);
       return createExcelSheetForRequisitionIDs(
         applicationsOfRequisitions,
         requisitionDetails,
@@ -408,6 +410,7 @@ class ReportService {
     email: string,
   ) {
     try {
+      const start = performance.now();
       const requisitionDetails =
         await this.requisitionRepository.getNameAndRequisitionID(
           requisitionIDs,
@@ -498,7 +501,8 @@ class ReportService {
       if (applicationsOfRequisitions.length === 0) {
         throw { statusCode: 500, message: 'Unable to generate report' };
       }
-
+      const end = performance.now();
+      console.log(`Performance bulk reports db v2 ${end - start} ms `);
       return createExcelSheetForRequisitionIDsV2(applicationsOfRequisitions);
     } catch (error: any) {
       throw error;

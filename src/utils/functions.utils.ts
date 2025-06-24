@@ -188,6 +188,7 @@ export async function createExcelSheetForRequisitionIDs(
   requisitionDetails: string[],
 ) {
   try {
+    const start = performance.now();
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Applications');
 
@@ -362,6 +363,9 @@ export async function createExcelSheetForRequisitionIDs(
 
     // Save the workbook to a buffer
     const buffer = await wb.xlsx.writeBuffer();
+    const end = performance.now();
+    console.log(`Performance excel v1 ${end - start} ms `);
+
     return buffer;
   } catch (err) {
     return {
@@ -374,6 +378,7 @@ export async function createExcelSheetForRequisitionIDs(
 
 export async function createExcelSheetForRequisitionIDsV2(applications: any[]) {
   try {
+    const start = performance.now();
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Applications');
 
@@ -554,6 +559,9 @@ export async function createExcelSheetForRequisitionIDsV2(applications: any[]) {
     });
 
     const buffer = await wb.xlsx.writeBuffer();
+    const end = performance.now();
+    console.log(`Performance excel v2${end - start} ms `);
+
     return buffer;
   } catch (err) {
     console.error('Excel generation error:', err);
