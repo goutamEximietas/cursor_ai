@@ -160,7 +160,11 @@ function candidates() {
               { isTechnicalHold: true },
             ];
           } else {
-            filter.currentApplicationStatus = { [Op.in]: statusFilter };
+            filter[Op.and as unknown as keyof typeof Op] = [
+              { currentApplicationStatus: { [Op.in]: statusFilter } },
+              { isTechnicalHold: false },
+            ];
+            // filter.currentApplicationStatus = { [Op.in]: statusFilter };
           }
         }
 
