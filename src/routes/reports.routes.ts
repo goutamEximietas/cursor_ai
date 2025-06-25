@@ -7,6 +7,7 @@ import { safeFetchAllowedAttributesForRequisition } from '../utils/allowedAttrib
 import {
   ADMIN_USER_EMAIL,
   applicationStatus,
+  requisitionStatus as REQUISITION_STATUS,
   roles,
 } from '../utils/constants.utils';
 import {
@@ -122,6 +123,14 @@ function reports() {
       }
       if (requisitionStatus) {
         filter.requisitionStatus = requisitionStatus;
+      } else {
+        filter.requisitionStatus = {
+          [Op.in]: [
+            REQUISITION_STATUS.ACTIVE,
+            REQUISITION_STATUS.PENDING,
+            REQUISITION_STATUS.CLOSED,
+          ],
+        };
       }
       if (createdAt) {
         filter.createdAt = createdAt;
