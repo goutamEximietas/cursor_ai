@@ -123,14 +123,16 @@ function reports() {
       }
       if (requisitionStatus) {
         filter.requisitionStatus = requisitionStatus;
-      } else {
-        filter.requisitionStatus = {
-          [Op.in]: [
-            REQUISITION_STATUS.ACTIVE,
-            REQUISITION_STATUS.PENDING,
-            REQUISITION_STATUS.CLOSED,
-          ],
-        };
+        //   console.log({ requisitionStatus });
+        // } else {
+        //   filter.requisitionStatus = {
+        //     [Op.in]: [
+        //       REQUISITION_STATUS.ACTIVE,
+        //       REQUISITION_STATUS.PENDING,
+        //       REQUISITION_STATUS.CLOSED,
+        //     ],
+        //   };
+        //   console.log('No requisition status provided, using default', { filter });
       }
       if (createdAt) {
         filter.createdAt = createdAt;
