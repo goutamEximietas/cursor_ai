@@ -88,7 +88,11 @@ function applications() {
             { isTechnicalHold: true },
           ];
         } else {
-          whereClause.applicationStatus = { [Op.in]: status };
+          whereClause[Op.and as unknown as keyof typeof Op] = [
+            { applicationStatus: { [Op.in]: status } },
+            { isTechnicalHold: false },
+          ];
+          // whereClause.applicationStatus = { [Op.in]: status };
         }
       }
 

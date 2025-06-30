@@ -7,6 +7,7 @@ import { safeFetchAllowedAttributesForRequisition } from '../utils/allowedAttrib
 import {
   ADMIN_USER_EMAIL,
   applicationStatus,
+  requisitionStatus as REQUISITION_STATUS,
   roles,
 } from '../utils/constants.utils';
 import {
@@ -122,6 +123,16 @@ function reports() {
       }
       if (requisitionStatus) {
         filter.requisitionStatus = requisitionStatus;
+        //   console.log({ requisitionStatus });
+        // } else {
+        //   filter.requisitionStatus = {
+        //     [Op.in]: [
+        //       REQUISITION_STATUS.ACTIVE,
+        //       REQUISITION_STATUS.PENDING,
+        //       REQUISITION_STATUS.CLOSED,
+        //     ],
+        //   };
+        //   console.log('No requisition status provided, using default', { filter });
       }
       if (createdAt) {
         filter.createdAt = createdAt;
@@ -232,50 +243,6 @@ function reports() {
             'Content-Disposition': 'attachment; filename="summary-report.xlsx"',
           });
         } else {
-          excelBuffer = await service.getBulkReports(
-            requisitionIDs,
-            role,
-            email,
-          );
-          res.set({
-            'Content-Type':
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'Content-Disposition': 'attachment; filename="BulkReport.xlsx"',
-          });
-        }
-      } else {
-        return res.error('Unable to generate report', null, 'RP-GET-1');
-      }
-
-      res.send(excelBuffer);
-    } catch (error) {
-      next(error);
-    }
-  });
-  router.get('/v2', async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const user: any = req?.user ?? '';
-      const role: string = user?.role ?? '';
-      const email: string = user?.email ?? '';
-      const requisitionID: any = req.query?.requisitionID ?? null;
-      const isSummaryReport =
-        req?.query?.isSummaryReport === 'true' ? true : false;
-      let requisitionIDs = convertToArray(requisitionID);
-      requisitionIDs = requisitionIDs?.sort(
-        (a, b) => parseInt(b) - parseInt(a),
-      );
-      let excelBuffer;
-
-      if (requisitionIDs) {
-        if (isSummaryReport) {
-          excelBuffer =
-            await service.getSummaryReportsForRequisitionIDs(requisitionIDs);
-          res.set({
-            'Content-Type':
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'Content-Disposition': 'attachment; filename="summary-report.xlsx"',
-          });
-        } else {
           excelBuffer = await service.getBulkReportsV2(
             requisitionIDs,
             role,
@@ -296,6 +263,50 @@ function reports() {
       next(error);
     }
   });
+  // router.get('/v2', async (req: Request, res: Response, next: NextFunction) => {
+  //   try {
+  //     const user: any = req?.user ?? '';
+  //     const role: string = user?.role ?? '';
+  //     const email: string = user?.email ?? '';
+  //     const requisitionID: any = req.query?.requisitionID ?? null;
+  //     const isSummaryReport =
+  //       req?.query?.isSummaryReport === 'true' ? true : false;
+  //     let requisitionIDs = convertToArray(requisitionID);
+  //     requisitionIDs = requisitionIDs?.sort(
+  //       (a, b) => parseInt(b) - parseInt(a),
+  //     );
+  //     let excelBuffer;
+
+  //     if (requisitionIDs) {
+  //       if (isSummaryReport) {
+  //         excelBuffer =
+  //           await service.getSummaryReportsForRequisitionIDs(requisitionIDs);
+  //         res.set({
+  //           'Content-Type':
+  //             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //           'Content-Disposition': 'attachment; filename="summary-report.xlsx"',
+  //         });
+  //       } else {
+  //         excelBuffer = await service.getBulkReportsV2(
+  //           requisitionIDs,
+  //           role,
+  //           email,
+  //         );
+  //         res.set({
+  //           'Content-Type':
+  //             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //           'Content-Disposition': 'attachment; filename="BulkReport.xlsx"',
+  //         });
+  //       }
+  //     } else {
+  //       return res.error('Unable to generate report', null, 'RP-GET-1');
+  //     }
+
+  //     res.send(excelBuffer);
+  //   } catch (error) {
+  //     next(error);
+  //   }
+  // });
   router.get(
     '/backupReports',
     async (req: Request, res: Response, next: NextFunction) => {
