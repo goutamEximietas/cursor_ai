@@ -434,7 +434,7 @@ function user() {
         }
         await transaction.commit();
         return res.success(
-          'Successfully validity of user',
+          'Successfully changed the validity of user',
           disableUserUpdateResponse,
           200,
         );
