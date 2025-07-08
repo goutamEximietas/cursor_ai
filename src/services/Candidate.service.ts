@@ -725,11 +725,15 @@ class CandidateService {
         };
       }
 
-      if (findNewAssigneeEmailRole.role !== roles.HR_RECRUITER) {
+      if (
+        ![roles.HR_RECRUITER, roles.BU_TA_HEAD].includes(
+          findNewAssigneeEmailRole?.role ?? '',
+        )
+      ) {
         throw {
           statusCode: 400,
           code: 'CS-UAOCAA-3',
-          message: 'New owner email is does is not of a recruiter',
+          message: 'New owner email is not of a recruiter/ta head',
         };
       }
       const updateCandidateAndApplicationResponse =
