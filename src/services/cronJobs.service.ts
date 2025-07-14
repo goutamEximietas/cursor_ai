@@ -415,7 +415,7 @@ export function uploadBackUpReportForApplicationsInRequisitions() {
 export async function getAllActiveUsersForEmailNotifications() {
   const envToCronTimeMapper: Record<string, string> = {
     development: '*/10 * * * * *', //every 10th second
-    production: '*/30 * * * *', //every 30th minute
+    production: '0 */3 * * *', //every 3 hours
     staging: '*/30 * * * *', //every 30th minute
   };
 
