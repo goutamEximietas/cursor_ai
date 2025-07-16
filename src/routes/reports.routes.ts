@@ -4,6 +4,7 @@ import { IRequisition } from '../database/models/Requisition.models';
 import ReportService from '../services/Report.service';
 import RequisitionService from '../services/Requisition.service';
 import { safeFetchAllowedAttributesForRequisition } from '../utils/allowedAttributes.utils';
+import { rateLimit } from 'express-rate-limit';
 import {
   ADMIN_USER_EMAIL,
   applicationStatus,
@@ -14,6 +15,18 @@ import {
   convertToArray,
   getRequisitionProjectionAttributes,
 } from '../utils/functions.utils';
+
+const patchApplicationLimiter = rateLimit({
+  windowMs: 30 * 1000,
+  max: 2,
+  message: {
+    status: 429,
+    error:
+      'The reports server is currently busy due to high traffic. Please try again in 30 seconds.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 function reports() {
   const router = Router();
   const service = new ReportService();
@@ -219,50 +232,55 @@ function reports() {
     },
   );
 
-  router.get('/', async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const user: any = req?.user ?? '';
-      const role: string = user?.role ?? '';
-      const email: string = user?.email ?? '';
-      const requisitionID: any = req.query?.requisitionID ?? null;
-      const isSummaryReport =
-        req?.query?.isSummaryReport === 'true' ? true : false;
-      let requisitionIDs = convertToArray(requisitionID);
-      requisitionIDs = requisitionIDs?.sort(
-        (a, b) => parseInt(b) - parseInt(a),
-      );
-      let excelBuffer;
+  router.get(
+    '/',
+    patchApplicationLimiter,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
+        const email: string = user?.email ?? '';
+        const requisitionID: any = req.query?.requisitionID ?? null;
+        const isSummaryReport =
+          req?.query?.isSummaryReport === 'true' ? true : false;
+        let requisitionIDs = convertToArray(requisitionID);
+        requisitionIDs = requisitionIDs?.sort(
+          (a, b) => parseInt(b) - parseInt(a),
+        );
+        let excelBuffer;
 
-      if (requisitionIDs) {
-        if (isSummaryReport) {
-          excelBuffer =
-            await service.getSummaryReportsForRequisitionIDs(requisitionIDs);
-          res.set({
-            'Content-Type':
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'Content-Disposition': 'attachment; filename="summary-report.xlsx"',
-          });
+        if (requisitionIDs) {
+          if (isSummaryReport) {
+            excelBuffer =
+              await service.getSummaryReportsForRequisitionIDs(requisitionIDs);
+            res.set({
+              'Content-Type':
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'Content-Disposition':
+                'attachment; filename="summary-report.xlsx"',
+            });
+          } else {
+            excelBuffer = await service.getBulkReportsV2(
+              requisitionIDs,
+              role,
+              email,
+            );
+            res.set({
+              'Content-Type':
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              'Content-Disposition': 'attachment; filename="BulkReport.xlsx"',
+            });
+          }
         } else {
-          excelBuffer = await service.getBulkReportsV2(
-            requisitionIDs,
-            role,
-            email,
-          );
-          res.set({
-            'Content-Type':
-              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'Content-Disposition': 'attachment; filename="BulkReport.xlsx"',
-          });
+          return res.error('Unable to generate report', null, 'RP-GET-1');
         }
-      } else {
-        return res.error('Unable to generate report', null, 'RP-GET-1');
-      }
 
-      res.send(excelBuffer);
-    } catch (error) {
-      next(error);
-    }
-  });
+        res.send(excelBuffer);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   // router.get('/v2', async (req: Request, res: Response, next: NextFunction) => {
   //   try {
   //     const user: any = req?.user ?? '';
