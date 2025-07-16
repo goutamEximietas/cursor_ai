@@ -1095,7 +1095,11 @@ class CandidateService {
         transaction,
       );
     }
+
     return updatedCandidate;
+  }
+  async getAllCandidatesForResumeSearch() {
+    return await this.repository.getAllCandidatesForResumeSearch();
   }
 }
 
