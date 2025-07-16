@@ -1215,4 +1215,47 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     );
     return !updatedRows?.[0] ? false : updatedRows[0];
   }
+  async getAllCandidatesForResumeSearch() {
+    return await Candidates.findAll({
+      where: {
+        isCandidateValid: true,
+      },
+      attributes: [
+        'candidateID',
+        'name',
+        'preferredLocation',
+        'currentLocation',
+        'skills',
+        'noticePeriod',
+        'experience',
+        'resumeFileKey',
+        'isCandidateValid',
+        'createdBy',
+        'updatedBy',
+        'createdAt',
+        'updatedAt',
+        'candidateStatus',
+        'requisitions',
+        'currentApplicationStatus',
+        'source',
+        'recruiterRemark',
+        'dateOfJoining',
+        'relevantExperience',
+        'referredBy',
+        'owner',
+        'currentCompany',
+        'businessUnit',
+        'vertical',
+        'abscondReason',
+        'isTechnicalHold',
+        'conversationalRecruiterRemark',
+        'offerStatus',
+        'joiningLocation',
+        'currentApplicationID',
+        'tags',
+        'degree',
+        'specialization',
+      ],
+    });
+  }
 }

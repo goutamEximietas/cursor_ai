@@ -4,6 +4,7 @@ import CandidateService from '../services/Candidate.service';
 import UserService from '../services/User.service';
 import { applicationStatus, roles } from '../utils/constants.utils';
 import auth from './middleware/auth.middleware';
+import secretAuth from './middleware/secret.middleware';
 
 function candidates() {
   const router = Router();
@@ -189,6 +190,21 @@ function candidates() {
         );
 
         return res.success('Candidates fetched successfully', data);
+      } catch (error: any) {
+        next(error);
+      }
+    },
+  );
+  //this api will be used for resume search feature
+  router.get(
+    '/resumeSearch',
+    secretAuth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        //get all the candidates who are active excluding the sensitive information.
+        const candidates =
+          await candidateService.getAllCandidatesForResumeSearch();
+        return res.success('Candidates fetched successfully', candidates);
       } catch (error: any) {
         next(error);
       }
