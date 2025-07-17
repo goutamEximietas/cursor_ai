@@ -1228,3 +1228,83 @@ Feedback Status: ${FEEDBACK_STATUS_MAPPER_FOR_REPORT?.[feedbackDetails?.feedback
 export const generateOtp = (): string => {
   return Math.floor(100000 + Math.random() * 900000).toString();
 };
+
+export async function createExcelFromFeedbacks(
+  feedbacks: any[],
+  businessUnit: string,
+) {
+  try {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet(businessUnit + ' Feedbacks');
+
+    const headers = [
+      'Business Unit',
+      'Requisition ID',
+      'Submitted By',
+      'Submitted On',
+      'Feedback Status',
+      'Application ID',
+      'Round Name',
+      'Round Number',
+      'Candidate Name',
+      'Candidate ID',
+      'Application Status',
+      'Owner',
+    ];
+
+    // Add header row
+    const headerRow = ws.addRow(headers);
+
+    // Style the header row
+    headerRow.eachCell((cell) => {
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF0070C0' }, // Blue fill
+      };
+      cell.font = {
+        bold: true,
+        color: { argb: 'FFFFFFFF' }, // White text
+      };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    });
+
+    // Freeze header row
+    ws.views = [{ state: 'frozen', ySplit: 1 }];
+
+    // Add feedback data
+    feedbacks.forEach((entry) => {
+      const row = [
+        entry.businessUnit,
+        entry.requisitionID,
+        entry.submittedBy,
+        new Date(entry.updatedAt).toISOString().split('T')[0],
+        entry.feedbackStatus,
+        entry.applicationID,
+        entry.roundName,
+        entry.roundNumber,
+        entry.name,
+        entry.candidateID,
+        entry.applicationStatus,
+        entry.owner,
+      ];
+      ws.addRow(row);
+    });
+
+    // Auto-resize columns based on content
+    ws.columns.forEach((col) => {
+      let maxLength = 10;
+      col.eachCell?.((cell) => {
+        const cellValue = cell.value?.toString() || '';
+        maxLength = Math.max(maxLength, cellValue.length);
+      });
+      col.width = maxLength + 2;
+    });
+
+    const buffer = await wb.xlsx.writeBuffer();
+    return buffer;
+  } catch (err) {
+    console.error('Excel generation failed:', err);
+    return null;
+  }
+}

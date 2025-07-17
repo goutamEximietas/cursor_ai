@@ -9,6 +9,7 @@ import {
   TypeReportQueryType,
 } from '../utils/constants.utils';
 import {
+  createExcelFromFeedbacks,
   createExcelSheetForRequisitionIDs,
   createExcelSheetForRequisitionIDsV2,
   createExcelSheetForSummaryReport,
@@ -502,6 +503,29 @@ class ReportService {
       return createExcelSheetForRequisitionIDsV2(applicationsOfRequisitions);
     } catch (error: any) {
       throw error;
+    }
+  }
+  async getFeedbackReport(
+    businessUnit: string,
+    startDate: string,
+    endDate: string,
+  ) {
+    try {
+      const response = await this.applicationRepository.getFeedbackReport(
+        businessUnit,
+        startDate,
+        endDate,
+      );
+      if (response.length === 0) {
+        throw {
+          statusCode: 500,
+          message: 'No data available to generate report',
+        };
+      }
+
+      return createExcelFromFeedbacks(response, businessUnit);
+    } catch (err) {
+      throw err;
     }
   }
 }

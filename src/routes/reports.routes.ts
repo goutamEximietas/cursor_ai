@@ -271,50 +271,7 @@ function reports() {
       }
     },
   );
-  // router.get('/v2', async (req: Request, res: Response, next: NextFunction) => {
-  //   try {
-  //     const user: any = req?.user ?? '';
-  //     const role: string = user?.role ?? '';
-  //     const email: string = user?.email ?? '';
-  //     const requisitionID: any = req.query?.requisitionID ?? null;
-  //     const isSummaryReport =
-  //       req?.query?.isSummaryReport === 'true' ? true : false;
-  //     let requisitionIDs = convertToArray(requisitionID);
-  //     requisitionIDs = requisitionIDs?.sort(
-  //       (a, b) => parseInt(b) - parseInt(a),
-  //     );
-  //     let excelBuffer;
 
-  //     if (requisitionIDs) {
-  //       if (isSummaryReport) {
-  //         excelBuffer =
-  //           await service.getSummaryReportsForRequisitionIDs(requisitionIDs);
-  //         res.set({
-  //           'Content-Type':
-  //             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  //           'Content-Disposition': 'attachment; filename="summary-report.xlsx"',
-  //         });
-  //       } else {
-  //         excelBuffer = await service.getBulkReportsV2(
-  //           requisitionIDs,
-  //           role,
-  //           email,
-  //         );
-  //         res.set({
-  //           'Content-Type':
-  //             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  //           'Content-Disposition': 'attachment; filename="BulkReport.xlsx"',
-  //         });
-  //       }
-  //     } else {
-  //       return res.error('Unable to generate report', null, 'RP-GET-1');
-  //     }
-
-  //     res.send(excelBuffer);
-  //   } catch (error) {
-  //     next(error);
-  //   }
-  // });
   router.get(
     '/backupReports',
     async (req: Request, res: Response, next: NextFunction) => {
@@ -544,6 +501,44 @@ function reports() {
           res.send(data);
         } else {
           return res.error('Unauthorized user', [], 'RP-TD-01', 401);
+        }
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.get(
+    '/feedbackReport',
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const user: any = req?.user ?? '';
+        const role: string = user?.role ?? '';
+        const businessUnit = (req?.query?.businessUnit as string) || null;
+        const startDate = (req?.query?.startDate as string) || null;
+        const endDate = (req?.query?.endDate as string) || null;
+        if (!businessUnit || !startDate || !endDate) {
+          return res.error(
+            'Business Unit, Start Date and End Date are required',
+            [],
+            'RP-FR-01',
+            400,
+          );
+        }
+        if ([roles.ADMIN, roles.FINANCE, roles.HEAD_HR].includes(role)) {
+          const dataBuffer = await service.getFeedbackReport(
+            businessUnit,
+            startDate,
+            endDate,
+          );
+          res.set({
+            'Content-Type':
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition': 'attachment; filename="FeedbackReport.xlsx"',
+          });
+          res.send(dataBuffer);
+        } else {
+          return res.error('Unauthorized user', [], 'RP-FR-02', 401);
         }
       } catch (error) {
         next(error);
