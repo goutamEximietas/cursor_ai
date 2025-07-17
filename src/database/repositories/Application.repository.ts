@@ -1,6 +1,6 @@
 // import { Feedback } from '../models/Feedback.models';
 import { ScreeningQuestionnaireAttributes } from 'database/models/screeningQuestionnaire';
-import { DateOnlyDataType, Op, Transaction } from 'sequelize';
+import { col, DateOnlyDataType, fn, Op, Transaction } from 'sequelize';
 import { InterviewAttributes } from '../../database/models/Interview.models';
 import {
   applicationAttributes,
@@ -10,6 +10,7 @@ import {
 import {
   applicationStatus,
   BU_TA_HEAD_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
+  feedbackStatus,
   HR_RECRUITER_WHERE_CLAUSE_FOR_CANDIDATE_AND_APPLICATION,
   roles,
 } from '../../utils/constants.utils';
@@ -1904,6 +1905,54 @@ class ApplicationRepository
       },
     );
     return !updatedRows?.[0] ? false : updatedRows[0];
+  }
+  async getFeedbackReport(
+    businessUnit: string,
+    startDate: string,
+    endDate: string,
+  ) {
+    ApplicationModel.hasMany(Feedback, { foreignKey: 'applicationID' });
+    Feedback.belongsTo(ApplicationModel, { foreignKey: 'applicationID' });
+    const results = await Feedback.findAll({
+      attributes: [
+        'submittedBy',
+        [fn('TO_CHAR', col('Feedback.updatedAt'), 'MM-DD-YYYY'), 'updatedAt'],
+        'feedbackStatus',
+        'applicationID',
+        'roundName',
+        'roundNumber',
+        [col('Application.name'), 'name'],
+        [col('Application.candidateID'), 'candidateID'],
+        [col('Application.applicationStatus'), 'applicationStatus'],
+        [col('Application.requisitionID'), 'requisitionID'],
+        [col('Application.businessUnit'), 'businessUnit'],
+        [col('Application.owner'), 'owner'],
+      ],
+
+      include: [
+        {
+          model: ApplicationModel,
+          as: 'Application', //Alias for ApplicationModel
+          attributes: [],
+          where: {
+            businessUnit: businessUnit,
+          },
+          required: true, // ensures INNER JOIN
+        },
+      ],
+      where: {
+        feedbackStatus: {
+          [Op.in]: [feedbackStatus.APPROVED, feedbackStatus.REJECTED],
+        },
+        updatedAt: {
+          [Op.gte]: new Date(startDate),
+          [Op.lte]: new Date(endDate),
+        },
+      },
+      order: [[col('Feedback.updatedAt'), 'ASC']],
+      raw: true,
+    });
+    return results;
   }
 }
 
