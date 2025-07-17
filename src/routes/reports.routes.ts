@@ -15,6 +15,7 @@ import {
   convertToArray,
   getRequisitionProjectionAttributes,
 } from '../utils/functions.utils';
+import { get } from 'http';
 
 const patchApplicationLimiter = rateLimit({
   windowMs: 30 * 1000,
@@ -339,7 +340,7 @@ function reports() {
           );
           isTechnicalHold = true;
         }
-        const getBussinessUnitFormatted = (businessUnitName: string) => {
+        const getBusinessUnitFormatted = (businessUnitName: string) => {
           if (businessUnitName == 'AIML') return 'AI/ML';
           return businessUnitName;
         };
@@ -354,7 +355,7 @@ function reports() {
           ].includes(role)
         ) {
           const data = await service.getInsightReportData(
-            getBussinessUnitFormatted(businessUnit),
+            getBusinessUnitFormatted(businessUnit),
             queryType,
             joiningLocation,
             minExperience,
@@ -514,9 +515,16 @@ function reports() {
       try {
         const user: any = req?.user ?? '';
         const role: string = user?.role ?? '';
-        const businessUnit = (req?.query?.businessUnit as string) || null;
+        let businessUnit = (req?.query?.businessUnit as string) || null;
+
         const startDate = (req?.query?.startDate as string) || null;
         const endDate = (req?.query?.endDate as string) || null;
+
+        const getBusinessUnitFormatted = (businessUnitName: string) => {
+          if (businessUnitName == 'AIML') return 'AI/ML';
+          return businessUnitName;
+        };
+
         if (!businessUnit || !startDate || !endDate) {
           return res.error(
             'Business Unit, Start Date and End Date are required',
@@ -527,7 +535,7 @@ function reports() {
         }
         if ([roles.ADMIN, roles.FINANCE, roles.HEAD_HR].includes(role)) {
           const dataBuffer = await service.getFeedbackReport(
-            businessUnit,
+            getBusinessUnitFormatted(businessUnit),
             startDate,
             endDate,
           );
