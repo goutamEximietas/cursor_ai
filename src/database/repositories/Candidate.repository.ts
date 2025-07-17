@@ -1256,6 +1256,55 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         'degree',
         'specialization',
       ],
+      order: [['updatedAt', 'DESC']],
+    });
+  }
+
+  async getAllCandidatesForResumeSearchWithUpdatedDate(updatedAt: Date) {
+    return await Candidates.findAll({
+      where: {
+        isCandidateValid: true,
+        updatedAt: {
+          [Op.gte]: updatedAt,
+        },
+      },
+      attributes: [
+        'candidateID',
+        'name',
+        'preferredLocation',
+        'currentLocation',
+        'skills',
+        'noticePeriod',
+        'experience',
+        'resumeFileKey',
+        'isCandidateValid',
+        'createdBy',
+        'updatedBy',
+        'createdAt',
+        'updatedAt',
+        'candidateStatus',
+        'requisitions',
+        'currentApplicationStatus',
+        'source',
+        'recruiterRemark',
+        'dateOfJoining',
+        'relevantExperience',
+        'referredBy',
+        'owner',
+        'currentCompany',
+        'businessUnit',
+        'vertical',
+        'abscondReason',
+        'isTechnicalHold',
+        'conversationalRecruiterRemark',
+        'offerStatus',
+        'joiningLocation',
+        'currentApplicationID',
+        'tags',
+        'degree',
+        'specialization',
+      ],
+      order: [['updatedAt', 'DESC']],
     });
   }
 }

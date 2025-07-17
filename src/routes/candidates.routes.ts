@@ -5,6 +5,7 @@ import UserService from '../services/User.service';
 import { applicationStatus, roles } from '../utils/constants.utils';
 import auth from './middleware/auth.middleware';
 import secretAuth from './middleware/secret.middleware';
+import { ICandidates } from 'database/models/Candidates.models';
 
 function candidates() {
   const router = Router();
@@ -201,9 +202,22 @@ function candidates() {
     secretAuth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
+        const updatedAt: string | null =
+          (req?.query?.updated_since as string) ?? null;
+        let candidates: ICandidates[] = [];
         //get all the candidates who are active excluding the sensitive information.
-        const candidates =
-          await candidateService.getAllCandidatesForResumeSearch();
+        if (updatedAt) {
+          //get the candidates who are created or updated after the given date
+          candidates =
+            await candidateService.getAllCandidatesForResumeSearchWithUpdatedDate(
+              new Date(updatedAt as any as Date),
+            );
+        } else {
+          candidates = await candidateService.getAllCandidatesForResumeSearch();
+        }
+        if (!candidates || candidates.length === 0) {
+          return res.error('No candidates found', null, 'CA-RS-1', 500);
+        }
         return res.success('Candidates fetched successfully', candidates);
       } catch (error: any) {
         next(error);

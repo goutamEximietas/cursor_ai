@@ -1101,6 +1101,11 @@ class CandidateService {
   async getAllCandidatesForResumeSearch() {
     return await this.repository.getAllCandidatesForResumeSearch();
   }
+  async getAllCandidatesForResumeSearchWithUpdatedDate(updatedAt: Date) {
+    return await this.repository.getAllCandidatesForResumeSearchWithUpdatedDate(
+      updatedAt,
+    );
+  }
 }
 
 export default CandidateService;
