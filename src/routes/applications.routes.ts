@@ -198,7 +198,7 @@ function applications() {
                   applicationID,
                 );
               const applicationObject = {
-                ...application.dataValues,
+                ...application.get({ plain: true }),
                 feedbacks: feedbackDetails?.map(
                   (item: any) => item?.dataValues ?? {},
                 ),
@@ -291,7 +291,7 @@ function applications() {
                   );
 
                 const applicationObject = {
-                  ...application.dataValues,
+                  ...application.get({ plain: true }),
                   feedbacks: feedbackDetails?.map(
                     (item: any) => item?.dataValues ?? {},
                   ),
@@ -366,7 +366,7 @@ function applications() {
               applicationID,
             );
           const applicationObject = {
-            ...application.dataValues,
+            ...application.get({ plain: true }),
             feedbacks: feedbackDetails?.map(
               (item: any) => item?.dataValues ?? {},
             ),

@@ -112,4 +112,6 @@ export interface ApplicationAttributes {
   taRejectReason?: string | null;
   degree?: string | null;
   specialization?: string | null;
+  phoneHash?: string | null;
+  emailHash?: string | null;
 }

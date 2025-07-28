@@ -646,6 +646,7 @@ class ApplicationRepository
       offset: offset,
       ...updatedWhereConditionForApplication,
       order: [['applicationID', 'DESC']],
+      raw: false,
     });
     if (paginatedData) {
       return paginatedData as any;

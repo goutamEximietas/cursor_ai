@@ -19,6 +19,7 @@ import {
 import RequisitionRepository from './RequisitionRepository';
 import { IBusinessUnit } from 'database/models/BusinessUnit.models';
 import UserRepository from './UserRepository';
+import { hash } from '../../utils/encryption.utils';
 const {
   Candidate: Candidates,
   Application,
@@ -120,14 +121,15 @@ export class CandidateRepository implements Repository<ICandidates, string> {
   ): Promise<ICandidates | undefined> {
     const whereClauseForQuery = { where: {} };
     const whereClause: any = [];
+
     if (email) {
-      whereClause.push({ email: email.trim() });
+      whereClause.push({ emailHash: hash(email) });
     }
+
     if (phone) {
-      whereClause.push({
-        phone: phone.trim(),
-      });
+      whereClause.push({ phoneHash: hash(phone) });
     }
+
     if (whereClause.length > 1) {
       whereClauseForQuery.where = { [Op.or]: [...whereClause] };
     } else {
@@ -138,6 +140,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
     const candidateDetails = await Candidates.findOne({
       ...whereClauseForQuery,
     });
+
     return candidateDetails as any;
   }
 
@@ -466,7 +469,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
       });
       application.dataValues.feedbacks = feedbacks;
     }
-    return { ...candidateDetails?.dataValues, applications } as any;
+    return { ...candidateDetails?.get({ plain: true }), applications } as any;
   }
 
   async updateStatusAndRequisitionsInCandidate(

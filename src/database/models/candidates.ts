@@ -1,6 +1,7 @@
 'use strict';
 
 import { Sequelize } from 'sequelize';
+import { decrypt, encrypt, hash } from '../../utils/encryption.utils';
 
 const { Model } = require('sequelize');
 module.exports = (sequelize: Sequelize, DataTypes: any) => {
@@ -27,11 +28,51 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         allowNull: false,
       },
       email: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        get(this: any) {
+          const raw = this.getDataValue('email');
+          if (!raw) return null;
+          try {
+            return decrypt<string>(raw);
+          } catch {
+            return null;
+          }
+        },
+        set(this: any, value: string) {
+          if (value) {
+            this.setDataValue('email', encrypt(value));
+            this.setDataValue('emailHash', hash(value));
+          }
+        },
+      },
+
+      emailHash: {
         type: DataTypes.STRING,
         allowNull: true,
         unique: true,
       },
       phone: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        unique: false,
+        get(this: any) {
+          const raw = this.getDataValue('phone');
+          if (!raw) return null;
+          try {
+            return decrypt<string>(raw);
+          } catch {
+            return null;
+          }
+        },
+        set(this: any, value: string) {
+          if (value) {
+            this.setDataValue('phone', encrypt(value));
+            this.setDataValue('phoneHash', hash(value));
+          }
+        },
+      },
+      phoneHash: {
         type: DataTypes.STRING,
         allowNull: true,
         unique: true,
@@ -49,12 +90,41 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
         allowNull: false,
       },
       currentCTC: {
-        type: DataTypes.FLOAT,
+        type: DataTypes.TEXT, // change from FLOAT to TEXT to store encrypted string
         allowNull: true,
+        get(this: any) {
+          const raw = this.getDataValue('currentCTC');
+          if (!raw) return null;
+          try {
+            return decrypt<number>(raw);
+          } catch {
+            return null;
+          }
+        },
+        set(this: any, value: number) {
+          if (value != null) {
+            this.setDataValue('currentCTC', encrypt(value));
+          }
+        },
       },
+
       expectedCTC: {
-        type: DataTypes.FLOAT,
+        type: DataTypes.TEXT,
         allowNull: true,
+        get(this: any) {
+          const raw = this.getDataValue('expectedCTC');
+          if (!raw) return null;
+          try {
+            return decrypt<number>(raw);
+          } catch {
+            return null;
+          }
+        },
+        set(this: any, value: number) {
+          if (value != null) {
+            this.setDataValue('expectedCTC', encrypt(value));
+          }
+        },
       },
       noticePeriod: {
         type: DataTypes.INTEGER,
