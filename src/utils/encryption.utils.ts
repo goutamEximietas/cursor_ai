@@ -1,7 +1,7 @@
 import crypto from 'crypto';
-
+import { envConfiguration } from '../configs/env.config';
 const algorithm = 'aes-256-cbc';
-const secret = process.env.ENCRYPTION_SECRET ?? 'Goutam';
+const secret = envConfiguration.ENCRYPTION_SECRET ?? 'Goutam';
 if (!secret) throw new Error('Missing ENCRYPTION_SECRET in environment');
 
 const key = crypto.scryptSync(secret, 'salt', 32);

@@ -32,4 +32,5 @@ export const envConfiguration = {
   IS_ALLOWED_TO_SEND_EMAIL: process.env.IS_ALLOWED_TO_SEND_EMAIL === 'true',
   DV_SCREENING_FORM_LINK: process.env.DV_SCREENING_FORM_LINK || '',
   SECRET_TOKEN: process.env.SECRET_TOKEN || '',
+  ENCRYPTION_SECRET: process.env.ENCRYPTION_SECRET || 'GOUTAM',
 };
