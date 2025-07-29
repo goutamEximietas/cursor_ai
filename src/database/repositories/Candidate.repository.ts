@@ -709,6 +709,7 @@ export class CandidateRepository implements Repository<ICandidates, string> {
         ],
       },
     ];
+    console.log({ updatedWhereCondition });
     return Candidates.findAll({
       limit: limit,
       offset: offset,

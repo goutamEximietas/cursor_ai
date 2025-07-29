@@ -16,7 +16,7 @@ import {
 } from '../utils/constants.utils';
 import { getResourceProjectionAttributesAccordingToRole } from '../utils/functions.utils';
 import { IBusinessUnit } from 'database/models/BusinessUnit.models';
-
+import { hash } from '../utils/encryption.utils';
 class CandidateService {
   private repository: CandidateRepository = new CandidateRepository();
   private userRepository: UserRepository = new UserRepository();
@@ -653,12 +653,13 @@ class CandidateService {
       }
 
       if (searchQuery) {
+        const hashedValue = hash(searchQuery);
         const searchConditions = {
           [Op.or]: [
             { candidateID: parseInt(searchQuery, 10) || null },
             { name: { [Op.iLike]: `%${searchQuery}%` } },
-            { email: { [Op.iLike]: `%${searchQuery}%` } },
-            { phone: { [Op.iLike]: `%${searchQuery}%` } },
+            { emailHash: hashedValue },
+            { phoneHash: hashedValue },
           ],
         };
 
@@ -801,6 +802,7 @@ class CandidateService {
     if ([roles.PANELIST, roles.REPORT_VIEWER].includes(role)) {
       return [];
     }
+    const hashedValue = hash(searchQuery);
     const whereClause = {
       isCandidateValid: true,
       [Op.or]: [
@@ -808,8 +810,8 @@ class CandidateService {
           candidateID: { [Op.eq]: parseInt(searchQuery) },
         },
         { name: { [Op.iLike]: `%${searchQuery}%` } },
-        { email: { [Op.iLike]: `%${searchQuery}%` } },
-        { phone: { [Op.iLike]: `%${searchQuery}%` } },
+        { emailHash: hashedValue },
+        { phoneHash: hashedValue },
       ].filter(Boolean),
     };
 
