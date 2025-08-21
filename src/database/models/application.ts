@@ -206,7 +206,7 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
 
           // Decrypt sensitive fields
           ['ctc', 'fixedCTC', 'variableCTC', 'joiningBonus'].forEach((key) => {
-            if (raw[key]) {
+            if (raw?.[key]) {
               try {
                 decrypted[key] = decrypt(raw[key]);
               } catch {
@@ -222,7 +222,7 @@ module.exports = (sequelize: Sequelize, DataTypes: any) => {
 
           // Encrypt sensitive fields
           ['ctc', 'fixedCTC', 'variableCTC', 'joiningBonus'].forEach((key) => {
-            if (value[key] != null) {
+            if (key && value?.[key] != null) {
               encrypted[key] = encrypt(value[key]);
             }
           });
