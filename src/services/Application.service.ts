@@ -33,6 +33,7 @@ import { getStatusNumberFromRoundNumber } from '../utils/functions.utils';
 import {
   emailTemplateForRecruiter,
   getTemplateForBUOfferApproval,
+  emailTemplateForRecruiterForScreenSelect,
   getTemplateForTaHeadOfferApproval,
 } from '../utils/mailTemplates';
 import { sendEmail } from '../utils/sendMail.utils';
@@ -596,6 +597,40 @@ class ApplicationService {
           screenRejectReason,
         });
 
+        const emailSubject = `Status change for application-${applicationID ?? '--'}`;
+        if (recruiterEmail) {
+          sendEmail(recruiterEmail, emailSubject, emailBody);
+        }
+      }
+    } catch (error) {
+      logger.error('Unable to sendEmail on status change', error);
+    }
+  }
+  public async sendEmailOnStatusChangeForScreenSelect(
+    recruiterEmail: string,
+    candidateID: number,
+    applicationID: number,
+    name: string,
+    requisitionID: number,
+    previousState: string,
+    currentState: string,
+    screenSelectReason?: string,
+  ) {
+    try {
+      if (envConfiguration.IS_ALLOWED_TO_SEND_EMAIL) {
+        const currentTimestamp = new Date().toLocaleString(undefined, {
+          timeZone: 'Asia/Kolkata',
+        });
+        const emailBody = emailTemplateForRecruiterForScreenSelect({
+          requisitionID,
+          candidateID,
+          name,
+          applicationID,
+          previousState,
+          currentState,
+          updatedOn: currentTimestamp,
+          screenSelectReason,
+        });
         const emailSubject = `Status change for application-${applicationID ?? '--'}`;
         if (recruiterEmail) {
           sendEmail(recruiterEmail, emailSubject, emailBody);

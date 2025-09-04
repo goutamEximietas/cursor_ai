@@ -618,7 +618,92 @@ export function emailTemplateForRecruiter({
 </body>
 `;
 }
+type templateForRecruiterForScreenSelect = {
+  requisitionID: number;
+  candidateID: number;
+  name: string;
+  applicationID: number;
+  previousState: string;
+  currentState: string;
+  updatedOn: string;
+  screenSelectReason?: string;
+};
+export function emailTemplateForRecruiterForScreenSelect({
+  requisitionID,
+  candidateID,
+  name,
+  applicationID,
+  previousState,
+  currentState,
+  updatedOn,
+  screenSelectReason,
+}: templateForRecruiterForScreenSelect) {
+  return `<html lang="en">
 
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+
+    <table style="width: 100%; max-width: 600px; margin: auto; border: 1px solid #ddd; padding: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
+        <tr>
+            <td>
+                <p>Hi there,</p>
+                <p>The application status for <strong>${name ?? '--'}</strong> has been updated.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <h3 style="color: #555;">Details:</h3>
+                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Requisition ID:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${requisitionID ?? '--'}</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Candidate ID:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${candidateID ?? '--'}</strong></td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Application ID:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${applicationID ?? '--'}</strong></td>
+                    </tr>
+                    ${
+                      previousState
+                        ? `<tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Previous Status:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${previousState ?? '--'}</strong></td>
+                    </tr>`
+                        : ''
+                    }
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Current Status:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${currentState ?? '--'}</strong></td>
+                    </tr>
+                     ${
+                       screenSelectReason
+                         ? `<tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Select Reason:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${screenSelectReason ?? '--'}</strong></td>
+                    </tr>`
+                         : ''
+                     }
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #ddd;">Updated On:</td>
+                        <td style="padding: 8px; border: 1px solid #ddd;"><strong>${updatedOn ?? '--'}</strong></td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <p style="margin-top: 20px;">Please take any necessary action or review the application in your dashboard.</p>
+              
+                <p><strong>--XceedHire</strong></strong></p>
+            </td>
+        </tr>
+    </table>
+</body>
+`;
+}
 export function getReminderMailForPendingTaskTemplate(
   emailObject: Record<string, any>,
   role: string,

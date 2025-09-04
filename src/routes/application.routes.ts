@@ -1210,18 +1210,31 @@ function application() {
               );
             }
           }
-          applicationService.sendEmailOnStatusChange(
-            applicationOwner,
-            candidateID,
-            applicationID,
-            name,
-            requisitionID,
-            previousState,
-            status,
-            status === applicationStatus.SCREEN_REJECT
-              ? screenRejectReason
-              : null,
-          );
+          if (status === applicationStatus.SCREEN_SELECT) {
+            applicationService.sendEmailOnStatusChangeForScreenSelect(
+              applicationOwner,
+              candidateID,
+              applicationID,
+              name,
+              requisitionID,
+              previousState,
+              status,
+              screenSelectReason ?? null,
+            );
+          } else {
+            applicationService.sendEmailOnStatusChange(
+              applicationOwner,
+              candidateID,
+              applicationID,
+              name,
+              requisitionID,
+              previousState,
+              status,
+              status === applicationStatus.SCREEN_REJECT
+                ? screenRejectReason
+                : null,
+            );
+          }
           return res.success('Updated successfully', null, 200);
         } else {
           return res.error('Invalid Status', null, 'AP-PATCH-13', 400);
